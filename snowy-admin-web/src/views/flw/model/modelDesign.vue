@@ -10,7 +10,6 @@
 			:execution-listener-selector-for-custom-event-array="executionListenerSelectorForCustomEventArray"
 			:task-listener-array="taskListenerArray"
 			:selector-api-function="selectorApiFunction"
-			:participate-provider-selector-for-custom-array="participateProviderSelectorForCustomArray"
 		/>
 	</a-card>
 </template>
@@ -19,7 +18,6 @@
 	import modelApi from '@/api/flw/modelApi'
 	import templatePrintApi from '@/api/flw/templatePrintApi'
 	import templateSnApi from '@/api/flw/templateSnApi'
-	import userCenterApi from '@/api/sys/userCenterApi'
 
 	// 模型设计器的值
 	const modelDesignData = ref({})
@@ -35,8 +33,6 @@
 	const executionListenerSelectorForCustomEventArray = ref([])
 	// 任务监听器数据
 	const taskListenerArray = ref([])
-	// 自定义参与人提供者选择器数据
-	const participateProviderSelectorForCustomArray = ref([])
 
 	const formFieldListValue = ref([])
 	// 获取值
@@ -92,15 +88,6 @@
 				}
 			})
 		})
-		// 获取任务监听器数据
-		modelApi.modelParticipateProviderSelectorForCustom().then((data) => {
-			participateProviderSelectorForCustomArray.value = data.map((item) => {
-				return {
-					label: item,
-					value: item
-				}
-			})
-		})
 	}
 	// 传字段的数据过来
 	const setFormFieldListValue = (value) => {
@@ -147,26 +134,6 @@
 		},
 		modelDetail: (param) => {
 			return modelApi.modelDetail(param).then((data) => {
-				return Promise.resolve(data)
-			})
-		},
-		getUserListByIdList: (param) => {
-			return userCenterApi.userCenterGetUserListByIdList(param).then((data) => {
-				return Promise.resolve(data)
-			})
-		},
-		getPositionListByIdList: (param) => {
-			return userCenterApi.userCenterGetPositionListByIdList(param).then((data) => {
-				return Promise.resolve(data)
-			})
-		},
-		getRoleListByIdList: (param) => {
-			return userCenterApi.userCenterGetRoleListByIdList(param).then((data) => {
-				return Promise.resolve(data)
-			})
-		},
-		getOrgListByIdList: (param) => {
-			return userCenterApi.userCenterGetOrgListByIdList(param).then((data) => {
 				return Promise.resolve(data)
 			})
 		}

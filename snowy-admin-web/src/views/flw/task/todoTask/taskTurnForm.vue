@@ -49,7 +49,7 @@
 
 	// 打开抽屉
 	const onOpen = (record, processEnableCommentRequired) => {
-		formData.value.id = record.taskId
+		formData.value.id = record.id
 		visible.value = true
 		if (processEnableCommentRequired) {
 			formRules.comment = [required('请输入意见')]

@@ -143,8 +143,8 @@
 		if (props.listenerType === 'global') {
 			formData.value.javaClass = undefined
 			listenerValueArrayOptions.value = []
-			// 退回、拒绝、终止、撤回、删除 这些类型的时候，加载自定义的到选择列表
-			if (value === 'BACK' || value === 'REJECT' || value === 'CLOSE' || value === 'REVOKE' || value === 'DELETE') {
+			// 拒绝、终止、撤回、删除 这些类型的时候，加载自定义的到选择列表
+			if (value === 'REJECT' || value === 'CLOSE' || value === 'REVOKE' || value === 'DELETE') {
 				if (props.executionListenerSelectorForCustomEventArray) {
 					listenerValueArrayOptions.value = props.executionListenerSelectorForCustomEventArray
 				}

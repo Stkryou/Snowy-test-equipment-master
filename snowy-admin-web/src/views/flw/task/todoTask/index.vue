@@ -78,7 +78,7 @@
 					<a-tag color="cyan">{{ record.currentActivityName }}</a-tag>
 				</template>
 				<template v-if="column.dataIndex === 'action'">
-					<a @click="todoProcessRef.onOpen(record.id)">办理</a>
+					<a @click="todoProcessRef.onOpen(record)">办理</a>
 				</template>
 			</template>
 		</s-table>
@@ -91,7 +91,6 @@
 	import taskApi from '@/api/flw/taskApi'
 	import TodoProcess from './todoProcess.vue'
 	import PassRejectForm from './passRejectForm.vue'
-	import { cloneDeep } from 'lodash-es'
 	const searchFormState = ref({})
 	const searchFormRef = ref()
 	const tableRef = ref()
@@ -173,37 +172,42 @@
 	}
 	// 批量同意
 	const batchPass = () => {
+		passBatchButtonLoading.value = true
 		passRejectFormRef.value.onOpen('PASS')
 		passRejectBatchType.value = 'PASS'
 	}
 	// 批量拒绝
 	const batchReject = () => {
+		rejectBatchButtonLoading.value = true
 		passRejectFormRef.value.onOpen('REJECT')
 		passRejectBatchType.value = 'REJECT'
 	}
 	// 弹出框回调
 	const passRejectOk = (data) => {
-		let param = []
 		// 构造参数
-		selectedRowKeys.value.forEach((each) => {
-			const cloneData = cloneDeep(data)
-			cloneData.id = each
-			cloneData.dataJson = ''
-			param.push(cloneData)
+		const param = selectedRowKeys.value.map((m) => {
+			return Object.assign(data, {
+				id: m,
+				dataJson: ''
+			})
 		})
-		if (passRejectBatchType.value === 'PASS') {
-			passBatchButtonLoading.value = true
+		if (passRejectFormRef.value === 'PASS') {
 			taskApi
 				.taskPass(param)
-				.then(() => {})
+				.then(() => {
+					// 提交完成后取消选中的并刷新
+					tableRef.value.clearRefreshSelected()
+				})
 				.finally(() => {
 					batchFinally()
 				})
-		} else if (passRejectBatchType.value === 'REJECT') {
-			rejectBatchButtonLoading.value = true
+		} else if (passRejectFormRef.value === 'REJECT') {
 			taskApi
 				.taskReject(param)
-				.then(() => {})
+				.then(() => {
+					// 提交完成后取消选中的并刷新
+					tableRef.value.clearRefreshSelected()
+				})
 				.finally(() => {
 					batchFinally()
 				})
@@ -214,7 +218,5 @@
 		passRejectBatchType.value = ''
 		passBatchButtonLoading.value = false
 		rejectBatchButtonLoading.value = false
-		// 提交完成后取消选中的并刷新
-		tableRef.value.clearRefreshSelected()
 	}
 </script>

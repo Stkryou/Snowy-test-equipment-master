@@ -23,7 +23,6 @@
 					:is="customFormsLayouts"
 					:value="initiatorDataJson"
 					:disabled="true"
-					:modelId="recordData.modelId"
 				/>
 				<div v-else>
 					<a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" description="流程表单类型不正确，请联系管理员重置流程。" />
@@ -53,7 +52,6 @@
 	import { loadComponent } from '@/components/XnWorkflow/customForm'
 	import workFlowUtils from '@/components/XnWorkflow/core'
 	import sysConfig from '@/config/index'
-	import { commonTaskApiFunction } from '../common/taskApiFunction'
 
 	const visible = ref(false)
 	const recordData = ref({})
@@ -132,8 +130,6 @@
 			})
 		}
 	}
-	// 合并共用的
-	Object.assign(selectorApiFunction, commonTaskApiFunction)
 	const onOpen = (id) => {
 		visible.value = true
 		// 获取详情
@@ -153,7 +149,7 @@
 				// 判断表单类型
 				if (data.formType === 'DESIGN') {
 					jsonData.value = workFlowUtils.convFormComponentsDisabled(JSON.parse(data.initiatorFormJson))
-					const formData = workFlowUtils.getFormDesignData(data.initiatorDataJson, data.writeDataTable || 'YES')
+					const formData = workFlowUtils.getFormDesignData(data.initiatorDataJson, data.writeDataTable)
 					nextTick(() => {
 						// 设置表单参数
 						formBuildRef.value.setData(formData)

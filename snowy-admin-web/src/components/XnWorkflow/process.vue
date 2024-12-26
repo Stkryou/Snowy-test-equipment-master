@@ -157,18 +157,6 @@
 							</a-form-item>
 						</a-col>
 					</a-row>
-					<a-row :gutter="[10, 0]">
-						<a-col :span="12">
-							<a-form-item label="隐藏PC端发起申请" name="processHidePcIcon">
-								<a-switch v-model:checked="form.properties.configInfo.processHidePcIcon" />
-							</a-form-item>
-						</a-col>
-						<a-col :span="12">
-							<a-form-item label="隐藏移动端发起申请" name="processHideMobileIcon">
-								<a-switch v-model:checked="form.properties.configInfo.processHideMobileIcon" />
-							</a-form-item>
-						</a-col>
-					</a-row>
 				</a-tab-pane>
 				<a-tab-pane key="3" tab="通知配置" force-render>
 					<div class="mb-2">
@@ -194,30 +182,6 @@
 						<template-generator
 							ref="enableBackNoticeRef"
 							v-model:inputValue="formData.processBackNoticeTemplate"
-							:fieldInfoList="fieldInfoList"
-						/>
-					</a-form-item>
-
-					<a-form-item label="开启拒绝通知" name="processEnableRejectNotice">
-						<a-switch v-model:checked="formData.processEnableRejectNotice" />
-					</a-form-item>
-					<a-form-item
-						label="拒绝通知方式"
-						v-show="formData.processEnableRejectNotice"
-						name="processRejectNoticeChannel"
-						:rules="[{ required: formData.processEnableRejectNotice, message: '请选择通知方式' }]"
-					>
-						<a-checkbox-group v-model:value="formData.processRejectNoticeChannel" :options="noticeInfoList" />
-					</a-form-item>
-					<a-form-item
-						label="拒绝通知模板"
-						v-show="formData.processEnableRejectNotice"
-						name="processRejectNoticeTemplate"
-						:rules="[{ required: formData.processEnableRejectNotice, message: '请创造通知模板' }]"
-					>
-						<template-generator
-							ref="enableRejectNoticeRef"
-							v-model:inputValue="formData.processRejectNoticeTemplate"
 							:fieldInfoList="fieldInfoList"
 						/>
 					</a-form-item>

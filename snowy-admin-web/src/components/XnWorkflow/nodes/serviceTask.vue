@@ -23,7 +23,6 @@
 					<label v-if="!isEditTitle" @click="editTitle"
 						>{{ form.title }}<edit-outlined class="node-wrap-drawer-title-edit" />
 					</label>
-					<span v-if="!isEditTitle"> <a-divider type="vertical" /> 节点ID：{{ form.id }} </span>
 					<a-input
 						v-if="isEditTitle"
 						ref="nodeTitleRef"
@@ -199,8 +198,7 @@
 		recordData: { type: Object, default: () => {} },
 		executionListenerArray: { type: Array, default: () => [] },
 		selectorApiFunction: { type: Object, default: () => {} },
-		formFieldListValue: { type: Array, default: () => [] },
-		participateProviderSelectorForCustomArray: { type: Array, default: () => [] }
+		formFieldListValue: { type: Array, default: () => [] }
 	})
 	const emit = defineEmits(['update:modelValue'])
 	const nodeTitleRef = ref()

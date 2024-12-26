@@ -50,10 +50,6 @@
 			type: Object,
 			default: () => {}
 		},
-		modelId: {
-			type: String,
-			default: () => ''
-		},
 		disabled: {
 			type: Boolean,
 			default: () => false

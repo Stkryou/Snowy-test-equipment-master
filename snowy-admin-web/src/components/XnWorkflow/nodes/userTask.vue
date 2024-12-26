@@ -25,7 +25,6 @@
 					<label v-if="!isEditTitle" @click="editTitle"
 						>{{ form.title }}<edit-outlined class="node-wrap-drawer-title-edit"
 					/></label>
-					<span v-if="!isEditTitle"> <a-divider type="vertical" /> 节点ID：{{ form.id }} </span>
 					<a-input
 						v-if="isEditTitle"
 						ref="nodeTitleRef"
@@ -47,12 +46,12 @@
 								<a-row style="padding-bottom: 10px">
 									<a-col
 										:span="8"
-										v-for="userSelection in userSelectionTypeList"
-										:key="userSelection.value"
-										style="padding-bottom: 15px"
+										v-for="userSelectionType in userSelectionTypeList"
+										:key="userSelectionType.value"
+										style="padding-bottom: 10px"
 									>
-										<a-radio :value="userSelection.value" @click="selectionClick(userSelection.value)">
-											{{ userSelection.label }}
+										<a-radio :value="userSelectionType.value" @click="selectionClick(userSelectionType.value)">
+											{{ userSelectionType.label }}
 										</a-radio>
 									</a-col>
 								</a-row>
@@ -66,11 +65,10 @@
 										userSelectionType === 'FORM_USER_MUL_LEVEL_SUPERVISOR' ||
 										userSelectionType === 'FORM_ORG' ||
 										userSelectionType === 'FORM_POSITION' ||
-										userSelectionType === 'FORM_ROLE' ||
-										userSelectionType === 'FORM_ORG_SUPERVISOR')
+										userSelectionType === 'FORM_ROLE')
 								"
 								name="formUser"
-								:rules="[{ required: true, message: '请输入字段变量' }]"
+								:rules="[{ required: true, message: '请输入人员变量' }]"
 							>
 								<template #label>
 									<a-tooltip>
@@ -90,26 +88,6 @@
 									@input="customFormUser"
 									@keyup.enter="customFormUser"
 									placeholder="请输入字段变量"
-								/>
-							</a-form-item>
-							<a-form-item
-								class="mt-2"
-								v-if="userSelectionType === 'PROVIDER'"
-								name="formUser"
-								:rules="[{ required: true, message: '请选择人员提供器' }]"
-							>
-								<template #label>
-									<a-tooltip>
-										<template #title> 该人员数据来源于自定义编写人员获取接口 </template>
-										<question-circle-outlined />
-										接口选择：
-									</a-tooltip>
-								</template>
-								<a-select
-									v-model:value="userTypeForm.formUser"
-									:options="participateProviderSelectorForCustomArray"
-									placeholder="请选择人员提供器"
-									@change="providerSelectorForCustomChange"
 								/>
 							</a-form-item>
 							<div v-if="seleType" class="mt-2">
@@ -441,8 +419,7 @@
 		processConfigInfo: { type: Object, default: () => {} },
 		executionListenerArray: { type: Array, default: () => [] },
 		taskListenerArray: { type: Array, default: () => [] },
-		selectorApiFunction: { type: Object, default: () => {} },
-		participateProviderSelectorForCustomArray: { type: Array, default: () => [] }
+		selectorApiFunction: { type: Object, default: () => {} }
 	})
 	const emit = defineEmits(['update:modelValue', 'deleteParalle'])
 	const nodeTitleRef = ref()
@@ -536,10 +513,6 @@
 				if (item.key === 'CUSTOM') {
 					userTypeForm.value.selectMode = item.extJson.selectMode
 					userTypeForm.value.selectType = item.extJson.selectType
-				}
-				// 如果是人员提供器
-				if (item.key === 'PROVIDER') {
-					userTypeForm.value.formUser = item.value
 				}
 			})
 		} else {
@@ -637,29 +610,17 @@
 			// 直属主管 连续多级审批 默认选中直接主管
 			obj.label = userSelectionTypeList.filter((item) => item.value === type)[0].label
 			obj.value = userTypeForm.value.levelSupervisor
-		} else if (
-			type === 'FORM_USER' ||
-			type === 'FORM_ORG' ||
-			type === 'FORM_POSITION' ||
-			type === 'FORM_ROLE' ||
-			type === 'FORM_ORG_SUPERVISOR'
-		) {
+		} else if (type === 'FORM_USER' || type === 'FORM_ORG' || type === 'FORM_POSITION' || type === 'FORM_ROLE') {
 			seleType.value = props.recordData.formType === 'DESIGN'
 		} else if (type === 'FORM_USER_SUPERVISOR' || type === 'FORM_USER_MUL_LEVEL_SUPERVISOR') {
 			seleType.value = props.recordData.formType === 'DESIGN'
 		} else {
-			seleType.value = !(
-				type === 'ROLE' ||
-				type === 'ORG' ||
-				type === 'POSITION' ||
-				type === 'USER' ||
-				type === 'PROVIDER'
-			)
+			seleType.value = !(type === 'ROLE' || type === 'ORG' || type === 'POSITION' || type === 'USER')
 		}
 		result.push(obj)
 		form.value.properties.participateInfo = result
 		// 清空自定义表单内的人员输入框
-		userTypeForm.value.formUser = undefined
+		userTypeForm.value.formUser = ''
 		isNodeLegal()
 	}
 	// 打开各种选择器
@@ -669,7 +630,7 @@
 		if (type === 'FORM_USER' || type === 'FORM_USER_SUPERVISOR' || type === 'FORM_USER_MUL_LEVEL_SUPERVISOR') {
 			formFieldSelectorRef.value.openModal(data[0], 'xnUserSelector', '表单人员选择')
 		}
-		if (type === 'FORM_ORG' || type === 'FORM_ORG_SUPERVISOR') {
+		if (type === 'FORM_ORG') {
 			formFieldSelectorRef.value.openModal(data[0], 'xnOrgSelector', '表单机构选择')
 		}
 		if (type === 'FORM_POSITION') {
@@ -790,24 +751,6 @@
 		if (isEmpty(value) && value === null) {
 			form.value.properties.configInfo.userTaskOvertimeAutoApproveTimeValue = 0
 		}
-	}
-	// 自定义人员提供器选择
-	const providerSelectorForCustomChange = () => {
-		if (userTypeForm.value.formUser) {
-			const participateInfo = form.value.properties.participateInfo[0].key
-			const result = []
-			const obj = {}
-			obj.key = participateInfo
-			obj.label = userSelectionTypeList.filter((item) => item.value === participateInfo)[0].label
-			obj.value = userTypeForm.value.formUser
-			result.push(obj)
-			form.value.properties.participateInfo = result
-			nodeLegal.value = false
-		} else {
-			form.value.properties.participateInfo = []
-			nodeLegal.value = true
-		}
-		isNodeLegal()
 	}
 	const toText = (childNode) => {
 		if (!isEmpty(childNode)) {

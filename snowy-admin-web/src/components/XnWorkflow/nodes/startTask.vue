@@ -16,7 +16,7 @@
 			:destroy-on-close="true"
 			:width="700"
 			:body-style="{ 'padding-top': '0px' }"
-			@close="() => drawer === false"
+			@close="() => (drawer = false)"
 		>
 			<template #title>
 				<div class="node-wrap-drawer__title">
@@ -24,7 +24,6 @@
 						{{ form.title }}
 						<edit-outlined class="node-wrap-drawer-title-edit" />
 					</label>
-					<span v-if="!isEditTitle"> <a-divider type="vertical" /> 节点ID：{{ form.id }} </span>
 					<a-input
 						v-if="isEditTitle"
 						ref="nodeTitleRef"

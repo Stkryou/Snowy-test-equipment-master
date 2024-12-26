@@ -93,9 +93,5 @@ export default {
 	// 通过ID集合获取模型详情
 	modelDetailByIdList(data) {
 		return request('detailByIdList', data)
-	},
-	// 获取自定义参与人提供者选择器
-	modelParticipateProviderSelectorForCustom(data) {
-		return request('participateProviderSelectorForCustom', data, 'get')
 	}
 }

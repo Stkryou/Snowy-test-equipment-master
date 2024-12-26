@@ -54,7 +54,7 @@
 	// 打开抽屉
 	const onOpen = (record, dataJson, processEnableCommentRequired) => {
 		formData.value = {
-			id: record.taskId,
+			id: record.id,
 			dataJson: dataJson
 		}
 		visible.value = true
@@ -63,7 +63,7 @@
 		}
 		const params = {
 			processInstanceId: record.processInstanceId,
-			currentActivityId: record.taskDefinitionKey
+			currentActivityId: record.currentActivityId
 		}
 		taskApi.taskGetCanJumpNodeInfoList(params).then((data) => {
 			backNodeInfoList.value = data.map((m) => {

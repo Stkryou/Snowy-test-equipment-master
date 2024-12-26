@@ -74,7 +74,7 @@
 	// 打开抽屉
 	const onOpen = (record, dataJson, processEnableCommentRequired, childNode) => {
 		formData.value = {
-			id: record.taskId,
+			id: record.id,
 			dataJson: dataJson
 		}
 		const userTaskRejectType = childNode.properties.configInfo.userTaskRejectType
@@ -89,7 +89,7 @@
 			formRules.targetActivityId = [required('请选择要退回的节点')]
 			const params = {
 				processInstanceId: record.processInstanceId,
-				currentActivityId: record.taskDefinitionKey
+				currentActivityId: record.currentActivityId
 			}
 			taskApi.taskGetCanBackNodeInfoList(params).then((data) => {
 				backNodeInfoList.value = data.map((m) => {
