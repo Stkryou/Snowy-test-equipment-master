@@ -59,4 +59,12 @@ public interface TenApi {
      * @date 2022/6/14 15:04
      **/
     String getCurrentTenDomain();
+
+    /**
+     * 获取当前的租户的数据源名称
+     *
+     * @author xuyuxiang
+     * @date 2022/6/14 15:04
+     **/
+    String getCurrentDbsName();
 }

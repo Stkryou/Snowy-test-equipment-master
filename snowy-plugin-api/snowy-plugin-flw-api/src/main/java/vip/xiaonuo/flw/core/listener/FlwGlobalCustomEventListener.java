@@ -23,6 +23,14 @@ import org.camunda.bpm.engine.history.HistoricProcessInstance;
 public interface FlwGlobalCustomEventListener {
 
    /**
+    * 执行发布流程退回事件
+    *
+    * @author xuyuxiang
+    * @date 2023/8/18 1:07
+    */
+   void publishBackEvent(HistoricProcessInstance historicProcessInstance);
+
+   /**
     * 执行发布流程拒绝事件
     *
     * @author xuyuxiang

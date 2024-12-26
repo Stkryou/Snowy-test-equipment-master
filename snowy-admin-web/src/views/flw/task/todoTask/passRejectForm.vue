@@ -41,7 +41,7 @@
 	const userTaskPassAppointApprove = ref(false)
 	const passSelectNodeUserFormRef = ref()
 	const passSelectNodeUserFormDataSource = ref([])
-	const onOpen = (type, processEnableCommentRequired, childNode, currentActivityId, formData) => {
+	const onOpen = (type, processEnableCommentRequired, childNode, taskId, formData) => {
 		buttonType.value = type
 		visible.value = true
 		if (processEnableCommentRequired) {
@@ -56,7 +56,7 @@
 		// 判断是否开启了允许指定下一节点审批人
 		if (userTaskPassAppointApprove.value) {
 			const param = {
-				id: currentActivityId,
+				id: taskId,
 				dataJson: JSON.stringify(formData)
 			}
 			taskApi.taskGetNextNodeInfo(param).then((data) => {

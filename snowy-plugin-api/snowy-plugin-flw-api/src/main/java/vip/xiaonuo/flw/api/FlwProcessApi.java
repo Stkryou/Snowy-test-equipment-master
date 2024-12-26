@@ -12,6 +12,8 @@
  */
 package vip.xiaonuo.flw.api;
 
+import cn.hutool.json.JSONObject;
+
 import java.util.List;
 
 /**
@@ -23,10 +25,62 @@ import java.util.List;
 public interface FlwProcessApi {
 
     /**
+     * 发起流程
+     *
+     * @author yubaoshan
+     * @date 2024/11/14 02:54
+     * @param dataJson 必须为表单数据的json转为String的格式
+     * @param initiatorSelectData 如果流程开启了发起人自选审批人功能，那么数据格式必须为：[{id: '', type: '', value: []}]，
+     *                            id为assignee_+节点id（assignee_xn2323w），type为：USER、ORG、ROLE、POSITION，value则是id数组
+     **/
+    String start(String modelId, String dataJson, String initiatorSelectData, String initiator, String initiatorName,
+                 String initiatorOrgId, String initiatorOrgName, String initiatorPositionId, String initiatorPositionName);
+
+    /**
      * 执行拷贝
      *
      * @author xuyuxiang
      * @date 2024/9/19 17:49
      **/
     void doCopy(String processInstanceId, List<String> participateUserIdList);
+
+    /**
+     * 删除草稿
+     *
+     * @author yubaoshan
+     * @date 2024/10/15 01:49
+     **/
+    void deleteDraft(List<String> draftIdList);
+
+    /**
+     * 撤回
+     *
+     * @author yubaoshan
+     * @date 2024/10/15 01:49
+     **/
+    void revokeProcess(List<String> instanceIdList);
+
+    /**
+     * 终止
+     *
+     * @author yubaoshan
+     * @date 2024/10/15 01:49
+     **/
+    void endProcess(List<String> instanceIdList);
+
+    /**
+     * 终止
+     *
+     * @author yubaoshan
+     * @date 2024/10/15 01:49
+     **/
+    void deleteProcess(List<String> instanceIdList);
+
+    /**
+     * 根据流程实例id或者业务id获取审批记录
+     *
+     * @author xuyuxiang
+     * @date 2024/11/25 11:01
+     **/
+    List<JSONObject> getCommentListByProcessInstanceIdOrBusinessId(String processInstanceIdOrBusinessId);
 }

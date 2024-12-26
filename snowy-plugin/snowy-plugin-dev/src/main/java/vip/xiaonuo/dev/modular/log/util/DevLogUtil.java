@@ -20,6 +20,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.aspectj.lang.JoinPoint;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.util.*;
+import vip.xiaonuo.dbs.api.DbsApi;
 import vip.xiaonuo.dev.modular.log.entity.DevLog;
 import vip.xiaonuo.dev.modular.log.enums.DevLogCategoryEnum;
 import vip.xiaonuo.dev.modular.log.enums.DevLogExeStatusEnum;
@@ -37,6 +38,9 @@ public class DevLogUtil {
     private static final DevLogService devLogService = SpringUtil.getBean(DevLogService.class);
 
     private static final TenApi tenApi = SpringUtil.getBean(TenApi.class);
+
+    private static final DbsApi dbsApi = SpringUtil.getBean(DbsApi.class);
+
     /**
      * 记录操作日志
      *
@@ -47,8 +51,9 @@ public class DevLogUtil {
         HttpServletRequest request = CommonServletUtil.getRequest();
         String requestURI = request.getRequestURI();
         DevLog devLog = genBasOpLog();
+        devLog.setTenantId(tenApi.getCurrentTenId());
+        String currentDbsName = tenApi.getCurrentDbsName();
         ThreadUtil.execute(() -> {
-            devLog.setTenantId(tenApi.getCurrentTenId());
             devLog.setCategory(DevLogCategoryEnum.OPERATE.getValue());
             devLog.setName(commonLog.value());
             devLog.setExeStatus(DevLogExeStatusEnum.SUCCESS.getValue());
@@ -60,6 +65,7 @@ public class DevLogUtil {
             devLog.setOpTime(DateTime.now());
             devLog.setOpUser(userName);
             creatLogSignValue(devLog);
+            dbsApi.changeDataSource(currentDbsName);
             devLogService.save(devLog);
         });
     }
@@ -74,8 +80,9 @@ public class DevLogUtil {
         HttpServletRequest request = CommonServletUtil.getRequest();
         String requestURI = request.getRequestURI();
         DevLog devLog = genBasOpLog();
+        devLog.setTenantId(tenApi.getCurrentTenId());
+        String currentDbsName = tenApi.getCurrentDbsName();
         ThreadUtil.execute(() -> {
-            devLog.setTenantId(tenApi.getCurrentTenId());
             devLog.setCategory(DevLogCategoryEnum.EXCEPTION.getValue());
             devLog.setName(commonLog.value());
             devLog.setExeStatus(DevLogExeStatusEnum.FAIL.getValue());
@@ -88,6 +95,7 @@ public class DevLogUtil {
             devLog.setOpTime(DateTime.now());
             devLog.setOpUser(userName);
             creatLogSignValue(devLog);
+            dbsApi.changeDataSource(currentDbsName);
             devLogService.save(devLog);
         });
     }
@@ -100,14 +108,16 @@ public class DevLogUtil {
      */
     public static void executeLoginLog(String userName) {
         DevLog devLog = genBasOpLog();
+        devLog.setTenantId(tenApi.getCurrentTenId());
+        String currentDbsName = tenApi.getCurrentDbsName();
         ThreadUtil.execute(() -> {
-            devLog.setTenantId(tenApi.getCurrentTenId());
             devLog.setCategory(DevLogCategoryEnum.LOGIN.getValue());
             devLog.setName("用户登录");
             devLog.setExeStatus(DevLogExeStatusEnum.SUCCESS.getValue());
             devLog.setOpTime(DateTime.now());
             devLog.setOpUser(userName);
             creatLogSignValue(devLog);
+            dbsApi.changeDataSource(currentDbsName);
             devLogService.save(devLog);
         });
     }
@@ -120,14 +130,16 @@ public class DevLogUtil {
      */
     public static void executeLogoutLog(String userName) {
         DevLog devLog = genBasOpLog();
+        devLog.setTenantId(tenApi.getCurrentTenId());
+        String currentDbsName = tenApi.getCurrentDbsName();
         ThreadUtil.execute(() -> {
-            devLog.setTenantId(tenApi.getCurrentTenId());
             devLog.setCategory(DevLogCategoryEnum.LOGOUT.getValue());
             devLog.setName("用户登出");
             devLog.setExeStatus(DevLogExeStatusEnum.SUCCESS.getValue());
             devLog.setOpTime(DateTime.now());
             devLog.setOpUser(userName);
             creatLogSignValue(devLog);
+            dbsApi.changeDataSource(currentDbsName);
             devLogService.save(devLog);
         });
     }

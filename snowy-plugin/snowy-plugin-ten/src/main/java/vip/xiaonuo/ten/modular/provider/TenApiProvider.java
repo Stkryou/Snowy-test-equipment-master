@@ -58,4 +58,9 @@ public class TenApiProvider implements TenApi {
     public String getCurrentTenDomain() {
         return tenService.getCurrentTenDomain();
     }
+
+    @Override
+    public String getCurrentDbsName() {
+        return tenService.getCurrentDbsName();
+    }
 }

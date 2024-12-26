@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.core.config;
 
+import cn.dev33.satoken.config.SaTokenConfig;
 import cn.dev33.satoken.context.SaHolder;
 import cn.dev33.satoken.context.model.SaResponse;
 import cn.dev33.satoken.filter.SaServletFilter;
@@ -43,6 +44,7 @@ import org.aspectj.lang.annotation.Before;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -91,6 +93,9 @@ import java.util.Map;
 @Configuration
 @MapperScan(basePackages = {"vip.xiaonuo.**.mapper", "com.bstek.**.mapper"})
 public class GlobalConfigure implements WebMvcConfigurer {
+
+    @Autowired
+    private SaTokenConfig saTokenConfig;
 
     private static final String COMMON_REPEAT_SUBMIT_CACHE_KEY = "common-repeatSubmit:";
 
@@ -161,6 +166,7 @@ public class GlobalConfigure implements WebMvcConfigurer {
             "/auth/third/page",
             "/client/user/**",
             "/sys/org/**",
+            "/sys/group/**",
             "/sys/position/**",
             "/sys/button/**",
             "/sys/menu/**",
@@ -234,7 +240,11 @@ public class GlobalConfigure implements WebMvcConfigurer {
                             // 排除C端认证接口
                             .notMatch(CollectionUtil.newArrayList(CLIENT_USER_PERMISSION_PATH_ARR))
                             // 校验B端登录
-                            .check(r1 -> StpUtil.checkLogin());
+                            .check(r1 -> {
+                                StpUtil.checkLogin();
+                                // 更新过期时间
+                                StpUtil.renewTimeout(saTokenConfig.getTimeout());
+                            });
 
                     // C端的接口校验C端登录
                     SaRouter.match("/**")

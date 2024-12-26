@@ -98,8 +98,7 @@ public class FlwProcessMyController {
     @CommonLog("发起流程")
     @PostMapping("/flw/process/start")
     public CommonResult<String> start(@RequestBody @Valid FlwProcessStartParam flwProcessStartParam) {
-        flwProcessService.start(flwProcessStartParam);
-        return CommonResult.ok();
+        return CommonResult.data(flwProcessService.start(flwProcessStartParam));
     }
 
     /**

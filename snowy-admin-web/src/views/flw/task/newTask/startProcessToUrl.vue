@@ -23,6 +23,7 @@
 					ref="customFormRef"
 					:is="customFormsLayouts"
 					:value="initiatorDataJson"
+					:modelId="recordData.id"
 				/>
 				<div v-else>
 					<a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" description="流程表单类型不正确，请联系管理员重置流程。" />
@@ -94,6 +95,8 @@
 	import { isEmpty, cloneDeep } from 'lodash-es'
 	import { useRoute, useRouter } from 'vue-router'
 	import sysConfig from '@/config/index'
+	import bizOrgApi from '@/api/biz/bizOrgApi'
+	import { commonTaskApiFunction } from '../common/taskApiFunction'
 	const customFormRef = ref()
 	const customFormsLayouts = ref()
 	const route = useRoute()
@@ -114,6 +117,40 @@
 			})
 		}
 	})
+	const selectorApiFunction = {
+		orgTreeApi: (param) => {
+			return taskApi.taskOrgTreeSelector(param).then((data) => {
+				return Promise.resolve(data)
+			})
+		},
+		userPageApi: (param) => {
+			return bizOrgApi.orgUserSelector(param).then((data) => {
+				return Promise.resolve(data)
+			})
+		},
+		orgPageApi: (param) => {
+			return taskApi.taskOrgSelector(param).then((data) => {
+				return Promise.resolve(data)
+			})
+		},
+		positionPageApi: (param) => {
+			return taskApi.taskPositionSelector(param).then((data) => {
+				return Promise.resolve(data)
+			})
+		},
+		rolePageApi: (param) => {
+			return taskApi.taskRoleSelector(param).then((data) => {
+				return Promise.resolve(data)
+			})
+		},
+		processDetailApi: (param) => {
+			return taskApi.taskModelDetail(param).then((data) => {
+				return Promise.resolve(data)
+			})
+		}
+	}
+	// 合并共用的
+	Object.assign(selectorApiFunction, commonTaskApiFunction)
 	// 选中的tab
 	const activeKey = ref('flowForm')
 	const nodeData = ref()
@@ -177,7 +214,7 @@
 					// 转换数据
 					jsonData.value = workFlowUtils.convSettingsField(JSON.parse(record.formJson), thisNode.properties.fieldInfo)
 					if (record.dataJson) {
-						const formData = workFlowUtils.getFormDesignData(record.dataJson, record.writeDataTable)
+						const formData = workFlowUtils.getFormDesignData(record.dataJson, record.writeDataTable || 'YES')
 						nextTick(() => {
 							setTimeout(() => {
 								// 设置表单参数
@@ -197,7 +234,8 @@
 					const startTaskForm = thisNode.properties.formInfo.find((f) => f.key === 'FORM_URL').value
 					customFormsLayouts.value = loadComponent(startTaskForm)
 					if (record.dataJson) {
-						initiatorDataJson.value = JSON.parse(record.dataJson)
+						initiatorDataJson.value =
+							typeof record.dataJson === 'object' ? record.dataJson : JSON.parse(record.dataJson)
 					}
 				}
 			})
@@ -225,6 +263,13 @@
 	}
 	// 验证并提交数据
 	const getFormDataAndSubmit = () => {
+		// 在获取数据之前，如果配置了自选审批人，那么先行判断审批人是否被选择
+		if (showLineChart.value) {
+			const selectData = cloneDeep(lineChartRef.value.getDataInfo())
+			if (isEmpty(selectData)) {
+				return
+			}
+		}
 		if (recordData.value.formType === 'DESIGN') {
 			formBuildRef.value
 				.getData()
@@ -275,6 +320,7 @@
 	}
 	// 保存草稿
 	const saveDraft = () => {
+		const cloneFormData = cloneDeep(formData.value)
 		// 拼接JSON
 		const param = {
 			title: recordData.value.name,
@@ -282,6 +328,10 @@
 		}
 		if (openType.value === 'NEW') {
 			param.modelId = recordData.value.id
+			// 新保存的时候，此操作后续业务id就是草稿id
+			if (cloneFormData.id) {
+				param.id = cloneFormData.id
+			}
 		}
 		// 草稿再保存
 		if (openType.value === 'DRAFT') {
@@ -292,10 +342,7 @@
 		processMyApi
 			.processSaveDraft(param)
 			.then(() => {
-				if (openType.value === 'DRAFT') {
-					// 如果是草稿打开的，我们给其一个回调让刷新去
-					emit('successful')
-				}
+				emit('successful')
 				onClose()
 			})
 			.finally(() => {

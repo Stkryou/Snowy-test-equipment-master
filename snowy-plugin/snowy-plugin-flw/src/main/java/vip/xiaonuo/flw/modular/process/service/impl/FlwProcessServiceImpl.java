@@ -130,13 +130,24 @@ public class FlwProcessServiceImpl implements FlwProcessService {
     public void saveDraft(FlwProcessSaveDraftParam flwProcessSaveDraftParam) {
         FlwRelation flwRelation = new FlwRelation();
         String id = flwProcessSaveDraftParam.getId();
+        FlwModel flwModel = flwModelService.queryEntity(flwProcessSaveDraftParam.getModelId());
+
         if(ObjectUtil.isNotEmpty(id)) {
             flwRelation = flwRelationService.getById(id);
             if(ObjectUtil.isEmpty(flwRelation)) {
-                throw new CommonException("草稿不存在，id值为：{}", id);
+                FlwRelation flwRelationEmpty = new FlwRelation();
+                flwRelationEmpty.setObjectId(StpUtil.getLoginIdAsString());
+                flwRelationEmpty.setTargetId(flwModel.getId());
+                flwRelationEmpty.setExtJson(JSONUtil.toJsonStr(JSONUtil.createObj().set("createTime", DateUtil.now())
+                        .set("title", flwModel.getName())
+                        .set("dataJson", flwProcessSaveDraftParam.getDataJson())));
+                flwRelationEmpty.setCategory(FlwRelationCategoryEnum.FLW_USER_TO_DRAFT.getValue());
+                // 特别注意这个ID一定要用传的
+                flwRelationEmpty.setId(id);
+                flwRelationService.save(flwRelationEmpty);
+                return;
             }
         }
-        FlwModel flwModel = flwModelService.queryEntity(flwProcessSaveDraftParam.getModelId());
         flwRelation.setObjectId(StpUtil.getLoginIdAsString());
         flwRelation.setTargetId(flwModel.getId());
         if(ObjectUtil.isEmpty(id)) {
@@ -153,7 +164,7 @@ public class FlwProcessServiceImpl implements FlwProcessService {
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void start(FlwProcessStartParam flwProcessStartParam) {
+    public String start(FlwProcessStartParam flwProcessStartParam) {
         NodeTenantUtil.handleTenAuth();
         String modelId = flwProcessStartParam.getModelId();
         FlwModel flwModel = flwModelService.queryEntity(modelId);
@@ -238,9 +249,9 @@ public class FlwProcessServiceImpl implements FlwProcessService {
                         && initiatorWriteDataTable.equals(FlwModelWriteDataTableEnum.YES.getValue()))) {
                     NodeSqlUtil.handleSqlExecution(initiatorSql);
                 }
-                runtimeService.startProcessInstanceById(flwModel.getDefinitionId(), parentTablePrimaryId, jsonObject);
+                return runtimeService.startProcessInstanceById(flwModel.getDefinitionId(), parentTablePrimaryId, jsonObject).getProcessInstanceId();
             } else {
-                runtimeService.startProcessInstanceById(flwModel.getDefinitionId(), jsonObject);
+                return runtimeService.startProcessInstanceById(flwModel.getDefinitionId(), jsonObject).getProcessInstanceId();
             }
         } else {
             if(ObjectUtil.isNotEmpty(flwProcessStartParam.getDataJson())) {
@@ -252,12 +263,12 @@ public class FlwProcessServiceImpl implements FlwProcessService {
                 String id = JSONUtil.parseObj(flwProcessStartParam.getDataJson()).getStr("id");
                 if(ObjectUtil.isNotEmpty(id)) {
                     // 则将其与流程关联，查看act_hi_procinst的business_key字段，可用于业务表联表查询
-                    runtimeService.startProcessInstanceById(flwModel.getDefinitionId(), id, jsonObject);
+                    return runtimeService.startProcessInstanceById(flwModel.getDefinitionId(), id, jsonObject).getProcessInstanceId();
                 } else {
-                    runtimeService.startProcessInstanceById(flwModel.getDefinitionId(), jsonObject);
+                    return runtimeService.startProcessInstanceById(flwModel.getDefinitionId(), jsonObject).getProcessInstanceId();
                 }
             } else {
-                runtimeService.startProcessInstanceById(flwModel.getDefinitionId(), jsonObject);
+                return runtimeService.startProcessInstanceById(flwModel.getDefinitionId(), jsonObject).getProcessInstanceId();
             }
         }
     }
@@ -803,32 +814,35 @@ public class FlwProcessServiceImpl implements FlwProcessService {
         return flwProcessDetailResult;
     }
 
-    /**
-     * 填充流程结果的当前节点信息
-     *
-     * @author xuyuxiang
-     * @date 2024/9/29 15:15
-     **/
-    private void fillProcessResultCurrentActivityInfo() {
-
-    }
-
     @Override
     public List<FlwTaskDetailResult.FlwProcessComment> getCommentList(String processInstanceId) {
         List<HistoricActivityInstance> historicActivityInstanceList = historyService.createHistoricActivityInstanceQuery()
                 .processInstanceId(processInstanceId).list();
+        if(ObjectUtil.isEmpty(historicActivityInstanceList)) {
+            HistoricProcessInstance historicProcessInstance = historyService.createHistoricProcessInstanceQuery()
+                    .processInstanceBusinessKey(processInstanceId).singleResult();
+            if(ObjectUtil.isEmpty(historicProcessInstance)) {
+                return CollectionUtil.newArrayList();
+            }
+            historicActivityInstanceList = historyService.createHistoricActivityInstanceQuery()
+                    .processInstanceId(processInstanceId).list();
+            if(ObjectUtil.isEmpty(historicActivityInstanceList)) {
+                return CollectionUtil.newArrayList();
+            }
+        }
         FlwNode flwNode = getProcessModelJsonNodeVariable(processInstanceId);
         List<Comment> processInstanceCommentList = taskService.getProcessInstanceComments(processInstanceId);
         List<FlwTaskDetailResult.FlwProcessComment> commonList = CollectionUtil.newArrayList();
+        List<HistoricActivityInstance> finalHistoricActivityInstanceList = historicActivityInstanceList;
         processInstanceCommentList.forEach(comment -> {
             String taskId = comment.getTaskId();
-            List<HistoricActivityInstance> currentHistoricActivityInstanceList = historicActivityInstanceList.stream()
+            List<HistoricActivityInstance> currentHistoricActivityInstanceList = finalHistoricActivityInstanceList.stream()
                     .filter(historicActivityInstance -> ObjectUtil.isNotEmpty(historicActivityInstance.getTaskId()) &&
-                            historicActivityInstance.getTaskId().equals(taskId)).toList();
+                            historicActivityInstance.getTaskId().equals(taskId)).collect(Collectors.toList());
             if(ObjectUtil.isEmpty(currentHistoricActivityInstanceList)) {
-                currentHistoricActivityInstanceList = historicActivityInstanceList.stream()
+                currentHistoricActivityInstanceList = finalHistoricActivityInstanceList.stream()
                         .filter(historicActivityInstance -> ObjectUtil.isNotEmpty(historicActivityInstance.getActivityId()) &&
-                                historicActivityInstance.getActivityId().equals(taskId)).toList();
+                                historicActivityInstance.getActivityId().equals(taskId)).collect(Collectors.toList());
             }
             FlwTaskDetailResult.FlwProcessComment flwProcessComment = new FlwTaskDetailResult.FlwProcessComment();
             flwProcessComment.setTaskId(taskId);

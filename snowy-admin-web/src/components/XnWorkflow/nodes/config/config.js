@@ -121,18 +121,23 @@ export default {
 			processAutoDistinctType: 'SAMPLE', // 自动去重类型
 			processEnableRevoke: true, // 开启审批撤销
 			processEnableCommentRequired: false, // 开启意见必填
+			processHidePcIcon: false, // 隐藏PC端发起申请
+			processHideMobileIcon: false, // 隐藏移动端发起申请
 			// 通知配置
 			processEnableBackNotice: false, // 开启退回通知
+			processEnableRejectNotice: false, // 开启拒绝通知
 			processEnableTodoNotice: false, // 开启待办通知
 			processEnableCopyNotice: false, // 开启抄送通知
 			processEnableCompleteNotice: false, // 开启完成通知
 			// 通知的方式
 			processBackNoticeChannel: ['MSG'], // 退回通知渠道
+			processRejectNoticeChannel: ['MSG'], // 拒绝通知渠道
 			processTodoNoticeChannel: ['MSG'], // 待办通知渠道
 			processCopyNoticeChannel: ['MSG'], // 抄送通知渠道
 			processCompleteNoticeChannel: ['MSG'], // 完成通知渠道
 			// 通知配置对应的模板
 			processBackNoticeTemplate: '您于 startTime 发起的 processName 被退回', // 退回通知模板
+			processRejectNoticeTemplate: '您于 startTime 发起的 processName 被拒绝', // 拒绝通知模板
 			processTodoNoticeTemplate: '由 initiator 发起的 processName 需要您审批', // 待办通知模板
 			processCopyNoticeTemplate: '您收到一条由 initiator 发起的 processName 的抄送', // 抄送通知模板
 			processCompleteNoticeTemplate: '您于 startTime 发起的 processName 审批通过', // 完成通知模板
@@ -171,6 +176,10 @@ export default {
 			timeWaitType: 'FIXED_DURATION',
 			timeWaitUnit: 'D',
 			timeWaitValue: 0
+		},
+		// 外部任务配置
+		externalTaskConfigInfo: {
+			topicName: ''
 		},
 		// 包容网关配置
 		inclusiveGatewayConfigInfo: {}
@@ -236,6 +245,12 @@ export default {
 			{
 				key: 'END',
 				label: '完成',
+				value: '',
+				extJson: ''
+			},
+			{
+				key: 'BACK',
+				label: '退回',
 				value: '',
 				extJson: ''
 			},
@@ -335,6 +350,21 @@ export default {
 		],
 		// 定时任务执行监听可选择的
 		intermediateCatchEventExecutionListenerInfo: [
+			{
+				key: 'START',
+				label: '开始',
+				value: '',
+				extJson: ''
+			},
+			{
+				key: 'END',
+				label: '结束',
+				value: '',
+				extJson: ''
+			}
+		],
+		// 外部任务执行监听可选择的
+		externalTaskExecutionListenerInfo: [
 			{
 				key: 'START',
 				label: '开始',
@@ -485,6 +515,14 @@ export default {
 			{
 				label: '发起人自选',
 				value: 'CUSTOM'
+			},
+			{
+				label: '自定义人员提供器',
+				value: 'PROVIDER'
+			},
+			{
+				label: '表单内的机构的主管',
+				value: 'FORM_ORG_SUPERVISOR'
 			}
 		],
 		// 任务节点类型

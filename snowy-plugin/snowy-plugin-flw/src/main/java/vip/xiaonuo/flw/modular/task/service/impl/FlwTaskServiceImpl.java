@@ -46,7 +46,6 @@ import vip.xiaonuo.auth.core.util.StpLoginUserUtil;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.flw.core.enums.NodeApproveOperateTypeEnum;
-import vip.xiaonuo.flw.core.enums.NodeBusinessTableFlwStatusEnum;
 import vip.xiaonuo.flw.core.listener.FlwGlobalCustomEventCenter;
 import vip.xiaonuo.flw.core.node.FlwNode;
 import vip.xiaonuo.flw.core.util.*;
@@ -297,7 +296,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
             Task task = validTask(flwTaskPassParam.getId(), flwTaskPassParam.getComment());
             String taskId = task.getId();
             String processInstanceId = task.getProcessInstanceId();
-            List<JSONObject> attachmentList = flwTaskPassParam.getAttachmentList().stream().map(JSONUtil::parseObj).toList();
+            List<JSONObject> attachmentList = flwTaskPassParam.getAttachmentList().stream().map(JSONUtil::parseObj).collect(Collectors.toList());
             NodeCommentUtil.handleUserTaskCommentAndAttachment(taskId, processInstanceId, NodeApproveOperateTypeEnum.PASS.getValue(), "同意申请",
                     flwTaskPassParam.getComment(), attachmentList);
             // 更新sql
@@ -306,9 +305,10 @@ public class FlwTaskServiceImpl implements FlwTaskService {
             // 更新下一步审批人信息
             List<FlwTaskNextNodeUserInfoParam> nextNodeUserInfoList = flwTaskPassParam.getNextNodeUserInfoList();
             if (ObjectUtil.isNotEmpty(nextNodeUserInfoList)) {
-                nextNodeUserInfoList.forEach(flwTaskNextNodeUserInfoParam ->
-                        runtimeService.setVariable(task.getProcessInstanceId(), "assignee" + StrUtil.UNDERLINE +
-                                flwTaskNextNodeUserInfoParam.getNodeId(), flwTaskNextNodeUserInfoParam.getNodeUserIdList()));
+                nextNodeUserInfoList.forEach(flwTaskNextNodeUserInfoParam -> {
+                    runtimeService.setVariable(task.getProcessInstanceId(), "assignee" + StrUtil.UNDERLINE +
+                            flwTaskNextNodeUserInfoParam.getNodeId(), flwTaskNextNodeUserInfoParam.getNodeUserIdList());
+                });
             }
             // 执行通过
             taskService.complete(task.getId());
@@ -322,13 +322,15 @@ public class FlwTaskServiceImpl implements FlwTaskService {
             Task task = validTask(flwTaskRejectParam.getId(), flwTaskRejectParam.getComment());
             String taskId = task.getId();
             String processInstanceId = task.getProcessInstanceId();
-            List<JSONObject> attachmentList = flwTaskRejectParam.getAttachmentList().stream().map(JSONUtil::parseObj).toList();
+            List<JSONObject> attachmentList = flwTaskRejectParam.getAttachmentList().stream().map(JSONUtil::parseObj).collect(Collectors.toList());
             NodeCommentUtil.handleUserTaskCommentAndAttachment(taskId, processInstanceId, NodeApproveOperateTypeEnum.REJECT.getValue(), "拒绝申请" ,
                     flwTaskRejectParam.getComment(), attachmentList);
             // 更新sql
             handleDataJsonForDesignForm(task.getProcessInstanceId(), task.getProcessDefinitionId(), flwTaskRejectParam.getDataJson());
             // 发布拒绝事件
             FlwGlobalCustomEventCenter.publishRejectEvent(processInstanceId);
+            // 发送拒绝通知
+            NodeNoticeUtil.handleUserTaskRejectNotice((DelegateTask) task);
             // 执行拒绝
             runtimeService.deleteProcessInstancesIfExists(CollectionUtil.newArrayList(processInstanceId), NodeApproveOperateTypeEnum.REJECT.getValue(),
                     true, true, true);
@@ -360,7 +362,6 @@ public class FlwTaskServiceImpl implements FlwTaskService {
                                         targetActivityId.set("-1");
                                         break;
                                     case "TO_START":
-                                        NodeNoticeUtil.handleUserTaskBackNotice((DelegateTask) task);
                                         break;
                                     case "USER_SELECT":
                                         if (ObjectUtil.isEmpty(flwTaskBackParam.getTargetActivityId())) {
@@ -384,11 +385,13 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         // 直接结束
         if(targetActivityId.get().equals("-1")) {
             // 添加审批记录
-            List<JSONObject> attachmentList = flwTaskBackParam.getAttachmentList().stream().map(JSONUtil::parseObj).toList();
+            List<JSONObject> attachmentList = flwTaskBackParam.getAttachmentList().stream().map(JSONUtil::parseObj).collect(Collectors.toList());
             NodeCommentUtil.handleUserTaskCommentAndAttachment(taskId, processInstanceId, NodeApproveOperateTypeEnum.BACK.getValue(), "退回结束" ,
                     flwTaskBackParam.getComment(), attachmentList);
             // 发布拒绝事件
             FlwGlobalCustomEventCenter.publishRejectEvent(processInstanceId);
+            // 发送拒绝通知
+            NodeNoticeUtil.handleUserTaskRejectNotice((DelegateTask) task);
             // 执行拒绝
             runtimeService.deleteProcessInstancesIfExists(CollectionUtil.newArrayList(processInstanceId), NodeApproveOperateTypeEnum.REJECT.getValue(),
                     true, true, true);
@@ -402,24 +405,27 @@ public class FlwTaskServiceImpl implements FlwTaskService {
             // 是否跳转到发起节点
             if(backToStart.get()) {
                 // 添加审批记录
-                List<JSONObject> attachmentList = flwTaskBackParam.getAttachmentList().stream().map(JSONUtil::parseObj).toList();
+                List<JSONObject> attachmentList = flwTaskBackParam.getAttachmentList().stream().map(JSONUtil::parseObj).collect(Collectors.toList());
                 NodeCommentUtil.handleUserTaskCommentAndAttachment(taskId, processInstanceId, NodeApproveOperateTypeEnum.BACK.getValue(),
                         "退回节点", "退回到发起节点：" + flwTaskBackParam.getComment(), attachmentList);
-                // 设置业务表为退回状态
-                JSONObject flwFieldJsonObject = JSONUtil.createObj().set("FLW_STATUS", NodeBusinessTableFlwStatusEnum.APPROVAL_BACK.getValue());
-                NodeDataUtil.updateFlwFieldsForDesignForm(processInstanceId, flwFieldJsonObject);
+                // 发布退回事件
+                FlwGlobalCustomEventCenter.publishBackEvent(processInstanceId);
+                // 发送退回通知
+                NodeNoticeUtil.handleUserTaskBackNotice((DelegateTask) task);
                 // 执行跳转
                 processInstanceModificationBuilder.startAfterActivity(targetActivityId.get()).execute();
             } else {
                 UserTask backUserTask = repositoryService.getBpmnModelInstance(processDefinitionId).getModelElementById(targetActivityId.get());
                 // 添加审批记录
-                List<JSONObject> attachmentList = flwTaskBackParam.getAttachmentList().stream().map(JSONUtil::parseObj).toList();
+                List<JSONObject> attachmentList = flwTaskBackParam.getAttachmentList().stream().map(JSONUtil::parseObj).collect(Collectors.toList());
                 NodeCommentUtil.handleUserTaskCommentAndAttachment(taskId, processInstanceId, NodeApproveOperateTypeEnum.BACK.getValue(),
                         "退回节点", "退回到【" + backUserTask.getName() + "】节点：" + flwTaskBackParam.getComment(),
                         attachmentList);
-                // 设置业务表为退回状态
-                JSONObject flwFieldJsonObject = JSONUtil.createObj().set("FLW_STATUS", NodeBusinessTableFlwStatusEnum.APPROVAL_BACK.getValue());
-                NodeDataUtil.updateFlwFieldsForDesignForm(processInstanceId, flwFieldJsonObject);
+                /* ========退回到非发起节点时不认为是退回，不发送退回通知，用户如有需要可放开此部分代码========*/
+                /*// 发布退回事件
+                FlwGlobalCustomEventCenter.publishBackEvent(processInstanceId);
+                // 发送退回通知
+                NodeNoticeUtil.handleUserTaskBackNotice((DelegateTask) task);*/
                 // 执行跳转
                 Collection<SequenceFlow> incoming = backUserTask.getIncoming();
                 if(incoming.size() != 1) {
@@ -446,7 +452,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         String taskId = task.getId();
         String processInstanceId = task.getProcessInstanceId();
         if(flwTaskTurnParam.isRecordComment()) {
-            List<JSONObject> attachmentList = flwTaskTurnParam.getAttachmentList().stream().map(JSONUtil::parseObj).toList();
+            List<JSONObject> attachmentList = flwTaskTurnParam.getAttachmentList().stream().map(JSONUtil::parseObj).collect(Collectors.toList());
             NodeCommentUtil.handleUserTaskCommentAndAttachment(taskId, processInstanceId, NodeApproveOperateTypeEnum.TURN.getValue(),
                     "转办任务", "转办该任务给【" + sysUserApi.getUserByIdWithException(flwTaskTurnParam.getUserId()).getStr("name") + "】："
                             + flwTaskTurnParam.getComment(), attachmentList);
@@ -490,7 +496,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         String processDefinitionId = task.getProcessDefinitionId();
         String targetActivityId = flwTaskJumpParam.getTargetActivityId();
         UserTask jumpUserTask = repositoryService.getBpmnModelInstance(processDefinitionId).getModelElementById(targetActivityId);
-        List<JSONObject> attachmentList = flwTaskJumpParam.getAttachmentList().stream().map(JSONUtil::parseObj).toList();
+        List<JSONObject> attachmentList = flwTaskJumpParam.getAttachmentList().stream().map(JSONUtil::parseObj).collect(Collectors.toList());
         NodeCommentUtil.handleUserTaskCommentAndAttachment(taskId, processInstanceId, NodeApproveOperateTypeEnum.JUMP.getValue(),
                 "跳转节点", "跳转到【" + jumpUserTask.getName() + "】节点：" + flwTaskJumpParam.getComment(), attachmentList);
         // 更新sql
@@ -530,7 +536,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         String processInstanceId = task.getProcessInstanceId();
         String assigneeNames = StrUtil.join("、", sysUserApi.getUserListByIdListWithoutException(assigneeList).stream()
                 .map(jsonObject -> jsonObject.getStr("name")).collect(Collectors.toList()));
-        List<JSONObject> attachmentList = flwTaskAddSignParam.getAttachmentList().stream().map(JSONUtil::parseObj).toList();
+        List<JSONObject> attachmentList = flwTaskAddSignParam.getAttachmentList().stream().map(JSONUtil::parseObj).collect(Collectors.toList());
         NodeCommentUtil.handleUserTaskCommentAndAttachment(taskId, processInstanceId, NodeApproveOperateTypeEnum.ADD_SIGN.getValue(),
                 "人员加签", "加签人员：【" + assigneeNames + "】:" + flwTaskAddSignParam.getComment(), attachmentList);
         assigneeList.forEach(assignee -> runtimeService.createProcessInstanceModification(task.getProcessInstanceId())

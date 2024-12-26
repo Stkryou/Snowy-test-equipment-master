@@ -12,11 +12,14 @@
  */
 package vip.xiaonuo.flw.modular.model.provider;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import vip.xiaonuo.flw.api.FlwModelApi;
+import vip.xiaonuo.flw.modular.model.param.FlwModelSelectorParam;
 import vip.xiaonuo.flw.modular.model.service.FlwModelService;
 
 /**
@@ -39,5 +42,15 @@ public class FlwModelApiProvider implements FlwModelApi {
     @Override
     public JSONObject queryEntityByDefinitionId(String processDefinitionId) {
         return JSONUtil.parseObj(flwModelService.queryEntityByDefinitionId(processDefinitionId));
+    }
+
+    @SuppressWarnings("ALL")
+    @Override
+    public Page<JSONObject> modelSelector(String searchKey, String category, String processModelId) {
+        FlwModelSelectorParam flwModelSelectorParam = new FlwModelSelectorParam();
+        flwModelSelectorParam.setSearchKey(searchKey);
+        flwModelSelectorParam.setCategory(category);
+        flwModelSelectorParam.setProcessModelId(processModelId);
+        return BeanUtil.toBean(flwModelService.modelSelector(flwModelSelectorParam), Page.class);
     }
 }

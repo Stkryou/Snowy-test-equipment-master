@@ -233,4 +233,12 @@ public interface FlwModelService extends IService<FlwModel> {
      * @date 2022/4/24 20:00
      */
     List<FlwModel> detailByIdList(FlwModelIdListParam flwModelIdListParam);
+
+    /**
+     * 获取自定义参与人提供者选择器
+     *
+     * @author xuyuxiang
+     * @date 2023/5/11 15:05
+     **/
+    List<String> participateProviderSelectorForCustom();
 }

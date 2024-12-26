@@ -46,7 +46,7 @@ public interface FlwProcessService {
      * @author xuyuxiang
      * @date 2022/5/21 22:45
      */
-    void start(FlwProcessStartParam flwProcessStartParam);
+    String start(FlwProcessStartParam flwProcessStartParam);
 
     /**
      * 获取我的草稿分页

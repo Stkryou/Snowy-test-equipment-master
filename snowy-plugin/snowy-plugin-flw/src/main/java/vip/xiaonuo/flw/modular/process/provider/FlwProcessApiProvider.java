@@ -12,12 +12,19 @@
  */
 package vip.xiaonuo.flw.modular.process.provider;
 
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import vip.xiaonuo.flw.api.FlwProcessApi;
+import vip.xiaonuo.flw.modular.process.param.FlwProcessDraftIdParam;
+import vip.xiaonuo.flw.modular.process.param.FlwProcessIdParam;
+import vip.xiaonuo.flw.modular.process.param.FlwProcessStartParam;
 import vip.xiaonuo.flw.modular.process.service.FlwProcessService;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 流程API接口实现类
@@ -32,7 +39,77 @@ public class FlwProcessApiProvider implements FlwProcessApi {
     private FlwProcessService flwProcessService;
 
     @Override
+    public String start(String modelId, String dataJson, String initiatorSelectData, String initiator, String initiatorName,
+                        String initiatorOrgId, String initiatorOrgName, String initiatorPositionId, String initiatorPositionName) {
+        FlwProcessStartParam flwProcessStartParam = new FlwProcessStartParam();
+        flwProcessStartParam.setModelId(modelId);
+        flwProcessStartParam.setDataJson(dataJson);
+        flwProcessStartParam.setInitiatorSelectData(initiatorSelectData);
+        flwProcessStartParam.setInitiator(initiator);
+        flwProcessStartParam.setInitiatorName(initiatorName);
+        flwProcessStartParam.setInitiatorOrgId(initiatorOrgId);
+        flwProcessStartParam.setInitiatorOrgName(initiatorOrgName);
+        flwProcessStartParam.setInitiatorPositionId(initiatorPositionId);
+        flwProcessStartParam.setInitiatorPositionName(initiatorPositionName);
+        return flwProcessService.start(flwProcessStartParam);
+    }
+
+    @Override
     public void doCopy(String processInstanceId, List<String> participateUserIdList) {
         flwProcessService.doCopy(processInstanceId, participateUserIdList);
+    }
+
+    @Override
+    public void deleteDraft(List<String> draftIdList) {
+        if (ObjectUtil.isNotEmpty(draftIdList)) {
+            List<FlwProcessDraftIdParam> flwProcessDraftIdParamList = draftIdList.stream().map(draftId -> {
+                FlwProcessDraftIdParam flwProcessDraftIdParam = new FlwProcessDraftIdParam();
+                flwProcessDraftIdParam.setId(draftId);
+                return flwProcessDraftIdParam;
+            }).collect(Collectors.toList());
+            flwProcessService.deleteDraft(flwProcessDraftIdParamList);
+        }
+    }
+
+    @Override
+    public void revokeProcess(List<String> instanceIdList) {
+        if (ObjectUtil.isNotEmpty(instanceIdList)) {
+            List<FlwProcessIdParam> flwProcessIdParamList = instanceIdList.stream().map(instanceId -> {
+                FlwProcessIdParam flwProcessIdParam = new FlwProcessIdParam();
+                flwProcessIdParam.setId(instanceId);
+                return flwProcessIdParam;
+            }).collect(Collectors.toList());
+            flwProcessService.revoke(flwProcessIdParamList);
+        }
+    }
+
+    @Override
+    public void endProcess(List<String> instanceIdList) {
+        if (ObjectUtil.isNotEmpty(instanceIdList)) {
+            List<FlwProcessIdParam> flwProcessIdParamList = instanceIdList.stream().map(instanceId -> {
+                FlwProcessIdParam flwProcessIdParam = new FlwProcessIdParam();
+                flwProcessIdParam.setId(instanceId);
+                return flwProcessIdParam;
+            }).collect(Collectors.toList());
+            flwProcessService.revoke(flwProcessIdParamList);
+        }
+    }
+
+    @Override
+    public void deleteProcess(List<String> instanceIdList) {
+        if (ObjectUtil.isNotEmpty(instanceIdList)) {
+            List<FlwProcessIdParam> flwProcessIdParamList = instanceIdList.stream().map(instanceId -> {
+                FlwProcessIdParam flwProcessIdParam = new FlwProcessIdParam();
+                flwProcessIdParam.setId(instanceId);
+                return flwProcessIdParam;
+            }).collect(Collectors.toList());
+            flwProcessService.delete(flwProcessIdParamList);
+        }
+    }
+
+    @Override
+    public List<JSONObject> getCommentListByProcessInstanceIdOrBusinessId(String processInstanceIdOrBusinessId) {
+        return flwProcessService.getCommentList(processInstanceIdOrBusinessId).stream()
+                .map(JSONUtil::parseObj).collect(Collectors.toList());
     }
 }

@@ -13,6 +13,7 @@
 package vip.xiaonuo.flw.api;
 
 import cn.hutool.json.JSONObject;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 /**
  * 模型API
@@ -37,4 +38,12 @@ public interface FlwModelApi {
      * @date 2024/9/19 17:38
      **/
     JSONObject queryEntityByDefinitionId(String processDefinitionId);
+
+    /**
+     * 获取模型列表
+     *
+     * @author xuyuxiang
+     * @date 2024/9/19 17:38
+     **/
+    Page<JSONObject> modelSelector(String searchKey, String category, String processModelId);
 }

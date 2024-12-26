@@ -22,6 +22,18 @@
             <artifactId>snowy-plugin-dev-api</artifactId>
         </dependency>
 
+        <!-- 引入登录鉴权接口，用于获取登录用户 -->
+        <dependency>
+            <groupId>vip.xiaonuo</groupId>
+            <artifactId>snowy-plugin-auth-api</artifactId>
+        </dependency>
+
+        <!-- 引入系统接口，用于获取用户等功能 -->
+        <dependency>
+            <groupId>vip.xiaonuo</groupId>
+            <artifactId>snowy-plugin-sys-api</artifactId>
+        </dependency>
+
         <!-- 每个插件都要引入自己的核心模块 -->
         <dependency>
             <groupId>vip.xiaonuo</groupId>
@@ -35,18 +47,6 @@
         <dependency>
             <groupId>vip.xiaonuo</groupId>
             <artifactId>snowy-plugin-dbs-api</artifactId>
-        </dependency>
-
-        <!-- 引入登录鉴权接口，用于获取登录用户 -->
-        <dependency>
-            <groupId>vip.xiaonuo</groupId>
-            <artifactId>snowy-plugin-auth-api</artifactId>
-        </dependency>
-
-        <!-- 引入系统接口，用于获取用户等功能 -->
-        <dependency>
-            <groupId>vip.xiaonuo</groupId>
-            <artifactId>snowy-plugin-sys-api</artifactId>
         </dependency>
 
         <!-- 引入多租户接口，用于多租户的配置 -->

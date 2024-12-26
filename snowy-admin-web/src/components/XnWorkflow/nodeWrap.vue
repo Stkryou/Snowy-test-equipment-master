@@ -19,6 +19,17 @@
 		:execution-listener-array="executionListenerArray"
 		:task-listener-array="taskListenerArray"
 		:selector-api-function="selectorApiFunction"
+		:participate-provider-selector-for-custom-array="participateProviderSelectorForCustomArray"
+	/>
+	<external-task
+		v-if="childNode && childNode.type === 'externalTask'"
+		v-model="childNode"
+		:formFieldListValue="formFieldListValue"
+		:recordData="recordData"
+		:processConfigInfo="processConfigInfo"
+		:execution-listener-array="executionListenerArray"
+		:task-listener-array="taskListenerArray"
+		:selector-api-function="selectorApiFunction"
 	/>
 	<service-task
 		v-if="childNode && childNode.type === 'serviceTask'"
@@ -27,6 +38,9 @@
 		:selector-api-function="selectorApiFunction"
 		:form-field-list-value="formFieldListValue"
 		:record-data="recordData"
+		:task-listener-array="taskListenerArray"
+		:processConfigInfo="processConfigInfo"
+		:participate-provider-selector-for-custom-array="participateProviderSelectorForCustomArray"
 	/>
 	<exclusive-gateway
 		v-if="childNode && childNode.type === 'exclusiveGateway'"
@@ -36,6 +50,7 @@
 		:execution-listener-array="executionListenerArray"
 		:task-listener-array="taskListenerArray"
 		:selector-api-function="selectorApiFunction"
+		:participate-provider-selector-for-custom-array="participateProviderSelectorForCustomArray"
 	>
 		<template #default="slot">
 			<node-wrap
@@ -47,6 +62,7 @@
 				:execution-listener-array="executionListenerArray"
 				:task-listener-array="taskListenerArray"
 				:selector-api-function="selectorApiFunction"
+				:participate-provider-selector-for-custom-array="participateProviderSelectorForCustomArray"
 			/>
 		</template>
 	</exclusive-gateway>
@@ -58,6 +74,7 @@
 		:execution-listener-array="executionListenerArray"
 		:task-listener-array="taskListenerArray"
 		:selector-api-function="selectorApiFunction"
+		:participate-provider-selector-for-custom-array="participateProviderSelectorForCustomArray"
 	>
 		<template #default="slot">
 			<node-wrap
@@ -69,6 +86,7 @@
 				:execution-listener-array="executionListenerArray"
 				:task-listener-array="taskListenerArray"
 				:selector-api-function="selectorApiFunction"
+				:participate-provider-selector-for-custom-array="participateProviderSelectorForCustomArray"
 			/>
 		</template>
 	</inclusive-gateway>
@@ -81,6 +99,7 @@
 		:execution-listener-array="executionListenerArray"
 		:task-listener-array="taskListenerArray"
 		:selector-api-function="selectorApiFunction"
+		:participate-provider-selector-for-custom-array="participateProviderSelectorForCustomArray"
 	>
 		<template #default="slot">
 			<node-wrap
@@ -92,6 +111,7 @@
 				:execution-listener-array="executionListenerArray"
 				:task-listener-array="taskListenerArray"
 				:selector-api-function="selectorApiFunction"
+				:participate-provider-selector-for-custom-array="participateProviderSelectorForCustomArray"
 			/>
 		</template>
 	</parallel-gateway>
@@ -114,6 +134,7 @@
 		:execution-listener-array="executionListenerArray"
 		:task-listener-array="taskListenerArray"
 		:selector-api-function="selectorApiFunction"
+		:participate-provider-selector-for-custom-array="participateProviderSelectorForCustomArray"
 	>
 		<template #default="slot">
 			<node-wrap
@@ -125,6 +146,7 @@
 				:execution-listener-array="executionListenerArray"
 				:task-listener-array="taskListenerArray"
 				:selector-api-function="selectorApiFunction"
+				:participate-provider-selector-for-custom-array="participateProviderSelectorForCustomArray"
 			/>
 		</template>
 	</parallel-call-activity>
@@ -147,6 +169,7 @@
 		:execution-listener-array="executionListenerArray"
 		:task-listener-array="taskListenerArray"
 		:selector-api-function="selectorApiFunction"
+		:participate-provider-selector-for-custom-array="participateProviderSelectorForCustomArray"
 	/>
 </template>
 
@@ -156,6 +179,7 @@
 	import UserTask from './nodes/userTask.vue'
 	import ExclusiveGateway from './nodes/exclusiveGateway.vue'
 	import ParallelGateway from './nodes/parallelGateway.vue'
+	import ExternalTask from './nodes/externalTask.vue'
 	import ServiceTask from './nodes/serviceTask.vue'
 	import CallActivity from './nodes/callActivity.vue'
 	import ParallelCallActivity from './nodes/parallelCallActivity.vue'
@@ -168,7 +192,8 @@
 		processConfigInfo: { type: Object, default: () => {} },
 		executionListenerArray: { type: Array, default: () => [] },
 		taskListenerArray: { type: Array, default: () => [] },
-		selectorApiFunction: { type: Object, default: () => {} }
+		selectorApiFunction: { type: Object, default: () => {} },
+		participateProviderSelectorForCustomArray: { type: Array, default: () => [] }
 	})
 	const emit = defineEmits(['update:modelValue'])
 	// 创建响应式引用

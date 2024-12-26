@@ -45,6 +45,14 @@ public interface TenService extends IService<TenStorage> {
     TenStorage getCurrentTen();
 
     /**
+     * 获取当前的租户的数据源名称
+     *
+     * @author xuyuxiang
+     * @date 2024/10/16 10:25
+     **/
+    String getCurrentDbsName();
+
+    /**
      * 获取租户分页
      *
      * @author xuyuxiang

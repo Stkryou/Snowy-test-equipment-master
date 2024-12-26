@@ -43,11 +43,13 @@ import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.flw.api.FlwParticipateApi;
 import vip.xiaonuo.flw.core.listener.FlwGlobalCustomEventListener;
 import vip.xiaonuo.flw.core.node.FlwNode;
 import vip.xiaonuo.flw.core.parser.ProcessParser;
 import vip.xiaonuo.flw.core.util.NodeUserUtil;
 import vip.xiaonuo.flw.modular.model.entity.FlwModel;
+import vip.xiaonuo.flw.modular.model.enums.FlwModelClientTypeEnum;
 import vip.xiaonuo.flw.modular.model.enums.FlwModelStatusEnum;
 import vip.xiaonuo.flw.modular.model.enums.FlwModelWriteDataTableEnum;
 import vip.xiaonuo.flw.modular.model.mapper.FlwModelMapper;
@@ -129,6 +131,7 @@ public class FlwModelServiceImpl extends ServiceImpl<FlwModelMapper, FlwModel> i
         if(ObjectUtil.isNotEmpty(flwModelListParam.getModelStatus())) {
             lambdaQueryWrapper.eq(FlwModel::getModelStatus, flwModelListParam.getModelStatus());
         }
+        lambdaQueryWrapper.orderByAsc(FlwModel::getSortCode);
         return this.list(lambdaQueryWrapper);
     }
 
@@ -143,8 +146,13 @@ public class FlwModelServiceImpl extends ServiceImpl<FlwModelMapper, FlwModel> i
         }
         // 只查询已启用的
         lambdaQueryWrapper.eq(FlwModel::getModelStatus, FlwModelStatusEnum.ENABLE.getValue());
+        // 如果为空默认是PC端
+        if (ObjectUtil.isEmpty(flwModelMyParam.getClientType())) {
+            flwModelMyParam.setClientType(FlwModelClientTypeEnum.PC.getValue());
+        }
+        lambdaQueryWrapper.orderByAsc(FlwModel::getSortCode);
         // 筛选当前用户可发起的
-        return this.filterMyModel(this.list(lambdaQueryWrapper));
+        return this.filterMyModel(this.list(lambdaQueryWrapper), flwModelMyParam.getClientType());
     }
 
     /**
@@ -153,13 +161,34 @@ public class FlwModelServiceImpl extends ServiceImpl<FlwModelMapper, FlwModel> i
      * @author xuyuxiang
      * @date 2024/7/31 11:10
      **/
-    private List<FlwModel> filterMyModel(List<FlwModel> list) {
+    private List<FlwModel> filterMyModel(List<FlwModel> list, String clientType) {
         // 过滤已经设计了的
         return CollectionUtil.removeNull(list.stream().map(flwModel -> {
             String processJson = flwModel.getProcessJson();
             if(ObjectUtil.isNotEmpty(processJson)) {
                 FlwNode flwNode = JSONUtil.toBean(processJson, FlwNode.class);
-                List<FlwNode.FlwNodeParticipateProp> participateInfo = flwNode.getProperties().getParticipateInfo();
+                FlwNode.FlwNodeProperties properties = flwNode.getProperties();
+                FlwNode.FlwNodeConfigProp configInfo = properties.getConfigInfo();
+                if(ObjectUtil.isNotEmpty(clientType)) {
+                    String clientTypeUpperCase = clientType.toUpperCase();
+                    if(clientTypeUpperCase.equals(FlwModelClientTypeEnum.PC.getValue())) {
+                        Boolean processHidePcIcon = configInfo.getProcessHidePcIcon();
+                        if(ObjectUtil.isNotNull(processHidePcIcon)) {
+                            if(processHidePcIcon) {
+                                return null;
+                            }
+                        }
+                    }
+                    if(clientTypeUpperCase.equals(FlwModelClientTypeEnum.MOBILE.getValue())) {
+                        Boolean processHideMobileIcon = configInfo.getProcessHideMobileIcon();
+                        if(ObjectUtil.isNotNull(processHideMobileIcon)) {
+                            if(processHideMobileIcon) {
+                                return null;
+                            }
+                        }
+                    }
+                }
+                List<FlwNode.FlwNodeParticipateProp> participateInfo = properties.getParticipateInfo();
                 if(ObjectUtil.isEmpty(participateInfo)) {
                     return flwModel;
                 } else {
@@ -193,7 +222,7 @@ public class FlwModelServiceImpl extends ServiceImpl<FlwModelMapper, FlwModel> i
         // 只查询已启用的
         lambdaQueryWrapper.eq(FlwModel::getModelStatus, FlwModelStatusEnum.ENABLE.getValue());
         Page<FlwModel> page = this.page(CommonPageRequest.defaultPage(), lambdaQueryWrapper);
-        page.setRecords(this.filterMyModel(page.getRecords()));
+        page.setRecords(this.filterMyModel(page.getRecords(), null));
         return page;
     }
 
@@ -448,5 +477,16 @@ public class FlwModelServiceImpl extends ServiceImpl<FlwModelMapper, FlwModel> i
                         FlwModel::getIconMobile)
                 .in(FlwModel::getId, flwModelIdListParam.getIdList()).orderByDesc(FlwModel::getSortCode);
         return this.list(lambdaQueryWrapper);
+    }
+
+    @Override
+    public List<String> participateProviderSelectorForCustom() {
+        Map<String, FlwParticipateApi> participateProviderMap = SpringUtil.getBeansOfType(FlwParticipateApi.class);
+        if (ObjectUtil.isNotEmpty(participateProviderMap)) {
+            Collection<FlwParticipateApi> values = participateProviderMap.values();
+            return values.stream().map(flwParticipateApi -> flwParticipateApi.getClass().getName()).collect(Collectors.toList());
+        } else {
+            return CollectionUtil.newArrayList();
+        }
     }
 }

@@ -50,7 +50,7 @@ import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.listener.CommonDataChangeEventCenter;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.dbs.api.DbsApi;
-import vip.xiaonuo.dev.api.DevDfcApi;
+import vip.xiaonuo.dbs.api.DfcApi;
 
 import java.util.List;
 import java.util.Set;
@@ -75,7 +75,7 @@ public class BizPositionServiceImpl extends ServiceImpl<BizPositionMapper, BizPo
     private DbsApi dbsApi;
 
     @Resource
-    private DevDfcApi devDfcApi;
+    private DfcApi dfcApi;
 
     @Override
     public Page<BizPosition> page(BizPositionPageParam bizPositionPageParam) {
@@ -287,6 +287,6 @@ public class BizPositionServiceImpl extends ServiceImpl<BizPositionMapper, BizPo
             currentDataSourceId = dbsApi.dbsDetailByPoolName(annDataSourceName).getStr("id");
         }
         String tableName = AnnotationUtil.getAnnotationValue(BizPosition.class, TableName.class);
-        return devDfcApi.getList(currentDataSourceId, tableName, columnName);
+        return dfcApi.getList(currentDataSourceId, tableName, columnName);
     }
 }

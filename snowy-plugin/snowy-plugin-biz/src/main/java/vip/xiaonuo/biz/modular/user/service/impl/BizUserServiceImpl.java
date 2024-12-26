@@ -78,8 +78,8 @@ import vip.xiaonuo.common.listener.CommonDataChangeEventCenter;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.common.util.*;
 import vip.xiaonuo.dbs.api.DbsApi;
+import vip.xiaonuo.dbs.api.DfcApi;
 import vip.xiaonuo.dev.api.DevConfigApi;
-import vip.xiaonuo.dev.api.DevDfcApi;
 import vip.xiaonuo.sys.api.SysRoleApi;
 import vip.xiaonuo.sys.api.SysUserApi;
 
@@ -126,7 +126,7 @@ public class BizUserServiceImpl extends ServiceImpl<BizUserMapper, BizUser> impl
     private DbsApi dbsApi;
 
     @Resource
-    private DevDfcApi devDfcApi;
+    private DfcApi dfcApi;
 
     @Override
     public Page<BizUser> page(BizUserPageParam bizUserPageParam) {
@@ -761,6 +761,6 @@ public class BizUserServiceImpl extends ServiceImpl<BizUserMapper, BizUser> impl
             currentDataSourceId = dbsApi.dbsDetailByPoolName(annDataSourceName).getStr("id");
         }
         String tableName = AnnotationUtil.getAnnotationValue(BizUser.class, TableName.class);
-        return devDfcApi.getList(currentDataSourceId, tableName, columnName);
+        return dfcApi.getList(currentDataSourceId, tableName, columnName);
     }
 }

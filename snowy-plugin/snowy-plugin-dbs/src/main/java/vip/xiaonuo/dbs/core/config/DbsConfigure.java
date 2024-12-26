@@ -36,7 +36,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import vip.xiaonuo.common.enums.CommonDeleteFlagEnum;
-import vip.xiaonuo.dbs.modular.entity.DbsStorage;
+import vip.xiaonuo.dbs.modular.dbs.entity.DbsStorage;
 
 import javax.sql.DataSource;
 import java.sql.Connection;

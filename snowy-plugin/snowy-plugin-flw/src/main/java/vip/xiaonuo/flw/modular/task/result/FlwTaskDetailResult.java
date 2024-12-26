@@ -40,8 +40,8 @@ public class FlwTaskDetailResult {
     @Schema(description = "流程实例id")
     private String processInstanceId;
 
-    /** 流程定义key */
-    @Schema(description = "流程定义key")
+    /** 当前节点id */
+    @Schema(description = "当前节点id")
     private String taskDefinitionKey;
 
     /** 表单类型 */

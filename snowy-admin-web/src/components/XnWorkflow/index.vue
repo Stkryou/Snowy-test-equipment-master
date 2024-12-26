@@ -25,6 +25,7 @@
 				:execution-listener-array="executionListenerArray"
 				:task-listener-array="taskListenerArray"
 				:selector-api-function="selectorApiFunction"
+				:participate-provider-selector-for-custom-array="participateProviderSelectorForCustomArray"
 			/>
 			<div class="end-node">
 				<div class="end-node-circle"></div>
@@ -59,7 +60,8 @@
 		executionListenerSelectorForCustomEventArray: { type: Array, default: () => [] },
 		listenerType: { type: String, default: 'default' },
 		taskListenerArray: { type: Array, default: () => [] },
-		selectorApiFunction: { type: Object, default: () => ({}) }
+		selectorApiFunction: { type: Object, default: () => ({}) },
+		participateProviderSelectorForCustomArray: { type: Array, default: () => [] }
 	})
 	const processRef = ref()
 	const emit = defineEmits(['update:modelValue'])

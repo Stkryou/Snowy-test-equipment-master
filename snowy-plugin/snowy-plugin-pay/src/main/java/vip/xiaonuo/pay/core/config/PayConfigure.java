@@ -102,6 +102,17 @@ public class PayConfigure implements WebMvcConfigurer{
                     // 缓存支付宝支付配置
                     AliPayApiConfig aliPayApiConfig = getAliPayApiConfig();
                     AliPayApiConfigKit.setThreadLocalAliPayApiConfig(aliPayApiConfig);
+                    return true;
+                }
+                return false;
+            }
+        }).addPathPatterns("/pay/ali/**");
+        registry.addInterceptor(new HandlerInterceptor() {
+            @Override
+            public boolean preHandle(@NonNull HttpServletRequest httpServletRequest,
+                                     @NonNull HttpServletResponse httpServletResponse,
+                                     @NonNull Object handler) {
+                if (HandlerMethod.class.equals(handler.getClass())) {
                     // 缓存微信支付配置
                     WxPayConfig wxPayApiConfig = getWxPayApiConfig();
                     WxPayApiConfigKit.setThreadLocalWxPayConfig(wxPayApiConfig);
@@ -109,7 +120,7 @@ public class PayConfigure implements WebMvcConfigurer{
                 }
                 return false;
             }
-        }).addPathPatterns("/pay/**");
+        }).addPathPatterns("/pay/wx/**");
     }
 
     /**

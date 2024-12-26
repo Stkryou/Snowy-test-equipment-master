@@ -49,7 +49,7 @@ import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.listener.CommonDataChangeEventCenter;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.dbs.api.DbsApi;
-import vip.xiaonuo.dev.api.DevDfcApi;
+import vip.xiaonuo.dbs.api.DfcApi;
 import vip.xiaonuo.sys.api.SysRoleApi;
 
 import java.util.Iterator;
@@ -79,7 +79,7 @@ public class BizOrgServiceImpl extends ServiceImpl<BizOrgMapper, BizOrg> impleme
     private DbsApi dbsApi;
 
     @Resource
-    private DevDfcApi devDfcApi;
+    private DfcApi dfcApi;
 
     @Override
     public Page<BizOrg> page(BizOrgPageParam bizOrgPageParam) {
@@ -409,7 +409,7 @@ public class BizOrgServiceImpl extends ServiceImpl<BizOrgMapper, BizOrg> impleme
             currentDataSourceId = dbsApi.dbsDetailByPoolName(annDataSourceName).getStr("id");
         }
         String tableName = AnnotationUtil.getAnnotationValue(BizOrg.class, TableName.class);
-        return devDfcApi.getList(currentDataSourceId, tableName, columnName);
+        return dfcApi.getList(currentDataSourceId, tableName, columnName);
     }
 
     /* ====以下为各种递归方法==== */

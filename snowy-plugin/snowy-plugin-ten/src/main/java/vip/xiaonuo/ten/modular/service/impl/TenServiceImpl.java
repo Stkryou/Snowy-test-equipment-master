@@ -148,27 +148,51 @@ public class TenServiceImpl extends ServiceImpl<TenMapper, TenStorage> implement
             mainTen.setId(tenProperties.getDefaultTenId());
             tenStorage = mainTen;
         } else {
-            // 否则根据域名获取租户, 先切换主数据源为master，因为租户数据源无租户表
-            dbsApi.changeDataSource(dbsApi.getDefaultDataSourceName());
-            if(isDmDb()) {
-                // 使用此方式来兼容DOMAIN与达梦数据库的关键字冲突的问题，DOMAIN查询条件使用单引号，查询的字段不查询DOMAIN
-                tenStorage = this.getOne(new QueryWrapper<TenStorage>().eq("'DOMAIN'", domain).lambda()
-                        .select(TenStorage::getId, TenStorage::getTenantId, TenStorage::getDbsId, TenStorage::getDbsName,
-                                TenStorage::getName, TenStorage::getCode, TenStorage::getCategory, TenStorage::getSortCode,
-                                TenStorage:: getExtJson));
+            // 否则判断多租户是否开启
+            if(tenProperties.getEnabled()) {
+                // 如果开启了多租户，则根据域名获取租户, 先切换主数据源为master，因为租户数据源无租户表
+                dbsApi.changeDataSource(dbsApi.getDefaultDataSourceName());
+                if(isDmDb()) {
+                    // 使用此方式来兼容DOMAIN与达梦数据库的关键字冲突的问题，DOMAIN查询条件使用单引号，查询的字段不查询DOMAIN
+                    tenStorage = this.getOne(new QueryWrapper<TenStorage>().eq("'DOMAIN'", domain).lambda()
+                            .select(TenStorage::getId, TenStorage::getTenantId, TenStorage::getDbsId, TenStorage::getDbsName,
+                                    TenStorage::getName, TenStorage::getCode, TenStorage::getCategory, TenStorage::getSortCode,
+                                    TenStorage:: getExtJson));
+                } else {
+                    tenStorage = this.getOne(new LambdaQueryWrapper<TenStorage>().eq(TenStorage::getDomain, domain));
+                }
+                if(ObjectUtil.isEmpty(tenStorage)) {
+                    throw new CommonException("租户不存在，域名为：{}", domain);
+                } else {
+                    // 设置DOMAIN字段
+                    tenStorage.setDomain(domain);
+                }
             } else {
-                tenStorage = this.getOne(new LambdaQueryWrapper<TenStorage>().eq(TenStorage::getDomain, domain));
-            }
-            if(ObjectUtil.isEmpty(tenStorage)) {
-                throw new CommonException("租户不存在，域名为：{}", domain);
-            } else {
-                // 设置DOMAIN字段
-                tenStorage.setDomain(domain);
+                // 多租户未开启，则无论以哪个域名访问，都当作主租户，即允许不同的前端访问
+                TenStorage mainTen = new TenStorage();
+                mainTen.setId(tenProperties.getDefaultTenId());
+                tenStorage = mainTen;
             }
         }
         // 更新到缓存
         commonCacheOperator.put(TEN_CACHE_KEY + domain, tenStorage);
         return tenStorage;
+    }
+
+    @Override
+    public String getCurrentDbsName() {
+        TenStorage tenStorage = getCurrentTen();
+        // 获取租户id
+        String tenantId = tenStorage.getId();
+        if(tenantId.equals(tenProperties.getDefaultTenId())) {
+            return dbsApi.getDefaultDataSourceName();
+        } else {
+            if(TenCategoryEnum.DB.getValue().equals(tenStorage.getCategory())) {
+                return tenStorage.getDbsName();
+            } else {
+                return dbsApi.getDefaultDataSourceName();
+            }
+        }
     }
 
     @Override

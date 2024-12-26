@@ -14,6 +14,7 @@
 								:execution-listener-array="executionListenerArray"
 								:task-listener-array="taskListenerArray"
 								:selector-api-function="selectorApiFunction"
+								:participate-provider-selector-for-custom-array="participateProviderSelectorForCustomArray"
 								@deleteParalle="delTerm(index)"
 							/>
 						</div>
@@ -41,7 +42,8 @@
 		processConfigInfo: { type: Object, default: () => {} },
 		executionListenerArray: { type: Array, default: () => [] },
 		taskListenerArray: { type: Array, default: () => [] },
-		selectorApiFunction: { type: Object, default: () => {} }
+		selectorApiFunction: { type: Object, default: () => {} },
+		participateProviderSelectorForCustomArray: { type: Array, default: () => [] }
 	})
 	const emit = defineEmits(['update:modelValue'])
 	const childNode = ref({})

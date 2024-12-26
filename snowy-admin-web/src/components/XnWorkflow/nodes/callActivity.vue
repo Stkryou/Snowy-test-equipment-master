@@ -25,6 +25,7 @@
 					<label v-if="!isEditTitle" @click="editTitle"
 						>{{ form.title }}<edit-outlined class="node-wrap-drawer-title-edit"
 					/></label>
+					<span v-if="!isEditTitle"> <a-divider type="vertical" /> 节点ID：{{ form.id }} </span>
 					<a-input
 						v-if="isEditTitle"
 						ref="nodeTitleRef"
@@ -37,7 +38,7 @@
 			</template>
 			<a-layout-content>
 				<a-tabs v-model:activeKey="activeKey">
-					<a-tab-pane key="1" tab="人员配置" force-render>
+					<a-tab-pane key="1" tab="基础配置" force-render>
 						<span class="left-span-label">配置子流程</span>
 						<a-alert type="info" class="mt-3 mb-3">
 							<template #message>
@@ -186,6 +187,39 @@
 	}
 	const otherMappingConfigList = ref([])
 	const nodeFormFieldConfigList = ref([])
+	const staticNodeFormFieldConfigList = [
+		{
+			type: 'select',
+			label: '映射类型',
+			name: 'type',
+			placeholder: '请选择映射类型',
+			rules: {
+				required: true,
+				message: ''
+			},
+			options: [
+				{
+					label: '输入',
+					value: 'IN'
+				},
+				{
+					label: '输出',
+					value: 'OUT'
+				}
+			]
+		},
+		{
+			type: 'input',
+			label: '目标字段名',
+			name: 'target',
+			placeholder: '请输入目标字段名',
+			rules: {
+				required: true,
+				message: ''
+			},
+			width: '35%'
+		}
+	]
 	const show = () => {
 		drawer.value = true
 		form.value = {}
@@ -196,7 +230,8 @@
 		// 为子流程创建字段列表
 		if (props.formFieldListValue) {
 			const cloneFieldList = cloneDeep(props.formFieldListValue)
-			fieldMappingFormData.value = cloneFieldList.map((m) => {
+			const codefieldList = core.getListField(cloneFieldList)
+			fieldMappingFormData.value = codefieldList.map((m) => {
 				return {
 					label: m.label,
 					source: props.recordData.writeDataTable === 'YES' || m.selectTable ? m.selectTable + '.' + m.key : m.key,
@@ -224,12 +259,12 @@
 			})
 		}
 		// 设置其他映射的 ---
-		otherMappingConfigList.value = cloneDeep(core.staticNodeFormFieldConfigList)
+		otherMappingConfigList.value = cloneDeep(staticNodeFormFieldConfigList)
 		otherMappingConfigList.value.unshift(otherFormMappingField)
 		otherMappingConfigList.value[2].label = '目标变量名'
 		otherMappingConfigList.value[2].placeholder = '请输入目标变量名'
 		// 设置字段映射的 ---
-		nodeFormFieldConfigList.value = cloneDeep(core.staticNodeFormFieldConfigList)
+		nodeFormFieldConfigList.value = cloneDeep(staticNodeFormFieldConfigList)
 		// 判断表单类型，让字段映射地方灵活配置
 		if (props.recordData.formType === 'DESIGN') {
 			// 给选择字段的下拉框赋值

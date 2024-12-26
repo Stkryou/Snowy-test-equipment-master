@@ -40,7 +40,7 @@ import cn.hutool.core.annotation.AnnotationUtil;
 import com.baomidou.mybatisplus.annotation.TableName;
 import jakarta.annotation.Resource;
 import vip.xiaonuo.dbs.api.DbsApi;
-import vip.xiaonuo.dev.api.DevDfcApi;
+import vip.xiaonuo.dev.api.DfcApi;
 <% } %>
 
 import java.util.List;
@@ -62,7 +62,7 @@ public class ${className}ServiceImpl extends ServiceImpl<${className}Mapper, ${c
     private DbsApi dbsApi;
 
     @Resource
-    private DevDfcApi devDfcApi;
+    private DfcApi dfcApi;
     <% } %>
 
     @Override
@@ -159,7 +159,7 @@ public class ${className}ServiceImpl extends ServiceImpl<${className}Mapper, ${c
             currentDataSourceId = dbsApi.dbsDetailByPoolName(annDataSourceName).getStr("id");
         }
         String tableName = AnnotationUtil.getAnnotationValue(${className}.class, TableName.class);
-        return devDfcApi.getList(currentDataSourceId, tableName, columnName);
+        return dfcApi.getList(currentDataSourceId, tableName, columnName);
     }
     <% } %>
 }

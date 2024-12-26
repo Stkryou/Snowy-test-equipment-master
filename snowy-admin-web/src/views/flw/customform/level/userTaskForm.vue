@@ -51,6 +51,10 @@
 			type: Object,
 			default: () => {}
 		},
+		modelId: {
+			type: String,
+			default: () => ''
+		},
 		disabled: {
 			type: Boolean,
 			default: () => false
@@ -101,9 +105,8 @@
 			try {
 				Promise.all(promiseList).then(() => {
 					formData.value.extJson = JSON.stringify(dynamicFormData.value)
-					submitApi(formData.value).then(() => {
-						resolve(formData.value)
-					})
+					// 这里工作流要表单数据，直接把表单数据给到工作流就行
+					resolve(formData.value)
 				})
 			} catch (error) {
 				reject(error)
@@ -115,22 +118,14 @@
 		formRef.value.resetFields()
 		dynamicFormRef.value.resetFields()
 	}
-	// 自定义数据去除
-	const submitApi = (value) => {
-		return new Promise((resolve, reject) => {
-			// 这里调用自己的api接口，完了成功后记得resolve()
-			const result = {
-				code: 200,
-				msg: '操作成功',
-				data: ''
-			}
-			// 实际情况下这里会被统一网络请求给过滤，能到这肯定是能行的
-			resolve(result.data)
-		})
-		// 如果想吧这个数据存进自己的业务表，那么这里提交就行了
+	// 存储业务数据-这个方法是工作流发起成功后进行回调的
+	const setData = (value) => {
+		// value是表单数据，回传过来进行存储的
+		// 调用自己的业务api，例如编辑接口啥的，存储就行，不用在操心流程那边的情况
 	}
 	defineExpose({
 		getData,
+		setData,
 		resetForm
 	})
 </script>

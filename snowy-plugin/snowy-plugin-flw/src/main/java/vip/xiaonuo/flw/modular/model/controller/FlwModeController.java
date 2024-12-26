@@ -329,4 +329,17 @@ public class FlwModeController {
     public CommonResult<List<FlwModel>> detailByIdList(@RequestBody @Valid FlwModelIdListParam flwModelIdListParam) {
         return CommonResult.data(flwModelService.detailByIdList(flwModelIdListParam));
     }
+
+    /**
+     * 获取自定义参与人提供者选择器
+     *
+     * @author xuyuxiang
+     * @date 2022/4/24 20:00
+     */
+    @ApiOperationSupport(order = 21)
+    @Operation(summary = "获取自定义参与人提供者选择器")
+    @GetMapping("/flw/model/participateProviderSelectorForCustom")
+    public CommonResult<List<String>> participateProviderSelectorForCustom() {
+        return CommonResult.data(flwModelService.participateProviderSelectorForCustom());
+    }
 }

@@ -26,6 +26,10 @@ import lombok.Setter;
 @Setter
 public class FlwModelMyParam {
 
+    /** 模型端 */
+    @Schema(description = "模型端")
+    private String clientType;
+
     /** 模型分类 */
     @Schema(description = "模型分类")
     private String category;
