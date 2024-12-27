@@ -10,7 +10,7 @@
 	}, {
 		"path": "pages/home/index",
 		"style": {
-			"navigationBarTitleText": "小诺移动端框架",
+			"navigationBarTitleText": "首页",
 			//#ifdef H5
 			"navigationStyle": "custom"
 			//#endif

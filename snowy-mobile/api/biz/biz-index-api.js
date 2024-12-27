@@ -24,4 +24,12 @@ export default {
 			data: data
 		})
 	},
+	//获取版本信息
+	getVersion(data) {
+		return request({
+			url: '/biz/appversion/getOne',
+			method: 'GET',
+			data: data
+		})
+	}
 }

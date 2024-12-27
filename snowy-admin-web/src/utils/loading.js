@@ -17,7 +17,7 @@ export const NextLoading = {
 				  <img src="/img/logo.png"/>
 				</div>
 				<div><span class="dot dot-spin"><i></i><i></i><i></i><i></i></span></div>
-				<div class="app-loading-title">Snowy</div>
+				<div class="app-loading-title">加载中...</div>
 			</div>`
 		body.insertBefore(div, body.childNodes[0])
 		window.nextLoading = true

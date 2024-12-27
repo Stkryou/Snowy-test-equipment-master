@@ -27,7 +27,7 @@
 						<text style="margin-top: 10rpx">首页设置</text>
 					</view>
 				</uni-grid-item>
-				<uni-grid-item @tap="handleBuilding">
+				<!-- <uni-grid-item @tap="handleBuilding">
 					<view class="snowy-grid-center">
 						<snowy-icon backgroundColor="#fa3534" type="flag-filled" size="20" color="#FFFFFF">
 						</snowy-icon>
@@ -47,7 +47,7 @@
 						</snowy-icon>
 						<text style="margin-top: 10rpx">建设中</text>
 					</view>
-				</uni-grid-item>
+				</uni-grid-item> -->
 			</uni-grid>
 		</view>
 		<view class="snowy-shadow snowy-item snowy-padding">

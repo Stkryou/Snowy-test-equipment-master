@@ -18,11 +18,11 @@ export default {
 		// 背景图
 		SNOWY_SYS_BACK_IMAGE: '',
 		// 系统名称
-		SNOWY_SYS_NAME: 'Snowy',
+		SNOWY_SYS_NAME: 'OA BPM系统',
 		// 版本
 		SNOWY_SYS_VERSION: '2.0',
 		// 版权
-		SNOWY_SYS_COPYRIGHT: 'Snowy ©2022 Created by xiaonuo.vip',
+		SNOWY_SYS_COPYRIGHT: '',
 		// 版权跳转URL
 		SNOWY_SYS_COPYRIGHT_URL: 'https://www.xiaonuo.vip',
 		// 默认文件存储
@@ -49,11 +49,11 @@ export default {
 			isShow: true,
 		},
 		// 待办
-		{
-			name: "待办",
-			code: "todo",
-			isShow: true,
-		},
+		// {
+		// 	name: "待办",
+		// 	code: "todo",
+		// 	isShow: true,
+		// },
 		// 日程
 		{
 			name: "日程",
@@ -61,11 +61,11 @@ export default {
 			isShow: true,
 		},
 		// 图表
-		{
-			name: "图表",
-			code: "chart",
-			isShow: true,
-		},
+		// {
+		// 	name: "图表",
+		// 	code: "chart",
+		// 	isShow: true,
+		// },
 	],
 	// 没有token访问退回页面
 	NO_TOKEN_BACK_URL: noTokenBackUrl,
@@ -96,14 +96,17 @@ export default {
 		"/pages/flw/task/newTask/start-process",
 		"/pages/flw/task/myApply/index",
 		"/pages/flw/task/myApply/detail-process",
+		"/pages/flw/task/myApply/task-detail",
 		"/pages/flw/task/todoTask/index",
 		"/pages/flw/task/todoTask/todo-process",
 		"/pages/flw/task/doneTask/index",
 		"/pages/flw/task/doneTask/detail-process",
+		"/pages/flw/task/doneTask/task-detail",
 		"/pages/flw/task/copyTask/index",
 		"/pages/flw/task/copyTask/task-detail",
 		"/pages/flw/process/index",
 		"/pages/flw/process/detail-process",
+		
 	],
 	LISENSE_CODE: "Mzk4MDUxMzcyQHFxLmNvbS3lm5vlt53lpKnln7rkupHogZTkv6Hmga/mioDmnK/mnInpmZDlhazlj7gtU25vd3ktTW9iaWxl5LyB5Lia54mILeenu+WKqOerry3liY3nq68tMjAyNDEwMTExMDMxMzA3MjctM2NhOGEzNzFiYzQzYTVhNDllNDVkOWZhZmFjYWQxOWFmZWQ1ZDIyYWExMDQ2NWJjMmYzN2JjNTM4NzZhNzA0NmNlZjA3NDM5NjhkZjFiYjIxMDJhNjFiMmUwYzMzYTlkZDc0NzcwZTEzMzJjNTA3ZmM2MTBkN2E1NTQ4ODk1Y2M="
 }

@@ -2,8 +2,8 @@
     "name" : "云联OA",
     "appid" : "__UNI__DB15B4C",
     "description" : "",
-    "versionName" : "1.0.0",
-    "versionCode" : "100",
+    "versionName" : "1.0.1",
+    "versionCode" : 103,
     "transformPx" : false,
     /* 5+App特有相关 */
     "app-plus" : {

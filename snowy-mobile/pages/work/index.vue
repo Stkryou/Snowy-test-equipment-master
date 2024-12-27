@@ -10,6 +10,10 @@
 				</swiper-item>
 			</swiper>
 		</uni-swiper-dot>
+		<!-- 待办中心 -->
+		<view class="snowy-page">
+			<item v-for="(it, i) in homeConfigs" :index="i" :key="i" :code="it.code" :isShow="it.isShow"></item>
+		</view>
 		<!-- 宫格组件 -->
 		<view class="snowy-item snowy-shadow" v-for="(userMenu, i) in userMobileMenus" :index="i" :key="userMenu.id">
 			<uni-section :title="userMenu.name">
@@ -20,14 +24,17 @@
 					</view>
 				</template>
 				<template v-slot:right>
-					<snowy-crumb :crumbData="allSelData[userMenu.id]" @clickCruItem="({ item, index })=>clickText(item,index, userMenu.id)"></snowy-crumb>
+					<snowy-crumb :crumbData="allSelData[userMenu.id]"
+						@clickCruItem="({ item, index })=>clickText(item,index, userMenu.id)"></snowy-crumb>
 				</template>
 			</uni-section>
 			<view>
 				<uni-grid :column="4" :showBorder="false">
-					<uni-grid-item v-for="(item, j) in handleData(userMenu.id, userMenu.children)" :index="j" :key="handleKey(item,j)" @tap="gridItemClick(userMenu.id, item, j)">
+					<uni-grid-item v-for="(item, j) in handleData(userMenu.id, userMenu.children)" :index="j"
+						:key="handleKey(item,j)" @tap="gridItemClick(userMenu.id, item, j)">
 						<view class="snowy-grid-center">
-							<snowy-icon :backgroundColor="item.color" custom-prefix="snowy" :type="item.icon" size="20" color="#FFFFFF"></snowy-icon>
+							<snowy-icon :backgroundColor="item.color" custom-prefix="snowy" :type="item.icon" size="20"
+								color="#FFFFFF"></snowy-icon>
 							<text class="snowy-text-center" style="margin-top: 10rpx">{{item.title}}</text>
 						</view>
 					</uni-grid-item>
@@ -39,9 +46,18 @@
 <script setup>
 	import store from '@/store'
 	import config from '@/config'
-	import { reactive, ref, getCurrentInstance } from "vue"
-	import { prefixUrl } from "@/utils/api-adaptive"
-	const { proxy } = getCurrentInstance()
+	import {
+		reactive,
+		ref,
+		getCurrentInstance
+	} from "vue"
+	import {
+		prefixUrl
+	} from "@/utils/api-adaptive"
+	import Item from "./item.vue"
+	const {
+		proxy
+	} = getCurrentInstance()
 	const current = ref(0)
 	const swiperDotIndex = ref(0)
 	const data = reactive([{
@@ -49,6 +65,13 @@
 	}, {
 		image: `${store.getters.allEnv[store.getters.envKey].baseUrl}${prefixUrl('/mobile/')}swiper/swiper2.jpg`
 	}])
+	// 快捷用户菜单
+	const homeConfigs = ref([{
+		name: "待办",
+		code: "todo",
+		isShow: true,
+	}])
+
 	const changeSwiper = (e) => {
 		current.value = e.detail.current
 	}
@@ -94,7 +117,8 @@
 			uni.navigateTo({
 				url: item.path,
 				fail(error) {
-					uni.$snowy.modal.alert('请将【' + item.title + '】的移动端路由地址(' + item.path + ')与uniapp的page.json的path路径对应！')
+					uni.$snowy.modal.alert('请将【' + item.title + '】的移动端路由地址(' + item.path +
+						')与uniapp的page.json的path路径对应！')
 					console.error(error)
 				}
 			})
@@ -116,8 +140,9 @@
 </script>
 <style lang="scss" scoped>
 	.local-img {
-		width:100%;
-		@if $snowy-style == 'circular' {
+		width: 100%;
+
+		@if $snowy-style =='circular' {
 			border-radius: 10rpx;
 		}
 	}

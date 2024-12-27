@@ -31,6 +31,36 @@ if (uni.restoreGlobal) {
 }
 (function(vue) {
   "use strict";
+  const ON_SHOW = "onShow";
+  const ON_LOAD = "onLoad";
+  const ON_READY = "onReady";
+  const ON_UNLOAD = "onUnload";
+  const ON_RESIZE = "onResize";
+  const ON_REACH_BOTTOM = "onReachBottom";
+  const ON_PULL_DOWN_REFRESH = "onPullDownRefresh";
+  function requireNativePlugin(name) {
+    return weex.requireModule(name);
+  }
+  function formatAppLog(type, filename, ...args) {
+    if (uni.__log__) {
+      uni.__log__(type, filename, ...args);
+    } else {
+      console[type].apply(console, [...args, filename]);
+    }
+  }
+  function resolveEasycom(component, easycom2) {
+    return typeof component === "string" ? easycom2 : component;
+  }
+  const createHook = (lifecycle) => (hook, target = vue.getCurrentInstance()) => {
+    !vue.isInSSRComponentSetup && vue.injectHook(lifecycle, hook, target);
+  };
+  const onShow = /* @__PURE__ */ createHook(ON_SHOW);
+  const onLoad = /* @__PURE__ */ createHook(ON_LOAD);
+  const onReady = /* @__PURE__ */ createHook(ON_READY);
+  const onUnload = /* @__PURE__ */ createHook(ON_UNLOAD);
+  const onResize = /* @__PURE__ */ createHook(ON_RESIZE);
+  const onReachBottom = /* @__PURE__ */ createHook(ON_REACH_BOTTOM);
+  const onPullDownRefresh = /* @__PURE__ */ createHook(ON_PULL_DOWN_REFRESH);
   const icons = {
     "id": "2852637",
     "name": "uniui图标库",
@@ -1213,7 +1243,7 @@ if (uni.restoreGlobal) {
     const reg = /^[0-9]*$/g;
     return typeof val === "number" || reg.test(val) ? val + "px" : val;
   };
-  const _sfc_main$29 = {
+  const _sfc_main$2b = {
     name: "UniIcons",
     emits: ["click"],
     props: {
@@ -1257,7 +1287,7 @@ if (uni.restoreGlobal) {
       }
     }
   };
-  function _sfc_render$28(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$2a(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock(
       "text",
       {
@@ -1270,38 +1300,8 @@ if (uni.restoreGlobal) {
       /* CLASS, STYLE */
     );
   }
-  const __easycom_0$i = /* @__PURE__ */ _export_sfc(_sfc_main$29, [["render", _sfc_render$28], ["__scopeId", "data-v-d31e1c47"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-icons/components/uni-icons/uni-icons.vue"]]);
-  const ON_SHOW = "onShow";
-  const ON_LOAD = "onLoad";
-  const ON_READY = "onReady";
-  const ON_UNLOAD = "onUnload";
-  const ON_RESIZE = "onResize";
-  const ON_REACH_BOTTOM = "onReachBottom";
-  const ON_PULL_DOWN_REFRESH = "onPullDownRefresh";
-  function requireNativePlugin(name) {
-    return weex.requireModule(name);
-  }
-  function formatAppLog(type, filename, ...args) {
-    if (uni.__log__) {
-      uni.__log__(type, filename, ...args);
-    } else {
-      console[type].apply(console, [...args, filename]);
-    }
-  }
-  function resolveEasycom(component, easycom2) {
-    return typeof component === "string" ? easycom2 : component;
-  }
-  const createHook = (lifecycle) => (hook, target = vue.getCurrentInstance()) => {
-    !vue.isInSSRComponentSetup && vue.injectHook(lifecycle, hook, target);
-  };
-  const onShow = /* @__PURE__ */ createHook(ON_SHOW);
-  const onLoad = /* @__PURE__ */ createHook(ON_LOAD);
-  const onReady = /* @__PURE__ */ createHook(ON_READY);
-  const onUnload = /* @__PURE__ */ createHook(ON_UNLOAD);
-  const onResize = /* @__PURE__ */ createHook(ON_RESIZE);
-  const onReachBottom = /* @__PURE__ */ createHook(ON_REACH_BOTTOM);
-  const onPullDownRefresh = /* @__PURE__ */ createHook(ON_PULL_DOWN_REFRESH);
-  const _sfc_main$28 = {
+  const __easycom_0$i = /* @__PURE__ */ _export_sfc(_sfc_main$2b, [["render", _sfc_render$2a], ["__scopeId", "data-v-d31e1c47"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-icons/components/uni-icons/uni-icons.vue"]]);
+  const _sfc_main$2a = {
     name: "tuiButton",
     emits: ["click", "getuserinfo", "contact", "getphonenumber", "error", "chooseavatar", "launchapp"],
     props: {
@@ -1557,7 +1557,7 @@ if (uni.restoreGlobal) {
       }
     }
   };
-  function _sfc_render$27(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$29(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock(
       "view",
       {
@@ -1605,7 +1605,7 @@ if (uni.restoreGlobal) {
       /* CLASS, STYLE */
     );
   }
-  const __easycom_4$5 = /* @__PURE__ */ _export_sfc(_sfc_main$28, [["render", _sfc_render$27], ["__scopeId", "data-v-835d2781"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/components/thorui/thorui/tui-button/tui-button.vue"]]);
+  const __easycom_4$5 = /* @__PURE__ */ _export_sfc(_sfc_main$2a, [["render", _sfc_render$29], ["__scopeId", "data-v-835d2781"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/components/thorui/thorui/tui-button/tui-button.vue"]]);
   function getDevtoolsGlobalHook() {
     return getTarget().__VUE_DEVTOOLS_GLOBAL_HOOK__;
   }
@@ -2677,11 +2677,11 @@ if (uni.restoreGlobal) {
       // 背景图
       SNOWY_SYS_BACK_IMAGE: "",
       // 系统名称
-      SNOWY_SYS_NAME: "Snowy",
+      SNOWY_SYS_NAME: "OA BPM系统",
       // 版本
       SNOWY_SYS_VERSION: "2.0",
       // 版权
-      SNOWY_SYS_COPYRIGHT: "Snowy ©2022 Created by xiaonuo.vip",
+      SNOWY_SYS_COPYRIGHT: "",
       // 版权跳转URL
       SNOWY_SYS_COPYRIGHT_URL: "https://www.xiaonuo.vip",
       // 默认文件存储
@@ -2708,23 +2708,23 @@ if (uni.restoreGlobal) {
         isShow: true
       },
       // 待办
-      {
-        name: "待办",
-        code: "todo",
-        isShow: true
-      },
+      // {
+      // 	name: "待办",
+      // 	code: "todo",
+      // 	isShow: true,
+      // },
       // 日程
       {
         name: "日程",
         code: "schedule",
         isShow: true
-      },
-      // 图表
-      {
-        name: "图表",
-        code: "chart",
-        isShow: true
       }
+      // 图表
+      // {
+      // 	name: "图表",
+      // 	code: "chart",
+      // 	isShow: true,
+      // },
     ],
     // 没有token访问退回页面
     NO_TOKEN_BACK_URL: noTokenBackUrl,
@@ -6103,12 +6103,12 @@ if (uni.restoreGlobal) {
       });
     }
   };
-  const defaultEnvKey = "pro";
+  const defaultEnvKey = "local";
   const defaultAllEnv = {
     local: {
       name: "本地环境",
       // 服务端baseUrl
-      baseUrl: "http://192.168.2.52:82",
+      baseUrl: "http://192.168.2.33:82",
       // 主租户域（企业版多租户使用：注意与后端snowy.config.common.front-url进行对应）
       mainTenantDomain: "http://localhost:9000",
       // 默认当前租户域（可以是子租户域也可以是主租户域）
@@ -6763,7 +6763,41 @@ if (uni.restoreGlobal) {
       });
     }
   };
-  const _sfc_main$27 = {
+  const bizIndexApi = {
+    // 获取轮播图列表
+    bizIndexSlideshowList(data) {
+      return request$1({
+        url: "/biz/index/slideshow/list",
+        method: "GET",
+        data
+      });
+    },
+    // 获取通知公告列表
+    bizIndexNoticeList(data) {
+      return request$1({
+        url: "/biz/index/notice/list",
+        method: "GET",
+        data
+      });
+    },
+    // 获取通知公告详情
+    bizIndexNoticeDetail(data) {
+      return request$1({
+        url: "/biz/index/notice/detail",
+        method: "GET",
+        data
+      });
+    },
+    //获取版本信息
+    getVersion(data) {
+      return request$1({
+        url: "/biz/appversion/getOne",
+        method: "GET",
+        data
+      });
+    }
+  };
+  const _sfc_main$29 = {
     __name: "login",
     setup(__props, { expose: __expose }) {
       __expose();
@@ -6772,8 +6806,8 @@ if (uni.restoreGlobal) {
       const tenanData = vue.ref([]);
       const validCodeBase64 = vue.ref("");
       const loginForm = vue.ref({
-        account: "superAdmin",
-        password: "123456",
+        account: "",
+        password: "",
         validCode: "",
         validCodeReqNo: ""
       });
@@ -6784,6 +6818,49 @@ if (uni.restoreGlobal) {
       const curEnv = vue.computed(() => {
         return store.getters.curEnv;
       });
+      const currentVersion = vue.ref(0);
+      const serviceVersion = vue.ref(0);
+      const appUrl = vue.ref("");
+      onShow(() => {
+        uni.getSystemInfo({
+          success: function(res) {
+            formatAppLog("log", "at pages/auth/login.vue:75", res, "res");
+            currentVersion.value = res.appVersionCode;
+          }
+        });
+      });
+      const getServiceVersion = () => {
+        bizIndexApi.getVersion().then((res) => {
+          formatAppLog("log", "at pages/auth/login.vue:85", res, "res");
+          serviceVersion.value = res.versionNo;
+          appUrl.value = res.fileUrl;
+          compareVersion(currentVersion.value, serviceVersion.value);
+        });
+      };
+      const compareVersion = (currentValue, serviceValue) => {
+        if (Number(currentValue) != NaN && Number(serviceValue) != NaN && Number(currentValue) < Number(serviceValue)) {
+          uni.showToast({
+            icon: "none",
+            title: "版本过低,升级更新中.....",
+            duration: 2e3
+          });
+          if (appUrl.value) {
+            uni.downloadFile({
+              url: appUrl.value,
+              success: function(res) {
+                var filePath = res.tempFilePath;
+                uni.openDocument({
+                  filePath,
+                  showMenu: true,
+                  success: function(res2) {
+                  }
+                });
+              }
+            });
+          }
+        }
+      };
+      store.dispatch("GetSysBaseConfig");
       const logoTap = () => {
         if (!_0x55d42c.ENABLE_CONFIG_PAGE) {
           return;
@@ -6857,7 +6934,7 @@ if (uni.restoreGlobal) {
           }
         });
       };
-      const __returned__ = { proxy, curTenanIndex, tenanData, validCodeBase64, loginForm, sysBaseConfig, curEnv, logoTap, getTenSelector, tenanChange, loginCaptcha, handleLogin, pwdLogin, ref: vue.ref, reactive: vue.reactive, getCurrentInstance: vue.getCurrentInstance, computed: vue.computed, get loginApi() {
+      const __returned__ = { proxy, curTenanIndex, tenanData, validCodeBase64, loginForm, sysBaseConfig, curEnv, currentVersion, serviceVersion, appUrl, getServiceVersion, compareVersion, logoTap, getTenSelector, tenanChange, loginCaptcha, handleLogin, pwdLogin, ref: vue.ref, reactive: vue.reactive, getCurrentInstance: vue.getCurrentInstance, computed: vue.computed, onMounted: vue.onMounted, get loginApi() {
         return loginApi;
       }, get tenApi() {
         return tenApi;
@@ -6865,18 +6942,23 @@ if (uni.restoreGlobal) {
         return store;
       }, get config() {
         return _0x55d42c;
+      }, get bizIndexApi() {
+        return bizIndexApi;
+      }, get onShow() {
+        return onShow;
       } };
       Object.defineProperty(__returned__, "__isScriptSetup", { enumerable: false, value: true });
       return __returned__;
     }
   };
-  function _sfc_render$26(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$28(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_uni_icons = resolveEasycom(vue.resolveDynamicComponent("uni-icons"), __easycom_0$i);
     const _component_tui_button = resolveEasycom(vue.resolveDynamicComponent("tui-button"), __easycom_4$5);
     return vue.openBlock(), vue.createElementBlock("view", { class: "snowy-page" }, [
       vue.createElementVNode("view", {
         class: "snowy-flex-vh-center logo-content",
-        onClick: $setup.logoTap
+        onClick: $setup.logoTap,
+        style: { "flex-direction": "column" }
       }, [
         vue.createElementVNode("image", {
           class: "logo",
@@ -7014,8 +7096,8 @@ if (uni.restoreGlobal) {
       ])
     ]);
   }
-  const PagesAuthLogin = /* @__PURE__ */ _export_sfc(_sfc_main$27, [["render", _sfc_render$26], ["__scopeId", "data-v-2cc9f8c3"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/auth/login.vue"]]);
-  const _sfc_main$26 = {
+  const PagesAuthLogin = /* @__PURE__ */ _export_sfc(_sfc_main$29, [["render", _sfc_render$28], ["__scopeId", "data-v-2cc9f8c3"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/auth/login.vue"]]);
+  const _sfc_main$28 = {
     name: "UniSwiperDot",
     emits: ["clickItem"],
     props: {
@@ -7087,7 +7169,7 @@ if (uni.restoreGlobal) {
       }
     }
   };
-  function _sfc_render$25(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$27(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("view", { class: "uni-swiper__warp" }, [
       vue.renderSlot(_ctx.$slots, "default", {}, void 0, true),
       $props.mode === "default" ? (vue.openBlock(), vue.createElementBlock(
@@ -7247,34 +7329,8 @@ if (uni.restoreGlobal) {
       )) : vue.createCommentVNode("v-if", true)
     ]);
   }
-  const __easycom_0$h = /* @__PURE__ */ _export_sfc(_sfc_main$26, [["render", _sfc_render$25], ["__scopeId", "data-v-0667e3db"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-swiper-dot/components/uni-swiper-dot/uni-swiper-dot.vue"]]);
-  const bizIndexApi = {
-    // 获取轮播图列表
-    bizIndexSlideshowList(data) {
-      return request$1({
-        url: "/biz/index/slideshow/list",
-        method: "GET",
-        data
-      });
-    },
-    // 获取通知公告列表
-    bizIndexNoticeList(data) {
-      return request$1({
-        url: "/biz/index/notice/list",
-        method: "GET",
-        data
-      });
-    },
-    // 获取通知公告详情
-    bizIndexNoticeDetail(data) {
-      return request$1({
-        url: "/biz/index/notice/detail",
-        method: "GET",
-        data
-      });
-    }
-  };
-  const _sfc_main$25 = {
+  const __easycom_0$h = /* @__PURE__ */ _export_sfc(_sfc_main$28, [["render", _sfc_render$27], ["__scopeId", "data-v-0667e3db"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-swiper-dot/components/uni-swiper-dot/uni-swiper-dot.vue"]]);
+  const _sfc_main$27 = {
     __name: "home-swiper",
     setup(__props, { expose: __expose }) {
       __expose();
@@ -7323,7 +7379,7 @@ if (uni.restoreGlobal) {
       return __returned__;
     }
   };
-  function _sfc_render$24(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$26(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_uni_swiper_dot = resolveEasycom(vue.resolveDynamicComponent("uni-swiper-dot"), __easycom_0$h);
     return vue.openBlock(), vue.createBlock(_component_uni_swiper_dot, {
       info: $setup.swiperInfo,
@@ -7364,8 +7420,8 @@ if (uni.restoreGlobal) {
       /* STABLE */
     }, 8, ["info", "current"]);
   }
-  const HomeSwiper = /* @__PURE__ */ _export_sfc(_sfc_main$25, [["render", _sfc_render$24], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/home/home-swiper.vue"]]);
-  const _sfc_main$24 = {
+  const HomeSwiper = /* @__PURE__ */ _export_sfc(_sfc_main$27, [["render", _sfc_render$26], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/home/home-swiper.vue"]]);
+  const _sfc_main$26 = {
     name: "UniSection",
     emits: ["click"],
     props: {
@@ -7424,7 +7480,7 @@ if (uni.restoreGlobal) {
       }
     }
   };
-  function _sfc_render$23(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$25(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("view", { class: "uni-section" }, [
       vue.createElementVNode("view", {
         class: "uni-section-header",
@@ -7481,8 +7537,8 @@ if (uni.restoreGlobal) {
       )
     ]);
   }
-  const __easycom_0$g = /* @__PURE__ */ _export_sfc(_sfc_main$24, [["render", _sfc_render$23], ["__scopeId", "data-v-637fd36b"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-section/components/uni-section/uni-section.vue"]]);
-  const _sfc_main$23 = {
+  const __easycom_0$g = /* @__PURE__ */ _export_sfc(_sfc_main$26, [["render", _sfc_render$25], ["__scopeId", "data-v-637fd36b"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-section/components/uni-section/uni-section.vue"]]);
+  const _sfc_main$25 = {
     __name: "snowy-icon",
     props: {
       backgroundColor: {
@@ -7498,7 +7554,7 @@ if (uni.restoreGlobal) {
       return __returned__;
     }
   };
-  function _sfc_render$22(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$24(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_uni_icons = resolveEasycom(vue.resolveDynamicComponent("uni-icons"), __easycom_0$i);
     return vue.openBlock(), vue.createElementBlock(
       "view",
@@ -7519,8 +7575,8 @@ if (uni.restoreGlobal) {
       /* STYLE */
     );
   }
-  const __easycom_1$b = /* @__PURE__ */ _export_sfc(_sfc_main$23, [["render", _sfc_render$22], ["__scopeId", "data-v-31a500a0"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/components/snowy/snowy-icon/snowy-icon.vue"]]);
-  const _sfc_main$22 = {
+  const __easycom_1$a = /* @__PURE__ */ _export_sfc(_sfc_main$25, [["render", _sfc_render$24], ["__scopeId", "data-v-31a500a0"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/components/snowy/snowy-icon/snowy-icon.vue"]]);
+  const _sfc_main$24 = {
     name: "UniBadge",
     emits: ["click"],
     props: {
@@ -7643,7 +7699,7 @@ if (uni.restoreGlobal) {
       }
     }
   };
-  function _sfc_render$21(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$23(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("view", { class: "uni-badge--x" }, [
       vue.renderSlot(_ctx.$slots, "default", {}, void 0, true),
       $props.text ? (vue.openBlock(), vue.createElementBlock(
@@ -7660,8 +7716,8 @@ if (uni.restoreGlobal) {
       )) : vue.createCommentVNode("v-if", true)
     ]);
   }
-  const __easycom_1$a = /* @__PURE__ */ _export_sfc(_sfc_main$22, [["render", _sfc_render$21], ["__scopeId", "data-v-c97cb896"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-badge/components/uni-badge/uni-badge.vue"]]);
-  const _sfc_main$21 = {
+  const __easycom_2$5 = /* @__PURE__ */ _export_sfc(_sfc_main$24, [["render", _sfc_render$23], ["__scopeId", "data-v-c97cb896"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-badge/components/uni-badge/uni-badge.vue"]]);
+  const _sfc_main$23 = {
     name: "UniGridItem",
     inject: ["grid"],
     props: {
@@ -7711,7 +7767,7 @@ if (uni.restoreGlobal) {
       }
     }
   };
-  function _sfc_render$20(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$22(_ctx, _cache, $props, $setup, $data, $options) {
     return $data.width ? (vue.openBlock(), vue.createElementBlock(
       "view",
       {
@@ -7738,8 +7794,8 @@ if (uni.restoreGlobal) {
       /* STYLE */
     )) : vue.createCommentVNode("v-if", true);
   }
-  const __easycom_2$4 = /* @__PURE__ */ _export_sfc(_sfc_main$21, [["render", _sfc_render$20], ["__scopeId", "data-v-7a807eb7"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-grid/components/uni-grid-item/uni-grid-item.vue"]]);
-  const _sfc_main$20 = {
+  const __easycom_2$4 = /* @__PURE__ */ _export_sfc(_sfc_main$23, [["render", _sfc_render$22], ["__scopeId", "data-v-7a807eb7"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-grid/components/uni-grid-item/uni-grid-item.vue"]]);
+  const _sfc_main$22 = {
     name: "UniGrid",
     emits: ["change"],
     props: {
@@ -7809,7 +7865,7 @@ if (uni.restoreGlobal) {
       }
     }
   };
-  function _sfc_render$1$(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$21(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("view", { class: "uni-grid-wrap" }, [
       vue.createElementVNode("view", {
         id: $data.elId,
@@ -7821,7 +7877,7 @@ if (uni.restoreGlobal) {
       ], 14, ["id"])
     ]);
   }
-  const __easycom_3$8 = /* @__PURE__ */ _export_sfc(_sfc_main$20, [["render", _sfc_render$1$], ["__scopeId", "data-v-07acefee"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-grid/components/uni-grid/uni-grid.vue"]]);
+  const __easycom_3$8 = /* @__PURE__ */ _export_sfc(_sfc_main$22, [["render", _sfc_render$21], ["__scopeId", "data-v-07acefee"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-grid/components/uni-grid/uni-grid.vue"]]);
   const indexApi$1 = {
     // 获取首页指标
     indexFlwIndicator(data) {
@@ -7832,7 +7888,7 @@ if (uni.restoreGlobal) {
       });
     }
   };
-  const _sfc_main$1$ = {
+  const _sfc_main$21 = {
     __name: "home-todo",
     setup(__props, { expose: __expose }) {
       __expose();
@@ -7887,10 +7943,10 @@ if (uni.restoreGlobal) {
       return __returned__;
     }
   };
-  function _sfc_render$1_(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$20(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_uni_section = resolveEasycom(vue.resolveDynamicComponent("uni-section"), __easycom_0$g);
-    const _component_snowy_icon = resolveEasycom(vue.resolveDynamicComponent("snowy-icon"), __easycom_1$b);
-    const _component_uni_badge = resolveEasycom(vue.resolveDynamicComponent("uni-badge"), __easycom_1$a);
+    const _component_snowy_icon = resolveEasycom(vue.resolveDynamicComponent("snowy-icon"), __easycom_1$a);
+    const _component_uni_badge = resolveEasycom(vue.resolveDynamicComponent("uni-badge"), __easycom_2$5);
     const _component_uni_grid_item = resolveEasycom(vue.resolveDynamicComponent("uni-grid-item"), __easycom_2$4);
     const _component_uni_grid = resolveEasycom(vue.resolveDynamicComponent("uni-grid"), __easycom_3$8);
     return vue.openBlock(), vue.createElementBlock("view", null, [
@@ -7950,9 +8006,9 @@ if (uni.restoreGlobal) {
       })
     ]);
   }
-  const HomeTodo = /* @__PURE__ */ _export_sfc(_sfc_main$1$, [["render", _sfc_render$1_], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/home/home-todo.vue"]]);
+  const HomeTodo$1 = /* @__PURE__ */ _export_sfc(_sfc_main$21, [["render", _sfc_render$20], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/home/home-todo.vue"]]);
   const ComponentClass$1 = "uni-col";
-  const _sfc_main$1_ = {
+  const _sfc_main$20 = {
     name: "uniCol",
     props: {
       span: {
@@ -8056,7 +8112,7 @@ if (uni.restoreGlobal) {
       }
     }
   };
-  function _sfc_render$1Z(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1$(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock(
       "view",
       {
@@ -8073,10 +8129,10 @@ if (uni.restoreGlobal) {
       /* CLASS, STYLE */
     );
   }
-  const __easycom_2$3 = /* @__PURE__ */ _export_sfc(_sfc_main$1_, [["render", _sfc_render$1Z], ["__scopeId", "data-v-28ff6624"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-row/components/uni-col/uni-col.vue"]]);
+  const __easycom_2$3 = /* @__PURE__ */ _export_sfc(_sfc_main$20, [["render", _sfc_render$1$], ["__scopeId", "data-v-28ff6624"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-row/components/uni-col/uni-col.vue"]]);
   const ComponentClass = "uni-row";
   const modifierSeparator = "--";
-  const _sfc_main$1Z = {
+  const _sfc_main$1$ = {
     name: "uniRow",
     componentName: "uniRow",
     props: {
@@ -8116,7 +8172,7 @@ if (uni.restoreGlobal) {
       }
     }
   };
-  function _sfc_render$1Y(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1_(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock(
       "view",
       {
@@ -8133,8 +8189,8 @@ if (uni.restoreGlobal) {
       /* CLASS, STYLE */
     );
   }
-  const __easycom_3$7 = /* @__PURE__ */ _export_sfc(_sfc_main$1Z, [["render", _sfc_render$1Y], ["__scopeId", "data-v-097353af"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-row/components/uni-row/uni-row.vue"]]);
-  const _sfc_main$1Y = {
+  const __easycom_3$7 = /* @__PURE__ */ _export_sfc(_sfc_main$1$, [["render", _sfc_render$1_], ["__scopeId", "data-v-097353af"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-row/components/uni-row/uni-row.vue"]]);
+  const _sfc_main$1_ = {
     __name: "home-notice",
     setup(__props, { expose: __expose }) {
       __expose();
@@ -8153,7 +8209,7 @@ if (uni.restoreGlobal) {
       return __returned__;
     }
   };
-  function _sfc_render$1X(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1Z(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_uni_icons = resolveEasycom(vue.resolveDynamicComponent("uni-icons"), __easycom_0$i);
     const _component_uni_col = resolveEasycom(vue.resolveDynamicComponent("uni-col"), __easycom_2$3);
     const _component_uni_row = resolveEasycom(vue.resolveDynamicComponent("uni-row"), __easycom_3$7);
@@ -8236,7 +8292,7 @@ if (uni.restoreGlobal) {
       })
     ]);
   }
-  const HomeNotice = /* @__PURE__ */ _export_sfc(_sfc_main$1Y, [["render", _sfc_render$1X], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/home/home-notice.vue"]]);
+  const HomeNotice = /* @__PURE__ */ _export_sfc(_sfc_main$1_, [["render", _sfc_render$1Z], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/home/home-notice.vue"]]);
   const pages = [
     {
       path: "pages/auth/login",
@@ -8247,7 +8303,7 @@ if (uni.restoreGlobal) {
     {
       path: "pages/home/index",
       style: {
-        navigationBarTitleText: "小诺移动端框架"
+        navigationBarTitleText: "首页"
       }
     },
     {
@@ -8898,7 +8954,7 @@ if (uni.restoreGlobal) {
   const b = true, E = "app", P = T(define_process_env_UNI_SECURE_NETWORK_CONFIG_default), C = E, A = T(""), O = T("[]") || [];
   let N = "";
   try {
-    N = "__UNI__0FFE059";
+    N = "__UNI__DB15B4C";
   } catch (e2) {
   }
   let R, L = {};
@@ -11421,13 +11477,13 @@ ${o3}
     }
   })();
   var er = Zs;
-  const _sfc_main$1X = {
+  const _sfc_main$1Z = {
     name: "loading1",
     data() {
       return {};
     }
   };
-  function _sfc_render$1W(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1Y(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("view", { class: "container loading1" }, [
       vue.createElementVNode("view", { class: "shape shape1" }),
       vue.createElementVNode("view", { class: "shape shape2" }),
@@ -11435,14 +11491,14 @@ ${o3}
       vue.createElementVNode("view", { class: "shape shape4" })
     ]);
   }
-  const Loading1 = /* @__PURE__ */ _export_sfc(_sfc_main$1X, [["render", _sfc_render$1W], ["__scopeId", "data-v-0e645258"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/qiun-data-charts/components/qiun-loading/loading1.vue"]]);
-  const _sfc_main$1W = {
+  const Loading1 = /* @__PURE__ */ _export_sfc(_sfc_main$1Z, [["render", _sfc_render$1Y], ["__scopeId", "data-v-0e645258"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/qiun-data-charts/components/qiun-loading/loading1.vue"]]);
+  const _sfc_main$1Y = {
     name: "loading2",
     data() {
       return {};
     }
   };
-  function _sfc_render$1V(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1X(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("view", { class: "container loading2" }, [
       vue.createElementVNode("view", { class: "shape shape1" }),
       vue.createElementVNode("view", { class: "shape shape2" }),
@@ -11450,14 +11506,14 @@ ${o3}
       vue.createElementVNode("view", { class: "shape shape4" })
     ]);
   }
-  const Loading2 = /* @__PURE__ */ _export_sfc(_sfc_main$1W, [["render", _sfc_render$1V], ["__scopeId", "data-v-3df48dc2"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/qiun-data-charts/components/qiun-loading/loading2.vue"]]);
-  const _sfc_main$1V = {
+  const Loading2 = /* @__PURE__ */ _export_sfc(_sfc_main$1Y, [["render", _sfc_render$1X], ["__scopeId", "data-v-3df48dc2"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/qiun-data-charts/components/qiun-loading/loading2.vue"]]);
+  const _sfc_main$1X = {
     name: "loading3",
     data() {
       return {};
     }
   };
-  function _sfc_render$1U(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1W(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("view", { class: "container loading3" }, [
       vue.createElementVNode("view", { class: "shape shape1" }),
       vue.createElementVNode("view", { class: "shape shape2" }),
@@ -11465,14 +11521,14 @@ ${o3}
       vue.createElementVNode("view", { class: "shape shape4" })
     ]);
   }
-  const Loading3 = /* @__PURE__ */ _export_sfc(_sfc_main$1V, [["render", _sfc_render$1U], ["__scopeId", "data-v-27a8293c"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/qiun-data-charts/components/qiun-loading/loading3.vue"]]);
-  const _sfc_main$1U = {
+  const Loading3 = /* @__PURE__ */ _export_sfc(_sfc_main$1X, [["render", _sfc_render$1W], ["__scopeId", "data-v-27a8293c"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/qiun-data-charts/components/qiun-loading/loading3.vue"]]);
+  const _sfc_main$1W = {
     name: "loading5",
     data() {
       return {};
     }
   };
-  function _sfc_render$1T(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1V(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("view", { class: "container loading5" }, [
       vue.createElementVNode("view", { class: "shape shape1" }),
       vue.createElementVNode("view", { class: "shape shape2" }),
@@ -11480,14 +11536,14 @@ ${o3}
       vue.createElementVNode("view", { class: "shape shape4" })
     ]);
   }
-  const Loading4 = /* @__PURE__ */ _export_sfc(_sfc_main$1U, [["render", _sfc_render$1T], ["__scopeId", "data-v-2e7deb83"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/qiun-data-charts/components/qiun-loading/loading4.vue"]]);
-  const _sfc_main$1T = {
+  const Loading4 = /* @__PURE__ */ _export_sfc(_sfc_main$1W, [["render", _sfc_render$1V], ["__scopeId", "data-v-2e7deb83"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/qiun-data-charts/components/qiun-loading/loading4.vue"]]);
+  const _sfc_main$1V = {
     name: "loading6",
     data() {
       return {};
     }
   };
-  function _sfc_render$1S(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1U(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("view", { class: "container loading6" }, [
       vue.createElementVNode("view", { class: "shape shape1" }),
       vue.createElementVNode("view", { class: "shape shape2" }),
@@ -11495,8 +11551,8 @@ ${o3}
       vue.createElementVNode("view", { class: "shape shape4" })
     ]);
   }
-  const Loading5 = /* @__PURE__ */ _export_sfc(_sfc_main$1T, [["render", _sfc_render$1S], ["__scopeId", "data-v-ef674bbb"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/qiun-data-charts/components/qiun-loading/loading5.vue"]]);
-  const _sfc_main$1S = {
+  const Loading5 = /* @__PURE__ */ _export_sfc(_sfc_main$1V, [["render", _sfc_render$1U], ["__scopeId", "data-v-ef674bbb"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/qiun-data-charts/components/qiun-loading/loading5.vue"]]);
+  const _sfc_main$1U = {
     components: { Loading1, Loading2, Loading3, Loading4, Loading5 },
     name: "qiun-loading",
     props: {
@@ -11509,7 +11565,7 @@ ${o3}
       return {};
     }
   };
-  function _sfc_render$1R(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1T(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_Loading1 = vue.resolveComponent("Loading1");
     const _component_Loading2 = vue.resolveComponent("Loading2");
     const _component_Loading3 = vue.resolveComponent("Loading3");
@@ -11523,8 +11579,8 @@ ${o3}
       $props.loadingType == 5 ? (vue.openBlock(), vue.createBlock(_component_Loading5, { key: 4 })) : vue.createCommentVNode("v-if", true)
     ]);
   }
-  const __easycom_0$f = /* @__PURE__ */ _export_sfc(_sfc_main$1S, [["render", _sfc_render$1R], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/qiun-data-charts/components/qiun-loading/qiun-loading.vue"]]);
-  const _sfc_main$1R = {
+  const __easycom_0$f = /* @__PURE__ */ _export_sfc(_sfc_main$1U, [["render", _sfc_render$1T], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/qiun-data-charts/components/qiun-loading/qiun-loading.vue"]]);
+  const _sfc_main$1T = {
     name: "qiun-error",
     props: {
       errorMessage: {
@@ -11536,7 +11592,7 @@ ${o3}
       return {};
     }
   };
-  function _sfc_render$1Q(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1S(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("view", { class: "chartsview" }, [
       vue.createElementVNode("view", { class: "charts-error" }),
       vue.createElementVNode(
@@ -11548,7 +11604,7 @@ ${o3}
       )
     ]);
   }
-  const __easycom_1$9 = /* @__PURE__ */ _export_sfc(_sfc_main$1R, [["render", _sfc_render$1Q], ["__scopeId", "data-v-a99d579b"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/qiun-data-charts/components/qiun-error/qiun-error.vue"]]);
+  const __easycom_1$9 = /* @__PURE__ */ _export_sfc(_sfc_main$1T, [["render", _sfc_render$1S], ["__scopeId", "data-v-a99d579b"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/qiun-data-charts/components/qiun-error/qiun-error.vue"]]);
   const color$1 = ["#1890FF", "#91CB74", "#FAC858", "#EE6666", "#73C0DE", "#3CA272", "#FC8452", "#9A60B4", "#ea7ccc"];
   const formatDateTime = (timeStamp, returnType) => {
     var date = /* @__PURE__ */ new Date();
@@ -12564,7 +12620,7 @@ ${o3}
     var currentdate = year + seperator + month + seperator + strDate;
     return currentdate;
   }
-  const _sfc_main$1Q = {
+  const _sfc_main$1S = {
     name: "qiun-data-charts",
     mixins: [er.mixinDatacom],
     props: {
@@ -13270,7 +13326,7 @@ ${o3}
       }
     }
   };
-  function _sfc_render$1P(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1R(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_qiun_loading = resolveEasycom(vue.resolveDynamicComponent("qiun-loading"), __easycom_0$f);
     const _component_qiun_error = resolveEasycom(vue.resolveDynamicComponent("qiun-error"), __easycom_1$9);
     return vue.openBlock(), vue.createElementBlock("view", {
@@ -13328,9 +13384,9 @@ ${o3}
     ], 8, ["id"]);
   }
   if (typeof block0$1 === "function")
-    block0$1(_sfc_main$1Q);
-  const __easycom_1$8 = /* @__PURE__ */ _export_sfc(_sfc_main$1Q, [["render", _sfc_render$1P], ["__scopeId", "data-v-0ca34aee"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/qiun-data-charts/components/qiun-data-charts/qiun-data-charts.vue"]]);
-  const _sfc_main$1P = {
+    block0$1(_sfc_main$1S);
+  const __easycom_1$8 = /* @__PURE__ */ _export_sfc(_sfc_main$1S, [["render", _sfc_render$1R], ["__scopeId", "data-v-0ca34aee"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/qiun-data-charts/components/qiun-data-charts/qiun-data-charts.vue"]]);
+  const _sfc_main$1R = {
     __name: "home-chart",
     setup(__props, { expose: __expose }) {
       __expose();
@@ -13378,7 +13434,7 @@ ${o3}
       return __returned__;
     }
   };
-  function _sfc_render$1O(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1Q(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_uni_section = resolveEasycom(vue.resolveDynamicComponent("uni-section"), __easycom_0$g);
     const _component_qiun_data_charts = resolveEasycom(vue.resolveDynamicComponent("qiun-data-charts"), __easycom_1$8);
     return vue.openBlock(), vue.createElementBlock("view", null, [
@@ -13398,7 +13454,7 @@ ${o3}
       }, null, 8, ["opts", "chartData"])
     ]);
   }
-  const HomeChart = /* @__PURE__ */ _export_sfc(_sfc_main$1P, [["render", _sfc_render$1O], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/home/home-chart.vue"]]);
+  const HomeChart = /* @__PURE__ */ _export_sfc(_sfc_main$1R, [["render", _sfc_render$1Q], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/home/home-chart.vue"]]);
   var calendar = {
     /**
         * 农历1900-2100的润大小信息表
@@ -14881,7 +14937,7 @@ ${o3}
     "zh-Hant": zhHant$3
   };
   const { t: t$6 } = initVueI18n(i18nMessages$1);
-  const _sfc_main$1O = {
+  const _sfc_main$1Q = {
     emits: ["change"],
     props: {
       weeks: {
@@ -14918,7 +14974,7 @@ ${o3}
       }
     }
   };
-  function _sfc_render$1N(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1P(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock(
       "view",
       {
@@ -15015,9 +15071,9 @@ ${o3}
       /* CLASS */
     );
   }
-  const CalendarItem = /* @__PURE__ */ _export_sfc(_sfc_main$1O, [["render", _sfc_render$1N], ["__scopeId", "data-v-65626c58"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-calendar/components/uni-calendar/uni-calendar-item.vue"]]);
+  const CalendarItem = /* @__PURE__ */ _export_sfc(_sfc_main$1Q, [["render", _sfc_render$1P], ["__scopeId", "data-v-65626c58"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-calendar/components/uni-calendar/uni-calendar-item.vue"]]);
   const { t: t$5 } = initVueI18n(i18nMessages$1);
-  const _sfc_main$1N = {
+  const _sfc_main$1P = {
     components: {
       CalendarItem
     },
@@ -15286,7 +15342,7 @@ ${o3}
       }
     }
   };
-  function _sfc_render$1M(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1O(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_calendar_item = vue.resolveComponent("calendar-item");
     return vue.openBlock(), vue.createElementBlock("view", { class: "uni-calendar" }, [
       !$props.insert && $data.show ? (vue.openBlock(), vue.createElementBlock(
@@ -15493,8 +15549,8 @@ ${o3}
       )) : vue.createCommentVNode("v-if", true)
     ]);
   }
-  const __easycom_1$7 = /* @__PURE__ */ _export_sfc(_sfc_main$1N, [["render", _sfc_render$1M], ["__scopeId", "data-v-b6ab2cfb"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-calendar/components/uni-calendar/uni-calendar.vue"]]);
-  const _sfc_main$1M = {
+  const __easycom_1$7 = /* @__PURE__ */ _export_sfc(_sfc_main$1P, [["render", _sfc_render$1O], ["__scopeId", "data-v-b6ab2cfb"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-calendar/components/uni-calendar/uni-calendar.vue"]]);
+  const _sfc_main$1O = {
     name: "UniListItem",
     emits: ["click", "switchChange"],
     props: {
@@ -15731,9 +15787,9 @@ ${o3}
       }
     }
   };
-  function _sfc_render$1L(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1N(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_uni_icons = resolveEasycom(vue.resolveDynamicComponent("uni-icons"), __easycom_0$i);
-    const _component_uni_badge = resolveEasycom(vue.resolveDynamicComponent("uni-badge"), __easycom_1$a);
+    const _component_uni_badge = resolveEasycom(vue.resolveDynamicComponent("uni-badge"), __easycom_2$5);
     return vue.openBlock(), vue.createElementBlock("view", {
       class: vue.normalizeClass([{ "uni-list-item--disabled": $props.disabled }, "uni-list-item"]),
       style: vue.normalizeStyle({ "background-color": $props.customStyle.backgroundColor }),
@@ -15860,8 +15916,8 @@ ${o3}
       })) : vue.createCommentVNode("v-if", true)
     ], 14, ["hover-class"]);
   }
-  const __easycom_3$6 = /* @__PURE__ */ _export_sfc(_sfc_main$1M, [["render", _sfc_render$1L], ["__scopeId", "data-v-c7524739"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-list/components/uni-list-item/uni-list-item.vue"]]);
-  const _sfc_main$1L = {
+  const __easycom_3$6 = /* @__PURE__ */ _export_sfc(_sfc_main$1O, [["render", _sfc_render$1N], ["__scopeId", "data-v-c7524739"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-list/components/uni-list-item/uni-list-item.vue"]]);
+  const _sfc_main$1N = {
     name: "uniList",
     "mp-weixin": {
       options: {
@@ -15907,7 +15963,7 @@ ${o3}
       }
     }
   };
-  function _sfc_render$1K(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1M(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("view", { class: "uni-list uni-border-top-bottom" }, [
       $props.border ? (vue.openBlock(), vue.createElementBlock("view", {
         key: 0,
@@ -15920,7 +15976,7 @@ ${o3}
       })) : vue.createCommentVNode("v-if", true)
     ]);
   }
-  const __easycom_4$4 = /* @__PURE__ */ _export_sfc(_sfc_main$1L, [["render", _sfc_render$1K], ["__scopeId", "data-v-c2f1266a"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-list/components/uni-list/uni-list.vue"]]);
+  const __easycom_4$4 = /* @__PURE__ */ _export_sfc(_sfc_main$1N, [["render", _sfc_render$1M], ["__scopeId", "data-v-c2f1266a"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-list/components/uni-list/uni-list.vue"]]);
   const indexApi = {
     // 添加当前用户日程
     indexScheduleAdd(data) {
@@ -15979,7 +16035,7 @@ ${o3}
       });
     }
   };
-  const _sfc_main$1K = {
+  const _sfc_main$1M = {
     name: "uniFormsItem",
     options: {
       virtualHost: true
@@ -16311,7 +16367,7 @@ ${o3}
       }
     }
   };
-  function _sfc_render$1J(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1L(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock(
       "view",
       {
@@ -16367,7 +16423,7 @@ ${o3}
       /* CLASS */
     );
   }
-  const __easycom_1$6 = /* @__PURE__ */ _export_sfc(_sfc_main$1K, [["render", _sfc_render$1J], ["__scopeId", "data-v-462874dd"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-forms/components/uni-forms-item/uni-forms-item.vue"]]);
+  const __easycom_1$6 = /* @__PURE__ */ _export_sfc(_sfc_main$1M, [["render", _sfc_render$1L], ["__scopeId", "data-v-462874dd"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-forms/components/uni-forms-item/uni-forms-item.vue"]]);
   function obj2strClass(obj) {
     let classess = "";
     for (let key2 in obj) {
@@ -16386,7 +16442,7 @@ ${o3}
     }
     return style;
   }
-  const _sfc_main$1J = {
+  const _sfc_main$1L = {
     name: "uni-easyinput",
     emits: ["click", "iconClick", "update:modelValue", "input", "focus", "blur", "confirm", "clear", "eyes", "change", "keyboardheightchange"],
     model: {
@@ -16719,7 +16775,7 @@ ${o3}
       }
     }
   };
-  function _sfc_render$1I(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1K(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_uni_icons = resolveEasycom(vue.resolveDynamicComponent("uni-icons"), __easycom_0$i);
     return vue.openBlock(), vue.createElementBlock(
       "view",
@@ -16840,7 +16896,7 @@ ${o3}
       /* CLASS, STYLE */
     );
   }
-  const __easycom_2$2 = /* @__PURE__ */ _export_sfc(_sfc_main$1J, [["render", _sfc_render$1I], ["__scopeId", "data-v-09fd5285"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-easyinput/components/uni-easyinput/uni-easyinput.vue"]]);
+  const __easycom_2$2 = /* @__PURE__ */ _export_sfc(_sfc_main$1L, [["render", _sfc_render$1K], ["__scopeId", "data-v-09fd5285"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-easyinput/components/uni-easyinput/uni-easyinput.vue"]]);
   var pattern = {
     email: /^\S+?@\S+?\.\S+?$/,
     idcard: /^[1-9]\d{5}(18|19|([23]\d))\d{2}((0[1-9])|(10|11|12))(([0-2][1-9])|10|20|30|31)\d{3}[0-9Xx]$/,
@@ -17404,7 +17460,7 @@ ${o3}
       return false;
     }
   };
-  const _sfc_main$1I = {
+  const _sfc_main$1K = {
     name: "uniForms",
     emits: ["validate", "submit"],
     options: {
@@ -17701,14 +17757,14 @@ ${o3}
       _isEqual: isEqual$1
     }
   };
-  function _sfc_render$1H(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1J(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("view", { class: "uni-forms" }, [
       vue.createElementVNode("form", null, [
         vue.renderSlot(_ctx.$slots, "default", {}, void 0, true)
       ])
     ]);
   }
-  const __easycom_3$5 = /* @__PURE__ */ _export_sfc(_sfc_main$1I, [["render", _sfc_render$1H], ["__scopeId", "data-v-9a1e3c32"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-forms/components/uni-forms/uni-forms.vue"]]);
+  const __easycom_3$5 = /* @__PURE__ */ _export_sfc(_sfc_main$1K, [["render", _sfc_render$1J], ["__scopeId", "data-v-9a1e3c32"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-forms/components/uni-forms/uni-forms.vue"]]);
   class MPAnimation {
     constructor(options, _this) {
       this.options = options;
@@ -17821,7 +17877,7 @@ ${o3}
     clearTimeout(_this.timer);
     return new MPAnimation(option, _this);
   }
-  const _sfc_main$1H = {
+  const _sfc_main$1J = {
     name: "uniTransition",
     emits: ["click", "change"],
     props: {
@@ -18072,7 +18128,7 @@ ${o3}
       }
     }
   };
-  function _sfc_render$1G(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1I(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.withDirectives((vue.openBlock(), vue.createElementBlock("view", {
       ref: "ani",
       animation: $data.animationData,
@@ -18085,8 +18141,8 @@ ${o3}
       [vue.vShow, $data.isShow]
     ]);
   }
-  const __easycom_0$e = /* @__PURE__ */ _export_sfc(_sfc_main$1H, [["render", _sfc_render$1G], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-transition/components/uni-transition/uni-transition.vue"]]);
-  const _sfc_main$1G = {
+  const __easycom_0$e = /* @__PURE__ */ _export_sfc(_sfc_main$1J, [["render", _sfc_render$1I], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-transition/components/uni-transition/uni-transition.vue"]]);
+  const _sfc_main$1I = {
     name: "uniPopup",
     components: {},
     emits: ["change", "maskClick"],
@@ -18413,7 +18469,7 @@ ${o3}
       }
     }
   };
-  function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1H(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_uni_transition = resolveEasycom(vue.resolveDynamicComponent("uni-transition"), __easycom_0$e);
     return $data.showPopup ? (vue.openBlock(), vue.createElementBlock(
       "view",
@@ -18473,8 +18529,8 @@ ${o3}
       /* CLASS */
     )) : vue.createCommentVNode("v-if", true);
   }
-  const __easycom_7 = /* @__PURE__ */ _export_sfc(_sfc_main$1G, [["render", _sfc_render$1F], ["__scopeId", "data-v-4dd3c44b"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-popup/components/uni-popup/uni-popup.vue"]]);
-  const _sfc_main$1F = {
+  const __easycom_7 = /* @__PURE__ */ _export_sfc(_sfc_main$1I, [["render", _sfc_render$1H], ["__scopeId", "data-v-4dd3c44b"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/uni_modules/uni-popup/components/uni-popup/uni-popup.vue"]]);
+  const _sfc_main$1H = {
     __name: "add-pop",
     emits: {
       ok: null
@@ -18509,7 +18565,7 @@ ${o3}
       return __returned__;
     }
   };
-  function _sfc_render$1E(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1G(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_uni_forms_item = resolveEasycom(vue.resolveDynamicComponent("uni-forms-item"), __easycom_1$6);
     const _component_uni_easyinput = resolveEasycom(vue.resolveDynamicComponent("uni-easyinput"), __easycom_2$2);
     const _component_uni_forms = resolveEasycom(vue.resolveDynamicComponent("uni-forms"), __easycom_3$5);
@@ -18608,8 +18664,8 @@ ${o3}
       /* NEED_PATCH */
     );
   }
-  const AddPop = /* @__PURE__ */ _export_sfc(_sfc_main$1F, [["render", _sfc_render$1E], ["__scopeId", "data-v-90785673"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/home/home-schedule/add-pop.vue"]]);
-  const _sfc_main$1E = {
+  const AddPop = /* @__PURE__ */ _export_sfc(_sfc_main$1H, [["render", _sfc_render$1G], ["__scopeId", "data-v-90785673"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/home/home-schedule/add-pop.vue"]]);
+  const _sfc_main$1G = {
     __name: "index",
     setup(__props, { expose: __expose }) {
       __expose();
@@ -18644,7 +18700,7 @@ ${o3}
       return __returned__;
     }
   };
-  function _sfc_render$1D(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_uni_section = resolveEasycom(vue.resolveDynamicComponent("uni-section"), __easycom_0$g);
     const _component_uni_calendar = resolveEasycom(vue.resolveDynamicComponent("uni-calendar"), __easycom_1$7);
     const _component_uni_icons = resolveEasycom(vue.resolveDynamicComponent("uni-icons"), __easycom_0$i);
@@ -18719,8 +18775,8 @@ ${o3}
       )
     ]);
   }
-  const HomeSchedule = /* @__PURE__ */ _export_sfc(_sfc_main$1E, [["render", _sfc_render$1D], ["__scopeId", "data-v-70aafa2d"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/home/home-schedule/index.vue"]]);
-  const _sfc_main$1D = {
+  const HomeSchedule = /* @__PURE__ */ _export_sfc(_sfc_main$1G, [["render", _sfc_render$1F], ["__scopeId", "data-v-70aafa2d"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/home/home-schedule/index.vue"]]);
+  const _sfc_main$1F = {
     __name: "item",
     props: {
       code: {
@@ -18737,12 +18793,12 @@ ${o3}
     setup(__props, { expose: __expose }) {
       __expose();
       const props = __props;
-      const __returned__ = { props, HomeSwiper, HomeTodo, HomeNotice, HomeChart, HomeSchedule };
+      const __returned__ = { props, HomeSwiper, HomeTodo: HomeTodo$1, HomeNotice, HomeChart, HomeSchedule };
       Object.defineProperty(__returned__, "__isScriptSetup", { enumerable: false, value: true });
       return __returned__;
     }
   };
-  function _sfc_render$1C(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1E(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("view", null, [
       vue.createCommentVNode(" 轮播图 "),
       ["swiper"].includes($props.code) && $props.isShow ? (vue.openBlock(), vue.createElementBlock("view", {
@@ -18760,44 +18816,38 @@ ${o3}
         vue.createVNode($setup["HomeNotice"])
       ])) : vue.createCommentVNode("v-if", true),
       vue.createCommentVNode(" 待办 "),
-      ["todo"].includes($props.code) && $props.isShow ? (vue.openBlock(), vue.createElementBlock("view", {
-        key: 2,
-        class: "item snowy-shadow"
-      }, [
-        vue.createVNode($setup["HomeTodo"])
-      ])) : vue.createCommentVNode("v-if", true),
+      vue.createCommentVNode(` <view class="item snowy-shadow" v-if="['todo',].includes(code) && isShow">
+			<home-todo></home-todo>
+		</view> `),
       vue.createCommentVNode(" 日程 "),
       ["schedule"].includes($props.code) && $props.isShow ? (vue.openBlock(), vue.createElementBlock("view", {
-        key: 3,
+        key: 2,
         class: "item snowy-shadow"
       }, [
         vue.createVNode($setup["HomeSchedule"])
       ])) : vue.createCommentVNode("v-if", true),
       vue.createCommentVNode(" 图表 插件地址：https://ext.dcloud.net.cn/plugin?id=271 官方地址：https://www.ucharts.cn/v2/#/demo/index"),
-      ["chart"].includes($props.code) && $props.isShow ? (vue.openBlock(), vue.createElementBlock("view", {
-        key: 4,
-        class: "item snowy-shadow"
-      }, [
-        vue.createVNode($setup["HomeChart"])
-      ])) : vue.createCommentVNode("v-if", true)
+      vue.createCommentVNode(` <view class="item snowy-shadow" v-if="['chart',].includes(code) && isShow">
+			<home-chart></home-chart>
+		</view> `)
     ]);
   }
-  const Item = /* @__PURE__ */ _export_sfc(_sfc_main$1D, [["render", _sfc_render$1C], ["__scopeId", "data-v-96efdf43"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/home/item.vue"]]);
-  const _sfc_main$1C = {
+  const Item$1 = /* @__PURE__ */ _export_sfc(_sfc_main$1F, [["render", _sfc_render$1E], ["__scopeId", "data-v-96efdf43"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/home/item.vue"]]);
+  const _sfc_main$1E = {
     __name: "index",
     setup(__props, { expose: __expose }) {
       __expose();
       const homeConfigs = vue.computed(() => {
         return store.getters.homeConfigs;
       });
-      const __returned__ = { homeConfigs, Item, get store() {
+      const __returned__ = { homeConfigs, Item: Item$1, get store() {
         return store;
       }, reactive: vue.reactive, ref: vue.ref, getCurrentInstance: vue.getCurrentInstance, computed: vue.computed };
       Object.defineProperty(__returned__, "__isScriptSetup", { enumerable: false, value: true });
       return __returned__;
     }
   };
-  function _sfc_render$1B(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1D(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("view", { class: "snowy-page" }, [
       (vue.openBlock(true), vue.createElementBlock(
         vue.Fragment,
@@ -18815,8 +18865,8 @@ ${o3}
       ))
     ]);
   }
-  const PagesHomeIndex = /* @__PURE__ */ _export_sfc(_sfc_main$1C, [["render", _sfc_render$1B], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/home/index.vue"]]);
-  const _sfc_main$1B = {
+  const PagesHomeIndex = /* @__PURE__ */ _export_sfc(_sfc_main$1E, [["render", _sfc_render$1D], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/home/index.vue"]]);
+  const _sfc_main$1D = {
     __name: "snowy-crumb",
     props: {
       crumbData: {
@@ -18837,7 +18887,7 @@ ${o3}
       return __returned__;
     }
   };
-  function _sfc_render$1A(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$1C(_ctx, _cache, $props, $setup, $data, $options) {
     return vue.openBlock(), vue.createElementBlock("view", { class: "crumb" }, [
       (vue.openBlock(true), vue.createElementBlock(
         vue.Fragment,
@@ -18854,12 +18904,167 @@ ${o3}
       ))
     ]);
   }
-  const __easycom_1$5 = /* @__PURE__ */ _export_sfc(_sfc_main$1B, [["render", _sfc_render$1A], ["__scopeId", "data-v-95af617c"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/components/snowy/snowy-crumb/snowy-crumb.vue"]]);
+  const __easycom_1$5 = /* @__PURE__ */ _export_sfc(_sfc_main$1D, [["render", _sfc_render$1C], ["__scopeId", "data-v-95af617c"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/components/snowy/snowy-crumb/snowy-crumb.vue"]]);
+  const _sfc_main$1C = {
+    __name: "home-todo",
+    setup(__props, { expose: __expose }) {
+      __expose();
+      const dataSource = vue.ref([{
+        key: "draftNum",
+        icon: "compose",
+        color: "#5677fc",
+        number: 0,
+        title: "发起申请",
+        router: "/pages/flw/task/newTask/index"
+      }, {
+        key: "applyNum",
+        icon: "flag-filled",
+        color: "#9c26b0",
+        number: 0,
+        title: "已发申请",
+        router: "/pages/flw/task/myApply/index"
+      }, {
+        key: "todoNum",
+        icon: "help-filled",
+        color: "#f0ad4e",
+        number: 0,
+        title: "待办事宜",
+        router: "/pages/flw/task/todoTask/index"
+      }, {
+        key: "doneNum",
+        icon: "mail-open-filled",
+        color: "#39b54a",
+        number: 0,
+        title: "已办事宜",
+        router: "/pages/flw/task/doneTask/index"
+      }, {
+        key: "copyNum",
+        icon: "paperplane-filled",
+        color: "#dd524d",
+        number: 0,
+        title: "抄送事宜",
+        router: "/pages/flw/task/copyTask/index"
+      }]);
+      indexApi$1.indexFlwIndicator().then((data) => {
+        dataSource.value.forEach((item) => {
+          item.number = data[item.key];
+        });
+      });
+      const leaveFor = (url = "pages/home/index") => {
+        uni.$snowy.tab.navigateTo(url);
+      };
+      const __returned__ = { dataSource, leaveFor, ref: vue.ref, get indexApi() {
+        return indexApi$1;
+      } };
+      Object.defineProperty(__returned__, "__isScriptSetup", { enumerable: false, value: true });
+      return __returned__;
+    }
+  };
+  function _sfc_render$1B(_ctx, _cache, $props, $setup, $data, $options) {
+    const _component_uni_section = resolveEasycom(vue.resolveDynamicComponent("uni-section"), __easycom_0$g);
+    const _component_snowy_icon = resolveEasycom(vue.resolveDynamicComponent("snowy-icon"), __easycom_1$a);
+    const _component_uni_badge = resolveEasycom(vue.resolveDynamicComponent("uni-badge"), __easycom_2$5);
+    const _component_uni_grid_item = resolveEasycom(vue.resolveDynamicComponent("uni-grid-item"), __easycom_2$4);
+    const _component_uni_grid = resolveEasycom(vue.resolveDynamicComponent("uni-grid"), __easycom_3$8);
+    return vue.openBlock(), vue.createElementBlock("view", null, [
+      vue.createVNode(_component_uni_section, {
+        title: `我的待办`,
+        type: "square"
+      }),
+      vue.createVNode(_component_uni_grid, {
+        column: 5,
+        showBorder: false
+      }, {
+        default: vue.withCtx(() => [
+          (vue.openBlock(true), vue.createElementBlock(
+            vue.Fragment,
+            null,
+            vue.renderList($setup.dataSource, (item) => {
+              return vue.openBlock(), vue.createBlock(_component_uni_grid_item, {
+                key: item.key,
+                onClick: ($event) => $setup.leaveFor(item.router)
+              }, {
+                default: vue.withCtx(() => [
+                  vue.createElementVNode("view", { class: "snowy-grid-center" }, [
+                    vue.createVNode(_component_uni_badge, {
+                      text: item.number,
+                      absolute: "rightTop"
+                    }, {
+                      default: vue.withCtx(() => [
+                        vue.createVNode(_component_snowy_icon, {
+                          backgroundColor: item.color,
+                          type: item.icon,
+                          size: "20",
+                          color: "#FFFFFF"
+                        }, null, 8, ["backgroundColor", "type"])
+                      ]),
+                      _: 2
+                      /* DYNAMIC */
+                    }, 1032, ["text"]),
+                    vue.createElementVNode(
+                      "text",
+                      { style: { "margin-top": "10rpx" } },
+                      vue.toDisplayString(item.title),
+                      1
+                      /* TEXT */
+                    )
+                  ])
+                ]),
+                _: 2
+                /* DYNAMIC */
+              }, 1032, ["onClick"]);
+            }),
+            128
+            /* KEYED_FRAGMENT */
+          ))
+        ]),
+        _: 1
+        /* STABLE */
+      })
+    ]);
+  }
+  const HomeTodo = /* @__PURE__ */ _export_sfc(_sfc_main$1C, [["render", _sfc_render$1B], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/work/home-todo.vue"]]);
+  const _sfc_main$1B = {
+    __name: "item",
+    props: {
+      code: {
+        type: String,
+        default: "",
+        required: true
+      },
+      isShow: {
+        type: Boolean,
+        default: false,
+        required: true
+      }
+    },
+    setup(__props, { expose: __expose }) {
+      __expose();
+      const props = __props;
+      const __returned__ = { props, HomeTodo };
+      Object.defineProperty(__returned__, "__isScriptSetup", { enumerable: false, value: true });
+      return __returned__;
+    }
+  };
+  function _sfc_render$1A(_ctx, _cache, $props, $setup, $data, $options) {
+    return vue.openBlock(), vue.createElementBlock("view", null, [
+      vue.createCommentVNode(" 待办 "),
+      ["todo"].includes($props.code) && $props.isShow ? (vue.openBlock(), vue.createElementBlock("view", {
+        key: 0,
+        class: "item snowy-shadow"
+      }, [
+        vue.createVNode($setup["HomeTodo"])
+      ])) : vue.createCommentVNode("v-if", true)
+    ]);
+  }
+  const Item = /* @__PURE__ */ _export_sfc(_sfc_main$1B, [["render", _sfc_render$1A], ["__scopeId", "data-v-3a3ff449"], ["__file", "/Users/a123/Desktop/天基云联/snowy授权/snowy-mobile/pages/work/item.vue"]]);
   const _sfc_main$1A = {
     __name: "index",
     setup(__props, { expose: __expose }) {
       __expose();
-      const { proxy } = vue.getCurrentInstance();
+      const {
+        proxy
+      } = vue.getCurrentInstance();
       const current = vue.ref(0);
       const swiperDotIndex = vue.ref(0);
       const data = vue.reactive([{
@@ -18867,11 +19072,16 @@ ${o3}
       }, {
         image: `${store.getters.allEnv[store.getters.envKey].baseUrl}${prefixUrl("/mobile/")}swiper/swiper2.jpg`
       }]);
+      const homeConfigs = vue.ref([{
+        name: "待办",
+        code: "todo",
+        isShow: true
+      }]);
       const changeSwiper = (e2) => {
         current.value = e2.detail.current;
       };
       const clickBannerItem = (item) => {
-        formatAppLog("log", "at pages/work/index.vue:56", item);
+        formatAppLog("log", "at pages/work/index.vue:79", item);
       };
       const userMobileMenus = store.getters.userMobileMenus;
       let selData = vue.reactive({});
@@ -18907,7 +19117,7 @@ ${o3}
             url: item.path,
             fail(error) {
               uni.$snowy.modal.alert("请将【" + item.title + "】的移动端路由地址(" + item.path + ")与uniapp的page.json的path路径对应！");
-              formatAppLog("error", "at pages/work/index.vue:98", error);
+              formatAppLog("error", "at pages/work/index.vue:122", error);
             }
           });
         } else if (item.menuType == "IFRAME") {
@@ -18920,7 +19130,7 @@ ${o3}
           });
         }
       };
-      const __returned__ = { proxy, current, swiperDotIndex, data, changeSwiper, clickBannerItem, userMobileMenus, get selData() {
+      const __returned__ = { proxy, current, swiperDotIndex, data, homeConfigs, changeSwiper, clickBannerItem, userMobileMenus, get selData() {
         return selData;
       }, set selData(v2) {
         selData = v2;
@@ -18934,7 +19144,7 @@ ${o3}
         return _0x55d42c;
       }, reactive: vue.reactive, ref: vue.ref, getCurrentInstance: vue.getCurrentInstance, get prefixUrl() {
         return prefixUrl;
-      } };
+      }, Item };
       Object.defineProperty(__returned__, "__isScriptSetup", { enumerable: false, value: true });
       return __returned__;
     }
@@ -18944,7 +19154,7 @@ ${o3}
     const _component_uni_icons = resolveEasycom(vue.resolveDynamicComponent("uni-icons"), __easycom_0$i);
     const _component_snowy_crumb = resolveEasycom(vue.resolveDynamicComponent("snowy-crumb"), __easycom_1$5);
     const _component_uni_section = resolveEasycom(vue.resolveDynamicComponent("uni-section"), __easycom_0$g);
-    const _component_snowy_icon = resolveEasycom(vue.resolveDynamicComponent("snowy-icon"), __easycom_1$b);
+    const _component_snowy_icon = resolveEasycom(vue.resolveDynamicComponent("snowy-icon"), __easycom_1$a);
     const _component_uni_grid_item = resolveEasycom(vue.resolveDynamicComponent("uni-grid-item"), __easycom_2$4);
     const _component_uni_grid = resolveEasycom(vue.resolveDynamicComponent("uni-grid"), __easycom_3$8);
     return vue.openBlock(), vue.createElementBlock("view", { class: "snowy-page" }, [
@@ -18987,6 +19197,23 @@ ${o3}
         _: 1
         /* STABLE */
       }, 8, ["info", "current"]),
+      vue.createCommentVNode(" 待办中心 "),
+      vue.createElementVNode("view", { class: "snowy-page" }, [
+        (vue.openBlock(true), vue.createElementBlock(
+          vue.Fragment,
+          null,
+          vue.renderList($setup.homeConfigs, (it2, i2) => {
+            return vue.openBlock(), vue.createBlock($setup["Item"], {
+              index: i2,
+              key: i2,
+              code: it2.code,
+              isShow: it2.isShow
+            }, null, 8, ["index", "code", "isShow"]);
+          }),
+          128
+          /* KEYED_FRAGMENT */
+        ))
+      ]),
       vue.createCommentVNode(" 宫格组件 "),
       (vue.openBlock(true), vue.createElementBlock(
         vue.Fragment,
@@ -24881,7 +25108,7 @@ ${o3}
     const _component_uni_col = resolveEasycom(vue.resolveDynamicComponent("uni-col"), __easycom_2$3);
     const _component_uni_icons = resolveEasycom(vue.resolveDynamicComponent("uni-icons"), __easycom_0$i);
     const _component_uni_row = resolveEasycom(vue.resolveDynamicComponent("uni-row"), __easycom_3$7);
-    const _component_snowy_icon = resolveEasycom(vue.resolveDynamicComponent("snowy-icon"), __easycom_1$b);
+    const _component_snowy_icon = resolveEasycom(vue.resolveDynamicComponent("snowy-icon"), __easycom_1$a);
     const _component_uni_grid_item = resolveEasycom(vue.resolveDynamicComponent("uni-grid-item"), __easycom_2$4);
     const _component_uni_grid = resolveEasycom(vue.resolveDynamicComponent("uni-grid"), __easycom_3$8);
     return vue.openBlock(), vue.createElementBlock("view", { class: "snowy-page" }, [
@@ -24975,51 +25202,7 @@ ${o3}
               _: 1
               /* STABLE */
             }),
-            vue.createVNode(_component_uni_grid_item, { onClick: $setup.handleBuilding }, {
-              default: vue.withCtx(() => [
-                vue.createElementVNode("view", { class: "snowy-grid-center" }, [
-                  vue.createVNode(_component_snowy_icon, {
-                    backgroundColor: "#fa3534",
-                    type: "flag-filled",
-                    size: "20",
-                    color: "#FFFFFF"
-                  }),
-                  vue.createElementVNode("text", { style: { "margin-top": "10rpx" } }, "建设中")
-                ])
-              ]),
-              _: 1
-              /* STABLE */
-            }),
-            vue.createVNode(_component_uni_grid_item, { onClick: $setup.handleBuilding }, {
-              default: vue.withCtx(() => [
-                vue.createElementVNode("view", { class: "snowy-grid-center" }, [
-                  vue.createVNode(_component_snowy_icon, {
-                    backgroundColor: "#ff9900",
-                    type: "flag-filled",
-                    size: "20",
-                    color: "#FFFFFF"
-                  }),
-                  vue.createElementVNode("text", { style: { "margin-top": "10rpx" } }, "建设中")
-                ])
-              ]),
-              _: 1
-              /* STABLE */
-            }),
-            vue.createVNode(_component_uni_grid_item, { onClick: $setup.handleBuilding }, {
-              default: vue.withCtx(() => [
-                vue.createElementVNode("view", { class: "snowy-grid-center" }, [
-                  vue.createVNode(_component_snowy_icon, {
-                    backgroundColor: "#19be6b",
-                    type: "flag-filled",
-                    size: "20",
-                    color: "#FFFFFF"
-                  }),
-                  vue.createElementVNode("text", { style: { "margin-top": "10rpx" } }, "建设中")
-                ])
-              ]),
-              _: 1
-              /* STABLE */
-            })
+            vue.createCommentVNode(' <uni-grid-item @tap="handleBuilding">\n					<view class="snowy-grid-center">\n						<snowy-icon backgroundColor="#fa3534" type="flag-filled" size="20" color="#FFFFFF">\n						</snowy-icon>\n						<text style="margin-top: 10rpx">建设中</text>\n					</view>\n				</uni-grid-item>\n				<uni-grid-item @tap="handleBuilding">\n					<view class="snowy-grid-center">\n						<snowy-icon backgroundColor="#ff9900" type="flag-filled" size="20" color="#FFFFFF">\n						</snowy-icon>\n						<text style="margin-top: 10rpx">建设中</text>\n					</view>\n				</uni-grid-item>\n				<uni-grid-item @tap="handleBuilding">\n					<view class="snowy-grid-center">\n						<snowy-icon backgroundColor="#19be6b" type="flag-filled" size="20" color="#FFFFFF">\n						</snowy-icon>\n						<text style="margin-top: 10rpx">建设中</text>\n					</view>\n				</uni-grid-item> ')
           ]),
           _: 1
           /* STABLE */
@@ -33746,7 +33929,7 @@ ${o3}
     const _component_uni_col = resolveEasycom(vue.resolveDynamicComponent("uni-col"), __easycom_2$3);
     const _component_uni_icons = resolveEasycom(vue.resolveDynamicComponent("uni-icons"), __easycom_0$i);
     const _component_uni_row = resolveEasycom(vue.resolveDynamicComponent("uni-row"), __easycom_3$7);
-    const _component_snowy_icon = resolveEasycom(vue.resolveDynamicComponent("snowy-icon"), __easycom_1$b);
+    const _component_snowy_icon = resolveEasycom(vue.resolveDynamicComponent("snowy-icon"), __easycom_1$a);
     const _component_z_paging = resolveEasycom(vue.resolveDynamicComponent("z-paging"), __easycom_4$3);
     const _component_snowy_float_btn = resolveEasycom(vue.resolveDynamicComponent("snowy-float-btn"), __easycom_6);
     return vue.openBlock(), vue.createElementBlock("view", null, [
@@ -37194,7 +37377,7 @@ ${o3}
   };
   function _sfc_render$M(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_tui_tabs = resolveEasycom(vue.resolveDynamicComponent("tui-tabs"), __easycom_0$d);
-    const _component_snowy_icon = resolveEasycom(vue.resolveDynamicComponent("snowy-icon"), __easycom_1$b);
+    const _component_snowy_icon = resolveEasycom(vue.resolveDynamicComponent("snowy-icon"), __easycom_1$a);
     const _component_uni_grid_item = resolveEasycom(vue.resolveDynamicComponent("uni-grid-item"), __easycom_2$4);
     const _component_uni_grid = resolveEasycom(vue.resolveDynamicComponent("uni-grid"), __easycom_3$8);
     const _component_snowy_empty = resolveEasycom(vue.resolveDynamicComponent("snowy-empty"), __easycom_4$1);

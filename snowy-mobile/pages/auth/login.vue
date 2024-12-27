@@ -1,6 +1,6 @@
 <template>
 	<view class="snowy-page">
-		<view class="snowy-flex-vh-center logo-content" @tap="logoTap">
+		<view class="snowy-flex-vh-center logo-content" @tap="logoTap" style="flex-direction: column;">
 			<image class="logo" :alt="sysBaseConfig.SNOWY_SYS_NAME" :src="sysBaseConfig.SNOWY_SYS_LOGO" mode="scaleToFill">
 			</image>
 			<text class="title">{{sysBaseConfig.SNOWY_SYS_NAME}} {{sysBaseConfig.SNOWY_SYS_VERSION}}</text>
@@ -32,11 +32,13 @@
 	</view>
 </template>
 <script setup>
-	import { ref, reactive, getCurrentInstance, computed } from 'vue'
+	import { ref, reactive, getCurrentInstance, computed, onMounted } from 'vue'
 	import loginApi from '@/api/auth/login-api'
 	import tenApi from '@/api/ten/ten-api'
 	import store from '@/store'
 	import config from '@/config'
+	import bizIndexApi from '@/api/biz/biz-index-api'
+	import { onShow } from "@dcloudio/uni-app"
 	const { proxy } = getCurrentInstance()
 	// 当前租户index
 	const curTenanIndex = ref(0)
@@ -46,8 +48,8 @@
 	const validCodeBase64 = ref("")
 	// 登录表单
 	const loginForm = ref({
-		account: 'superAdmin',
-		password: '123456',
+		account: '',
+		password: '',
 		validCode: '',
 		validCodeReqNo: '',
 	})
@@ -60,6 +62,58 @@
 	const curEnv = computed(() => {
 		return store.getters.curEnv
 	})
+	//当前版本
+	const currentVersion = ref(0)
+	//服务端版本
+	const serviceVersion = ref(0)
+	//app下载地址
+	const appUrl = ref("")
+	
+	onShow(() => {
+		uni.getSystemInfo({
+			success: function (res) {
+				console.log(res,'res')
+				currentVersion.value = res.appVersionCode
+				getServiceVersion()
+			}
+		});
+	})
+	
+	// 获取版本号
+	const getServiceVersion = () => {
+		bizIndexApi.getVersion().then((res) => {
+			console.log(res,'res')
+			serviceVersion.value = res.versionNo
+			appUrl.value = res.fileUrl
+			compareVersion(currentVersion.value, serviceVersion.value)
+		})
+	
+	}
+	const compareVersion = (currentValue, serviceValue) => {
+		if ((Number(currentValue)!=NaN && Number(serviceValue)!=NaN)&& (Number(currentValue) < Number(serviceValue))) {
+			uni.showToast({
+				icon: "none",
+				title: '版本过低,升级更新中.....',
+				duration: 2000
+			})
+			if (appUrl.value) {
+				uni.downloadFile({
+					url: appUrl.value,
+					success: function (res) {
+						var filePath = res.tempFilePath;
+						uni.openDocument({
+							filePath: filePath,
+							showMenu: true,
+							success: function (res) {
+								// console.log('打开文档成功');
+							}
+						});
+					}
+				});
+			}
+		}
+	}
+	store.dispatch('GetSysBaseConfig')
 	// 点击logo
 	const logoTap = () => {
 		if (!config.ENABLE_CONFIG_PAGE) { return }
@@ -148,6 +202,7 @@
 			}
 		})
 	}
+	
 </script>
 <style lang="scss" scoped>
 	page {
