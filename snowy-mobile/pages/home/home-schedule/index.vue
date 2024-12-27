@@ -2,7 +2,9 @@
 	<view>
 		<uni-section :title="`日程`" type="square"></uni-section>
 		<uni-calendar :insert="true" :lunar="true" @change="change" :showMonth="false" />
-		<view class="snowy-color-primary add-schedule" @tap="add"> 新增 </view>
+		<view class="snowy-color-primary add-schedule" @tap="add">
+			<button style="background-color: #0099FF;color:#ffffff">新增日程</button>
+		</view>
 		<uni-list :border="false">
 			<uni-list-item :show-extra-icon="true" :extra-icon="{
 					color: '#2979ff',

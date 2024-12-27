@@ -1,32 +1,34 @@
 <template>
 	<view class="snowy-page">
-		<view class="snowy-flex-vh-center logo-content" @tap="logoTap" style="flex-direction: column;">
+		<view class="snowy-flex-vh-center logo-content" @tap="logoTap">
 			<image class="logo" :alt="sysBaseConfig.SNOWY_SYS_NAME" :src="sysBaseConfig.SNOWY_SYS_LOGO" mode="scaleToFill">
 			</image>
-			<text class="title">{{sysBaseConfig.SNOWY_SYS_NAME}} {{sysBaseConfig.SNOWY_SYS_VERSION}}</text>
+			<!-- <text class="title">{{sysBaseConfig.SNOWY_SYS_NAME}} {{sysBaseConfig.SNOWY_SYS_VERSION}}</text> -->
+			<text class="title">OA BPM系统 {{sysBaseConfig.SNOWY_SYS_VERSION}}</text>
+			<text class="desc">您好，欢迎使用OA管理系统</text>
 		</view>
 		<view class="login-form">
 			<view class="snowy-shadow snowy-flex-v-center input-item" v-if="curEnv.loginSwitchTenant && tenanData.length > 0">
-				<uni-icons class="icon" type="home-filled" size="20" color="#5677fc"></uni-icons>
+				<uni-icons class="icon" type="home-filled" size="20" color="#aaaaaa"></uni-icons>
 				<picker class="input" :value="curTenanIndex" :range="tenanData" range-key="name" @change="tenanChange">
 					<view class="uni-input">{{tenanData[curTenanIndex].name}}</view>
 				</picker>
 			</view>
 			<view class="snowy-shadow snowy-flex-v-center input-item">
-				<uni-icons class="icon" type="person-filled" size="20" color="#5677fc"></uni-icons>
+				<uni-icons class="icon" type="person-filled" size="20" color="#aaaaaa"></uni-icons>
 				<input v-model="loginForm.account" class="input" type="text" placeholder="请输入账号" maxlength="30" />
 			</view>
 			<view class="snowy-shadow snowy-flex-v-center input-item">
-				<uni-icons class="icon" type="locked-filled" size="20" color="#5677fc"></uni-icons>
+				<uni-icons class="icon" type="locked-filled" size="20" color="#aaaaaa"></uni-icons>
 				<input v-model="loginForm.password" type="password" class="input" placeholder="请输入密码" maxlength="20" />
 			</view>
 			<view class="snowy-shadow snowy-flex-v-center input-item" v-if="sysBaseConfig.SNOWY_SYS_DEFAULT_CAPTCHA_OPEN === 'true'">
-				<uni-icons class="icon" type="map-filled" size="20" color="#5677fc"></uni-icons>
+				<uni-icons class="icon" type="map-filled" size="20" color="#aaaaaa"></uni-icons>
 				<input v-model="loginForm.validCode" type="text" class="input" placeholder="请输入验证码" maxlength="4" />
 				<image :src="validCodeBase64" @click="loginCaptcha" class="login-code-img" mode="scaleToFill"></image>
 			</view>
 			<view>
-				<tui-button margin="70rpx 0" :preventClick="true" :shadow="true" @click="handleLogin">登录</tui-button>
+				<tui-button margin="50rpx 0" :preventClick="true" :shadow="true" @click="handleLogin">登  录</tui-button>
 			</view>
 		</view>
 	</view>
@@ -210,16 +212,28 @@
 	}
 
 	.logo-content {
-		margin: 15% auto;
+		margin: auto;
+		height:400rpx;
+		flex-direction: column;
+		background: linear-gradient(180deg,#1983ff 1%, #85bdff 99%);
+		// background-color: #2488FF;
+		color:#ffffff;
+		
 
 		.logo {
-			width: 100rpx;
-			height: 100rpx;
+			width: 200rpx;
+			height: 200rpx;
 		}
 
 		.title {
-			font-size: 40rpx;
+			font-size: 48rpx;
 			margin-left: 15rpx;
+			font-weight: 700;
+		}
+		.desc{
+			color:rgba(255, 255, 255, 0.6);
+			font-size:28rpx;
+			margin-top:10rpx;
 		}
 	}
 
@@ -249,4 +263,19 @@
 			}
 		}
 	}
+	:deep(.snowy-shadow){
+		border-radius: 50rpx !important;
+		background-color: #fafbfb !important;
+		height:50px !important;
+		box-shadow: none !important;
+		&::placeholder{
+			color:#aaaaaa !important;
+		}
+	}
+	:deep(.tui-button__wrap){
+		border-radius: 50rpx !important;
+		overflow: hidden !important;
+		
+	}
+	
 </style>

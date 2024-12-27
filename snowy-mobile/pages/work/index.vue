@@ -3,9 +3,19 @@
 		<!-- 轮播图 -->
 		<uni-swiper-dot :info="data" :current="current" field="content">
 			<swiper :current="swiperDotIndex" :autoplay="true" :interval="3000" :duration="1000" @change="changeSwiper">
-				<swiper-item v-for="(item, index) in data" :key="index">
+				<!-- <swiper-item v-for="(item, index) in data" :key="index">
 					<view @click="clickBannerItem(item)">
 						<image class="local-img" :src="item.image" mode="widthFix" :draggable="false" />
+					</view>
+				</swiper-item> -->
+				<swiper-item>
+					<view>
+						<image class="local-img" src="/static/images/swiper/1.png" mode="widthFix" :draggable="false" />
+					</view>
+				</swiper-item>
+				<swiper-item>
+					<view>
+						<image class="local-img" src="/static/images/swiper/2.png" mode="widthFix" :draggable="false" />
 					</view>
 				</swiper-item>
 			</swiper>
@@ -17,25 +27,25 @@
 		<!-- 宫格组件 -->
 		<view class="snowy-item snowy-shadow" v-for="(userMenu, i) in userMobileMenus" :index="i" :key="userMenu.id">
 			<uni-section :title="userMenu.name">
-				<template v-slot:decoration>
+				<!-- <template v-slot:decoration>
 					<view style="margin-right: 5rpx;">
 						<uni-icons custom-prefix="snowy" :type="userMenu.icon" size="16" :color="userMenu.color">
 						</uni-icons>
 					</view>
-				</template>
-				<template v-slot:right>
+				</template> -->
+				<!-- <template v-slot:right>
 					<snowy-crumb :crumbData="allSelData[userMenu.id]"
 						@clickCruItem="({ item, index })=>clickText(item,index, userMenu.id)"></snowy-crumb>
-				</template>
+				</template> -->
 			</uni-section>
 			<view>
 				<uni-grid :column="4" :showBorder="false">
 					<uni-grid-item v-for="(item, j) in handleData(userMenu.id, userMenu.children)" :index="j"
 						:key="handleKey(item,j)" @tap="gridItemClick(userMenu.id, item, j)">
 						<view class="snowy-grid-center">
-							<snowy-icon :backgroundColor="item.color" custom-prefix="snowy" :type="item.icon" size="20"
+							<snowy-icon :backgroundColor="item.color" custom-prefix="snowy" :type="item.icon" size="30"
 								color="#FFFFFF"></snowy-icon>
-							<text class="snowy-text-center" style="margin-top: 10rpx">{{item.title}}</text>
+							<text class="snowy-text-center" style="margin-top: 10rpx;color:#7f7f7f;">{{item.title}}</text>
 						</view>
 					</uni-grid-item>
 				</uni-grid>
@@ -145,5 +155,23 @@
 		@if $snowy-style =='circular' {
 			border-radius: 10rpx;
 		}
+	}
+	:deep(.container-icon){
+		width:110rpx !important;
+		height:110rpx !important;
+		box-shadow: none !important;
+	}
+	:deep(.snowy-shadow){
+		box-shadow: none !important;
+	}
+	:deep(.uni-badge){
+		width:50rpx !important;
+		height:50rpx;
+		line-height: 45rpx;
+		background-color: #ec808d;
+		font-size:24rpx;
+	}
+	:deep(.distraction){
+		font-size:32rpx !important;
 	}
 </style>

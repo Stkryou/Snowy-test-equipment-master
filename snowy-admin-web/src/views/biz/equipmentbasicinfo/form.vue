@@ -6,14 +6,14 @@
         :destroy-on-close="true"
         @close="onClose"
     >
-        <a-form ref="formRef" :model="formData" :rules="formRules" layout="vertical">
+        <a-form ref="formRef" :model="formData" :rules="formRules" layout="layout">
             <a-form-item label="设备名称：" name="equipmentName">
                 <a-input v-model:value="formData.equipmentName" placeholder="请输入设备名称" allow-clear />
             </a-form-item>
             <a-form-item label="设备编号：" name="equipmentNumber">
                 <a-input v-model:value="formData.equipmentNumber" placeholder="请输入设备编号" allow-clear />
             </a-form-item>
-            <a-form-item label="设备分类ID：" name="equipmentCategoryId">
+            <a-form-item label="设备分类：" name="equipmentCategoryId">
                 <a-input v-model:value="formData.equipmentCategoryId" placeholder="请输入设备分类ID" allow-clear />
             </a-form-item>
             <a-form-item label="管理等级：" name="managementLevel">
@@ -48,9 +48,6 @@
             </a-form-item>
             <a-form-item label="使用年限：" name="usefulLife">
                 <a-input v-model:value="formData.usefulLife" placeholder="请输入使用年限" allow-clear />
-            </a-form-item>
-            <a-form-item label="扩展信息：" name="extJson">
-                <a-input v-model:value="formData.extJson" placeholder="请输入扩展信息" allow-clear />
             </a-form-item>
         </a-form>
         <template #footer>

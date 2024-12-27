@@ -1,5 +1,5 @@
 page {
-	background-color: #f1f1f1;
+	background-color: #eef3fa;
 	font-size: 27rpx;
 	font-family: Helvetica Neue, Helvetica, sans-serif;
 	box-sizing: border-box;
@@ -95,7 +95,7 @@ page {
 // 阴影
 .snowy-shadow {
 	background-color: #ffffff;
-	box-shadow: 0 1rpx 1rpx #ccc;
+	// box-shadow: 0 1rpx 1rpx #ccc;
 	@if $snowy-style == 'circular' {
 		border-radius: 10rpx;
 	}
@@ -139,6 +139,9 @@ $snowy-item-margin-bottom: 5rpx;
 	@if $snowy-style == 'square' {
 		margin: 0 0 $snowy-item-margin-bottom 0;
 	}
+}
+:deep(.tui-btn){
+	background: linear-gradient(90deg,#0099ff, #3bc6ff) !important;
 }
 
 .snowy-padding {

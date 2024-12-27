@@ -78,7 +78,7 @@
             dataIndex: 'equipmentNumber'
         },
         {
-            title: '设备分类ID',
+            title: '设备分类',
             dataIndex: 'equipmentCategoryId'
         },
         {
@@ -125,10 +125,10 @@
             title: '使用年限',
             dataIndex: 'usefulLife'
         },
-        {
-            title: '扩展信息',
-            dataIndex: 'extJson'
-        },
+        // {
+        //     title: '扩展信息',
+        //     dataIndex: 'extJson'
+        // },
     ]
     // 操作栏通过权限判断是否显示
     if (hasPerm(['bizEquipmentBasicInfoEdit', 'bizEquipmentBasicInfoDelete'])) {

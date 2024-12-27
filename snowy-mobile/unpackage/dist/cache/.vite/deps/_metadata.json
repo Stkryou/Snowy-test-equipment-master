@@ -1,19 +1,19 @@
 {
-  "hash": "a4e2d37c",
-  "configHash": "fc754e91",
+  "hash": "8d03a9c4",
+  "configHash": "bf072438",
   "lockfileHash": "b436de90",
-  "browserHash": "8af19b5f",
+  "browserHash": "8840a838",
   "optimized": {
-    "sm-crypto": {
-      "src": "../../../../../node_modules/sm-crypto/src/index.js",
-      "file": "sm-crypto.js",
-      "fileHash": "abdffba9",
-      "needsInterop": true
-    },
     "default-passive-events": {
       "src": "../../../../../node_modules/default-passive-events/dist/index.module.js",
       "file": "default-passive-events.js",
-      "fileHash": "ea0aa515",
+      "fileHash": "485ada21",
+      "needsInterop": true
+    },
+    "sm-crypto": {
+      "src": "../../../../../node_modules/sm-crypto/src/index.js",
+      "file": "sm-crypto.js",
+      "fileHash": "f13f5045",
       "needsInterop": true
     }
   },

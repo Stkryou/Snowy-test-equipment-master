@@ -1,14 +1,14 @@
 <template>
 	<view>
-		<uni-section :title="`我的待办`" type="square"></uni-section>
-		<uni-grid :column="5" :showBorder="false">
+		<uni-section :title="`待办`"></uni-section>
+		<uni-grid :column="4" :showBorder="false">
 			<uni-grid-item v-for="item in dataSource" :key="item.key" @tap="leaveFor(item.router)">
 				<view class="snowy-grid-center">
 					<uni-badge :text="item.number" absolute="rightTop">
-						<snowy-icon :backgroundColor="item.color" :type="item.icon" size="20" color="#FFFFFF">
+						<snowy-icon :backgroundColor="item.color" :type="item.icon" size="30" color="#FFFFFF">
 						</snowy-icon>
 					</uni-badge>
-					<text style="margin-top: 10rpx">{{item.title}}</text>
+					<text style="margin-top: 10rpx;color:#7f7f7f">{{item.title}}</text>
 				</view>
 			</uni-grid-item>
 		</uni-grid>
@@ -20,35 +20,35 @@
 	const dataSource = ref([{
 		key: 'draftNum',
 		icon: 'compose',
-		color: '#5677fc',
+		color: '#2fc997',
 		number: 0,
 		title: '发起申请',
 		router: '/pages/flw/task/newTask/index'
 	}, {
 		key: 'applyNum',
 		icon: 'flag-filled',
-		color: '#9c26b0',
+		color: '#9b70fd',
 		number: 0,
 		title: '已发申请',
 		router: '/pages/flw/task/myApply/index'
 	}, {
 		key: 'todoNum',
 		icon: 'help-filled',
-		color: '#f0ad4e',
+		color: '#20d5d0',
 		number: 0,
 		title: '待办事宜',
 		router: '/pages/flw/task/todoTask/index'
 	}, {
 		key: 'doneNum',
 		icon: 'mail-open-filled',
-		color: '#39b54a',
+		color: '#c59e73',
 		number: 0,
 		title: '已办事宜',
 		router: '/pages/flw/task/doneTask/index'
 	}, {
 		key: 'copyNum',
 		icon: 'paperplane-filled',
-		color: '#dd524d',
+		color: '#669ef4',
 		number: 0,
 		title: '抄送事宜',
 		router: '/pages/flw/task/copyTask/index'
@@ -64,4 +64,9 @@
 	}
 </script>
 <style lang="scss" scoped>
+	:deep(.container-icon){
+		width:100rpx !important;
+		height:100rpx !important;
+	}
+	
 </style>
