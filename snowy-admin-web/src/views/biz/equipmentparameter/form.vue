@@ -6,10 +6,7 @@
         :destroy-on-close="true"
         @close="onClose"
     >
-        <a-form ref="formRef" :model="formData" :rules="formRules" layout="vertical">
-            <a-form-item label="设备基本信息ID：" name="equipmentInfoId">
-                <a-input v-model:value="formData.equipmentInfoId" placeholder="请输入设备基本信息ID" allow-clear />
-            </a-form-item>
+        <a-form ref="formRef" :model="formData" :rules="formRules" layout="layout">
             <a-form-item label="参数名称：" name="parameterName">
                 <a-input v-model:value="formData.parameterName" placeholder="请输入参数名称" allow-clear />
             </a-form-item>
@@ -24,9 +21,6 @@
             </a-form-item>
             <a-form-item label="参数下限值：" name="parameterMin">
                 <a-input v-model:value="formData.parameterMin" placeholder="请输入参数下限值" allow-clear />
-            </a-form-item>
-            <a-form-item label="扩展信息：" name="extJson">
-                <a-input v-model:value="formData.extJson" placeholder="请输入扩展信息" allow-clear />
             </a-form-item>
         </a-form>
         <template #footer>
