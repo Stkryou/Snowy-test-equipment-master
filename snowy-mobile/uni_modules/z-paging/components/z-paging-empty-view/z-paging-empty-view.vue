@@ -28,7 +28,7 @@
 			// 空数据描述文字
 			emptyViewText: {
 				type: String,
-				default: '没有数据哦~'
+				default: '没有数据哦'
 			},
 			// 空数据图片
 			emptyViewImg: {

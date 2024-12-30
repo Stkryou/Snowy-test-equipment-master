@@ -1,7 +1,7 @@
 <template>
 	<div class="login-wrapper">
 		<div class="login_background">
-			<div class="logo_background">
+			<!-- <div class="logo_background">
 				<a
 					:class="{ 'no-link': !sysBaseConfig.SNOWY_SYS_COPYRIGHT_URL }"
 					:href="sysBaseConfig.SNOWY_SYS_COPYRIGHT_URL"
@@ -11,7 +11,7 @@
 					<img :alt="sysBaseConfig.SNOWY_SYS_NAME" :src="sysBaseConfig.SNOWY_SYS_LOGO" />
 					<label>{{ sysBaseConfig.SNOWY_SYS_NAME }}</label>
 				</a>
-			</div>
+			</div> -->
 			<div class="version">
 				<p>{{ sysBaseConfig.SNOWY_SYS_DEFAULT_DESCRRIPTION }}</p>
 				<p>{{ sysBaseConfig.SNOWY_SYS_COPYRIGHT }} {{ sysBaseConfig.SNOWY_SYS_VERSION }}</p>
@@ -103,7 +103,10 @@
 							<phone-login-form />
 						</a-tab-pane>
 					</a-tabs>
-					<three-login />
+					<div style="text-align: center;color:#999;">
+						蜀ICP备2024091114号-1
+					</div>
+					<!-- <three-login /> -->
 				</a-card>
 			</div>
 		</div>

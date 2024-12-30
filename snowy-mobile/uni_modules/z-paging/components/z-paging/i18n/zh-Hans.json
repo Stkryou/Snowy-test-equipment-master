@@ -10,7 +10,7 @@
 	"zp.loadingMore.noMore": "没有更多了",
 	"zp.loadingMore.fail": "加载失败，点击重新加载",
 	
-	"zp.emptyView.title": "没有数据哦~",
+	"zp.emptyView.title": "没有数据哦",
 	"zp.emptyView.reload": "重新加载",
 	"zp.emptyView.error": "很抱歉，加载失败",
 	

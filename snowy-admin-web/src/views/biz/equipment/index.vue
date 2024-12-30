@@ -27,7 +27,9 @@
     </a-card>
     <a-row :gutter="24" style="margin-top: 12px;">
         <a-col :span="12">
-            <a-card>222</a-card>
+            <a-card>
+                
+            </a-card>
         </a-col>
         <a-col :span="12">
             <a-card>222</a-card>

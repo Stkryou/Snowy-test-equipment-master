@@ -5,9 +5,10 @@
 				<uni-col :span="5">
 					<image class="snowy-flex-vh-center avatar" v-if="userInfo?.avatar" :src="userInfo?.avatar" mode="aspectFit"></image>
 				</uni-col>
-				<uni-col :span="10" style="margin-left:10px;">
+				<uni-col :span="19" style="margin-left:10px;">
 					<view class="snowy-color-white" style="font-size: 30rpx;margin-bottom:4px;">姓名：{{userInfo?.name}}</view>
-					<view class="snowy-color-white" style="font-size: 30rpx;margin-bottom:4px;">账号：{{userInfo?.account}}</view>
+					<!-- <view class="snowy-color-white" style="font-size: 30rpx;margin-bottom:4px;">账号：{{userInfo?.account}}</view> -->
+					<view class="snowy-color-white" style="font-size: 30rpx;margin-bottom:4px;">{{userInfo?.orgName}}</view>
 					<!-- <view class="snowy-color-white" style="font-size: 30rpx;">电话：{{userInfo?.phone}}</view> -->
 				</uni-col>
 				<!-- <uni-col :span="10" textAlign="right" @tap="handleToInfo">
