@@ -87,7 +87,7 @@
                     </a-row>
                 </a-tab-pane>
                 <a-tab-pane :key="2" tab="设备参数" v-if="formData.id">
-                    <equipmentparameter @change="changeParameter"/>
+                    <equipmentparameter @change="changeParameter" :pointId="formData.id" />
                 </a-tab-pane>
             </a-tabs>
         </a-form>

@@ -10,9 +10,12 @@
             <a-form-item label="班组名称：" name="className">
                 <a-input v-model:value="formData.className" placeholder="请输入班组名称" allow-clear />
             </a-form-item>
-            <a-form-item label="班组状态：" name="classStatus">
-                <!-- <a-input v-model:value="formData.classStatus" placeholder="请输入班组状态(0:未启用 1:启用)" allow-clear /> -->
-                 <a-switch v-model:checked="formData.classStatus" />
+            <a-form-item label="班组人员：" name="userIdList">
+                <a-select v-model:value="classPerson" placeholder="请选择班组人员">
+                    <a-select-option value="1">人员1</a-select-option>
+                    <a-select-option value="2">人员2</a-select-option>
+                    <a-select-option value="3">人员3</a-select-option>
+                </a-select>
             </a-form-item>
             <a-form-item label="班组类型：" name="classType">
                 <!-- <a-input v-model:value="formData.classType" placeholder="请输入班组类型(0:巡检 1:保养)" allow-clear /> -->
@@ -21,13 +24,12 @@
                     <a-radio value="1">保养</a-radio>
                 </a-radio-group>
             </a-form-item>
-            <a-form-item label="班组人员：" name="userIdList">
-                <a-select v-model:value="formData.classPerson" placeholder="请选择班组人员">
-                    <a-select-option value="1">人员1</a-select-option>
-                    <a-select-option value="2">人员2</a-select-option>
-                    <a-select-option value="3">人员3</a-select-option>
-                </a-select>
+            <a-form-item label="班组状态：" name="classStatus">
+                <!-- <a-input v-model:value="formData.classStatus" placeholder="请输入班组状态(0:未启用 1:启用)" allow-clear /> -->
+                 <a-switch v-model:checked="formData.classStatus" />
             </a-form-item>
+            
+            
         </a-form>
         <template #footer>
             <a-button style="margin-right: 8px" @click="onClose">关闭</a-button>
@@ -47,7 +49,7 @@
     // 表单数据
     const formData = ref({})
     const submitLoading = ref(false)
-
+    const classPerson = ref([])
     // 打开抽屉
     const onOpen = (record) => {
         open.value = true

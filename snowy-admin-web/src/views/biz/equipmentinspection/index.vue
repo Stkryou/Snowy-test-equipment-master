@@ -2,9 +2,19 @@
     <a-card :bordered="false">
         <a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
             <a-row :gutter="24">
+                
                 <a-col :span="6">
-                    <a-form-item label="计划类型" name="inspectionType">
-                        <a-input v-model:value="searchFormState.inspectionType" placeholder="请输入计划类型" />
+                    <a-form-item label="计划类型" name="scheduleType">
+                        <a-select v-model:value="searchFormState.scheduleType" placeholder="请选择计划类型">
+                            <a-select-option :value="0">巡检</a-select-option>
+                            <a-select-option :value="1">点检</a-select-option>
+                            <a-select-option :value="2">保养</a-select-option>
+                        </a-select>
+                    </a-form-item>
+                </a-col>
+                <a-col :span="6">
+                    <a-form-item label="计划名称" name="scheduleName">
+                        <a-input v-model:value="searchFormState.scheduleName" placeholder="请输入计划名称" />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
@@ -39,6 +49,11 @@
                 </a-space>
             </template>
             <template #bodyCell="{ column, record }">
+                <template v-if="column.dataIndex ==='scheduleType'">
+                    <a-tag v-if="record.scheduleType === 0">巡检</a-tag>
+                    <a-tag v-if="record.scheduleType === 1">点检</a-tag>
+                    <a-tag v-if="record.scheduleType === 2">保养</a-tag>
+                </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('bizEquipmentInspectionEdit')">编辑</a>
@@ -57,8 +72,8 @@
 <script setup name="equipmentinspection">
     import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
-    import bizEquipmentInspectionApi from '@/api/biz/bizEquipmentInspectionApi'
-    const searchFormState = ref({})
+    import bizEquipmentInspectionScheduleApi from '@/api/biz/bizEquipmentInspectionScheduleApi'
+    const searchFormState = ref({scheduleType:0})
     const searchFormRef = ref()
     const tableRef = ref()
     const formRef = ref()
@@ -71,32 +86,27 @@
         },
         {
             title: '计划名称',
-            dataIndex: 'scheduleNumber',
+            dataIndex: 'scheduleName',
             align:'center'
         },
         {
             title: '计划类型',
-            dataIndex: 'scheduleNumber',
-            align:'center'
-        },
-        {
-            title: '计划类型',
-            dataIndex: 'inspectionType',
+            dataIndex: 'scheduleType',
             align:'center'
         },
         {
             title: '计划截止时间',
-            dataIndex: 'inspectionTitle',
+            dataIndex: 'scheduleDeadline',
             align:'center'
         },
         {
             title: '执行周期（天）',
-            dataIndex: 'scheduleNumber',
+            dataIndex: 'executionCycle',
             align:'center'
         },
         {
             title: '巡检班组',
-            dataIndex: 'scheduleNumber',
+            dataIndex: 'inspectionClass',
             align:'center'
         },
     ]
@@ -127,7 +137,7 @@
     }
     const loadData = (parameter) => {
         const searchFormParam = cloneDeep(searchFormState.value)
-        return bizEquipmentInspectionApi.bizEquipmentInspectionPage(Object.assign(parameter, searchFormParam)).then((data) => {
+        return bizEquipmentInspectionScheduleApi.bizEquipmentInspectionSchedulePage(Object.assign(parameter, searchFormParam)).then((data) => {
             return data
         })
     }

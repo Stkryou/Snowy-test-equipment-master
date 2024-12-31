@@ -11,7 +11,7 @@
         >
             <template #operator class="table-operator">
                 <a-space>
-                    <a-button type="primary" @click="formRef.onOpen()" v-if="hasPerm('bizEquipmentParameterAdd')">
+                    <a-button type="primary" @click="formRef.onOpen({pointId: props.pointId})">
                         <template #icon><plus-outlined /></template>
                         新增
                     </a-button>
@@ -47,7 +47,12 @@
     const tableRef = ref()
     const formRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
-    
+    const props = defineProps({
+        pointId: {
+            type: String,
+            default: ''
+        }
+    })
     const columns = [
         // {
         //     title: '设备基本信息ID',
@@ -55,23 +60,28 @@
         // },
         {
             title: '参数名称',
-            dataIndex: 'parameterName'
+            dataIndex: 'parameterName',
+            align: 'center',
         },
         {
             title: '参数标准',
-            dataIndex: 'parameterStandard'
+            dataIndex: 'parameterStandard',
+            align: 'center',
         },
         {
             title: '参数单位',
-            dataIndex: 'parameterUnit'
+            dataIndex: 'parameterUnit',
+            align: 'center',
         },
         {
             title: '参数上限值',
-            dataIndex: 'parameterMax'
+            dataIndex: 'parameterMax',
+            align: 'center',
         },
         {
             title: '参数下限值',
-            dataIndex: 'parameterMin'
+            dataIndex: 'parameterMin',
+            align: 'center',
         },
         // {
         //     title: '扩展信息',
@@ -104,7 +114,11 @@
         }
     }
     const loadData = (parameter) => {
-        return bizEquipmentParameterApi.bizEquipmentParameterPage(parameter).then((data) => {
+        let obj = {
+            pointId: props.pointId,
+            ...parameter
+        }
+        return bizEquipmentParameterApi.bizEquipmentParameterPage(obj).then((data) => {
             // emit('change',data.records)
             if(data.records.length === 0){
                 emit('change',data)
