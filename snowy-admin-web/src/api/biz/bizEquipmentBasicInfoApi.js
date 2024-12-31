@@ -24,5 +24,9 @@ export default {
 	// 获取设备信息详情
 	bizEquipmentBasicInfoDetail(data) {
 		return request('detail', data, 'get')
+	},
+	// 获取设备信息列表
+	bizEquipmentBasicInfList(data) {
+		return request('list', data, 'get')
 	}
 }

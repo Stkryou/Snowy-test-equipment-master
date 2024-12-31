@@ -3,8 +3,8 @@
         <a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
             <a-row :gutter="24">
                 <a-col :span="6">
-                    <a-form-item label="人员名字" name="staffName">
-                        <a-input v-model:value="searchFormState.staffName" placeholder="请输入人员名字" />
+                    <a-form-item label="人员姓名" name="staffName">
+                        <a-input v-model:value="searchFormState.staffName" placeholder="请输入人员姓名" />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
@@ -33,8 +33,9 @@
             </template>
             <template #bodyCell="{ column, record }">
                 <template v-if="column.dataIndex === 'position'">
-                    {{ $TOOL.dictTypeData('PERSONNEL_POSITION', record.position) }}
+                    {{ $TOOL.dictTypeData('PERSONNEL_POSITION', String(record.position)) }}
                 </template>
+                
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('bizEquipmentStaffEdit')">编辑</a>
@@ -53,6 +54,7 @@
 </template>
 
 <script setup name="equipmentstaff">
+
 import { cloneDeep } from 'lodash-es'
 import Form from './form.vue'
 import bizEquipmentStaffApi from '@/api/biz/bizEquipmentStaffApi'
@@ -63,32 +65,44 @@ const formRef = ref()
 const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 const columns = [
     {
-        title: '基本信息ID',
-        dataIndex: 'equipmentInfoId'
+        title: '序号',
+        dataIndex: 'index',
+        width: 60,
+        align: 'center',
+        customRender: ({ index }) => index + 1
     },
     {
-        title: '人员ID',
-        dataIndex: 'staffId'
+        title: '人员账号',
+        dataIndex: 'account',
+        align: 'center'
     },
     {
-        title: '职位(0:管理 1:操作人 2:维护)',
-        dataIndex: 'position'
+        title: '人员姓名',
+        dataIndex: 'staffName',
+        align: 'center',
     },
+
     {
-        title: '证书地址',
-        dataIndex: 'certificateUrl'
-    },
-    {
-        title: '人员名字',
-        dataIndex: 'staffName'
+        title: '职位',
+        dataIndex: 'position',
+        align: 'center',
     },
     {
         title: '手机号',
-        dataIndex: 'staffPhone'
+        dataIndex: 'staffPhone',
+        align: 'center',
     },
     {
+        title: '证书地址',
+        dataIndex: 'certificateUrl',
+        align: 'center',
+    },
+
+
+    {
         title: '扩展信息',
-        dataIndex: 'extJson'
+        dataIndex: 'extJson',
+        align: 'center',
     },
 ]
 // 操作栏通过权限判断是否显示

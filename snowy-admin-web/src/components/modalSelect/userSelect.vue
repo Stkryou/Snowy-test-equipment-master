@@ -20,7 +20,7 @@
       </a-row>
     </a-form>
 
-    <s-table ref="tableRef" :columns="columns" :data="loadData" bordered rowKeyColumn="account"
+    <s-table ref="tableRef" :columns="columns" :data="loadData" :row-key="(record) => record.id" bordered
       :row-selection="rowSelection">
       <template #bodyCell="{ column, record }">
 
@@ -84,10 +84,10 @@ const onOpen = (record) => {
   visible.value = true;
   if (record) {
     let recordData = cloneDeep(record);
-    let { code, name, phone, userId } = recordData;
-    let obj = { code, name, phone, userId }
+    let { staffId, staffName, staffPhone, account } = recordData;
+    let obj = { staffId, staffName, staffPhone, account }
     workData.value = [obj];
-    personCode.value = recordData.code;
+    personCode.value = recordData.staffId;
   }
 };
 // 关闭抽屉
@@ -112,11 +112,11 @@ const loadData = (parameter) => {
     let { records } = data;
     if (records && personCode.value) {
       rowSelection.selectedRows = records.filter((item) => {
-        return item.account == personCode.value;
+        return item.id == personCode.value;
       });
       //   workData.value = rowSelection.selectedRows;
       rowSelection.selectedRowKeys = rowSelection.selectedRows.map(
-        (item) => item.account
+        (item) => item.id
       );
 
     }
@@ -127,12 +127,10 @@ const loadData = (parameter) => {
 
 const rowSelection = {
   onChange: (selectedRowKeys, selectedRows) => {
+    console.log("selectedRowKeys: ", selectedRowKeys);
     workData.value = selectedRows;
   },
-  getCheckboxProps: (record) => ({
-    disabled: record.name === "Disabled User", // Column configuration not to be checked
-    name: record.billId,
-  }),
+
   type: "radio",
   // allowCancelRadio: true,
 };
