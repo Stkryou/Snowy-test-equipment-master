@@ -24,5 +24,9 @@ export default {
 	// 获取设备分类详情
 	bizEquipmentCategoryDetail(data) {
 		return request('detail', data, 'get')
+	},
+	//  获取设备分类列表
+	bizEquipmentCategoryList(data) {
+		return request('list', data, 'get')
 	}
 }

@@ -8,7 +8,6 @@
             bordered
             :row-key="(record) => record.id"
             :tool-config="toolConfig"
-            :row-selection="options.rowSelection"
         >
             <template #operator class="table-operator">
                 <a-space>
@@ -16,13 +15,13 @@
                         <template #icon><plus-outlined /></template>
                         新增
                     </a-button>
-                    <xn-batch-button
+                    <!-- <xn-batch-button
                         v-if="hasPerm('bizEquipmentParameterBatchDelete')"
                         buttonName="批量删除"
                         icon="DeleteOutlined"
                         :selectedRowKeys="selectedRowKeys"
                         @batchCallBack="deleteBatchBizEquipmentParameter"
-                    />
+                    /> -->
                 </a-space>
             </template>
             <template #bodyCell="{ column, record }">
@@ -48,11 +47,12 @@
     const tableRef = ref()
     const formRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
+    
     const columns = [
-        {
-            title: '设备基本信息ID',
-            dataIndex: 'equipmentInfoId'
-        },
+        // {
+        //     title: '设备基本信息ID',
+        //     dataIndex: 'equipmentInfoId'
+        // },
         {
             title: '参数名称',
             dataIndex: 'parameterName'
@@ -73,10 +73,10 @@
             title: '参数下限值',
             dataIndex: 'parameterMin'
         },
-        {
-            title: '扩展信息',
-            dataIndex: 'extJson'
-        },
+        // {
+        //     title: '扩展信息',
+        //     dataIndex: 'extJson'
+        // },
     ]
     // 操作栏通过权限判断是否显示
     if (hasPerm(['bizEquipmentParameterEdit', 'bizEquipmentParameterDelete'])) {
@@ -92,7 +92,7 @@
     const options = {
         // columns数字类型字段加入 needTotal: true 可以勾选自动算账
         alert: {
-            show: true,
+            show: false,
             clear: () => {
                 selectedRowKeys.value = ref([])
             }
@@ -105,6 +105,10 @@
     }
     const loadData = (parameter) => {
         return bizEquipmentParameterApi.bizEquipmentParameterPage(parameter).then((data) => {
+            // emit('change',data.records)
+            if(data.records.length === 0){
+                emit('change',data)
+            }
             return data
         })
     }

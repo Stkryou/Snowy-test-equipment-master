@@ -90,4 +90,16 @@ public class CommonCacheOperator {
             redisTemplate.delete(keys);
         }
     }
+    /**
+     * 判断KEY是否存在
+     */
+    public boolean hasKey(String key) {
+        return redisTemplate.hasKey(CACHE_KEY_PREFIX + key);
+    }
+    /**
+     * key 当前值上自增
+     */
+    public Long incr(String key) {
+        return redisTemplate.opsForValue().increment(CACHE_KEY_PREFIX + key);
+    }
 }

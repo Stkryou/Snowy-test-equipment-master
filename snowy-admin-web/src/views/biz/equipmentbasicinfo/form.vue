@@ -1,10 +1,57 @@
 <template>
-    <xn-form-container :title="formData.id ? '编辑设备信息' : '增加设备信息'" :width="1000" v-model:open="open"
+    <xn-form-container :title="formData.id ? '编辑设备信息' : '增加设备信息'" :width="1100" v-model:open="open"
         :destroy-on-close="true" @close="onClose">
         <a-form ref="formRef" :model="formData" :rules="formRules" layout="layout">
-            <a-tabs v-model:activeKey="activeKey" tab-position="left">
-                <a-tab-pane key="0" tab="设备属性"></a-tab-pane>
-                <a-tab-pane key="1" tab="出厂信息">
+            <a-tabs v-model:activeKey="activeKey" tab-position="top">
+                <a-tab-pane :key="0" tab="设备属性">
+                    <a-row :gutter="24">
+                        <a-col :span="8">
+                            <a-form-item label="设备编号：" name="equipmentNumber">
+                                <a-input v-model:value="formData.equipmentNumber" placeholder="设备编号自动生成" disabled
+                                    allow-clear />
+                            </a-form-item>
+                        </a-col>
+                        <a-col :span="8">
+                            <a-form-item label="设备名称：" name="equipmentName">
+                                <a-input v-model:value="formData.equipmentName" placeholder="请输入设备名称" allow-clear />
+                            </a-form-item>
+                        </a-col>
+                        <a-col :span="8">
+                            <a-form-item label="设备分类：" name="equipmentCategoryId">
+                                <!-- <a-input v-model:value="formData.equipmentCategoryId" placeholder="请输入设备分类"
+                                    allow-clear /> -->
+                                <a-select v-model:value="formData.equipmentCategoryId" placeholder="请选择设备分类"
+                                    :options="categoryData" allow-clear />
+                            </a-form-item>
+                        </a-col>
+                    </a-row>
+                    <a-row :gutter="24">
+                        <a-col :span="8">
+                            <a-form-item label="管理等级：" name="managementLevel">
+                                <a-input v-model:value="formData.managementLevel" placeholder="请输入管理等级" allow-clear />
+                            </a-form-item>
+                        </a-col>
+                        <a-col :span="8">
+                            <a-form-item label="归属组织：" name="ascription">
+                                <a-input v-model:value="formData.ascription" placeholder="请输入归属组织" allow-clear />
+                            </a-form-item>
+                        </a-col>
+                        <a-col :span="8">
+                            <a-form-item label="设备规格：" name="equipmentSpecification">
+                                <a-input v-model:value="formData.equipmentSpecification" placeholder="请输入设备规格"
+                                    allow-clear />
+                            </a-form-item>
+                        </a-col>
+                    </a-row>
+                    <a-row :gutter="24">
+                        <a-col :span="8">
+                            <a-form-item label="设备状态：" name="status">
+                                <a-input v-model:value="formData.status" placeholder="请输入设备状态" allow-clear />
+                            </a-form-item>
+                        </a-col>
+                    </a-row>
+                </a-tab-pane>
+                <a-tab-pane :key="1" tab="出厂信息">
                     <a-row :gutter="24">
                         <a-col :span="8">
                             <a-form-item label="设备制造商：" name="equipmentManufacturer">
@@ -12,11 +59,9 @@
                                     allow-clear />
                             </a-form-item>
                         </a-col>
-                        <a-col :span="8">
-                            <a-form-item label="出厂编号：" name="outFactoryNumber">
-                                <a-input v-model:value="formData.outFactoryNumber" placeholder="请输入出厂编号" allow-clear />
-                            </a-form-item>
-                        </a-col>
+                        <a-col :span="8"><a-form-item label="使用年限：" name="usefulLife">
+                                <a-input v-model:value="formData.usefulLife" placeholder="请输入使用年限" allow-clear />
+                            </a-form-item></a-col>
                         <a-col :span="8">
                             <a-form-item label="出厂时间：" name="outFactoryTime">
                                 <a-date-picker v-model:value="formData.outFactoryTime"
@@ -27,12 +72,6 @@
 
                     </a-row>
                     <a-row :gutter="24">
-                        <!-- <a-col :span="8">
-                            <a-form-item label="设备供应商：" name="equipmentSupplier">
-                                <a-input v-model:value="formData.equipmentSupplier" placeholder="请输入设备供应商"
-                                    allow-clear />
-                            </a-form-item>
-                        </a-col> -->
                         <a-col :span="8">
                             <a-form-item label="购买时间：" name="buyTime">
                                 <a-date-picker v-model:value="formData.buyTime" value-format="YYYY-MM-DD HH:mm:ss"
@@ -45,78 +84,12 @@
                                     show-time placeholder="请选择启用时间" style="width: 100%" />
                             </a-form-item>
                         </a-col>
-                        <a-col :span="8"><a-form-item label="使用年限：" name="usefulLife">
-                                <a-input v-model:value="formData.usefulLife" placeholder="请输入使用年限" allow-clear />
-                            </a-form-item></a-col>
-                        <a-col :span="8"></a-col>
                     </a-row>
                 </a-tab-pane>
-                <a-tab-pane key="2" tab="设备参数">222</a-tab-pane>
-                <a-tab-pane key="3" tab="设备资料">222</a-tab-pane>
+                <a-tab-pane :key="2" tab="设备参数" v-if="formData.id">
+                    <equipmentparameter @change="changeParameter"/>
+                </a-tab-pane>
             </a-tabs>
-
-            <a-row :gutter="24">
-                <a-col :span="8">
-                    <a-form-item label="设备名称：" name="equipmentName">
-                        <a-input v-model:value="formData.equipmentName" placeholder="请输入设备名称" allow-clear />
-                    </a-form-item>
-                </a-col>
-                <a-col :span="8">
-                    <a-form-item label="设备编号：" name="equipmentNumber">
-                        <a-input v-model:value="formData.equipmentNumber" placeholder="请输入设备编号" allow-clear />
-                    </a-form-item>
-                </a-col>
-                <a-col :span="8">
-                    <a-form-item label="设备分类：" name="equipmentCategoryId">
-                        <a-input v-model:value="formData.equipmentCategoryId" placeholder="请输入设备分类ID" allow-clear />
-                    </a-form-item>
-                </a-col>
-            </a-row>
-            <a-row :gutter="24">
-                <a-col :span="8">
-                    <a-form-item label="管理等级：" name="managementLevel">
-                        <a-input v-model:value="formData.managementLevel" placeholder="请输入管理等级" allow-clear />
-                    </a-form-item>
-                </a-col>
-                <a-col :span="8">
-                    <a-form-item label="归属组织：" name="ascription">
-                        <a-input v-model:value="formData.ascription" placeholder="请输入归属组织" allow-clear />
-                    </a-form-item>
-                </a-col>
-                <a-col :span="8">
-                    <a-form-item label="设备规格：" name="equipmentSpecification">
-                        <a-input v-model:value="formData.equipmentSpecification" placeholder="请输入设备规格" allow-clear />
-                    </a-form-item>
-                </a-col>
-            </a-row>
-            <a-row :gutter="24">
-                <a-col :span="8">
-                    <a-form-item label="设备状态：" name="status">
-                        <a-input v-model:value="formData.status" placeholder="请输入设备状态" allow-clear />
-                    </a-form-item>
-                </a-col>
-
-            </a-row>
-            <a-row :gutter="24">
-
-            </a-row>
-            <a-row :gutter="24">
-
-            </a-row>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         </a-form>
         <template #footer>
             <a-button style="margin-right: 8px" @click="onClose">关闭</a-button>
@@ -129,15 +102,24 @@
 import { cloneDeep } from 'lodash-es'
 import { required } from '@/utils/formRules'
 import bizEquipmentBasicInfoApi from '@/api/biz/bizEquipmentBasicInfoApi'
+import bizEquipmentCategoryApi from '@/api/biz/bizEquipmentCategoryApi'
+import bizEquipmentParameterApi from '@/api/biz/bizEquipmentParameterApi'
+import equipmentparameter from '../equipmentparameter/index.vue'
 // 抽屉状态
 const open = ref(false)
 const emit = defineEmits({ successful: null })
 const formRef = ref()
-const activeKey = ref(1);
+const activeKey = ref(0);
+const props = defineProps({
+    paramsRecord: {
+        type: Array,
+        default: () => []
+    }
+})
 // 表单数据
 const formData = ref({})
 const submitLoading = ref(false)
-
+const categoryData = ref([])
 // 打开抽屉
 const onOpen = (record) => {
     open.value = true
@@ -171,6 +153,35 @@ const onSubmit = () => {
             })
     })
 }
+
+// 获取设备分类列表
+const getEquipmentCategoryList = () => {
+    bizEquipmentCategoryApi.bizEquipmentCategoryList().then(res => {
+        console.log(res, 'res')
+        const categoryList = res.map(item => {
+            return {
+                label: item.categoryName,
+                value: item.id
+            }
+        })
+        // formRules.equipmentCategoryId = [required(), { type: 'array', required: true, message: '请选择设备分类' }]
+        // setTimeout(()=>{
+        //     formRef.value.setFieldsValue({
+        //     equipmentCategoryId: categoryList
+        // })
+        // },1000)
+        // formData.value.equipmentCategoryId = categoryList[0].value
+        categoryData.value = categoryList
+
+    })
+}
+const changeParameter = (data) => {
+    console.log(data, 'data')
+    formData.value.bizEquipmentParameterList = data.records;
+}
+onMounted(() => {
+    getEquipmentCategoryList()
+})
 // 抛出函数
 defineExpose({
     onOpen

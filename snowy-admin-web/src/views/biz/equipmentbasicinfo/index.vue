@@ -101,10 +101,10 @@
             title: '设备制造商',
             dataIndex: 'equipmentManufacturer'
         },
-        {
-            title: '出厂编号',
-            dataIndex: 'outFactoryNumber'
-        },
+        // {
+        //     title: '出厂编号',
+        //     dataIndex: 'outFactoryNumber'
+        // },
         {
             title: '出厂时间',
             dataIndex: 'outFactoryTime'
