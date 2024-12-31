@@ -25,7 +25,7 @@ export default {
 	bizEquipmentClassDetail(data) {
 		return request('detail', data, 'get')
 	},
-	// 获取班组列表
+	// 获取班组管理详情
 	bizEquipmentClassList(data) {
 		return request('list', data, 'get')
 	}
