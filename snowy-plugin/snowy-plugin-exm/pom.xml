@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>vip.xiaonuo</groupId>
+        <artifactId>snowy-plugin</artifactId>
+        <version>3.0.0</version>
+    </parent>
+
+    <artifactId>snowy-plugin-exm</artifactId>
+    <packaging>jar</packaging>
+    <description>功能案例插件</description>
+
+    <dependencies>
+        <!-- 每个插件都要引入自己的对外接口 -->
+        <dependency>
+            <groupId>vip.xiaonuo</groupId>
+            <artifactId>snowy-plugin-exm-api</artifactId>
+        </dependency>
+
+        <!-- 每个插件都要引入自己的核心模块 -->
+        <dependency>
+            <groupId>vip.xiaonuo</groupId>
+            <artifactId>snowy-plugin-exm-core-framework</artifactId>
+            <version>${snowy.version}</version>
+            <scope>system</scope>
+            <systemPath>${pom.basedir}/src/main/resources/lib/snowy-plugin-exm-core-framework-3.0.0.jar</systemPath>
+        </dependency>
+    </dependencies>
+</project>

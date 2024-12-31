@@ -3,8 +3,8 @@
         <a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
             <a-row :gutter="24">
                 <a-col :span="6">
-                    <a-form-item label="检查类型(0:点检 1:巡检)" name="inspectionType">
-                        <a-input v-model:value="searchFormState.inspectionType" placeholder="请输入检查类型(0:点检 1:巡检)" />
+                    <a-form-item label="计划类型" name="inspectionType">
+                        <a-input v-model:value="searchFormState.inspectionType" placeholder="请输入计划类型" />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
@@ -64,17 +64,40 @@
     const formRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
     const columns = [
-        // {
-        //     title: '设备基本信息ID',
-        //     dataIndex: 'equipmentInfoId'
-        // },
         {
-            title: '检查类型',
-            dataIndex: 'inspectionType'
+            title: '设备计划编号',
+            dataIndex: 'scheduleNumber',
+            align:'center'
         },
         {
-            title: '检查主题',
-            dataIndex: 'inspectionTitle'
+            title: '计划名称',
+            dataIndex: 'scheduleNumber',
+            align:'center'
+        },
+        {
+            title: '计划类型',
+            dataIndex: 'scheduleNumber',
+            align:'center'
+        },
+        {
+            title: '计划类型',
+            dataIndex: 'inspectionType',
+            align:'center'
+        },
+        {
+            title: '计划截止时间',
+            dataIndex: 'inspectionTitle',
+            align:'center'
+        },
+        {
+            title: '执行周期（天）',
+            dataIndex: 'scheduleNumber',
+            align:'center'
+        },
+        {
+            title: '巡检班组',
+            dataIndex: 'scheduleNumber',
+            align:'center'
         },
     ]
     // 操作栏通过权限判断是否显示
