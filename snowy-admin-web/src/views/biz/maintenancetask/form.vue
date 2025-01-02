@@ -1,37 +1,84 @@
 <template>
-    <xn-form-container
-        :title="formData.id ? '编辑点巡检任务' : '增加点巡检任务'"
-        :width="700"
-        v-model:open="open"
-        :destroy-on-close="true"
-        @close="onClose"
-    >
-        <a-form ref="formRef" :model="formData" :rules="formRules" layout="vertical">
-            <a-form-item label="任务类型(0:巡检 1:保养)：" name="taskType">
-                <a-input v-model:value="formData.taskType" placeholder="请输入任务类型(0:巡检 1:保养)" allow-clear />
-            </a-form-item>
-            <a-form-item label="任务编号：" name="taskNumber">
-                <a-input v-model:value="formData.taskNumber" placeholder="请输入任务编号" allow-clear />
-            </a-form-item>
-            <a-form-item label="计划ID：" name="scheduleId">
-                <a-input v-model:value="formData.scheduleId" placeholder="请输入计划ID" allow-clear />
-            </a-form-item>
-            <a-form-item label="计划名称：" name="scheduleName">
-                <a-input v-model:value="formData.scheduleName" placeholder="请输入计划名称" allow-clear />
-            </a-form-item>
-            <a-form-item label="任务状态(0:待开始 1:进行中 2:完成 3:作废)：" name="taskStatus">
-                <a-input v-model:value="formData.taskStatus" placeholder="请输入任务状态(0:待开始 1:进行中 2:完成 3:作废)" allow-clear />
-            </a-form-item>
-            <a-form-item label="开始时间：" name="startTime">
-                <a-date-picker v-model:value="formData.startTime" value-format="YYYY-MM-DD HH:mm:ss" show-time placeholder="请选择开始时间" style="width: 100%" />
-            </a-form-item>
-            <a-form-item label="结束时间：" name="endTime">
-                <a-date-picker v-model:value="formData.endTime" value-format="YYYY-MM-DD HH:mm:ss" show-time placeholder="请选择结束时间" style="width: 100%" />
-            </a-form-item>
-            <a-form-item label="扩展信息：" name="extJson">
-                <a-input v-model:value="formData.extJson" placeholder="请输入扩展信息" allow-clear />
-            </a-form-item>
+    <xn-form-container :title="formData.id ? '编辑保养计划' : '增加保养计划'" :width="700" v-model:open="open"
+        :destroy-on-close="true" @close="onClose">
+        <a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal">
+            <!-- <a-row :gutter="24">
+                <a-col :span="24">
+                    <a-form-item label="计划编号" name="scheduleNumber">
+                        <a-input v-model:value="formData.scheduleNumber" placeholder="自动生成计划编号" disabled />
+                    </a-form-item>
+                </a-col>
+            </a-row> -->
+            <a-row :gutter="24">
+                <a-col :span="24">
+                    <a-form-item label="计划名称：" name="scheduleName" :labelCol="{ span: 3 }" :wrapperCol="{ span: 21 }">
+                        <a-input v-model:value="formData.scheduleName" placeholder="请输入计划名称" allow-clear />
+                    </a-form-item>
+                </a-col>
+            </a-row>
+            <!-- <a-row :gutter="24">
+                <a-col :span="24">
+                    <a-form-item label="计划类型：" name="scheduleType" :labelCol="{ span: 3 }" :wrapperCol="{ span: 21 }">
+                        <a-select v-model:value="formData.scheduleType" placeholder="请选择计划类型">
+                            <a-select-option :value="0">巡检</a-select-option>
+                            <a-select-option :value="1">点检</a-select-option>
+                            <a-select-option :value="2">保养</a-select-option>
+                        </a-select>
+                    </a-form-item>
+                </a-col>
+            </a-row> -->
+            <a-row :gutter="24">
+                <a-col :span="24">
+                    <a-form-item label="计划状态：" name="status" :labelCol="{ span: 3 }" :wrapperCol="{ span: 21 }">
+                        <!-- <a-input v-model:value="formData.status" placeholder="请输入状态" allow-clear /> -->
+                        <a-switch v-model:checked="formData.status" />
+                    </a-form-item>
+                </a-col>
+            </a-row>
+            <a-row :gutter="24">
+                <a-col :span="24">
+                    <a-form-item label="执行班组：" name="inspectionClass" :labelCol="{ span: 3 }"
+                        :wrapperCol="{ span: 21 }">
+                        <!-- <a-input v-model:value="formData.inspectionClass" placeholder="请输入巡检班组" allow-clear /> -->
+                        <a-select v-model:value="formData.inspectionClass" placeholder="请选择巡检班组">
+                            <a-select-option v-for="item in equipmentClassList" :key="item.id" :value="item.id">{{
+                                item.className }}</a-select-option>
+                        </a-select>
+                    </a-form-item>
+                </a-col>
+            </a-row>
+            <a-row :gutter="24">
+                <a-col :span="24">
+                    <a-form-item label="执行周期：" name="executionCycle" :labelCol="{ span: 3 }" :wrapperCol="{ span: 21 }">
+                        <a-input v-model:value="formData.executionCycle" placeholder="请输入执行周期(天)" allow-clear />
+                    </a-form-item>
+                </a-col>
+            </a-row>
+            <a-row :gutter="24">
+                <a-col :span="24">
+                    <a-form-item label="截止时间：" name="scheduleDeadline" :labelCol="{ span: 3 }"
+                        :wrapperCol="{ span: 21 }">
+                        <!-- <a-input v-model:value="formData.scheduleDeadline" placeholder="请输入计划截止时间" allow-clear /> -->
+                        <a-date-picker style="width: 100%" v-model:value="formData.scheduleDeadline"
+                            format="YYYY-MM-DD" />
+                    </a-form-item>
+                </a-col>
+            </a-row>
         </a-form>
+        <a-table :columns="columns" :data-source="data" bordered>
+            <template #bodyCell="{ column, text, index }">
+                <template v-if="column.dataIndex === 'code'">{{ index + 1 }}</template>
+                <template v-if="column.dataIndex === 'action'">
+                    <a @click="data.splice(index, 1)">删除</a>
+                </template>
+            </template>
+            <template #title>
+                <div class="flex-x">
+                    <div>巡检点设置</div>
+                    <div @click="formPatorRef.onOpen()">添加</div>
+                </div>
+            </template>
+        </a-table>
         <template #footer>
             <a-button style="margin-right: 8px" @click="onClose">关闭</a-button>
             <a-button type="primary" @click="onSubmit" :loading="submitLoading">保存</a-button>
@@ -51,12 +98,95 @@
     const formData = ref({})
     const submitLoading = ref(false)
 
+<<<<<<< HEAD
     // 打开抽屉
     const onOpen = (record) => {
         open.value = true
         if (record) {
             let recordData = cloneDeep(record)
             formData.value = Object.assign({}, recordData)
+=======
+// 打开抽屉
+const onOpen = (record) => {
+    open.value = true
+    if (record) {
+        let recordData = cloneDeep(record)
+        formData.value = Object.assign({}, recordData)
+        formData.value.status = recordData.status === 1 ? true : false
+
+    }
+    getEquipmentClassList()
+}
+// 关闭抽屉
+const onClose = () => {
+    formRef.value.resetFields()
+    formData.value = {}
+    open.value = false
+}
+// 默认要校验的
+const formRules = {
+}
+// 班组列表
+const equipmentClassList = ref([])
+// 获取班组列表
+const getEquipmentClassList = () => {
+
+    bizEquipmentClassApi.bizEquipmentClassList({ classType: 2 }).then(res => {
+        console.log(res)
+        equipmentClassList.value = res
+    })
+}
+const columns = [
+    {
+        title: '序号',
+        dataIndex: 'code',
+        align: 'center',
+        width: 80,
+    },
+    {
+        title: '巡检点编码',
+        dataIndex: 'patrolInspectionPointNumber',
+        align: 'center',
+    },
+    {
+        title: '巡检点名称',
+        dataIndex: 'patrolInspectionPointName',
+        align: 'center',
+    },
+    {
+        title: '操作',
+        dataIndex: 'action',
+        align: 'center',
+    },
+];
+const data = ref([])
+const onSuccessful = (res, arr) => {
+    console.log(res)
+    let arrData = []
+    arrData = [...data.value, ...arr]
+
+    // 过滤数组重复元素，通过id判断
+    let newArr = arrData.filter((item, index) => {
+        return arrData.findIndex(i => i.id === item.id) === index
+    })
+    console.log(newArr, '111')
+    data.value = newArr
+
+}
+// 验证并提交数据
+const onSubmit = () => {
+    formRef.value.validate().then(() => {
+        submitLoading.value = true
+        const formDataParam = cloneDeep(formData.value)
+        formDataParam.status = formDataParam.status ? 1 : 0
+        formDataParam.scheduleType = '2'
+        if (data.value.length) {
+            formDataParam.pointIdList = []
+            data.value.forEach(item => {
+                formDataParam.pointIdList.push(item.id)
+            })
+            // formDataParam.pointIdList = JSON.stringify(formDataParam.pointIdList);
+>>>>>>> ee11ff05709bb91b4836d431c31a7eb85d2bc887
         }
     }
     // 关闭抽屉
@@ -89,3 +219,13 @@
         onOpen
     })
 </script>
+<<<<<<< HEAD
+=======
+<style lang="less" scoped>
+.flex-x {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+</style>
+>>>>>>> ee11ff05709bb91b4836d431c31a7eb85d2bc887
