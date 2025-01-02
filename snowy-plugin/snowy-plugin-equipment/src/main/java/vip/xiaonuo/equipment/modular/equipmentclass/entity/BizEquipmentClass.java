@@ -16,6 +16,7 @@ import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.common.pojo.CommonEntity;
 import vip.xiaonuo.equipment.modular.equipmentclass.vo.UserNameVO;
 
 import java.math.BigDecimal;
@@ -33,7 +34,7 @@ import java.util.Map;
 @Getter
 @Setter
 @TableName("BIZ_EQUIPMENT_CLASS")
-public class BizEquipmentClass {
+public class BizEquipmentClass extends CommonEntity {
 
     /** 主键 */
     @TableId

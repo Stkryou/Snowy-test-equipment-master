@@ -13,9 +13,15 @@
 package vip.xiaonuo.equipment.modular.equipmentinspectionschedule.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.common.pojo.CommonEntity;
+import vip.xiaonuo.equipment.modular.equipmentcategory.entity.BizEquipmentCategory;
+import vip.xiaonuo.equipment.modular.equipmentclass.entity.BizEquipmentClass;
+
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -28,7 +34,7 @@ import java.util.Date;
 @Getter
 @Setter
 @TableName("BIZ_EQUIPMENT_INSPECTION_SCHEDULE")
-public class BizEquipmentInspectionSchedule {
+public class BizEquipmentInspectionSchedule extends CommonEntity {
 
     /** 主键 */
     @TableId
@@ -60,8 +66,13 @@ public class BizEquipmentInspectionSchedule {
     private Integer executionCycle;
 
     /** 巡检班组 */
+    @Trans(type = TransType.SIMPLE, target = BizEquipmentClass.class, fields = "className", alias = "inspectionClassName", ref = "inspectionClassName")
     @Schema(description = "巡检班组")
     private String inspectionClass;
+
+    @Schema(description = "巡检班组")
+    @TableField(exist = false)
+    private String inspectionClassName;
 
     /** 租户id */
     @Schema(description = "租户id")

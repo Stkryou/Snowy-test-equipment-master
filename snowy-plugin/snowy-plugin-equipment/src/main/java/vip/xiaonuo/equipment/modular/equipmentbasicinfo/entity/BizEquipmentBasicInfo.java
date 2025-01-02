@@ -59,6 +59,7 @@ public class BizEquipmentBasicInfo extends CommonEntity {
 
     /** 设备分类名称 */
     @Schema(description = "设备分类名称")
+    @TableField(exist = false)
     private String equipmentCategoryName;
 
     /** 管理等级 */
