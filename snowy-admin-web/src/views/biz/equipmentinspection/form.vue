@@ -47,8 +47,8 @@
                         :wrapperCol="{ span: 21 }">
                         <!-- <a-input v-model:value="formData.inspectionClass" placeholder="请输入巡检班组" allow-clear /> -->
                         <a-select v-model:value="formData.inspectionClass" placeholder="请选择巡检班组">
-                            <a-select-option v-for="item in equipmentClassList" :key="item.id"
-                                :value="item.id">{{ item.className }}</a-select-option>
+                            <a-select-option v-for="item in equipmentClassList" :key="item.id" :value="item.id">{{
+                                item.className }}</a-select-option>
                         </a-select>
                     </a-form-item>
                 </a-col>
@@ -65,16 +65,17 @@
                     <a-form-item label="截止时间：" name="scheduleDeadline" :labelCol="{ span: 3 }"
                         :wrapperCol="{ span: 21 }">
                         <!-- <a-input v-model:value="formData.scheduleDeadline" placeholder="请输入计划截止时间" allow-clear /> -->
-                        <a-date-picker style="width: 100%" v-model:value="formData.scheduleDeadline" format="YYYY-MM-DD" />
+                        <a-date-picker style="width: 100%" v-model:value="formData.scheduleDeadline"
+                            format="YYYY-MM-DD" />
                     </a-form-item>
                 </a-col>
             </a-row>
         </a-form>
         <a-table :columns="columns" :data-source="data" bordered>
-            <template #bodyCell="{ column, text,index }">
+            <template #bodyCell="{ column, text, index }">
                 <template v-if="column.dataIndex === 'code'">{{ index + 1 }}</template>
                 <template v-if="column.dataIndex === 'action'">
-                    <a @click="data.splice(index,1)">删除</a>
+                    <a @click="data.splice(index, 1)">删除</a>
                 </template>
             </template>
             <template #title>
@@ -137,39 +138,39 @@ const getEquipmentClassList = () => {
     })
 }
 const columns = [
-  {
-    title: '序号',
-    dataIndex: 'code',
-    align: 'center',
-    width: 80,
-  },
-  {
-    title: '巡检点编码',
-    dataIndex: 'patrolInspectionPointNumber',
-    align: 'center',
-  },
-  {
-    title: '巡检点名称',
-    dataIndex: 'patrolInspectionPointName',
-    align: 'center',
-  },
-  {
-    title: '操作',
-    dataIndex: 'action',
-    align: 'center',
-  },
+    {
+        title: '序号',
+        dataIndex: 'code',
+        align: 'center',
+        width: 80,
+    },
+    {
+        title: '巡检点编码',
+        dataIndex: 'patrolInspectionPointNumber',
+        align: 'center',
+    },
+    {
+        title: '巡检点名称',
+        dataIndex: 'patrolInspectionPointName',
+        align: 'center',
+    },
+    {
+        title: '操作',
+        dataIndex: 'action',
+        align: 'center',
+    },
 ];
 const data = ref([])
-const onSuccessful = (res,arr) => {
+const onSuccessful = (res, arr) => {
     console.log(res)
     let arrData = []
-    arrData = [...data.value,...arr]
-    
+    arrData = [...data.value, ...arr]
+
     // 过滤数组重复元素，通过id判断
     let newArr = arrData.filter((item, index) => {
         return arrData.findIndex(i => i.id === item.id) === index
     })
-    console.log(newArr,'111')
+    console.log(newArr, '111')
     data.value = newArr
 
 }
@@ -179,7 +180,7 @@ const onSubmit = () => {
         submitLoading.value = true
         const formDataParam = cloneDeep(formData.value)
         formDataParam.status = formDataParam.status ? 1 : 0
-        if(data.value.length){
+        if (data.value.length) {
             formDataParam.pointIdList = []
             data.value.forEach(item => {
                 formDataParam.pointIdList.push(item.id)
@@ -204,8 +205,8 @@ defineExpose({
 </script>
 <style lang="less" scoped>
 .flex-x {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 </style>
