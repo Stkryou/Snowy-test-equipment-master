@@ -48,11 +48,15 @@
                     />
                 </a-space>
             </template>
-            <template #bodyCell="{ column, record }">
+            <template #bodyCell="{ column, record,index }">
+                <template v-if="column.dataIndex === 'code'">{{ index+1 }}</template>
                 <template v-if="column.dataIndex ==='scheduleType'">
                     <a-tag v-if="record.scheduleType === 0">巡检</a-tag>
                     <a-tag v-if="record.scheduleType === 1">点检</a-tag>
                     <a-tag v-if="record.scheduleType === 2">保养</a-tag>
+                </template>
+                <template v-if="column.dataIndex === 'scheduleDeadline'">
+                    {{ record.scheduleDeadline ? record.scheduleDeadline : '永久' }}
                 </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
@@ -73,12 +77,18 @@
     import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
     import bizEquipmentInspectionScheduleApi from '@/api/biz/bizEquipmentInspectionScheduleApi'
-    const searchFormState = ref({scheduleType:0})
+    const searchFormState = ref({})
     const searchFormRef = ref()
     const tableRef = ref()
     const formRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
     const columns = [
+        {
+            title:'序号',
+            dataIndex:'code',
+            align:'center',
+            width:80
+        },
         {
             title: '设备计划编号',
             dataIndex: 'scheduleNumber',
@@ -137,6 +147,7 @@
     }
     const loadData = (parameter) => {
         const searchFormParam = cloneDeep(searchFormState.value)
+        searchFormParam.scheduleType = searchFormState.value.scheduleType ? searchFormState.value.scheduleType : '0,1'
         return bizEquipmentInspectionScheduleApi.bizEquipmentInspectionSchedulePage(Object.assign(parameter, searchFormParam)).then((data) => {
             return data
         })

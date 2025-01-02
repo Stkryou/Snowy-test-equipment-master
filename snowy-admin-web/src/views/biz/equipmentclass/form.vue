@@ -75,7 +75,12 @@
 		open.value = false
 	}
 	// 默认要校验的
-	const formRules = {}
+	const formRules = {
+        className:[{required:true, message:'请输入班组名称', trigger:['blur', 'change']}],
+        classStatus:[{required:true, message:'请选择班组状态', trigger:['blur', 'change']}],
+        classType:[{required:true, message:'请选择班组类型', trigger:['blur', 'change']}],
+        userIdList:[{required:true, message:'请选择班组人员', trigger:['blur', 'change']}]
+    }
 	// 验证并提交数据
 	const onSubmit = () => {
 		formRef.value.validate().then(() => {

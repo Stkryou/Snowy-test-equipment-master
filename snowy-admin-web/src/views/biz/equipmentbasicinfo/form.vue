@@ -89,6 +89,9 @@
                 <a-tab-pane :key="2" tab="设备参数" v-if="formData.id">
                     <equipmentparameter @change="changeParameter" :pointId="formData.id" />
                 </a-tab-pane>
+                <a-tab-pane :key="3" tab="设备文件" v-if="formData.id">
+                    <equipmentfile />
+                </a-tab-pane>
             </a-tabs>
         </a-form>
         <template #footer>
@@ -105,6 +108,7 @@ import bizEquipmentBasicInfoApi from '@/api/biz/bizEquipmentBasicInfoApi'
 import bizEquipmentCategoryApi from '@/api/biz/bizEquipmentCategoryApi'
 import bizEquipmentParameterApi from '@/api/biz/bizEquipmentParameterApi'
 import equipmentparameter from '../equipmentparameter/index.vue'
+import equipmentfile from './equipmentfile/index.vue'
 // 抽屉状态
 const open = ref(false)
 const emit = defineEmits({ successful: null })

@@ -27,7 +27,7 @@
             </template>
             <template #bodyCell="{ column, record }">
                 <template v-if="column.dataIndex === 'pointStatus'">
-                    <a-badge :status="record.pointStatus === 1?'success' : 'error'" text-color="white">{{ record.pointStatus === 1? '启用' : '停用' }}</a-badge>
+                    <a-badge :color="record.pointStatus === 1?'success' : 'error'">{{ record.pointStatus === 1? '启用' : '停用' }}</a-badge>
                 </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
@@ -54,15 +54,18 @@
     const columns = [
         {
             title: '巡检点编号',
-            dataIndex: 'patrolInspectionPointNumber'
+            dataIndex: 'patrolInspectionPointNumber',
+            align: 'center'
         },
         {
             title: '巡检点名称',
-            dataIndex: 'patrolInspectionPointName'
+            dataIndex: 'patrolInspectionPointName',
+            align: 'center'
         },
         {
             title: '巡检点状态',
-            dataIndex: 'pointStatus'
+            dataIndex: 'pointStatus',
+            align: 'center'
         },
     ]
     // 操作栏通过权限判断是否显示

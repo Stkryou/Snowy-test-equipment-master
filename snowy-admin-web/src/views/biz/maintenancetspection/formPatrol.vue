@@ -18,8 +18,8 @@
 <script setup name="bizEquipmentPatrolInspectionPointForm">
 import { cloneDeep } from 'lodash-es'
 import { required } from '@/utils/formRules'
-import bizEquipmentBasicInfoApi from '@/api/biz/bizEquipmentBasicInfoApi'
 import bizEquipmentPatrolInspectionPointApi from '@/api/biz/bizEquipmentPatrolInspectionPointApi'
+import bizEquipmentBasicInfoApi from '@/api/biz/bizEquipmentBasicInfoApi'
 // 抽屉状态
 const open = ref(false)
 const emit = defineEmits({ successful: null })
@@ -45,22 +45,37 @@ const onClose = () => {
 const tableRef = ref(null)
 const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 const columns = [
-    {
-        title: '巡检点编号',
-        dataIndex: 'patrolInspectionPointNumber',
-        align: 'center',
-    },
-    {
-        title: '巡检点名称',
-        dataIndex: 'patrolInspectionPointName',
-        align: 'center',
-    },
-    {
-        title: '状态',
-        dataIndex: 'pointStatus',
-        align: 'center',
-    },
-]
+        {
+            title: '设备名称',
+            dataIndex: 'equipmentName',
+            align: 'center',
+        },
+        {
+            title: '设备编号',
+            dataIndex: 'equipmentNumber',
+            align: 'center',
+        },
+        {
+            title: '设备分类',
+            dataIndex: 'equipmentCategoryId',
+            align: 'center',
+        },
+        {
+            title: '归属组织',
+            dataIndex: 'ascription',
+            align: 'center',
+        },
+        {
+            title: '设备规格',
+            dataIndex: 'equipmentSpecification',
+            align: 'center',
+        },
+        {
+            title: '设备状态',
+            dataIndex: 'status',
+            align: 'center',
+        },
+    ]
 const selectedRowKeys = ref([])
 const selectedRowsAll = ref([])
 // 列表选择配置
@@ -107,7 +122,7 @@ const onSubmit = () => {
 }
 
 const loadData = (parameter) => {
-    return bizEquipmentPatrolInspectionPointApi.bizEquipmentPatrolInspectionPointPage(Object.assign(parameter)).then((data) => {
+    return bizEquipmentBasicInfoApi.bizEquipmentBasicInfoPage(Object.assign(parameter)).then((data) => {
         return data
     })
 }

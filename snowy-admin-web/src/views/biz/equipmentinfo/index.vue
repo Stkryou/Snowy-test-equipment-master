@@ -51,15 +51,18 @@
     const columns = [
         {
             title: '设备名称',
-            dataIndex: 'equipmentName'
+            dataIndex: 'equipmentName',
+            align: 'center',
         },
         {
             title: '设备编号',
-            dataIndex: 'equipmentNumber'
+            dataIndex: 'equipmentNumber',
+            align: 'center',
         },
         {
             title: '设备分类ID',
-            dataIndex: 'equipmentCategoryId'
+            dataIndex: 'equipmentCategoryId',
+            align: 'center',
         },
         {
             title: '管理等级',

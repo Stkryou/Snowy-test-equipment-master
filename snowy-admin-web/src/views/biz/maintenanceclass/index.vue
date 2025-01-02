@@ -57,11 +57,18 @@
     const columns = [
         {
             title: '班组名称',
-            dataIndex: 'className'
+            dataIndex: 'className',
+            align: 'center',
+        },
+        {
+            title: '班组人员',
+            dataIndex: 'className',
+            align: 'center',
         },
         {
             title: '班组状态',
-            dataIndex: 'classStatus'
+            dataIndex: 'classStatus',
+            align: 'center',
         },
         // {
         //     title: '班组类型',

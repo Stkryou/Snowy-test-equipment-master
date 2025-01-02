@@ -1,7 +1,7 @@
 <template>
     <xn-form-container :title="formData.id ? '编辑设备人员信息' : '增加设备人员信息'" :width="700" v-model:open="open"
         :destroy-on-close="true" @close="onClose">
-        <a-form ref="formRef" :model="formData" :rules="formRules" layout="vertical">
+        <a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal">
             <!-- <a-form-item label="基本信息ID：" name="equipmentInfoId">
                 <a-input v-model:value="formData.equipmentInfoId" placeholder="请输入基本信息ID" allow-clear />
             </a-form-item> -->
@@ -39,10 +39,6 @@
             </a-form-item>
             <a-form-item label="证书地址：" name="certificateUrl">
                 <a-input v-model:value="formData.certificateUrl" placeholder="请输入证书地址" allow-clear />
-            </a-form-item>
-
-            <a-form-item label="扩展信息：" name="extJson">
-                <a-textarea v-model:value="formData.extJson" placeholder="请输入请输入备注" allow-clear />
             </a-form-item>
         </a-form>
         <template #footer>

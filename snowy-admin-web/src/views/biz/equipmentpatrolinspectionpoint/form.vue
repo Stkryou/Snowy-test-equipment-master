@@ -21,11 +21,11 @@
             </a-tab-pane>
             <a-tab-pane key="2" tab="巡检项目" force-render>
                 <a-button type="primary" @click="addPatrolItem" style="margin-bottom: 16px">
-                        <template #icon><plus-outlined /></template>
-                        新增巡检
-                    </a-button>
+                    <template #icon><plus-outlined /></template>
+                    新增巡检
+                </a-button>
                 <a-table :columns="columns" :data-source="formData.pointDetailAddParamList" :pagination="false">
-                    <template #bodyCell="{ column,record,index }">
+                    <template #bodyCell="{ column, record, index }">
                         <template v-if="column.dataIndex === 'itemName'">
                             <a-input v-model:value="record.itemName" placeholder="请输入巡检项目"></a-input>
                         </template>
@@ -40,8 +40,9 @@
                             <a-switch v-model:checked="record.isMustInspection" />
                         </template>
                         <template v-if="column.dataIndex === 'operation'">
-                            <a-button type="link" @click="() => { formData.pointDetailAddParamList.splice(index, 1) }">删除</a-button>
-                        </template> 
+                            <a-button type="link"
+                                @click="() => { formData.pointDetailAddParamList.splice(index, 1) }">删除</a-button>
+                        </template>
                     </template>
                 </a-table>
             </a-tab-pane>
@@ -87,6 +88,9 @@ const onClose = () => {
 }
 // 默认要校验的
 const formRules = {
+    patrolInspectionPointNumber: [{ required: true, message: '请输入巡检点编号', trigger: 'blur,change' }],
+    patrolInspectionPointName: [{ required: true, message: '请输入巡检点名称', trigger: 'blur,change' }],
+    pointStatus: [{ required: true, message: '请选择巡检点状态', trigger: 'blur,change' }]
 }
 const columns = [
     {
@@ -94,21 +98,21 @@ const columns = [
         dataIndex: 'itemName',
         editable: true,
         editableTrigger: 'click',
-        align:'center'
+        align: 'center'
     },
     {
         title: '巡检方式',
         dataIndex: 'inspectionWay',
         editable: true,
         editableTrigger: 'click',
-        align:'center'
+        align: 'center'
     },
     {
         title: '巡检工具',
         dataIndex: 'inspectionTool',
         editable: true,
         editableTrigger: 'click',
-        align:'center'
+        align: 'center'
     },
     {
         title: '是否必检',
@@ -118,7 +122,7 @@ const columns = [
         title: '操作',
         dataIndex: 'operation',
         width: 100,
-        align:'center'
+        align: 'center'
     }
 ]
 const addPatrolItem = () => {
@@ -141,23 +145,28 @@ const onSubmit = () => {
             item.isMustInspection = item.isMustInspection ? 1 : 0
             delete item.operation
         })
-        bizEquipmentPatrolInspectionPointApi
-            .bizEquipmentPatrolInspectionPointSubmitForm(formDataParam, formDataParam.id)
-            .then(() => {
-                onClose()
-                emit('successful')
-            })
-            .finally(() => {
-                submitLoading.value = false
-            })
+        if (formDataParam.pointDetailAddParamList.length === 0) {
+            message.error('请至少选择一项巡检项目')
+        } else {
+            bizEquipmentPatrolInspectionPointApi
+                .bizEquipmentPatrolInspectionPointSubmitForm(formDataParam, formDataParam.id)
+                .then(() => {
+                    onClose()
+                    emit('successful')
+                })
+                .finally(() => {
+                    submitLoading.value = false
+                })
+        }
+
     })
 }
 
 // 回显数据
-const onSuccessful = (data,list) => {
+const onSuccessful = (data, list) => {
     formData.value.equipmentIdList = data;
     let arr = []
-    list.forEach((item)=>{
+    list.forEach((item) => {
         arr.push(item.equipmentNumber)
     })
     formData.value.patrolInspectionPointNumber = arr.join(',')

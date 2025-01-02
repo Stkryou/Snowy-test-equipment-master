@@ -34,11 +34,12 @@
                     <a-tag :color="record.classStatus === 0 ? 'blue' : 'green'"
                         v-if="hasPerm('bizEquipmentClassEdit')">{{ record.classStatus === 0 ? '未启用' : '启用' }}</a-tag>
                 </template> -->
-                <template v-if="column.dataIndex === 'classType'">
-                    {{ record.classType === 0 ? '巡检' : '点检' }}
-                </template>
+                
                 <template v-if="column.dataIndex === 'classStatus'">
                     <a-switch :checked="record.classStatus === 1" @change="editStatus(record)" />
+                </template>
+                <template v-if="column.dataIndex === 'classType'">
+                    {{ record.classType === 0 ? '巡检' : '点检' }}
                 </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
@@ -86,13 +87,13 @@ const columns = [
         align: 'center'
     },
     {
-        title: '班组状态',
-        dataIndex: 'classStatus',
+        title: '班组类型',
+        dataIndex: 'classType',
         align: 'center'
     },
     {
-        title: '班组类型',
-        dataIndex: 'classType',
+        title: '班组状态',
+        dataIndex: 'classStatus',
         align: 'center'
     },
 

@@ -72,6 +72,9 @@
     }
     // 默认要校验的
     const formRules = {
+        className:[{ required, message: '请输入班组名称', trigger: 'blur' }],
+        userIdList:[{ required, message: '请选择班组人员', trigger: 'blur' }],
+        classStatus:[{ required, message: '请选择班组状态', trigger: 'blur' }],
     }
     // 获取用户列表
     const userInfoList = ref([])

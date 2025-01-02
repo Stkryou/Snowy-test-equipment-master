@@ -97,13 +97,11 @@ const columns = [
         dataIndex: 'certificateUrl',
         align: 'center',
     },
-
-
     {
-        title: '扩展信息',
-        dataIndex: 'extJson',
+        title:'设备列表',
+        dataIndex: 'equipmentIds',
         align: 'center',
-    },
+    }
 ]
 // 操作栏通过权限判断是否显示
 if (hasPerm(['bizEquipmentStaffEdit', 'bizEquipmentStaffDelete'])) {

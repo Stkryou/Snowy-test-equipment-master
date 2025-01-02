@@ -43,7 +43,8 @@
                     />
                 </a-space>
             </template>
-            <template #bodyCell="{ column, record }">
+            <template #bodyCell="{ column, record ,index}">
+                <template v-if="column.dataIndex == 'code'">{{index+1}}</template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('bizEquipmentBasicInfoEdit')">编辑</a>
@@ -69,6 +70,12 @@
     const formRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
     const columns = [
+        {
+            title:'序号',
+            dataIndex:'code',
+            align:'center',
+            width:80
+        },
         {
             title: '设备名称',
             dataIndex: 'equipmentName',
@@ -113,11 +120,11 @@
         //     title: '出厂编号',
         //     dataIndex: 'outFactoryNumber'
         // },
-        {
-            title: '出厂时间',
-            dataIndex: 'outFactoryTime',
-            align: 'center',
-        },
+        // {
+        //     title: '出厂时间',
+        //     dataIndex: 'outFactoryTime',
+        //     align: 'center',
+        // },
         {
             title: '设备供应商',
             dataIndex: 'equipmentSupplier',
