@@ -11,11 +11,12 @@
                 <a-input v-model:value="formData.className" placeholder="请输入班组名称" allow-clear />
             </a-form-item>
             <a-form-item label="班组人员：" name="userIdList">
-                <a-select v-model:value="classPerson" placeholder="请选择班组人员">
-                    <a-select-option value="1">人员1</a-select-option>
-                    <a-select-option value="2">人员2</a-select-option>
-                    <a-select-option value="3">人员3</a-select-option>
-                </a-select>
+                <a-select v-model:value="formData.userIdList" placeholder="请选择班组人员" mode="multiple" show-search
+                optionFilterProp="label">
+                    <a-select-option v-for="item in userInfoList" :value="item.id" :label="item.name">{{item.name}}</a-select-option>
+
+				
+				</a-select>
             </a-form-item>
             <!-- <a-form-item label="班组类型：" name="classType">
                 
@@ -42,6 +43,7 @@
     import { cloneDeep } from 'lodash-es'
     import { required } from '@/utils/formRules'
     import bizEquipmentClassApi from '@/api/biz/bizEquipmentClassApi'
+    import bizUserApi from '@/api/biz/bizUserApi'
     // 抽屉状态
     const open = ref(false)
     const emit = defineEmits({ successful: null })
@@ -53,12 +55,14 @@
     // 打开抽屉
     const onOpen = (record) => {
         open.value = true
+        getUsers();
         if (record) {
             let recordData = cloneDeep(record)
             formData.value = Object.assign({}, recordData)
             formData.value.classStatus = formData.value.classStatus ==1 ? true : false
             formData.value.classType = '2'
         }
+        
     }
     // 关闭抽屉
     const onClose = () => {
@@ -69,12 +73,20 @@
     // 默认要校验的
     const formRules = {
     }
+    // 获取用户列表
+    const userInfoList = ref([])
+    const getUsers = () => {
+		bizUserApi.userSelector().then((res) => {
+			userInfoList.value = res.records
+		})
+	}
     // 验证并提交数据
     const onSubmit = () => {
         formRef.value.validate().then(() => {
             submitLoading.value = true
             const formDataParam = cloneDeep(formData.value)
             formDataParam.classStatus = formDataParam.classStatus ? 1 : 0
+            formDataParam.classType = '2'
             bizEquipmentClassApi
                 .bizEquipmentClassSubmitForm(formDataParam, formDataParam.id)
                 .then(() => {

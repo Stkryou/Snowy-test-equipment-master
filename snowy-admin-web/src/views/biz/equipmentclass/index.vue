@@ -10,7 +10,6 @@
                         </a-select>
                     </a-form-item>
                 </a-col>
-
                 <a-col :span="6">
                     <a-button type="primary" @click="tableRef.refresh(true)">查询</a-button>
                     <a-button style="margin: 0 8px" @click="reset">重置</a-button>
@@ -36,7 +35,7 @@
                         v-if="hasPerm('bizEquipmentClassEdit')">{{ record.classStatus === 0 ? '未启用' : '启用' }}</a-tag>
                 </template> -->
                 <template v-if="column.dataIndex === 'classType'">
-                    {{ record.classType === 0 ? '巡检' : '保养' }}
+                    {{ record.classType === 0 ? '巡检' : '点检' }}
                 </template>
                 <template v-if="column.dataIndex === 'classStatus'">
                     <a-switch :checked="record.classStatus === 1" @change="editStatus(record)" />
@@ -82,6 +81,11 @@ const columns = [
         align: 'center'
     },
     {
+        title: '班组人员',
+        dataIndex: 'createUser',
+        align: 'center'
+    },
+    {
         title: '班组状态',
         dataIndex: 'classStatus',
         align: 'center'
@@ -120,7 +124,7 @@ const options = {
 }
 const loadData = (parameter) => {
     const searchFormParam = cloneDeep(searchFormState.value)
-
+    searchFormParam.classType =  searchFormState.value.classType ? searchFormState.value.classType : '0,1';
     return bizEquipmentClassApi.bizEquipmentClassPage(Object.assign(parameter, searchFormParam)).then((data) => {
         return data
     })
@@ -151,6 +155,7 @@ const deleteBatchBizEquipmentClass = (params) => {
 const editStatus = (record) => {
     const formDataParam = cloneDeep(record)
     formDataParam.classStatus = formDataParam.classStatus === 1 ? 0 : 1
+    
     bizEquipmentClassApi
         .bizEquipmentClassSubmitForm(formDataParam, formDataParam.id).then((res) => {
             tableRef.value.refresh()

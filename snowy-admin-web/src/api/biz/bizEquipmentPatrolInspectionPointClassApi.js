@@ -1,6 +1,6 @@
 import { baseRequest } from '@/utils/request'
 
-const request = (url, ...arg) => baseRequest(`/biz/equipmentpatrolinspectionpointclass/` + url, ...arg)
+const request = (url, ...arg) => baseRequest(`/equipment/equipmentpatrolinspectionpointclass/` + url, ...arg)
 
 /**
  * 班组管理Api接口管理器

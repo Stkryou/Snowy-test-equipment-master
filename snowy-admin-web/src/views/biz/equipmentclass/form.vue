@@ -18,7 +18,7 @@
 				<!-- <a-input v-model:value="formData.classType" placeholder="请输入班组类型(0:巡检 1:保养)" allow-clear /> -->
 				<a-radio-group v-model:value="formData.classType">
 					<a-radio value="0">巡检</a-radio>
-					<a-radio value="1">保养</a-radio>
+					<a-radio value="1">点检</a-radio>
 				</a-radio-group>
 			</a-form-item>
 			<a-form-item label="班组人员：" name="userIdList" >
