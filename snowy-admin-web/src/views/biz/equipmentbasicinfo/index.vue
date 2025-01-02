@@ -71,59 +71,72 @@
     const columns = [
         {
             title: '设备名称',
-            dataIndex: 'equipmentName'
+            dataIndex: 'equipmentName',
+            align: 'center',
         },
         {
             title: '设备编号',
-            dataIndex: 'equipmentNumber'
+            dataIndex: 'equipmentNumber',
+            align: 'center',
         },
         {
             title: '设备分类',
-            dataIndex: 'equipmentCategoryId'
+            dataIndex: 'equipmentCategoryId',
+            align: 'center',
         },
         {
             title: '管理等级',
-            dataIndex: 'managementLevel'
+            dataIndex: 'managementLevel',
+            align: 'center',
         },
         {
             title: '归属组织',
-            dataIndex: 'ascription'
+            dataIndex: 'ascription',
+            align: 'center',
         },
         {
             title: '设备规格',
-            dataIndex: 'equipmentSpecification'
+            dataIndex: 'equipmentSpecification',
+            align: 'center',
         },
         {
             title: '设备状态',
-            dataIndex: 'status'
+            dataIndex: 'status',
+            align: 'center',
         },
         {
             title: '设备制造商',
-            dataIndex: 'equipmentManufacturer'
+            dataIndex: 'equipmentManufacturer',
+            align: 'center',
         },
-        {
-            title: '出厂编号',
-            dataIndex: 'outFactoryNumber'
-        },
+        // {
+        //     title: '出厂编号',
+        //     dataIndex: 'outFactoryNumber'
+        // },
         {
             title: '出厂时间',
-            dataIndex: 'outFactoryTime'
+            dataIndex: 'outFactoryTime',
+            align: 'center',
         },
         {
             title: '设备供应商',
-            dataIndex: 'equipmentSupplier'
+            dataIndex: 'equipmentSupplier',
+            align: 'center',
         },
         {
             title: '购买时间',
-            dataIndex: 'buyTime'
+            dataIndex: 'buyTime',
+            align: 'center',
         },
         {
             title: '启用时间',
-            dataIndex: 'enableTime'
+            dataIndex: 'enableTime',
+            align: 'center',
         },
         {
             title: '使用年限',
-            dataIndex: 'usefulLife'
+            dataIndex: 'usefulLife',
+            align: 'center',
         },
         // {
         //     title: '扩展信息',

@@ -1,6 +1,6 @@
 import { baseRequest } from '@/utils/request'
 
-const request = (url, ...arg) => baseRequest(`/biz/equipmentcategory/` + url, ...arg)
+const request = (url, ...arg) => baseRequest(`/equipment/equipmentcategory/` + url, ...arg)
 
 /**
  * 设备分类Api接口管理器
@@ -24,5 +24,9 @@ export default {
 	// 获取设备分类详情
 	bizEquipmentCategoryDetail(data) {
 		return request('detail', data, 'get')
+	},
+	//  获取设备分类列表
+	bizEquipmentCategoryList(data) {
+		return request('list', data, 'get')
 	}
 }
