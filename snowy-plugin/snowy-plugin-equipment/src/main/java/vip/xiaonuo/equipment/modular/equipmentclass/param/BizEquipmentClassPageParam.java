@@ -17,6 +17,7 @@ import lombok.Getter;
 import lombok.Setter;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 班组管理查询参数
@@ -49,7 +50,7 @@ public class BizEquipmentClassPageParam {
     private String searchKey;
 
     /** 班组类型(0:巡检 1:保养) */
-    @Schema(description = "班组类型(0:巡检 1:保养)")
-    private Integer classType;
+    @Schema(description = "班组类型(0:巡检 1:点检 2:保养)")
+    private String classType;
 
 }

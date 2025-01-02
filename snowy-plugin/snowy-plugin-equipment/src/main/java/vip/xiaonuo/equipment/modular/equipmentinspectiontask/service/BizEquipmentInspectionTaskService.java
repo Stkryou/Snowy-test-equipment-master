@@ -15,10 +15,7 @@ package vip.xiaonuo.equipment.modular.equipmentinspectiontask.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.entity.BizEquipmentInspectionTask;
-import vip.xiaonuo.equipment.modular.equipmentinspectiontask.param.BizEquipmentInspectionTaskAddParam;
-import vip.xiaonuo.equipment.modular.equipmentinspectiontask.param.BizEquipmentInspectionTaskEditParam;
-import vip.xiaonuo.equipment.modular.equipmentinspectiontask.param.BizEquipmentInspectionTaskIdParam;
-import vip.xiaonuo.equipment.modular.equipmentinspectiontask.param.BizEquipmentInspectionTaskPageParam;
+import vip.xiaonuo.equipment.modular.equipmentinspectiontask.param.*;
 
 import java.util.List;
 
@@ -84,4 +81,5 @@ public interface BizEquipmentInspectionTaskService extends IService<BizEquipment
      */
     List<BizEquipmentInspectionTask> lastTask();
 
+    void updateStatus(BizEquipmentInspectionTaskUpdateStatusParam bizEquipmentInspectionTaskUpdateStatusParam);
 }

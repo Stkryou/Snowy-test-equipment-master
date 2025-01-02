@@ -121,4 +121,17 @@ public class BizEquipmentStaffController {
         return CommonResult.data(equipmentEquipmentStaffService.detail(equipmentEquipmentStaffIdParam));
     }
 
+    /**
+     * 获取设备人员信息详情
+     *
+     * @author wsx
+     * @date  2024/12/27 14:15
+     */
+    @Operation(summary = "获取设备人员信息列表")
+    @SaCheckPermission("/equipment/equipmentstaff/list")
+    @GetMapping("/equipment/equipmentstaff/list")
+    public CommonResult<List<BizEquipmentStaff>> list() {
+        return CommonResult.data(equipmentEquipmentStaffService.list());
+    }
+
 }

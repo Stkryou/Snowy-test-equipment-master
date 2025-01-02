@@ -24,10 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.entity.BizEquipmentInspectionTask;
-import vip.xiaonuo.equipment.modular.equipmentinspectiontask.param.BizEquipmentInspectionTaskAddParam;
-import vip.xiaonuo.equipment.modular.equipmentinspectiontask.param.BizEquipmentInspectionTaskEditParam;
-import vip.xiaonuo.equipment.modular.equipmentinspectiontask.param.BizEquipmentInspectionTaskIdParam;
-import vip.xiaonuo.equipment.modular.equipmentinspectiontask.param.BizEquipmentInspectionTaskPageParam;
+import vip.xiaonuo.equipment.modular.equipmentinspectiontask.param.*;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.service.BizEquipmentInspectionTaskService;
 
 import jakarta.annotation.Resource;
@@ -119,6 +116,22 @@ public class BizEquipmentInspectionTaskController {
     @GetMapping("/equipment/equipmentinspectiontask/detail")
     public CommonResult<BizEquipmentInspectionTask> detail(@Valid BizEquipmentInspectionTaskIdParam equipmentEquipmentInspectionTaskIdParam) {
         return CommonResult.data(equipmentEquipmentInspectionTaskService.detail(equipmentEquipmentInspectionTaskIdParam));
+    }
+
+
+    /**
+     * 编辑点巡检任务
+     *
+     * @author wsx
+     * @date  2024/12/28 13:50
+     */
+    @Operation(summary = "更新任务状态")
+    @CommonLog("更新任务状态")
+    @SaCheckPermission("/equipment/equipmentinspectiontask/updateStatus")
+    @PostMapping("/equipment/equipmentinspectiontask/updateStatus")
+    public CommonResult<String> updateStatus(@RequestBody @Valid BizEquipmentInspectionTaskUpdateStatusParam bizEquipmentInspectionTaskUpdateStatusParam) {
+        equipmentEquipmentInspectionTaskService.updateStatus(bizEquipmentInspectionTaskUpdateStatusParam);
+        return CommonResult.ok();
     }
 
 }

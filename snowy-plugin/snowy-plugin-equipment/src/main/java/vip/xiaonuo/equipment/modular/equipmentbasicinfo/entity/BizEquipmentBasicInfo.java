@@ -13,9 +13,14 @@
 package vip.xiaonuo.equipment.modular.equipmentbasicinfo.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.common.pojo.CommonEntity;
+import vip.xiaonuo.equipment.modular.equipmentcategory.entity.BizEquipmentCategory;
+
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -28,7 +33,7 @@ import java.util.Date;
 @Getter
 @Setter
 @TableName("BIZ_EQUIPMENT_BASIC_INFO")
-public class BizEquipmentBasicInfo {
+public class BizEquipmentBasicInfo extends CommonEntity {
 
     /** 主键 */
     @TableId
@@ -49,7 +54,12 @@ public class BizEquipmentBasicInfo {
 
     /** 设备分类ID */
     @Schema(description = "设备分类ID")
+    @Trans(type = TransType.SIMPLE, target = BizEquipmentCategory.class, fields = "categoryName", alias = "equipmentCategory", ref = "equipmentCategoryName")
     private String equipmentCategoryId;
+
+    /** 设备分类名称 */
+    @Schema(description = "设备分类名称")
+    private String equipmentCategoryName;
 
     /** 管理等级 */
     @Schema(description = "管理等级")

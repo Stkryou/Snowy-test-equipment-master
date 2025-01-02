@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.biz.api.BizUserApi;
 import vip.xiaonuo.equipment.modular.equipmentclass.entity.EquipmentUser;
 import vip.xiaonuo.equipment.modular.equipmentclass.vo.UserNameVO;
+import vip.xiaonuo.equipment.modular.equipmentrelation.entity.BizEquipmentRelation;
 import vip.xiaonuo.equipment.modular.equipmentrelation.enums.BizEquipmentRelationCategoryEnum;
 import vip.xiaonuo.equipment.modular.equipmentrelation.service.BizEquipmentRelationService;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -40,10 +41,7 @@ import vip.xiaonuo.equipment.modular.equipmentclass.param.BizEquipmentClassIdPar
 import vip.xiaonuo.equipment.modular.equipmentclass.param.BizEquipmentClassPageParam;
 import vip.xiaonuo.equipment.modular.equipmentclass.service.BizEquipmentClassService;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -74,7 +72,15 @@ public class BizEquipmentClassServiceImpl extends ServiceImpl<BizEquipmentClassM
         }
 
         if (ObjectUtil.isNotEmpty(equipmentEquipmentClassPageParam.getClassType())){
-            queryWrapper.lambda().eq(BizEquipmentClass::getClassType, equipmentEquipmentClassPageParam.getClassType());
+            List<Integer> type = new ArrayList<>();
+            if (equipmentEquipmentClassPageParam.getClassType().contains(",")) {
+                 type = Arrays.stream(equipmentEquipmentClassPageParam.getClassType().split(","))
+                        .map(Integer::parseInt)
+                        .collect(Collectors.toList());
+            }else {
+                type = Collections.singletonList(Integer.parseInt(equipmentEquipmentClassPageParam.getClassType()));
+            }
+            queryWrapper.lambda().in(BizEquipmentClass::getClassType, type);
         }
         List<JSONObject> userInfo = bizUserApi.userList();
         List<UserNameVO> equipmentUsers = BeanUtil.copyToList(userInfo, UserNameVO.class);
@@ -146,6 +152,19 @@ public class BizEquipmentClassServiceImpl extends ServiceImpl<BizEquipmentClassM
             throw new CommonException("班组管理不存在，id值为：{}", id);
         }
         return equipmentEquipmentClass;
+    }
+
+    @Override
+    public HashMap<String, List<String>> getUserNameMapById(List<String> ids) {
+        QueryWrapper<BizEquipmentClass> bizEquipmentClassQueryWrapper = new QueryWrapper<>();
+        bizEquipmentClassQueryWrapper.lambda().in(BizEquipmentClass::getId, ids);
+        List<BizEquipmentClass> bizEquipmentClasses = this.list(bizEquipmentClassQueryWrapper);
+        HashMap<String, List<String>> result = new HashMap<>();
+        for (BizEquipmentClass bizEquipmentClass : bizEquipmentClasses) {
+            List<String> userIds = equipmentEquipmentRelationService.getRelationTargetIdListByObjectIdAndCategory(bizEquipmentClass.getId(), BizEquipmentRelationCategoryEnum.CLASS_TO_USER.getValue());
+            result.put(bizEquipmentClass.getId(),userIds);
+        }
+        return result;
     }
 
 }

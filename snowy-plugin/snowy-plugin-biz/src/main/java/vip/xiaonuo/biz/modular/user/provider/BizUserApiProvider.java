@@ -18,10 +18,12 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import vip.xiaonuo.biz.api.BizUserApi;
+import vip.xiaonuo.biz.modular.user.entity.BizUser;
 import vip.xiaonuo.biz.modular.user.param.BizUserSelectorUserParam;
 import vip.xiaonuo.biz.modular.user.service.BizUserService;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 用户API接口提供者
@@ -47,7 +49,11 @@ public class BizUserApiProvider implements BizUserApi {
     @SuppressWarnings("ALL")
     @Override
     public List<JSONObject> userList() {
-        return BeanUtil.toBean(bizUserService.list(), List.class);
+        List<BizUser> bizUserList = bizUserService.list();
+        return bizUserList.stream()
+                .map(user -> BeanUtil.beanToMap(user))
+                .map(JSONObject::new)
+                .collect(Collectors.toList());
     }
 
 }

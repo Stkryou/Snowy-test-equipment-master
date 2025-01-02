@@ -30,8 +30,8 @@ import java.util.Date;
 @TableName("BIZ_EQUIPMENT_INSPECTION_TASK")
 public class BizEquipmentInspectionTask {
 
-    /** 任务类型(0:巡检 1:保养) */
-    @Schema(description = "任务类型(0:巡检 1:保养)")
+    /** 任务类型(0:巡检 1:点检 2:保养) */
+    @Schema(description = "任务类型(0:巡检 1:点检 2:保养)")
     private Integer taskType;
 
     /** 主键 */

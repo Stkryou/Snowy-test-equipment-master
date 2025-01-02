@@ -28,6 +28,8 @@ public enum BizEquipmentRelationCategoryEnum {
     POINT_TO_EQUIPMENT("POINT_TO_EQUIPMENT"),
     /** 巡检点与计划*/
     SCHEDULE_TO_POINT("SCHEDULE_TO_POINT"),
+    /** 巡检点与计划*/
+    SCHEDULE_TO_EQUIPMENT("SCHEDULE_TO_EQUIPMENT"),
     /** 班组与用户*/
     CLASS_TO_USER("CLASS_TO_USER"),
     /** 设备与 人员 **/

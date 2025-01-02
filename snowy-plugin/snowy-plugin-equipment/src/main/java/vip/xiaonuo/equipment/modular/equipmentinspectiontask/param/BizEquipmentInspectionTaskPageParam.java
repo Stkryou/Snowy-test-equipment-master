@@ -48,4 +48,9 @@ public class BizEquipmentInspectionTaskPageParam {
     @Schema(description = "关键词")
     private String searchKey;
 
+    /** 任务类型(0:巡检 1:点检 2:保养) */
+    @Schema(description = "任务类型(0:巡检 1:点检 2:保养)")
+    private String taskType;
+
+
 }

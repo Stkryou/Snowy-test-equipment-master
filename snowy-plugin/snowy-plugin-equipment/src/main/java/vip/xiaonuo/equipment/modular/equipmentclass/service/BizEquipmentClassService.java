@@ -19,7 +19,9 @@ import vip.xiaonuo.equipment.modular.equipmentclass.param.BizEquipmentClassAddPa
 import vip.xiaonuo.equipment.modular.equipmentclass.param.BizEquipmentClassEditParam;
 import vip.xiaonuo.equipment.modular.equipmentclass.param.BizEquipmentClassIdParam;
 import vip.xiaonuo.equipment.modular.equipmentclass.param.BizEquipmentClassPageParam;
+import vip.xiaonuo.equipment.modular.equipmentclass.vo.UserNameVO;
 
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -77,5 +79,8 @@ public interface BizEquipmentClassService extends IService<BizEquipmentClass> {
      * @date  2024/12/28 15:58
      **/
     BizEquipmentClass queryEntity(String id);
+
+
+    HashMap<String,List<String>> getUserNameMapById(List<String> ids);
 
 }

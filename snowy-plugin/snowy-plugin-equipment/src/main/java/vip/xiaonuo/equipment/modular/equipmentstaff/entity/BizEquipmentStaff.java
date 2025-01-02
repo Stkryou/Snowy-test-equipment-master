@@ -95,5 +95,6 @@ public class BizEquipmentStaff {
     private String updateUser;
 
     @Schema(description = "设备id列表")
+    @TableField(exist = false)
     private List<String> equipmentIds;
 }

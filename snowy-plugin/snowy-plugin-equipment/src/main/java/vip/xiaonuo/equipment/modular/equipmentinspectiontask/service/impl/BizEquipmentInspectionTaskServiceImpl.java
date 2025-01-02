@@ -15,28 +15,28 @@ package vip.xiaonuo.equipment.modular.equipmentinspectiontask.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.entity.BizEquipmentInspectionSchedule;
+import vip.xiaonuo.equipment.modular.equipmentinspectiontask.param.*;
 import vip.xiaonuo.equipment.modular.equipmentrelation.service.BizEquipmentRelationService;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.entity.BizEquipmentInspectionTask;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.mapper.BizEquipmentInspectionTaskMapper;
-import vip.xiaonuo.equipment.modular.equipmentinspectiontask.param.BizEquipmentInspectionTaskAddParam;
-import vip.xiaonuo.equipment.modular.equipmentinspectiontask.param.BizEquipmentInspectionTaskEditParam;
-import vip.xiaonuo.equipment.modular.equipmentinspectiontask.param.BizEquipmentInspectionTaskIdParam;
-import vip.xiaonuo.equipment.modular.equipmentinspectiontask.param.BizEquipmentInspectionTaskPageParam;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.service.BizEquipmentInspectionTaskService;
 
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 点巡检任务Service接口实现类
@@ -59,6 +59,17 @@ public class BizEquipmentInspectionTaskServiceImpl extends ServiceImpl<BizEquipm
                     StrUtil.toUnderlineCase(equipmentEquipmentInspectionTaskPageParam.getSortField()));
         } else {
             queryWrapper.lambda().orderByAsc(BizEquipmentInspectionTask::getId);
+        }
+        if (ObjectUtil.isNotEmpty(equipmentEquipmentInspectionTaskPageParam.getTaskType())){
+            List<Integer> type = new ArrayList<>();
+            if (equipmentEquipmentInspectionTaskPageParam.getTaskType().contains(",")) {
+                type = Arrays.stream(equipmentEquipmentInspectionTaskPageParam.getTaskType().split(","))
+                        .map(Integer::parseInt)
+                        .collect(Collectors.toList());
+            }else {
+                type = Collections.singletonList(Integer.parseInt(equipmentEquipmentInspectionTaskPageParam.getTaskType()));
+            }
+            queryWrapper.lambda().in(BizEquipmentInspectionTask::getTaskType, type);
         }
         return this.page(CommonPageRequest.defaultPage(), queryWrapper);
     }
@@ -107,5 +118,53 @@ public class BizEquipmentInspectionTaskServiceImpl extends ServiceImpl<BizEquipm
             equipmentEquipmentInspectionTaskQueryWrapper.lambda().in(BizEquipmentInspectionTask::getId, taskIds);
         }
         return this.list(equipmentEquipmentInspectionTaskQueryWrapper);
+    }
+
+    @Override
+    public void updateStatus(BizEquipmentInspectionTaskUpdateStatusParam bizEquipmentInspectionTaskUpdateStatusParam) {
+        QueryWrapper<BizEquipmentInspectionTask> bizEquipmentInspectionTaskQueryWrapper = new QueryWrapper<>();
+        bizEquipmentInspectionTaskQueryWrapper.lambda().in(BizEquipmentInspectionTask::getId, bizEquipmentInspectionTaskUpdateStatusParam.getIds());
+        List<BizEquipmentInspectionTask> bizEquipmentInspectionTaskList = this.list(bizEquipmentInspectionTaskQueryWrapper);
+        List<Integer> taskStatusList = bizEquipmentInspectionTaskList.stream()
+                .map(BizEquipmentInspectionTask::getTaskStatus)
+                .distinct().toList();
+        if (taskStatusList.size()>1) {
+            throw new CommonException("任务状态不一致，请重新选择");
+        }
+        Integer currentTaskStatus = taskStatusList.get(0);
+        Integer taskStatus = bizEquipmentInspectionTaskUpdateStatusParam.getTaskStatus();
+        if (ObjectUtil.equal(taskStatus,currentTaskStatus)){
+            throw new CommonException("已处于当前状态");
+        }
+        UpdateWrapper<BizEquipmentInspectionTask> bizEquipmentInspectionTaskUpdateWrapper = new UpdateWrapper<>();
+        switch (taskStatus) {
+            case 0 -> throw new CommonException("任务状态不能为待开始");
+            case 1 -> {
+                if (ObjectUtil.equal(currentTaskStatus, 0)) {
+                    throw new CommonException("当前任务状态不为待开始,不能开始");
+                }
+                bizEquipmentInspectionTaskUpdateWrapper.lambda().in(BizEquipmentInspectionTask::getId, bizEquipmentInspectionTaskUpdateStatusParam.getIds());
+                bizEquipmentInspectionTaskUpdateWrapper.lambda().set(BizEquipmentInspectionTask::getTaskStatus, taskStatus);
+                bizEquipmentInspectionTaskUpdateWrapper.lambda().set(BizEquipmentInspectionTask::getStartTime, DateUtil.date());
+            }
+            case 2 -> {
+                if (ObjectUtil.equal(currentTaskStatus, 1)) {
+                    throw new CommonException("当前任务状态未处于未进行,不能完成");
+                }
+                bizEquipmentInspectionTaskUpdateWrapper.lambda().in(BizEquipmentInspectionTask::getId, bizEquipmentInspectionTaskUpdateStatusParam.getIds());
+                bizEquipmentInspectionTaskUpdateWrapper.lambda().set(BizEquipmentInspectionTask::getTaskStatus, taskStatus);
+                bizEquipmentInspectionTaskUpdateWrapper.lambda().set(BizEquipmentInspectionTask::getEndTime, DateUtil.date());
+            }
+            case 3 -> {
+                if (ObjectUtil.equal(currentTaskStatus, 2)) {
+                    throw new CommonException("当前任务已经完成,不允许作废");
+                }
+                bizEquipmentInspectionTaskUpdateWrapper.lambda().in(BizEquipmentInspectionTask::getId, bizEquipmentInspectionTaskUpdateStatusParam.getIds());
+                bizEquipmentInspectionTaskUpdateWrapper.lambda().set(BizEquipmentInspectionTask::getTaskStatus, taskStatus);
+                bizEquipmentInspectionTaskUpdateWrapper.lambda().set(BizEquipmentInspectionTask::getEndTime, DateUtil.date());
+            }
+            default -> throw new CommonException("任务状态错误");
+        }
+        this.update(bizEquipmentInspectionTaskUpdateWrapper);
     }
 }

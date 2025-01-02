@@ -49,6 +49,6 @@ public class BizEquipmentInspectionSchedulePageParam {
     private String searchKey;
 
     @Schema(description = "计划类型")
-    private Integer scheduleType;
+    private String scheduleType;
 
 }
