@@ -53,5 +53,8 @@
 
         <!-- 报表设计插件api接口 -->
         <module>snowy-plugin-urp-api</module>
+
+        <!-- 设备管理系统插件api接口 -->
+        <module>snowy-plugin-equipment-api</module>
     </modules>
 </project>

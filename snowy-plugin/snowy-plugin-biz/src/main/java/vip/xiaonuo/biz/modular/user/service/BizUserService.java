@@ -25,6 +25,7 @@ import vip.xiaonuo.biz.modular.user.result.BizUserRoleResult;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 人员Service接口
@@ -187,4 +188,12 @@ public interface BizUserService extends IService<BizUser> {
      * @date 2022/8/5 3：23
      */
     List<JSONObject> dynamicFieldConfigList(String columnName);
+
+    /**
+     * 获取人员id和名称
+     *
+     * @author wsx
+     * @date 2024/12/31 13：23
+     */
+    Map<String,Object> getUserIdAndName();
 }

@@ -83,6 +83,12 @@
             <artifactId>snowy-plugin-biz</artifactId>
         </dependency>
 
+        <!--设备管理系统插件 -->
+        <dependency>
+            <groupId>vip.xiaonuo</groupId>
+            <artifactId>snowy-plugin-equipment</artifactId>
+        </dependency>
+
         <!-- C端功能插件 -->
         <dependency>
             <groupId>vip.xiaonuo</groupId>

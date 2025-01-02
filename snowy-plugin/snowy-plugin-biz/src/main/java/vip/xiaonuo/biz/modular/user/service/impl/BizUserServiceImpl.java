@@ -87,10 +87,7 @@ import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -762,5 +759,14 @@ public class BizUserServiceImpl extends ServiceImpl<BizUserMapper, BizUser> impl
         }
         String tableName = AnnotationUtil.getAnnotationValue(BizUser.class, TableName.class);
         return dfcApi.getList(currentDataSourceId, tableName, columnName);
+    }
+
+    @Override
+    public Map<String, Object> getUserIdAndName() {
+        HashMap<String, Object> userAndNameMap = new HashMap<>();
+        for (BizUser bizUser : this.list()) {
+            userAndNameMap.put(bizUser.getId(), bizUser.getName());
+        }
+        return userAndNameMap;
     }
 }

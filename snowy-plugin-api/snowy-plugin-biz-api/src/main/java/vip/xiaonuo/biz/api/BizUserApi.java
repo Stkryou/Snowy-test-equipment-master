@@ -15,6 +15,8 @@ package vip.xiaonuo.biz.api;
 import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
+import java.util.List;
+
 /**
  * 用户Api
  *
@@ -30,4 +32,7 @@ public interface BizUserApi {
      * @date 2024/11/1 18:27:51
      */
     Page<JSONObject> userSelector(String orgId, String searchKey);
+
+
+    List<JSONObject> userList();
 }

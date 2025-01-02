@@ -53,5 +53,8 @@
 
         <!-- 报表设计插件 -->
         <module>snowy-plugin-urp</module>
+
+        <!-- 是设备管理系统插件 -->
+        <module>snowy-plugin-equipment</module>
     </modules>
 </project>

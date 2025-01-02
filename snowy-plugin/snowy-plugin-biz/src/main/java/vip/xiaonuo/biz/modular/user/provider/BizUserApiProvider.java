@@ -21,6 +21,8 @@ import vip.xiaonuo.biz.api.BizUserApi;
 import vip.xiaonuo.biz.modular.user.param.BizUserSelectorUserParam;
 import vip.xiaonuo.biz.modular.user.service.BizUserService;
 
+import java.util.List;
+
 /**
  * 用户API接口提供者
  *
@@ -40,6 +42,12 @@ public class BizUserApiProvider implements BizUserApi {
         bizUserSelectorUserParam.setOrgId(orgId);
         bizUserSelectorUserParam.setSearchKey(searchKey);
         return BeanUtil.toBean(bizUserService.userSelector(bizUserSelectorUserParam), Page.class);
+    }
+
+    @SuppressWarnings("ALL")
+    @Override
+    public List<JSONObject> userList() {
+        return BeanUtil.toBean(bizUserService.list(), List.class);
     }
 
 }
