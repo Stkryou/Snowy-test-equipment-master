@@ -20,10 +20,10 @@ export const afterLogin = async (loginToken) => {
 	// 重置系统默认应用
 	tool.data.set('SNOWY_MENU_MODULE_ID', menu[0].id)
 	message.success('登录成功')
-	if (tool.data.get('LAST_VIEWS_PATH')) {
-		// 如果有缓存，将其登录跳转到最后访问的路由
-		indexMenu = tool.data.get('LAST_VIEWS_PATH')
-	}
+	// if (tool.data.get('LAST_VIEWS_PATH')) {
+	// 	// 如果有缓存，将其登录跳转到最后访问的路由[不同角色登录后，菜单可能发生变化，可能导致404错误]
+	// 	indexMenu = tool.data.get('LAST_VIEWS_PATH')
+	// }
 	// 如果存在退出后换新账号登录，进行重新匹配，匹配无果则默认首页
 	if (menu) {
 		let routerTag = 0
