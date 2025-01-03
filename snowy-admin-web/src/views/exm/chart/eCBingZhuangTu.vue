@@ -17,7 +17,7 @@
 		</a-col>
 		<a-col :span="12">
 			<a-card title="基础南丁格尔玫瑰图" :bordered="false">
-				<NightingaleChart class="xn-ht400" />
+				<NightingaleChart class="xn-ht200" />
 			</a-card>
 		</a-col>
 	</a-row>

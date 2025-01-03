@@ -14,9 +14,12 @@
 </template> -->
             <template #bodyCell="{ column, record, index }">
                 <template v-if="column.dataIndex === 'code'">{{ index + 1 }}</template>
+                <template v-if="column.dataIndex === 'taskNumber'">
+                    <a @click="formRef.onOpen(record)">{{ record.taskNumber }}</a>
+                </template>
                 <template v-if="column.dataIndex === 'taskType'">{{ record.taskType == '0' ? '巡检' : '点检' }}</template>
                 <template v-if="column.dataIndex === 'taskStatus'">
-                    
+
                     <a-tag color="#f50" v-if="record.taskStatus == '0'">待开始</a-tag>
                     <a-tag color="#2db7f5" v-if="record.taskStatus == '1'">进行中</a-tag>
                     <a-tag color="#87d068" v-if="record.taskStatus == '2'">完成</a-tag>
@@ -24,9 +27,35 @@
                 </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
-                        <a @click="formRef.onOpen(record)" v-if="hasPerm('bizEquipmentInspectionTaskEdit')">编辑</a>
-                        <a-divider type="vertical"
-                            v-if="hasPerm(['bizEquipmentInspectionTaskEdit', 'bizEquipmentInspectionTaskDelete'], 'and')" />
+                        <!-- <a @click="formRef.onOpen(record)" v-if="hasPerm('bizEquipmentInspectionTaskEdit')">编辑</a> -->
+                        <!-- <a-divider type="vertical"
+                            v-if="hasPerm(['bizEquipmentInspectionTaskEdit', 'bizEquipmentInspectionTaskDelete'], 'and')" /> -->
+                        
+                        <!-- <a-divider type="vertical"
+                            v-if="hasPerm(['bizEquipmentInspectionTaskEdit', 'bizEquipmentInspectionTaskDelete'], 'and')" /> -->
+
+                        <!-- <a-dropdown>
+                            <a class="ant-dropdown-link" @click.prevent>
+                                操作
+                                <DownOutlined />
+                            </a>
+                            <template #overlay>
+                                <a-menu>
+                                    <a-menu-item>
+                                        <a href="javascript:;" @click="changeTaskStatus(record, 1)">开始</a>
+                                    </a-menu-item>
+                                    <a-menu-item>
+                                        <a href="javascript:;" @click="changeTaskStatus(record, 2)">关闭</a>
+                                    </a-menu-item>
+                                    <a-menu-item>
+                                        <a href="javascript:;" @click="changeTaskStatus(record, 3)">作废</a>
+                                    </a-menu-item>
+                                </a-menu>
+                            </template>
+                        </a-dropdown> -->
+                        <a href="javascript:;" @click="changeTaskStatus(record, 1)">开始</a>
+                        <a href="javascript:;" @click="changeTaskStatus(record, 2)">关闭</a>
+                        <a href="javascript:;" @click="changeTaskStatus(record, 3)">作废</a>
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteBizEquipmentInspectionTask(record)">
                             <a-button type="link" danger size="small"
                                 v-if="hasPerm('bizEquipmentInspectionTaskDelete')">删除</a-button>
@@ -53,7 +82,7 @@ const columns = [
         align: 'center',
         width: 80
     },
-    
+
     {
         title: '任务编号',
         dataIndex: 'taskNumber',
@@ -95,7 +124,7 @@ if (hasPerm(['bizEquipmentInspectionTaskEdit', 'bizEquipmentInspectionTaskDelete
         title: '操作',
         dataIndex: 'action',
         align: 'center',
-        width: '150px'
+        width: '250px'
     })
 }
 const selectedRowKeys = ref([])
@@ -127,6 +156,16 @@ const loadData = (parameter) => {
 const reset = () => {
     searchFormRef.value.resetFields()
     tableRef.value.refresh(true)
+}
+// 修改任务状态
+const changeTaskStatus = (record, status) => {
+    let params = {
+        ids: [record.id],
+        taskStatus: status
+    }
+    bizEquipmentInspectionTaskApi.bizEquipmentInspectionTaskUpdateStatus(params).then(() => {
+        tableRef.value.refresh(true)
+    })
 }
 // 删除
 const deleteBizEquipmentInspectionTask = (record) => {

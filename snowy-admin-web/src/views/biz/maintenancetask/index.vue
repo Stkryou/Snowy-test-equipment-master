@@ -35,16 +35,16 @@
                 </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
-                        <a-popconfirm title="确定要开始吗？" @confirm="changeTaskStatus (1)">
+                        <a-popconfirm title="确定要开始吗？" @confirm="changeTaskStatus (record,1)">
                             <a-button type="link"  size="small" v-if="hasPerm('bizEquipmentInspectionTaskDelete')">开始</a-button>
                         </a-popconfirm>
                         
                         <a-divider type="vertical" v-if="hasPerm(['bizEquipmentInspectionTaskEdit', 'bizEquipmentInspectionTaskDelete'], 'and')" />
-                        <a-popconfirm title="确定要开始吗？" @confirm="changeTaskStatus (2)">
+                        <a-popconfirm title="确定要开始吗？" @confirm="changeTaskStatus (record,2)">
                             <a-button type="link" size="small" v-if="hasPerm('bizEquipmentInspectionTaskDelete')">完成</a-button>
                         </a-popconfirm>
                         <a-divider type="vertical" v-if="hasPerm(['bizEquipmentInspectionTaskEdit', 'bizEquipmentInspectionTaskDelete'], 'and')" />
-                        <a-popconfirm title="确定要开始吗？" @confirm="changeTaskStatus (3)">
+                        <a-popconfirm title="确定要开始吗？" @confirm="changeTaskStatus (record,3)">
                             <a-button type="link"  size="small" v-if="hasPerm('bizEquipmentInspectionTaskDelete')">作废</a-button>
                         </a-popconfirm>
                         <a-divider type="vertical" v-if="hasPerm(['bizEquipmentInspectionTaskEdit', 'bizEquipmentInspectionTaskDelete'], 'and')" />
@@ -159,4 +159,14 @@
             tableRef.value.clearRefreshSelected()
         })
     }
+    // 修改任务状态
+const changeTaskStatus = (record, status) => {
+    let params = {
+        ids: [record.id],
+        taskStatus: status
+    }
+    bizEquipmentInspectionTaskApi.bizEquipmentInspectionTaskUpdateStatus(params).then(() => {
+        tableRef.value.refresh(true)
+    })
+}
 </script>
