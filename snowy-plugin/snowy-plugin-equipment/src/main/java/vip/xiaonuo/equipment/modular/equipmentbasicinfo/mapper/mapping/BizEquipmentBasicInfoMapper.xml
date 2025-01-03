@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="vip.xiaonuo.equipment.modular.equipmentbasicinfo.mapper.BizEquipmentBasicInfoMapper">
-
+    <select id="getNewEquipmentNumber" resultType="java.lang.String">
+        SELECT LPAD(CAST(IFNULL(MAX(SUBSTR(EQUIPMENT_NUMBER,-6,6)),0)+1 AS SIGNED),6,0)  FROM BIZ_EQUIPMENT_BASIC_INFO  ORDER BY CREATE_TIME DESC LIMIT 1
+    </select>
 </mapper>

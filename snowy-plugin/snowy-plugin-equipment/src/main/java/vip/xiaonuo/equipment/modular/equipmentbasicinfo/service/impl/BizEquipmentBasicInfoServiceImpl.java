@@ -80,6 +80,7 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
     @Override
     public void add(BizEquipmentBasicInfoAddParam equipmentEquipmentBasicInfoAddParam) {
         BizEquipmentBasicInfo equipmentEquipmentBasicInfo = BeanUtil.toBean(equipmentEquipmentBasicInfoAddParam, BizEquipmentBasicInfo.class);
+        equipmentEquipmentBasicInfo.setEquipmentNumber(this.getBaseMapper().getNewEquipmentNumber());
         this.save(equipmentEquipmentBasicInfo);
         if (CollUtil.isNotEmpty(equipmentEquipmentBasicInfoAddParam.getBizEquipmentParameterList())){
             List<BizEquipmentParameter> equipmentEquipmentParameterList = equipmentEquipmentBasicInfoAddParam.getBizEquipmentParameterList();
