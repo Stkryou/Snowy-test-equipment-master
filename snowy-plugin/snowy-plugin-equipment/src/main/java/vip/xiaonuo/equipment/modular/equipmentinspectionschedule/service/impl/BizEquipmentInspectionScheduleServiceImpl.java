@@ -32,6 +32,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.dev.api.DevMessageApi;
 import vip.xiaonuo.dev.api.DevSmsApi;
+import vip.xiaonuo.equipment.modular.autoins.service.BizAutoinsService;
 import vip.xiaonuo.equipment.modular.equipmentclass.entity.BizEquipmentClass;
 import vip.xiaonuo.equipment.modular.equipmentclass.service.BizEquipmentClassService;
 import vip.xiaonuo.equipment.modular.equipmentclass.vo.UserNameVO;
@@ -71,6 +72,9 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
 
     @Resource
     private BizEquipmentClassService bizEquipmentClassService;
+
+    @Resource
+    private BizAutoinsService bizAutoinsService;
     @Resource
     private DevMessageApi devMessageApi;
 
@@ -103,6 +107,7 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
     @Override
     public void add(BizEquipmentInspectionScheduleAddParam equipmentEquipmentInspectionScheduleAddParam) {
         BizEquipmentInspectionSchedule equipmentEquipmentInspectionSchedule = BeanUtil.toBean(equipmentEquipmentInspectionScheduleAddParam, BizEquipmentInspectionSchedule.class);
+        equipmentEquipmentInspectionSchedule.setScheduleNumber(RandomUtil.randomString(6));
         this.save(equipmentEquipmentInspectionSchedule);
         if (ObjectUtil.isNotEmpty(equipmentEquipmentInspectionScheduleAddParam.getPointIdList())){
             if (ObjectUtil.equal(equipmentEquipmentInspectionScheduleAddParam.getScheduleType(),2)){
@@ -111,6 +116,14 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
                 equipmentEquipmentRelationService.saveRelationBatchWithAppend(equipmentEquipmentInspectionSchedule.getId(),equipmentEquipmentInspectionScheduleAddParam.getPointIdList(), BizEquipmentRelationCategoryEnum.SCHEDULE_TO_POINT.getValue());
             }
         }
+        BizEquipmentInspectionTask bizEquipmentInspectionTask = new BizEquipmentInspectionTask();
+        bizEquipmentInspectionTask.setScheduleId(equipmentEquipmentInspectionSchedule.getId());
+        bizEquipmentInspectionTask.setScheduleName(equipmentEquipmentInspectionSchedule.getScheduleName());
+        bizEquipmentInspectionTask.setTaskType(equipmentEquipmentInspectionSchedule.getScheduleType());
+        bizEquipmentInspectionTask.setTaskStatus(0);
+        bizEquipmentInspectionTask.setTaskNumber(bizAutoinsService.getAutoIns("TS"));
+        bizEquipmentInspectionTask.setStartTime(DateUtil.offsetDay(new Date(),equipmentEquipmentInspectionSchedule.getExecutionCycle()));
+        equipmentEquipmentInspectionTaskService.save(bizEquipmentInspectionTask);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -153,14 +166,17 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void createTaskList() {
+        //查询启用计划
         QueryWrapper<BizEquipmentInspectionSchedule> equipmentEquipmentInspectionScheduleQueryWrapper = new QueryWrapper<>();
         equipmentEquipmentInspectionScheduleQueryWrapper.lambda().eq(BizEquipmentInspectionSchedule::getStatus, 1);
         equipmentEquipmentInspectionScheduleQueryWrapper.lambda().lt(BizEquipmentInspectionSchedule::getScheduleDeadline, new Date())
                 .or()
                 .isNull(BizEquipmentInspectionSchedule::getScheduleDeadline);
         List<BizEquipmentInspectionSchedule> equipmentEquipmentInspectionSchedules = this.list(equipmentEquipmentInspectionScheduleQueryWrapper);
+        //获取当前最新任务
         List<BizEquipmentInspectionTask> equipmentEquipmentInspectionTaskList = equipmentEquipmentInspectionTaskService.lastTask();
         HashMap<String, BizEquipmentInspectionTask> equipmentInspectionTaskMap = new HashMap<>();
+        //组织成Map<计划ID，任务实体>
         for (BizEquipmentInspectionTask bizEquipmentInspectionTask : equipmentEquipmentInspectionTaskList) {
             if (!equipmentInspectionTaskMap.containsKey(bizEquipmentInspectionTask.getScheduleId())) {
                 equipmentInspectionTaskMap.put(bizEquipmentInspectionTask.getScheduleId(), bizEquipmentInspectionTask);
@@ -171,26 +187,21 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
             BizEquipmentInspectionTask newBizEquipmentInspectionTask = new BizEquipmentInspectionTask();
             if (equipmentInspectionTaskMap.containsKey(equipmentEquipmentInspectionSchedule.getId())) {
                 BizEquipmentInspectionTask bizEquipmentInspectionTask = equipmentInspectionTaskMap.get(equipmentEquipmentInspectionSchedule.getId());
-                long betweenDay = DateUtil.between(bizEquipmentInspectionTask.getCreateTime(), new Date(), DateUnit.DAY);
+                if (bizEquipmentInspectionTask.getTaskStatus() == 1 ){
+                    bizEquipmentInspectionTask.setTaskStatus(4);
+                    equipmentEquipmentInspectionTaskService.updateById(bizEquipmentInspectionTask);
+                    continue;
+                }
+                long betweenDay = DateUtil.between(bizEquipmentInspectionTask.getEndTime(), new Date(), DateUnit.DAY);
                 if (equipmentEquipmentInspectionSchedule.getExecutionCycle() <= betweenDay) {
-                    if (!ObjectUtil.equal(bizEquipmentInspectionTask.getTaskStatus(),2)){
-                        bizEquipmentInspectionTask.setTaskStatus(3);
-                        equipmentEquipmentInspectionTaskService.updateById(bizEquipmentInspectionTask);
-                    }
+                    newBizEquipmentInspectionTask.setTaskNumber(bizAutoinsService.getAutoIns("TS"));
                     newBizEquipmentInspectionTask.setTaskStatus(0);
                     newBizEquipmentInspectionTask.setScheduleId(equipmentEquipmentInspectionSchedule.getId());
                     newBizEquipmentInspectionTask.setScheduleName(equipmentEquipmentInspectionSchedule.getScheduleName());
-                    newBizEquipmentInspectionTask.setTaskNumber(RandomUtil.randomNumbers(8));
                     newBizEquipmentInspectionTask.setTaskType(equipmentEquipmentInspectionSchedule.getScheduleType());
+                    newBizEquipmentInspectionTask.setStartTime(DateUtil.offsetDay(bizEquipmentInspectionTask.getEndTime(), equipmentEquipmentInspectionSchedule.getExecutionCycle()));
                     bizEquipmentInspectionTasks.add(newBizEquipmentInspectionTask);
                 }
-            }else {
-                newBizEquipmentInspectionTask.setTaskStatus(0);
-                newBizEquipmentInspectionTask.setScheduleId(equipmentEquipmentInspectionSchedule.getId());
-                newBizEquipmentInspectionTask.setScheduleName(equipmentEquipmentInspectionSchedule.getScheduleName());
-                newBizEquipmentInspectionTask.setTaskNumber(RandomUtil.randomNumbers(8));
-                newBizEquipmentInspectionTask.setTaskType(equipmentEquipmentInspectionSchedule.getScheduleType());
-                bizEquipmentInspectionTasks.add(newBizEquipmentInspectionTask);
             }
         }
         if (CollUtil.isNotEmpty(bizEquipmentInspectionTasks)){
@@ -201,7 +212,7 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
     }
 
 
-    @Async
+
     void sendMessage(List<BizEquipmentInspectionTask> bizEquipmentInspectionTasks){
         QueryWrapper<BizEquipmentInspectionSchedule> bizEquipmentInspectionScheduleQueryWrapper = new QueryWrapper<>();
         bizEquipmentInspectionScheduleQueryWrapper.lambda().in(BizEquipmentInspectionSchedule::getId, bizEquipmentInspectionTasks.stream().map(BizEquipmentInspectionTask::getScheduleId).collect(Collectors.toList()));
@@ -226,4 +237,5 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
             devMessageApi.sendMessageWithContent(sendTaskMessageDTO.getUserIds(), sendTaskMessageDTO.getTitle(), sendTaskMessageDTO.getContent());
         }
     }
+
 }

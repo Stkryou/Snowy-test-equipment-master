@@ -48,4 +48,8 @@ public class BizEquipmentPatrolInspectionPointPageParam {
     @Schema(description = "关键词")
     private String searchKey;
 
+
+    @Schema(description = "计划ID")
+    private String scheduleId;
+
 }

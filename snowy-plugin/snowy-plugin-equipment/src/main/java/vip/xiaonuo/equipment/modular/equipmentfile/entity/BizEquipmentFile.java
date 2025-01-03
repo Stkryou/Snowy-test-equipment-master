@@ -37,7 +37,7 @@ public class BizEquipmentFile {
 
     /** 设备基本信息ID */
     @Schema(description = "设备基本信息ID")
-    private String equipmentInfoId;
+    private String parentId;
 
     /** 资料目录 */
     @Schema(description = "资料目录")

@@ -39,8 +39,12 @@ public class BizEquipmentResultDetail {
     @Schema(description = "巡检结果ID")
     private String resultId;
 
-    /** 点位项目ID */
-    @Schema(description = "点位项目ID")
+    /** 点位ID */
+    @Schema(description = "点位ID")
+    private String pointId;
+
+    /** 点位详情ID */
+    @Schema(description = "点位详情ID")
     private String pointDetailId;
 
     /** 点位项目名称 */

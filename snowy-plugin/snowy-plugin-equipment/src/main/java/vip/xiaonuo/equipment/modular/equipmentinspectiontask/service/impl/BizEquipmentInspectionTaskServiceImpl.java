@@ -26,7 +26,12 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.entity.BizEquipmentInspectionSchedule;
+import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.service.BizEquipmentInspectionScheduleService;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.param.*;
+import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.service.BizEquipmentPatrolInspectionPointService;
+import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpointdetail.entity.BizEquipmentPatrolInspectionPointDetail;
+import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpointdetail.service.BizEquipmentPatrolInspectionPointDetailService;
+import vip.xiaonuo.equipment.modular.equipmentrelation.enums.BizEquipmentRelationCategoryEnum;
 import vip.xiaonuo.equipment.modular.equipmentrelation.service.BizEquipmentRelationService;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
@@ -34,6 +39,10 @@ import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.entity.BizEquipmentInspectionTask;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.mapper.BizEquipmentInspectionTaskMapper;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.service.BizEquipmentInspectionTaskService;
+import vip.xiaonuo.equipment.modular.equipmentresult.entity.BizEquipmentResult;
+import vip.xiaonuo.equipment.modular.equipmentresult.service.BizEquipmentResultService;
+import vip.xiaonuo.equipment.modular.equipmentresultdetail.entity.BizEquipmentResultDetail;
+import vip.xiaonuo.equipment.modular.equipmentresultdetail.service.BizEquipmentResultDetailService;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -47,6 +56,19 @@ import java.util.stream.Collectors;
 @Service
 public class BizEquipmentInspectionTaskServiceImpl extends ServiceImpl<BizEquipmentInspectionTaskMapper, BizEquipmentInspectionTask> implements BizEquipmentInspectionTaskService {
 
+    @Resource
+    private BizEquipmentResultService bizEquipmentResultService;
+    @Resource
+    private BizEquipmentResultDetailService bizEquipmentResultDetailService;
+
+    @Resource
+    private BizEquipmentInspectionScheduleService bizEquipmentInspectionScheduleService;
+
+    @Resource
+    private BizEquipmentPatrolInspectionPointService bizEquipmentPatrolInspectionPointService;
+
+    @Resource
+    private BizEquipmentPatrolInspectionPointDetailService bizEquipmentPatrolInspectionPointDetailService;
 
     @Resource
     private BizEquipmentRelationService equipmentEquipmentRelationService;
@@ -166,5 +188,35 @@ public class BizEquipmentInspectionTaskServiceImpl extends ServiceImpl<BizEquipm
             default -> throw new CommonException("任务状态错误");
         }
         this.update(bizEquipmentInspectionTaskUpdateWrapper);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void createResultList(List<BizEquipmentInspectionTask> bizEquipmentInspectionTasks) {
+        this.saveBatch(bizEquipmentInspectionTasks);
+        List<String> scheduleIds = bizEquipmentInspectionTasks.stream().map(BizEquipmentInspectionTask::getScheduleId).toList();
+        List<BizEquipmentInspectionSchedule> scheduleList = bizEquipmentInspectionScheduleService.list(new QueryWrapper<BizEquipmentInspectionSchedule>().lambda().in(BizEquipmentInspectionSchedule::getId, scheduleIds));
+        HashMap<String, BizEquipmentInspectionSchedule> scheduleMap = new HashMap<>();
+        for (BizEquipmentInspectionSchedule bizEquipmentInspectionSchedule : scheduleList) {
+            scheduleMap.put(bizEquipmentInspectionSchedule.getId(), bizEquipmentInspectionSchedule);
+        }
+        HashMap<String, List<String>> schedulePointHashMap = new HashMap<>();
+//        for (String scheduleId : scheduleIds) {
+//            schedulePointHashMap.put(scheduleId, equipmentEquipmentRelationService.getRelationTargetIdListByObjectIdAndCategory(scheduleId, BizEquipmentRelationCategoryEnum.SCHEDULE_TO_POINT.getValue()))
+//        }
+//        Map<String, List<BizEquipmentPatrolInspectionPointDetail>> pointMap = bizEquipmentPatrolInspectionPointDetailService.list(new QueryWrapper<BizEquipmentPatrolInspectionPointDetail>().lambda().in(BizEquipmentPatrolInspectionPointDetail::getPointId, pointIds))
+//                .stream().collect(Collectors.groupingBy(BizEquipmentPatrolInspectionPointDetail::getPointId));
+        ArrayList<BizEquipmentResult> bizEquipmentResults = new ArrayList<>();
+        ArrayList<BizEquipmentResultDetail> bizEquipmentResultDetails = new ArrayList<>();
+        for (BizEquipmentInspectionTask bizEquipmentInspectionTask : bizEquipmentInspectionTasks) {
+            BizEquipmentInspectionSchedule bizEquipmentInspectionSchedule = scheduleMap.get(bizEquipmentInspectionTask.getScheduleId());
+            BizEquipmentResult bizEquipmentResult = new BizEquipmentResult();
+            bizEquipmentResult.setTaskId(bizEquipmentInspectionTask.getId());
+            bizEquipmentResults.add(bizEquipmentResult);
+
+
+
+        }
+
     }
 }
