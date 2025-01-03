@@ -35,7 +35,9 @@
                 <template v-if="column.dataIndex === 'position'">
                     {{ $TOOL.dictTypeData('PERSONNEL_POSITION', String(record.position)) }}
                 </template>
-                
+                <template v-if="column.dataIndex === 'equipmentIds'">
+                    <span v-for="item in record.equipmentList">{{item.equipmentName}},</span>
+                </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('bizEquipmentStaffEdit')">编辑</a>
@@ -92,13 +94,13 @@ const columns = [
         dataIndex: 'staffPhone',
         align: 'center',
     },
+    // {
+    //     title: '证书地址',
+    //     dataIndex: 'certificateUrl',
+    //     align: 'center',
+    // },
     {
-        title: '证书地址',
-        dataIndex: 'certificateUrl',
-        align: 'center',
-    },
-    {
-        title:'设备列表',
+        title:'管理设备',
         dataIndex: 'equipmentIds',
         align: 'center',
     }
