@@ -87,25 +87,17 @@
 </template>
 
 <script setup name="bizEquipmentInspectionTaskForm">
-    import { cloneDeep } from 'lodash-es'
-    import { required } from '@/utils/formRules'
-    import bizEquipmentInspectionTaskApi from '@/api/biz/bizEquipmentInspectionTaskApi'
-    // 抽屉状态
-    const open = ref(false)
-    const emit = defineEmits({ successful: null })
-    const formRef = ref()
-    // 表单数据
-    const formData = ref({})
-    const submitLoading = ref(false)
+import { cloneDeep } from 'lodash-es'
+import { required } from '@/utils/formRules'
+import bizEquipmentInspectionTaskApi from '@/api/biz/bizEquipmentInspectionTaskApi'
+// 抽屉状态
+const open = ref(false)
+const emit = defineEmits({ successful: null })
+const formRef = ref()
+// 表单数据
+const formData = ref({})
+const submitLoading = ref(false)
 
-<<<<<<< HEAD
-    // 打开抽屉
-    const onOpen = (record) => {
-        open.value = true
-        if (record) {
-            let recordData = cloneDeep(record)
-            formData.value = Object.assign({}, recordData)
-=======
 // 打开抽屉
 const onOpen = (record) => {
     open.value = true
@@ -186,41 +178,14 @@ const onSubmit = () => {
                 formDataParam.pointIdList.push(item.id)
             })
             // formDataParam.pointIdList = JSON.stringify(formDataParam.pointIdList);
->>>>>>> ee11ff05709bb91b4836d431c31a7eb85d2bc887
         }
-    }
-    // 关闭抽屉
-    const onClose = () => {
-        formRef.value.resetFields()
-        formData.value = {}
-        open.value = false
-    }
-    // 默认要校验的
-    const formRules = {
-    }
-    // 验证并提交数据
-    const onSubmit = () => {
-        formRef.value.validate().then(() => {
-            submitLoading.value = true
-            const formDataParam = cloneDeep(formData.value)
-            bizEquipmentInspectionTaskApi
-                .bizEquipmentInspectionTaskSubmitForm(formDataParam, formDataParam.id)
-                .then(() => {
-                    onClose()
-                    emit('successful')
-                })
-                .finally(() => {
-                    submitLoading.value = false
-                })
-        })
-    }
-    // 抛出函数
-    defineExpose({
-        onOpen
     })
+}
+// 抛出函数
+defineExpose({
+    onOpen
+})
 </script>
-<<<<<<< HEAD
-=======
 <style lang="less" scoped>
 .flex-x {
     display: flex;
@@ -228,4 +193,3 @@ const onSubmit = () => {
     align-items: center;
 }
 </style>
->>>>>>> ee11ff05709bb91b4836d431c31a7eb85d2bc887

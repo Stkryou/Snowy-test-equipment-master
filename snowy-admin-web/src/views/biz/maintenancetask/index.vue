@@ -27,9 +27,26 @@
             </template> -->
             <template #bodyCell="{ column, record,index }">
                 <template v-if="column.dataIndex === 'code'">{{ index+1 }}</template>
+                <template v-if="column.dataIndex === 'taskStatus'">
+                    <span v-if="record.taskStatus === 0">待开始</span>
+                    <span v-if="record.taskStatus === 1">进行中</span>
+                    <span v-if="record.taskStatus === 2">完成</span>
+                    <span v-if="record.taskStatus === 3">作废</span>
+                </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
-                        <a @click="formRef.onOpen(record)" v-if="hasPerm('bizEquipmentInspectionTaskEdit')">编辑</a>
+                        <a-popconfirm title="确定要开始吗？" @confirm="changeTaskStatus (1)">
+                            <a-button type="link"  size="small" v-if="hasPerm('bizEquipmentInspectionTaskDelete')">开始</a-button>
+                        </a-popconfirm>
+                        
+                        <a-divider type="vertical" v-if="hasPerm(['bizEquipmentInspectionTaskEdit', 'bizEquipmentInspectionTaskDelete'], 'and')" />
+                        <a-popconfirm title="确定要开始吗？" @confirm="changeTaskStatus (2)">
+                            <a-button type="link" size="small" v-if="hasPerm('bizEquipmentInspectionTaskDelete')">完成</a-button>
+                        </a-popconfirm>
+                        <a-divider type="vertical" v-if="hasPerm(['bizEquipmentInspectionTaskEdit', 'bizEquipmentInspectionTaskDelete'], 'and')" />
+                        <a-popconfirm title="确定要开始吗？" @confirm="changeTaskStatus (3)">
+                            <a-button type="link"  size="small" v-if="hasPerm('bizEquipmentInspectionTaskDelete')">作废</a-button>
+                        </a-popconfirm>
                         <a-divider type="vertical" v-if="hasPerm(['bizEquipmentInspectionTaskEdit', 'bizEquipmentInspectionTaskDelete'], 'and')" />
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteBizEquipmentInspectionTask(record)">
                             <a-button type="link" danger size="small" v-if="hasPerm('bizEquipmentInspectionTaskDelete')">删除</a-button>
@@ -92,7 +109,7 @@
             title: '操作',
             dataIndex: 'action',
             align: 'center',
-            width: '150px'
+            width: '250px'
         })
     }
     const selectedRowKeys = ref([])
