@@ -1,6 +1,6 @@
 import { baseRequest } from '@/utils/request'
 
-const request = (url, ...arg) => baseRequest(`/dev/dm/` + url, ...arg)
+const request = (url, ...arg) => baseRequest(`/dbs/dm/` + url, ...arg)
 
 /**
  * 数据库管理Api接口管理器
