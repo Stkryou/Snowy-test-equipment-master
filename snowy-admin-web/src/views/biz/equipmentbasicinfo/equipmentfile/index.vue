@@ -4,7 +4,7 @@
             :row-key="(record) => record.id" :tool-config="toolConfig" :row-selection="options.rowSelection">
             <template #operator class="table-operator">
                 <a-space>
-                    <a-button type="primary" @click="formRef.onOpen()">
+                    <a-button type="primary" @click="formRef.onOpen({id:equipmentInfoId})">
                         <template #icon><plus-outlined /></template>
                         新增
                     </a-button>
@@ -15,6 +15,9 @@
             <template #bodyCell="{ column, record }">
 
                 <template v-if="column.dataIndex === 'fileType'">{{ record.fileType === 1 ? '照片' : '文件' }}</template>
+                <template v-if="column.dataIndex === 'fileUrl'">
+                    <a-image v-if="record.fileUrl" :src="record.fileUrl" width="100" height="100" />
+                </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('bizEquipmentFileEdit')">编辑</a>
@@ -39,6 +42,13 @@ import bizEquipmentFileApi from '@/api/biz/bizEquipmentFileApi'
 const tableRef = ref()
 const formRef = ref()
 const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
+const props = defineProps({
+    equipmentInfoId:{
+        type:String,
+        default:''
+    }
+})
+console.log(props.pointId,'pointid')
 const columns = [
 
    
@@ -90,7 +100,11 @@ const options = {
     }
 }
 const loadData = (parameter) => {
-    return bizEquipmentFileApi.bizEquipmentFilePage(parameter).then((data) => {
+    let params  = {
+        parentId:props.equipmentInfoId,
+        ...parameter
+    }
+    return bizEquipmentFileApi.bizEquipmentFilePage(params).then((data) => {
         return data
     })
 }

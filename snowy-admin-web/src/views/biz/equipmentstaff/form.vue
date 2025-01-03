@@ -5,7 +5,7 @@
             <!-- <a-form-item label="基本信息ID：" name="equipmentInfoId">
                 <a-input v-model:value="formData.equipmentInfoId" placeholder="请输入基本信息ID" allow-clear />
             </a-form-item> -->
-            <a-form-item label="人员账号" name="account">
+            <a-form-item label="人员账号" name="account" :labelCol="{ style: { width: '80px' } }">
                 <a-input v-model:value="formData.account" readonly placeholder="请选择人员账号" allow-clear>
                     <template #suffix>
                         <a-tooltip title="点击查看人员账号">
@@ -15,21 +15,21 @@
                 </a-input>
             </a-form-item>
 
-            <a-form-item label="人员姓名" name="staffName">
+            <a-form-item label="人员姓名" name="staffName" :labelCol="{ style: { width: '80px' } }">
                 <a-input v-model:value="formData.staffName" placeholder="人员姓名" allow-clear readonly />
             </a-form-item>
-            <a-form-item label="联系电话" name="staffPhone">
+            <a-form-item label="联系电话" name="staffPhone" :labelCol="{ style: { width: '80px' } }">
                 <a-input v-model:value="formData.staffPhone" placeholder="请输入联系电话" allow-clear readonly />
             </a-form-item>
-            <a-form-item label="职位" name="position">
+            <a-form-item label="职位" name="position" :labelCol="{ style: { width: '80px' } }">
                 <a-select v-model:value="formData.position" placeholder="请选择职位">
                     <a-select-option v-for="item in personPositionList" :key="item.dictValue" :value="item.dictValue">{{
                         item.name
                     }}</a-select-option>
                 </a-select>
             </a-form-item>
-            <a-form-item label="设备" name="equipmentInfoId">
-                <a-select v-model:value="formData.equipmentInfoId" placeholder="请选择设备" show-search
+            <a-form-item label="设备" name="equipmentInfoIds" :labelCol="{ style: { width: '80px' } }">
+                <a-select v-model:value="formData.equipmentInfoIds" placeholder="请选择设备" show-search
                     optionFilterProp="label" mode="multiple">
                     <a-select-option v-for=" item in equipmentInfoList" :label="item.equipmentName" :key="item.id"
                         :value="item.id">{{
@@ -37,9 +37,9 @@
                         }}</a-select-option>
                 </a-select>
             </a-form-item>
-            <a-form-item label="证书地址：" name="certificateUrl">
+            <!-- <a-form-item label="证书地址：" name="certificateUrl" :labelCol="{ style: { width: '80px' } }">
                 <a-input v-model:value="formData.certificateUrl" placeholder="请输入证书地址" allow-clear />
-            </a-form-item>
+            </a-form-item> -->
         </a-form>
         <template #footer>
             <a-button style="margin-right: 8px" @click="onClose">关闭</a-button>

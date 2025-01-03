@@ -50,7 +50,7 @@ public class BizEquipmentClassPageParam {
     private String searchKey;
 
     /** 班组类型(0:巡检 1:保养) */
-    @Schema(description = "班组类型(0:巡检 1:点检 2:保养)")
+    @Schema(description = "班组类型(0:巡检 1:点检 2:保养 3:维修)")
     private String classType;
 
 }

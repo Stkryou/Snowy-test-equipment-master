@@ -82,4 +82,6 @@ public interface BizEquipmentInspectionTaskService extends IService<BizEquipment
     List<BizEquipmentInspectionTask> lastTask();
 
     void updateStatus(BizEquipmentInspectionTaskUpdateStatusParam bizEquipmentInspectionTaskUpdateStatusParam);
+
+    void createResultList(List<BizEquipmentInspectionTask> bizEquipmentInspectionTasks);
 }

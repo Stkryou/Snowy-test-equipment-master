@@ -121,4 +121,18 @@ public class BizEquipmentPatrolInspectionPointDetailController {
         return CommonResult.data(equipmentEquipmentPatrolInspectionPointDetailService.detail(equipmentEquipmentPatrolInspectionPointDetailIdParam));
     }
 
+    /**
+     * 获取设备巡检点巡检详情详情
+     *
+     * @author wsx
+     * @date  2024/12/28 13:52
+     */
+    @Operation(summary = "获取设备巡检点巡检详情列表")
+    @SaCheckPermission("/equipment/equipmentpatrolinspectionpointdetail/list")
+    @GetMapping("/equipment/equipmentpatrolinspectionpointdetail/list")
+    public CommonResult<List<BizEquipmentPatrolInspectionPointDetail>> list( ) {
+        return CommonResult.data(equipmentEquipmentPatrolInspectionPointDetailService.list());
+    }
+
+
 }

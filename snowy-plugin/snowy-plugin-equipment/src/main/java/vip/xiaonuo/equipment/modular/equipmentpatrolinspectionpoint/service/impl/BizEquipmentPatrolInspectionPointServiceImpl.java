@@ -69,6 +69,10 @@ public class BizEquipmentPatrolInspectionPointServiceImpl extends ServiceImpl<Bi
         } else {
             queryWrapper.lambda().orderByAsc(BizEquipmentPatrolInspectionPoint::getId);
         }
+        if (ObjectUtil.isNotEmpty(equipmentEquipmentPatrolInspectionPointPageParam.getScheduleId())){
+            List<String> pointIds = equipmentEquipmentRelationService.getRelationTargetIdListByObjectIdAndCategory(equipmentEquipmentPatrolInspectionPointPageParam.getScheduleId(), BizEquipmentRelationCategoryEnum.SCHEDULE_TO_POINT.getValue());
+            queryWrapper.lambda().in(BizEquipmentPatrolInspectionPoint::getId, pointIds);
+        }
         return this.page(CommonPageRequest.defaultPage(), queryWrapper);
     }
 

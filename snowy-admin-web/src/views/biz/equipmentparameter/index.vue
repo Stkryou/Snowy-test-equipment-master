@@ -11,7 +11,7 @@
         >
             <template #operator class="table-operator">
                 <a-space>
-                    <a-button type="primary" @click="formRef.onOpen({pointId: props.pointId})">
+                    <a-button type="primary" @click="formRef.onOpen({equipmentInfoId: props.equipmentInfoId})">
                         <template #icon><plus-outlined /></template>
                         新增
                     </a-button>
@@ -48,7 +48,7 @@
     const formRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
     const props = defineProps({
-        pointId: {
+        equipmentInfoId: {
             type: String,
             default: ''
         }
@@ -115,7 +115,7 @@
     }
     const loadData = (parameter) => {
         let obj = {
-            pointId: props.pointId,
+            equipmentInfoId: props.equipmentInfoId,
             ...parameter
         }
         return bizEquipmentParameterApi.bizEquipmentParameterPage(obj).then((data) => {

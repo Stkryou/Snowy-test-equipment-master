@@ -33,7 +33,11 @@ public enum BizEquipmentRelationCategoryEnum {
     /** 班组与用户*/
     CLASS_TO_USER("CLASS_TO_USER"),
     /** 设备与 人员 **/
-    STAFF_TO_EQUIPMENT("STAFF_TO_EQUIPMENT");
+    STAFF_TO_EQUIPMENT("STAFF_TO_EQUIPMENT"),
+    /** 维修与设备*/
+    REPAIR_TO_EQUIPMENT("REPAIR_TO_EQUIPMENT"),
+    /** 维修与班组*/
+    REPAIR_TO_PHOTO("REPAIR_TO_CLASS");
 
 
     private final String value;

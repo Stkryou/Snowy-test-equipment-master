@@ -1,9 +1,9 @@
 <template>
     <xn-form-container :title="formData.id ? '编辑设备信息' : '增加设备信息'" :width="1100" v-model:open="open"
         :destroy-on-close="true" @close="onClose">
-        <a-form ref="formRef" :model="formData" :rules="formRules" layout="layout">
+        <a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal" :labelCol="{style:{width:'100px'}}">
             <a-tabs v-model:activeKey="activeKey" tab-position="top">
-                <a-tab-pane :key="0" tab="设备属性">
+                <a-tab-pane :key="0" tab="设备属性" >
                     <a-row :gutter="24">
                         <a-col :span="8">
                             <a-form-item label="设备编号：" name="equipmentNumber">
@@ -46,7 +46,11 @@
                     <a-row :gutter="24">
                         <a-col :span="8">
                             <a-form-item label="设备状态：" name="status">
-                                <a-input v-model:value="formData.status" placeholder="请输入设备状态" allow-clear />
+                                <!-- <a-input v-model:value="formData.status" placeholder="请输入设备状态" allow-clear /> -->
+                                 <a-select v-model:value="formData.status" placeholder="请选择设备状态">
+                                    <a-select-option value="1">在用</a-select-option>
+                                    <a-select-option value="2">闲置</a-select-option>
+                                 </a-select>
                             </a-form-item>
                         </a-col>
                     </a-row>
@@ -73,6 +77,12 @@
                     </a-row>
                     <a-row :gutter="24">
                         <a-col :span="8">
+                            <a-form-item label="设备供应商：" name="equipmentSupplier">
+                                <a-input v-model:value="formData.equipmentSupplier" placeholder="请输入设备制造商"
+                                    allow-clear />
+                            </a-form-item>
+                        </a-col>
+                        <a-col :span="8">
                             <a-form-item label="购买时间：" name="buyTime">
                                 <a-date-picker v-model:value="formData.buyTime" value-format="YYYY-MM-DD HH:mm:ss"
                                     show-time placeholder="请选择购买时间" style="width: 100%" />
@@ -87,10 +97,10 @@
                     </a-row>
                 </a-tab-pane>
                 <a-tab-pane :key="2" tab="设备参数" v-if="formData.id">
-                    <equipmentparameter @change="changeParameter" :pointId="formData.id" />
+                    <equipmentparameter @change="changeParameter" :equipmentInfoId="formData.id" />
                 </a-tab-pane>
                 <a-tab-pane :key="3" tab="设备文件" v-if="formData.id">
-                    <equipmentfile />
+                    <equipmentfile :equipmentInfoId="formData.id" />
                 </a-tab-pane>
             </a-tabs>
         </a-form>
@@ -140,6 +150,18 @@ const onClose = () => {
 }
 // 默认要校验的
 const formRules = {
+    equipmentName:[{required: true, message: '请输入设备名称', trigger: 'blur'}],
+    equipmentCategoryId:[{required: true, message: '请选择设备分类', trigger: 'blur'}],
+    managementLevel:[{required: true, message: '请输入管理等级', trigger: 'blur'}],
+    ascription:[{required: true, message: '请输入归属组织', trigger: 'blur'}],
+    equipmentSpecification:[{required: true, message: '请输入设备规格', trigger: 'blur'}],
+    status:[{required: true, message: '请输入设备状态', trigger: 'blur'}],
+    equipmentManufacturer:[{required: true, message: '请输入设备制造商', trigger: 'blur'}],
+    usefulLife:[{required: true, message: '请输入使用年限', trigger: 'blur'}],
+    outFactoryTime:[{required: true, message: '请选择出厂时间', trigger: 'blur'}],
+    buyTime:[{required: true, message: '请选择购买时间', trigger: 'blur'}],
+    enableTime:[{required: true, message: '请选择启用时间', trigger: 'blur'}],
+    equipmentSupplier:[{required: true, message: '请输入设备供应商', trigger: 'blur'}]
 }
 // 验证并提交数据
 const onSubmit = () => {

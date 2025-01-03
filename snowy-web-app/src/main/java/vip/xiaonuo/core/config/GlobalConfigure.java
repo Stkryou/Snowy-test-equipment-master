@@ -156,6 +156,7 @@ public class GlobalConfigure implements WebMvcConfigurer {
             "/pay/wx/authNotifyUrl",
             "/pay/wx/jsPay",
             "/pay/order/sample/doCreateOrder",
+            "/biz/appversion/getOne"
     };
 
     /**

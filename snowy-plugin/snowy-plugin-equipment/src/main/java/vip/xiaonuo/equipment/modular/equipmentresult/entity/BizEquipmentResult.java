@@ -42,13 +42,6 @@ public class BizEquipmentResult {
     @Schema(description = "任务ID")
     private String taskId;
 
-    /** 巡检点ID */
-    @Schema(description = "巡检点ID")
-    private String pointId;
-
-    /** 巡检点名称 */
-    @Schema(description = "巡检点名称")
-    private String pointName;
 
     /** 巡检人 */
     @Schema(description = "巡检人")
@@ -58,9 +51,6 @@ public class BizEquipmentResult {
     @Schema(description = "巡检时间")
     private Date inspectionTime;
 
-    /** 设备检测值 */
-    @Schema(description = "设备检测值")
-    private BigDecimal inspectionValue;
 
     /** 巡检点结果(0:异常 1:正常) */
     @Schema(description = "巡检点结果(0:异常 1:正常)")

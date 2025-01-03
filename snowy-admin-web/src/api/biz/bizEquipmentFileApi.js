@@ -14,8 +14,8 @@ export default {
 		return request('page', data, 'get')
 	},
 	// 提交设备文件表单 edit为true时为编辑，默认为新增
-	bizEquipmentFileSubmitForm(data, edit = false) {
-		return request(edit ? 'edit' : 'add', data)
+	bizEquipmentFileSubmitForm(data) {
+		return request('add', data)
 	},
 	// 删除设备文件
 	bizEquipmentFileDelete(data) {

@@ -52,7 +52,7 @@ public class BizEquipmentInspectionTask {
     private String scheduleName;
 
     /** 任务状态(0:待开始 1:进行中 2:完成 3:作废) */
-    @Schema(description = "任务状态(0:待开始 1:进行中 2:完成 3:作废)")
+    @Schema(description = "任务状态(0:待开始 1:进行中 2:完成 3:作废 4:超期)")
     private Integer taskStatus;
 
     /** 开始时间 */

@@ -23,6 +23,9 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.equipment.modular.equipmentbasicinfo.entity.BizEquipmentBasicInfo;
+import vip.xiaonuo.equipment.modular.equipmentbasicinfo.service.BizEquipmentBasicInfoService;
+import vip.xiaonuo.equipment.modular.equipmentrelation.entity.BizEquipmentRelation;
 import vip.xiaonuo.equipment.modular.equipmentrelation.enums.BizEquipmentRelationCategoryEnum;
 import vip.xiaonuo.equipment.modular.equipmentrelation.service.BizEquipmentRelationService;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -50,6 +53,9 @@ public class BizEquipmentStaffServiceImpl extends ServiceImpl<BizEquipmentStaffM
     @Resource
     private BizEquipmentRelationService equipmentEquipmentRelationService;
 
+    @Resource
+    private BizEquipmentBasicInfoService bizEquipmentBasicInfoService;
+
     @Override
     public Page<BizEquipmentStaff> page(BizEquipmentStaffPageParam equipmentEquipmentStaffPageParam) {
         QueryWrapper<BizEquipmentStaff> queryWrapper = new QueryWrapper<BizEquipmentStaff>().checkSqlInjection();
@@ -66,7 +72,18 @@ public class BizEquipmentStaffServiceImpl extends ServiceImpl<BizEquipmentStaffM
         if (ObjectUtil.isNotEmpty(equipmentEquipmentStaffPageParam.getStaffPhone())){
             queryWrapper.lambda().like(BizEquipmentStaff::getStaffPhone, equipmentEquipmentStaffPageParam.getStaffPhone());
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<BizEquipmentStaff> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        List<BizEquipmentStaff> records = page.getRecords();
+        List<BizEquipmentRelation> relationListByObjectIdListAndCategory = equipmentEquipmentRelationService.getRelationListByObjectIdListAndCategory(CollUtil.map(records, BizEquipmentStaff::getStaffId, true), BizEquipmentRelationCategoryEnum.STAFF_TO_EQUIPMENT.getValue());
+        if(CollUtil.isNotEmpty(relationListByObjectIdListAndCategory)){
+            List<String> equipmentIds = CollUtil.map(relationListByObjectIdListAndCategory, BizEquipmentRelation::getTargetId, true);
+            List<BizEquipmentBasicInfo> bizEquipmentBasicInfos = bizEquipmentBasicInfoService.listByIds(equipmentIds);
+            records.stream().forEach(x->{
+                x.setEquipmentIds(equipmentIds);
+                x.setEquipmentList(bizEquipmentBasicInfos);
+            });
+        }
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -74,7 +91,7 @@ public class BizEquipmentStaffServiceImpl extends ServiceImpl<BizEquipmentStaffM
     public void add(BizEquipmentStaffAddParam equipmentEquipmentStaffAddParam) {
         BizEquipmentStaff equipmentEquipmentStaff = BeanUtil.toBean(equipmentEquipmentStaffAddParam, BizEquipmentStaff.class);
         this.save(equipmentEquipmentStaff);
-        equipmentEquipmentRelationService.saveRelationBatchWithAppend(equipmentEquipmentStaff.getId(),equipmentEquipmentStaffAddParam.getEquipmentInfoIds(), BizEquipmentRelationCategoryEnum.STAFF_TO_EQUIPMENT.getValue());
+        equipmentEquipmentRelationService.saveRelationBatchWithAppend(equipmentEquipmentStaff.getStaffId(),equipmentEquipmentStaffAddParam.getEquipmentInfoIds(), BizEquipmentRelationCategoryEnum.STAFF_TO_EQUIPMENT.getValue());
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -84,7 +101,7 @@ public class BizEquipmentStaffServiceImpl extends ServiceImpl<BizEquipmentStaffM
         BeanUtil.copyProperties(equipmentEquipmentStaffEditParam, equipmentEquipmentStaff);
         this.updateById(equipmentEquipmentStaff);
         if (CollUtil.isNotEmpty(equipmentEquipmentStaffEditParam.getEquipmentInfoIds())){
-            equipmentEquipmentRelationService.saveRelationBatchWithClear(equipmentEquipmentStaff.getId(),equipmentEquipmentStaffEditParam.getEquipmentInfoIds(), BizEquipmentRelationCategoryEnum.STAFF_TO_EQUIPMENT.getValue());
+            equipmentEquipmentRelationService.saveRelationBatchWithClear(equipmentEquipmentStaff.getStaffId(),equipmentEquipmentStaffEditParam.getEquipmentInfoIds(), BizEquipmentRelationCategoryEnum.STAFF_TO_EQUIPMENT.getValue());
         }
     }
 
