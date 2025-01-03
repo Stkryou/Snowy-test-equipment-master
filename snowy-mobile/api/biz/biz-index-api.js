@@ -29,7 +29,8 @@ export default {
 		return request({
 			url: '/biz/appversion/getOne',
 			method: 'GET',
-			data: data
+			data: data,
+			isToken: false
 		})
 	}
 }

@@ -8,31 +8,34 @@ page {
 ////////////////////////////////////////////布局-开始////////////////////////////////////
 // 水平垂直居中
 .snowy-flex-vh-center {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100%;
-    width: 100%
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	height: 100%;
+	width: 100%
 }
 
 // 垂直居中
 .snowy-flex-v-center {
-    display: flex;
-    align-items: center;
-    height: 100%;
+	display: flex;
+	align-items: center;
+	height: 100%;
 }
+
 // 水平居中
 .snowy-flex-h-center {
-    display: flex;
-    justify-content: center;
-    width: 100%
+	display: flex;
+	justify-content: center;
+	width: 100%
 }
+
 // 水平居右
 .snowy-flex-end {
-    display: flex;
-    justify-content: flex-end;
-    width: 100%
+	display: flex;
+	justify-content: flex-end;
+	width: 100%
 }
+
 ////////////////////////////////////////////布局-结束////////////////////////////////////
 
 ////////////////////////////////////////////文字-开始////////////////////////////////////
@@ -50,15 +53,16 @@ page {
 
 // 文字居中
 .snowy-text-center {
-    text-align: center;
-    width: 100%
+	text-align: center;
+	width: 100%
 }
 
 // 文字居右
 .snowy-text-right {
-    text-align: right;
-    width: 100%
+	text-align: right;
+	width: 100%
 }
+
 ////////////////////////////////////////////文字-结束////////////////////////////////////
 
 ///////////////////////////////////////////颜色-开始////////////////////////////////////
@@ -78,6 +82,7 @@ page {
 .snowy-color-transparent {
 	background-color: transparent;
 }
+
 ///////////////////////////////////////////颜色-结束////////////////////////////////////
 
 
@@ -90,13 +95,15 @@ page {
 	@extend .snowy-color-grey;
 	font-size: 26rpx;
 }
+
 ////////////////////////////////////////////标题-结束////////////////////////////////////
 
 // 阴影
 .snowy-shadow {
 	background-color: #ffffff;
+
 	// box-shadow: 0 1rpx 1rpx #ccc;
-	@if $snowy-style == 'circular' {
+	@if $snowy-style =='circular' {
 		border-radius: 10rpx;
 	}
 }
@@ -104,7 +111,7 @@ page {
 // 九宫格居中
 .snowy-grid-center {
 	@extend .snowy-flex-vh-center;
-    flex: 1; 
+	flex: 1;
 	flex-direction: column;
 }
 
@@ -116,7 +123,7 @@ $snowy-item-margin-bottom: 5rpx;
 
 // snwoy-page + snwoy-item + snowy-padding
 .snowy-page {
-	@if $snowy-style == 'circular' {
+	@if $snowy-style =='circular' {
 		padding: $snowy-left-right;
 	}
 }
@@ -133,15 +140,18 @@ $snowy-item-margin-bottom: 5rpx;
 
 .snowy-z-paging-item {
 	@extend .snowy-item;
-	@if $snowy-style == 'circular' {
+
+	@if $snowy-style =='circular' {
 		margin: 0 $snowy-left-right $snowy-item-margin-bottom $snowy-left-right;
-	} 
-	@if $snowy-style == 'square' {
+	}
+
+	@if $snowy-style =='square' {
 		margin: 0 0 $snowy-item-margin-bottom 0;
 	}
 }
-:deep(.tui-btn){
-	background: linear-gradient(90deg,#0099ff, #3bc6ff) !important;
+
+:deep(.tui-btn) {
+	background: linear-gradient(90deg, #0099ff, #3bc6ff) !important;
 }
 
 .snowy-padding {
@@ -155,4 +165,107 @@ $snowy-item-margin-bottom: 5rpx;
 .snowy-form {
 	@extend .snowy-shadow;
 	padding: 30rpx;
+}
+
+.inspection {
+	background-color: #f3f3f3;
+	width: 100%;
+
+	box-sizing: border-box;
+	padding-bottom: 120rpx;
+	min-height: 100vh;
+
+	.inspection-header {
+		padding: 10rpx;
+		background-color: #ffffff;
+	}
+
+	.inspection-box {
+		width: 100%;
+		background-color: #f3f3f3;
+		padding-top: 20rpx;
+	}
+
+	.inspection-button {
+		width: 700rpx;
+		margin: 0 auto;
+		position: fixed;
+		bottom: 20rpx;
+		left: 50%;
+		transform: translateX(-50%);
+
+	}
+
+	.inspection-item {
+		position: relative;
+		width: 740rpx;
+		margin: 0 auto;
+		border-radius: 10rpx;
+		background-color: #ffffff;
+		margin-bottom: 20rpx;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 20rpx 20rpx 0 20rpx;
+		box-sizing: border-box;
+
+		.inspection-item-right {
+			width: 100%;
+		}
+
+	}
+}
+
+// 公用样式
+.flex-x {
+	display: flex;
+}
+
+.align-center {
+	align-items: center;
+}
+
+.font16 {
+	font-size: 16px;
+}
+
+.color1 {
+	color: #F6A33A;
+}
+
+.color2 {
+	color: #296BDE;
+}
+
+.color3 {
+	color: #AEAEAE;
+}
+
+.row-flex {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-around;
+	padding: 20rpx 0;
+}
+
+.col-flex {
+	display: flex;
+	flex-direction: row;
+	color: #506ce2;
+
+	.uv-icon {
+		margin-right: 5rpx;
+	}
+}
+
+.inspection-item-status {
+	position: absolute;
+	right: 30rpx;
+	top: 30rpx;
+
+}
+
+.custom-disabled {
+	color: #ccc;
 }
