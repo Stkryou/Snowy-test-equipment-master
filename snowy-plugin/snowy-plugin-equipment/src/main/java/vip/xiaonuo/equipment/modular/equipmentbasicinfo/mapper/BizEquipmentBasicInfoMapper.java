@@ -22,4 +22,5 @@ import vip.xiaonuo.equipment.modular.equipmentbasicinfo.entity.BizEquipmentBasic
  * @date  2024/12/27 14:12
  **/
 public interface BizEquipmentBasicInfoMapper extends BaseMapper<BizEquipmentBasicInfo> {
+    String getNewEquipmentNumber();
 }

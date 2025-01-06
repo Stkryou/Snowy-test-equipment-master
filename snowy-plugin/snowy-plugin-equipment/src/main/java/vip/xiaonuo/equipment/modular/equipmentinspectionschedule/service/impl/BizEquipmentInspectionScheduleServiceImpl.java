@@ -78,6 +78,9 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
     @Resource
     private DevMessageApi devMessageApi;
 
+    @Resource
+    BizAutoinsService autoinsService;
+
 
     @Override
     public Page<BizEquipmentInspectionSchedule> page(BizEquipmentInspectionSchedulePageParam equipmentEquipmentInspectionSchedulePageParam) {
@@ -107,7 +110,7 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
     @Override
     public void add(BizEquipmentInspectionScheduleAddParam equipmentEquipmentInspectionScheduleAddParam) {
         BizEquipmentInspectionSchedule equipmentEquipmentInspectionSchedule = BeanUtil.toBean(equipmentEquipmentInspectionScheduleAddParam, BizEquipmentInspectionSchedule.class);
-        equipmentEquipmentInspectionSchedule.setScheduleNumber(RandomUtil.randomString(6));
+        equipmentEquipmentInspectionSchedule.setScheduleNumber(autoinsService.getAutoIns("IS"));
         this.save(equipmentEquipmentInspectionSchedule);
         if (ObjectUtil.isNotEmpty(equipmentEquipmentInspectionScheduleAddParam.getPointIdList())){
             if (ObjectUtil.equal(equipmentEquipmentInspectionScheduleAddParam.getScheduleType(),2)){

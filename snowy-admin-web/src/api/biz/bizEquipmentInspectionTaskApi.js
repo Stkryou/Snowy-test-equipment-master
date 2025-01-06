@@ -24,5 +24,9 @@ export default {
 	// 获取点巡检任务详情
 	bizEquipmentInspectionTaskDetail(data) {
 		return request('detail', data, 'get')
+	},
+	// 更新任务状态
+	bizEquipmentInspectionTaskUpdateStatus(data) {
+		return request('updateStatus', data)
 	}
 }

@@ -45,6 +45,7 @@
             </template>
             <template #bodyCell="{ column, record ,index}">
                 <template v-if="column.dataIndex == 'code'">{{index+1}}</template>
+                <template v-if="column.dataIndex === 'status'">{{record.status === 1 ? '在用' : '闲置'}}</template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('bizEquipmentBasicInfoEdit')">编辑</a>
@@ -88,14 +89,14 @@
         },
         {
             title: '设备分类',
-            dataIndex: 'equipmentCategoryId',
+            dataIndex: 'equipmentCategoryName',
             align: 'center',
         },
-        {
-            title: '管理等级',
-            dataIndex: 'managementLevel',
-            align: 'center',
-        },
+        // {
+        //     title: '管理等级',
+        //     dataIndex: 'managementLevel',
+        //     align: 'center',
+        // },
         {
             title: '归属组织',
             dataIndex: 'ascription',

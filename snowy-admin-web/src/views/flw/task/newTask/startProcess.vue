@@ -202,6 +202,12 @@
 					}
 					// 转换数据
 					jsonData.value = workFlowUtils.convSettingsField(JSON.parse(record.formJson), thisNode.properties.fieldInfo)
+					// const userInfo = JSON.parse(localStorage.getItem('USER_INFO'))
+					// jsonData.value.list.forEach((item) => {
+					// 	if(item.help === 'userId'){
+					// 		item.options.defaultValue = userInfo.name;
+					// 	}
+					// })
 					// 如果是草稿进行编辑
 					if (dataJson || record.dataJson) {
 						const formData = workFlowUtils.getFormDesignData(dataJson, record.writeDataTable)
