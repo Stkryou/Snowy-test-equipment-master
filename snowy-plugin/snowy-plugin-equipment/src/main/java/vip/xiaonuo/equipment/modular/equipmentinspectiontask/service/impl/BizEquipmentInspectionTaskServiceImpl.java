@@ -16,6 +16,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -31,6 +32,7 @@ import vip.xiaonuo.equipment.modular.equipmentinspectiontask.param.*;
 import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.service.BizEquipmentPatrolInspectionPointService;
 import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpointdetail.entity.BizEquipmentPatrolInspectionPointDetail;
 import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpointdetail.service.BizEquipmentPatrolInspectionPointDetailService;
+import vip.xiaonuo.equipment.modular.equipmentrelation.entity.BizEquipmentRelation;
 import vip.xiaonuo.equipment.modular.equipmentrelation.enums.BizEquipmentRelationCategoryEnum;
 import vip.xiaonuo.equipment.modular.equipmentrelation.service.BizEquipmentRelationService;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -195,28 +197,47 @@ public class BizEquipmentInspectionTaskServiceImpl extends ServiceImpl<BizEquipm
     public void createResultList(List<BizEquipmentInspectionTask> bizEquipmentInspectionTasks) {
         this.saveBatch(bizEquipmentInspectionTasks);
         List<String> scheduleIds = bizEquipmentInspectionTasks.stream().map(BizEquipmentInspectionTask::getScheduleId).toList();
-        List<BizEquipmentInspectionSchedule> scheduleList = bizEquipmentInspectionScheduleService.list(new QueryWrapper<BizEquipmentInspectionSchedule>().lambda().in(BizEquipmentInspectionSchedule::getId, scheduleIds));
-        HashMap<String, BizEquipmentInspectionSchedule> scheduleMap = new HashMap<>();
-        for (BizEquipmentInspectionSchedule bizEquipmentInspectionSchedule : scheduleList) {
-            scheduleMap.put(bizEquipmentInspectionSchedule.getId(), bizEquipmentInspectionSchedule);
-        }
+        Map<String, List<BizEquipmentRelation>> schedulePoint = equipmentEquipmentRelationService.getRelationListByObjectIdListAndCategory(scheduleIds, BizEquipmentRelationCategoryEnum.SCHEDULE_TO_POINT.getValue()).stream().collect(Collectors.groupingBy(BizEquipmentRelation::getObjectId));
+
         HashMap<String, List<String>> schedulePointHashMap = new HashMap<>();
-//        for (String scheduleId : scheduleIds) {
-//            schedulePointHashMap.put(scheduleId, equipmentEquipmentRelationService.getRelationTargetIdListByObjectIdAndCategory(scheduleId, BizEquipmentRelationCategoryEnum.SCHEDULE_TO_POINT.getValue()))
-//        }
-//        Map<String, List<BizEquipmentPatrolInspectionPointDetail>> pointMap = bizEquipmentPatrolInspectionPointDetailService.list(new QueryWrapper<BizEquipmentPatrolInspectionPointDetail>().lambda().in(BizEquipmentPatrolInspectionPointDetail::getPointId, pointIds))
-//                .stream().collect(Collectors.groupingBy(BizEquipmentPatrolInspectionPointDetail::getPointId));
+        ArrayList<String> allPointIds = new ArrayList<>();
+        for (String scheduleId : schedulePoint.keySet()) {
+            List<BizEquipmentRelation> bizEquipmentRelations = schedulePoint.get(scheduleId);
+            List<String> pointIds = bizEquipmentRelations.stream().map(BizEquipmentRelation::getTargetId).toList();
+            schedulePointHashMap.put(scheduleId, pointIds);
+            allPointIds.addAll(pointIds);
+        }
+        Map<String, List<BizEquipmentPatrolInspectionPointDetail>> pointMap = bizEquipmentPatrolInspectionPointDetailService.list(new QueryWrapper<BizEquipmentPatrolInspectionPointDetail>().lambda().in(BizEquipmentPatrolInspectionPointDetail::getPointId,allPointIds))
+                .stream().collect(Collectors.groupingBy(BizEquipmentPatrolInspectionPointDetail::getPointId));
         ArrayList<BizEquipmentResult> bizEquipmentResults = new ArrayList<>();
         ArrayList<BizEquipmentResultDetail> bizEquipmentResultDetails = new ArrayList<>();
         for (BizEquipmentInspectionTask bizEquipmentInspectionTask : bizEquipmentInspectionTasks) {
-            BizEquipmentInspectionSchedule bizEquipmentInspectionSchedule = scheduleMap.get(bizEquipmentInspectionTask.getScheduleId());
+            String equipmentResultId = IdUtil.getSnowflakeNextIdStr();
             BizEquipmentResult bizEquipmentResult = new BizEquipmentResult();
+            bizEquipmentResult.setId(equipmentResultId);
             bizEquipmentResult.setTaskId(bizEquipmentInspectionTask.getId());
             bizEquipmentResults.add(bizEquipmentResult);
 
-
-
+            List<String> pointIds = schedulePointHashMap.get(bizEquipmentInspectionTask.getScheduleId());
+            if (CollUtil.isEmpty(pointIds)){
+                continue;
+            }
+            for (String pointId : pointIds) {
+                List<BizEquipmentPatrolInspectionPointDetail> bizEquipmentPatrolInspectionPointDetails = pointMap.get(pointId);
+                if (CollUtil.isNotEmpty(bizEquipmentPatrolInspectionPointDetails)){
+                    for (BizEquipmentPatrolInspectionPointDetail bizEquipmentPatrolInspectionPointDetail : bizEquipmentPatrolInspectionPointDetails) {
+                        BizEquipmentResultDetail bizEquipmentResultDetail = new BizEquipmentResultDetail();
+                        bizEquipmentResultDetail.setResultId(bizEquipmentResult.getId());
+                        bizEquipmentResultDetail.setPointId(bizEquipmentPatrolInspectionPointDetail.getPointId());
+                        bizEquipmentResultDetail.setPointDetailId(bizEquipmentPatrolInspectionPointDetail.getId());
+                        bizEquipmentResultDetail.setPointDetailName(bizEquipmentPatrolInspectionPointDetail.getItemName());
+                        bizEquipmentResultDetail.setPointDetailResult(1);
+                        bizEquipmentResultDetails.add(bizEquipmentResultDetail);
+                    }
+                }
+            }
         }
-
+        bizEquipmentResultService.saveBatch(bizEquipmentResults);
+        bizEquipmentResultDetailService.saveBatch(bizEquipmentResultDetails);
     }
 }

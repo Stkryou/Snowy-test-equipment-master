@@ -26,10 +26,7 @@ import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.equipment.modular.equipmentresultdetail.entity.BizEquipmentResultDetail;
 import vip.xiaonuo.equipment.modular.equipmentresultdetail.mapper.BizEquipmentResultDetailMapper;
-import vip.xiaonuo.equipment.modular.equipmentresultdetail.param.BizEquipmentResultDetailAddParam;
-import vip.xiaonuo.equipment.modular.equipmentresultdetail.param.BizEquipmentResultDetailEditParam;
-import vip.xiaonuo.equipment.modular.equipmentresultdetail.param.BizEquipmentResultDetailIdParam;
-import vip.xiaonuo.equipment.modular.equipmentresultdetail.param.BizEquipmentResultDetailPageParam;
+import vip.xiaonuo.equipment.modular.equipmentresultdetail.param.*;
 import vip.xiaonuo.equipment.modular.equipmentresultdetail.service.BizEquipmentResultDetailService;
 
 import java.util.List;
@@ -91,6 +88,13 @@ public class BizEquipmentResultDetailServiceImpl extends ServiceImpl<BizEquipmen
             throw new CommonException("检查结果详情不存在，id值为：{}", id);
         }
         return equipmentEquipmentResultDetail;
+    }
+
+    @Override
+    public List<BizEquipmentResultDetail> list(BizEquipmentResultDetailListParam equipmentEquipmentResultDetailListParam) {
+        QueryWrapper<BizEquipmentResultDetail> bizEquipmentResultDetailQueryWrapper = new QueryWrapper<>();
+        bizEquipmentResultDetailQueryWrapper.lambda().eq(BizEquipmentResultDetail::getPointId, equipmentEquipmentResultDetailListParam.getPointId());
+        return this.list(bizEquipmentResultDetailQueryWrapper);
     }
 
 }

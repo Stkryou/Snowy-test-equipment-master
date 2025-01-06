@@ -124,6 +124,7 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
         bizEquipmentInspectionTask.setTaskNumber(bizAutoinsService.getAutoIns("TS"));
         bizEquipmentInspectionTask.setStartTime(DateUtil.offsetDay(new Date(),equipmentEquipmentInspectionSchedule.getExecutionCycle()));
         equipmentEquipmentInspectionTaskService.save(bizEquipmentInspectionTask);
+        equipmentEquipmentInspectionTaskService.createResultList(Collections.singletonList(bizEquipmentInspectionTask));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -187,7 +188,10 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
             BizEquipmentInspectionTask newBizEquipmentInspectionTask = new BizEquipmentInspectionTask();
             if (equipmentInspectionTaskMap.containsKey(equipmentEquipmentInspectionSchedule.getId())) {
                 BizEquipmentInspectionTask bizEquipmentInspectionTask = equipmentInspectionTaskMap.get(equipmentEquipmentInspectionSchedule.getId());
-                if (bizEquipmentInspectionTask.getTaskStatus() == 1 ){
+                if (bizEquipmentInspectionTask.getTaskStatus() == 4){
+                    continue;
+                }
+                if (bizEquipmentInspectionTask.getTaskStatus() == 0 || bizEquipmentInspectionTask.getTaskStatus() == 1 ){
                     bizEquipmentInspectionTask.setTaskStatus(4);
                     equipmentEquipmentInspectionTaskService.updateById(bizEquipmentInspectionTask);
                     continue;
@@ -202,10 +206,19 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
                     newBizEquipmentInspectionTask.setStartTime(DateUtil.offsetDay(bizEquipmentInspectionTask.getEndTime(), equipmentEquipmentInspectionSchedule.getExecutionCycle()));
                     bizEquipmentInspectionTasks.add(newBizEquipmentInspectionTask);
                 }
+            }else {
+                //初始化任务
+                newBizEquipmentInspectionTask.setTaskNumber(bizAutoinsService.getAutoIns("TS"));
+                newBizEquipmentInspectionTask.setTaskStatus(0);
+                newBizEquipmentInspectionTask.setScheduleId(equipmentEquipmentInspectionSchedule.getId());
+                newBizEquipmentInspectionTask.setScheduleName(equipmentEquipmentInspectionSchedule.getScheduleName());
+                newBizEquipmentInspectionTask.setTaskType(equipmentEquipmentInspectionSchedule.getScheduleType());
+                newBizEquipmentInspectionTask.setStartTime(new Date());
+                bizEquipmentInspectionTasks.add(newBizEquipmentInspectionTask);
             }
         }
         if (CollUtil.isNotEmpty(bizEquipmentInspectionTasks)){
-            equipmentEquipmentInspectionTaskService.saveBatch(bizEquipmentInspectionTasks);
+            equipmentEquipmentInspectionTaskService.createResultList(bizEquipmentInspectionTasks);
             //人员异步通知
             sendMessage(bizEquipmentInspectionTasks);
         }

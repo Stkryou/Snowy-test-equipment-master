@@ -48,6 +48,9 @@ public class BizEquipmentResultDetailEditParam {
     @Schema(description = "点位项目名称")
     private String pointDetailName;
 
+    @Schema(description = "点位详情值")
+    private String pointDetailValue;
+
     /** 巡检点位结果(0:异常 1:正常) */
     @Schema(description = "巡检点位结果(0:异常 1:正常)")
     private Integer pointDetailResult;

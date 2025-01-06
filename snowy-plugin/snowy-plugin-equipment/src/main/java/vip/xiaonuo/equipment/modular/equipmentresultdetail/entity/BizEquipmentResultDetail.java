@@ -55,6 +55,10 @@ public class BizEquipmentResultDetail {
     @Schema(description = "巡检点位结果(0:异常 1:正常)")
     private Integer pointDetailResult;
 
+
+    @Schema(description = "点位详情值")
+    private String pointDetailValue;
+
     /** 租户id */
     @Schema(description = "租户id")
     private String tenantId;

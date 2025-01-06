@@ -51,4 +51,7 @@ public class BizEquipmentResultDetailAddParam {
     @Schema(description = "扩展信息")
     private String extJson;
 
+    @Schema(description = "点位详情值")
+    private String pointDetailValue;
+
 }
