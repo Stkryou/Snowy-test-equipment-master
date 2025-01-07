@@ -8,7 +8,6 @@
                         <a-select v-model:value="searchFormState.scheduleType" placeholder="请选择计划类型">
                             <a-select-option :value="0">巡检</a-select-option>
                             <a-select-option :value="1">点检</a-select-option>
-                            <a-select-option :value="2">保养</a-select-option>
                         </a-select>
                     </a-form-item>
                 </a-col>
@@ -116,7 +115,7 @@
         },
         {
             title: '巡检班组',
-            dataIndex: 'inspectionClass',
+            dataIndex: 'inspectionClassName',
             align:'center'
         },
     ]
@@ -164,13 +163,13 @@
                 id: record.id
             }
         ]
-        bizEquipmentInspectionApi.bizEquipmentInspectionDelete(params).then(() => {
+        bizEquipmentInspectionScheduleApi.bizEquipmentInspectionScheduleDelete(params).then(() => {
             tableRef.value.refresh(true)
         })
     }
     // 批量删除
     const deleteBatchBizEquipmentInspection = (params) => {
-        bizEquipmentInspectionApi.bizEquipmentInspectionDelete(params).then(() => {
+        bizEquipmentInspectionScheduleApi.bizEquipmentInspectionScheduleDelete(params).then(() => {
             tableRef.value.clearRefreshSelected()
         })
     }

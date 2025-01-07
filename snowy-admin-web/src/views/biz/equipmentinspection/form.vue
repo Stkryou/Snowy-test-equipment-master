@@ -116,6 +116,7 @@ const onOpen = (record) => {
         let recordData = cloneDeep(record)
         formData.value = Object.assign({}, recordData)
         formData.value.status = recordData.status === 1 ? true : false
+        data.value = formData.value.equipmentList;
 
     }
     getEquipmentClassList()
@@ -138,7 +139,10 @@ const formRules = {
 const equipmentClassList = ref([])
 // 获取班组列表
 const getEquipmentClassList = () => {
-    bizEquipmentClassApi.bizEquipmentClassList().then(res => {
+    let data = {
+        classType:'0,1'
+    }
+    bizEquipmentClassApi.bizEquipmentClassList(data).then(res => {
         console.log(res)
         equipmentClassList.value = res
     })

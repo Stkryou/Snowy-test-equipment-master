@@ -1,5 +1,5 @@
 <template>
-    <xn-form-container :title="formData.id ? '编辑设备巡检点' : '增加设备巡检点'" :width="900" v-model:open="open"
+    <xn-form-container :title="formData.id ? '编辑设备巡检点' : '增加设备巡检点'" :width="1200" v-model:open="open"
         :destroy-on-close="true" @close="onClose">
         <a-tabs v-model:activeKey="activeKey">
             <a-tab-pane key="1" tab="基础信息">
@@ -20,6 +20,7 @@
                 </a-form>
             </a-tab-pane>
             <a-tab-pane key="2" tab="巡检项目" force-render>
+                <!-- <snowy-form-design /> -->
                 <a-button type="primary" @click="addPatrolItem" style="margin-bottom: 16px">
                     <template #icon><plus-outlined /></template>
                     新增巡检
@@ -36,7 +37,6 @@
                             <a-input v-model:value="record.inspectionTool" placeholder="请输入巡检工具"></a-input>
                         </template>
                         <template v-if="column.dataIndex === 'isMustInspection'">
-                            <!-- <a-input v-model:value="record.itemName" placeholder="请输入巡检项目" allow-clear></a-input> -->
                             <a-switch v-model:checked="record.isMustInspection" />
                         </template>
                         <template v-if="column.dataIndex === 'operation'">
@@ -141,11 +141,13 @@ const onSubmit = () => {
         submitLoading.value = true
         const formDataParam = cloneDeep(formData.value)
         formDataParam.pointStatus = formDataParam.pointStatus ? 1 : 0
-        formDataParam.pointDetailAddParamList = formDataParam.pointDetailAddParamList.forEach((item) => {
+        formDataParam.pointDetailAddParamList.forEach((item) => {
             item.isMustInspection = item.isMustInspection ? 1 : 0
             delete item.operation
         })
-        if (formDataParam.pointDetailAddParamList.length === 0) {
+        // formDataParam.pointDetailAddParamList = arr;
+        console.log(formDataParam)
+        if (formDataParam.pointDetailAddParamList && formDataParam.pointDetailAddParamList.length == 0) {
             message.error('请至少选择一项巡检项目')
         } else {
             bizEquipmentPatrolInspectionPointApi

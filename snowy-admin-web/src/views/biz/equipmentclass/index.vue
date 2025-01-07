@@ -39,7 +39,17 @@
                     <a-switch :checked="record.classStatus === 1" @change="editStatus(record)" />
                 </template>
                 <template v-if="column.dataIndex === 'classType'">
-                    {{ record.classType === 0 ? '巡检' : '点检' }}
+                    <!-- {{ record.classType === 0 ? '巡检' : '点检' }} -->
+                    <a-tag color="blue" v-if="record.classType === 0">巡检</a-tag>
+                    <a-tag color="#c23531" v-if="record.classType === 1">点检</a-tag>
+                    <a-tag color="#b897f3" v-if="record.classType === 2">保养</a-tag>
+                    <a-tag color="#a0d911" v-if="record.classType === 3">维修</a-tag>
+                </template>
+                <template v-if="column.dataIndex === 'userList'">
+                    <span v-if="record.userList.length > 0">
+                        {{ record.userList.map(item => item.name).join(',') }}
+                    </span>
+                    <span v-else>-</span>
                 </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
@@ -83,7 +93,7 @@ const columns = [
     },
     {
         title: '班组人员',
-        dataIndex: 'createUser',
+        dataIndex: 'userList',
         align: 'center'
     },
     {
@@ -125,7 +135,7 @@ const options = {
 }
 const loadData = (parameter) => {
     const searchFormParam = cloneDeep(searchFormState.value)
-    searchFormParam.classType =  searchFormState.value.classType ? searchFormState.value.classType : '0,1';
+    // searchFormParam.classType =  searchFormState.value.classType ? searchFormState.value.classType : '0,1';
     return bizEquipmentClassApi.bizEquipmentClassPage(Object.assign(parameter, searchFormParam)).then((data) => {
         return data
     })

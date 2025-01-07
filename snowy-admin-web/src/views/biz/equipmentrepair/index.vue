@@ -26,6 +26,19 @@
                 </a-space>
             </template>
             <template #bodyCell="{ column, record }">
+                <template v-if="column.dataIndex === 'repairStatus'">
+                   <span v-if="record.repairStatus === 0">待维修</span>
+                   <span v-if="record.repairStatus === 1">维修中</span>
+                   <span v-if="record.repairStatus === 2">已验收</span>
+                   <span v-if="record.repairStatus === 3">暂停</span>
+                    <!-- {{ $TOOL.dictTypeData('REPAIR_STATUS', record.repairStatus) }} -->
+                </template>
+                <template v-if="column.dataIndex === 'repairPriority'">
+                    <span v-if="record.repairPriority === 1">一级</span>
+                    <span v-if="record.repairPriority === 2">二级</span>
+                    <span v-if="record.repairPriority === 3">三级</span>
+                    <!-- <span>{{ $TOOL.dictTypeData('WORK_ORDER_PRIORITY', record.priority) }}</span> -->
+                </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('bizEquipmentRepairEdit')">编辑</a>
@@ -45,6 +58,7 @@
     import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
     import bizEquipmentRepairApi from '@/api/biz/bizEquipmentRepairApi'
+    import tool from '@/utils/tool'
     const tableRef = ref()
     const formRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
@@ -60,7 +74,7 @@
         },
         {
             title: '维修优先级',
-            dataIndex: 'repair priority'
+            dataIndex: 'repairPriority'
         },
         {
             title: '报修人',

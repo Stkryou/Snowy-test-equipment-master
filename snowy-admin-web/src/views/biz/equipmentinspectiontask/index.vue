@@ -1,36 +1,51 @@
 <template>
     <a-card :bordered="false">
         <s-table ref="tableRef" :columns="columns" :data="loadData" :alert="options.alert.show" bordered
-            :row-key="(record) => record.id" :tool-config="toolConfig" :row-selection="options.rowSelection">
-            <!-- <template #operator class="table-operator">
+            :row-key="(record) => record.id" :tool-config="toolConfig">
+            <template #operator class="table-operator">
                 <a-space>
-                    <a-button type="primary" @click="formRef.onOpen()" v-if="hasPerm('bizEquipmentInspectionTaskAdd')">
+                    <!-- <a-button type="primary" style="background-color: green; color: #fff;"
+                        @click="changeTaskStatus(selectedRowKeys, 1)">
                         <template #icon><plus-outlined /></template>
-新增
+开始
 </a-button>
-<xn-batch-button v-if="hasPerm('bizEquipmentInspectionTaskBatchDelete')" buttonName="批量删除" icon="DeleteOutlined"
-    :selectedRowKeys="selectedRowKeys" @batchCallBack="deleteBatchBizEquipmentInspectionTask" />
-</a-space>
-</template> -->
+<a-button type="primary" style="background-color: #585858; color: #fff;" @click="changeTaskStatus(selectedRowKeys, 2)">
+    <template #icon>
+                            <CloseOutlined />
+                        </template>
+    关闭
+</a-button> -->
+                    <!-- <a-button type="primary" style="background-color: #f50; color: #fff;"
+                        @click="changeTaskStatus(selectedRowKeys, 3)">
+                        <template #icon>
+                            <StopOutlined />
+                        </template>
+                        作废
+                    </a-button> -->
+                    <!-- <xn-batch-button v-if="hasPerm('bizEquipmentInspectionTaskBatchDelete')" buttonName="批量删除"
+                        icon="DeleteOutlined" :selectedRowKeys="selectedRowKeys"
+                        @batchCallBack="deleteBatchBizEquipmentInspectionTask" /> -->
+                </a-space>
+            </template>
             <template #bodyCell="{ column, record, index }">
                 <template v-if="column.dataIndex === 'code'">{{ index + 1 }}</template>
                 <template v-if="column.dataIndex === 'taskNumber'">
-                    <a @click="formRef.onOpen(record)">{{ record.taskNumber }}</a>
+                    <a @click="taskDetailRef.onOpen(record)">{{ record.taskNumber }}</a>
                 </template>
                 <template v-if="column.dataIndex === 'taskType'">{{ record.taskType == '0' ? '巡检' : '点检' }}</template>
                 <template v-if="column.dataIndex === 'taskStatus'">
-
                     <a-tag color="#f50" v-if="record.taskStatus == '0'">待开始</a-tag>
                     <a-tag color="#2db7f5" v-if="record.taskStatus == '1'">进行中</a-tag>
                     <a-tag color="#87d068" v-if="record.taskStatus == '2'">完成</a-tag>
                     <a-tag color="#108ee9" v-if="record.taskStatus == '3'">作废</a-tag>
+                    <a-tag color="#a0d919" v-if="record.taskStatus == '4'">超期</a-tag>
                 </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
                         <!-- <a @click="formRef.onOpen(record)" v-if="hasPerm('bizEquipmentInspectionTaskEdit')">编辑</a> -->
                         <!-- <a-divider type="vertical"
                             v-if="hasPerm(['bizEquipmentInspectionTaskEdit', 'bizEquipmentInspectionTaskDelete'], 'and')" /> -->
-                        
+
                         <!-- <a-divider type="vertical"
                             v-if="hasPerm(['bizEquipmentInspectionTaskEdit', 'bizEquipmentInspectionTaskDelete'], 'and')" /> -->
 
@@ -52,28 +67,32 @@
                                     </a-menu-item>
                                 </a-menu>
                             </template>
-                        </a-dropdown> -->
-                        <a href="javascript:;" @click="changeTaskStatus(record, 1)">开始</a>
-                        <a href="javascript:;" @click="changeTaskStatus(record, 2)">关闭</a>
+</a-dropdown> -->
+                        <a href="javascript:;" @click="changeTaskStatus(record, 1)">执行巡检</a>
+                        <a href="javascript:;" @click="changeTaskStatus(record, 2)">完成</a>
                         <a href="javascript:;" @click="changeTaskStatus(record, 3)">作废</a>
-                        <a-popconfirm title="确定要删除吗？" @confirm="deleteBizEquipmentInspectionTask(record)">
+                        <!-- <a-popconfirm title="确定要删除吗？" @confirm="deleteBizEquipmentInspectionTask(record)">
                             <a-button type="link" danger size="small"
                                 v-if="hasPerm('bizEquipmentInspectionTaskDelete')">删除</a-button>
-                        </a-popconfirm>
+                        </a-popconfirm> -->
                     </a-space>
                 </template>
             </template>
         </s-table>
     </a-card>
     <Form ref="formRef" @successful="tableRef.refresh(true)" />
+    <taskdetail ref="taskDetailRef" />
 </template>
 
 <script setup name="equipmentinspectiontask">
 import { cloneDeep } from 'lodash-es'
 import Form from './form.vue'
+import taskdetail from './taskdetail.vue'
 import bizEquipmentInspectionTaskApi from '@/api/biz/bizEquipmentInspectionTaskApi'
+import { message } from 'ant-design-vue'
 const tableRef = ref()
 const formRef = ref()
+const taskDetailRef = ref()
 const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 const columns = [
     {
@@ -132,7 +151,7 @@ const selectedRowKeys = ref([])
 const options = {
     // columns数字类型字段加入 needTotal: true 可以勾选自动算账
     alert: {
-        show: true,
+        show: false,
         clear: () => {
             selectedRowKeys.value = ref([])
         }
@@ -159,13 +178,19 @@ const reset = () => {
 }
 // 修改任务状态
 const changeTaskStatus = (record, status) => {
-    let params = {
-        ids: [record.id],
-        taskStatus: status
+    if (record.taskStatus !== status) {
+        let params = {
+            ids: [record.id],
+            taskStatus: status
+        }
+        bizEquipmentInspectionTaskApi.bizEquipmentInspectionTaskUpdateStatus(params).then(() => {
+            tableRef.value.refresh(true)
+        })
     }
-    bizEquipmentInspectionTaskApi.bizEquipmentInspectionTaskUpdateStatus(params).then(() => {
-        tableRef.value.refresh(true)
-    })
+
+    if (status == 1) {
+        formRef.value.onOpen(record)
+    }
 }
 // 删除
 const deleteBizEquipmentInspectionTask = (record) => {

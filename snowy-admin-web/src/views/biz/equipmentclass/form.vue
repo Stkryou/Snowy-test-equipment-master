@@ -16,10 +16,16 @@
 			</a-form-item>
 			<a-form-item label="班组类型：" name="classType">
 				<!-- <a-input v-model:value="formData.classType" placeholder="请输入班组类型(0:巡检 1:保养)" allow-clear /> -->
-				<a-radio-group v-model:value="formData.classType">
+				<!-- <a-radio-group v-model:value="formData.classType">
 					<a-radio value="0">巡检</a-radio>
 					<a-radio value="1">点检</a-radio>
-				</a-radio-group>
+				</a-radio-group> -->
+				<a-select v-model:value="formData.classType">
+					<a-select-option value="0">巡检</a-select-option>
+					<a-select-option value="1">点检</a-select-option>
+					<a-select-option value="2">保养</a-select-option>
+					<a-select-option value="3">维修</a-select-option>
+				</a-select>
 			</a-form-item>
 			<a-form-item label="班组人员：" name="userIdList" >
 				<a-select v-model:value="formData.userIdList" placeholder="请选择班组人员" mode="multiple" show-search

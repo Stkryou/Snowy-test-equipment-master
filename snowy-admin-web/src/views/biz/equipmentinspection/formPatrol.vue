@@ -1,5 +1,5 @@
 <template>
-    <xn-form-container title="选择巡检点" :width="700" v-model:open="open" :destroy-on-close="true" @close="onClose">
+    <xn-form-container title="选择保养设备" :width="700" v-model:open="open" :destroy-on-close="true" @close="onClose">
         <s-table ref="tableRef" :columns="columns" :data="loadData" :alert="options.alert.show" bordered
             :row-key="(record) => record.id" :tool-config="toolConfig" :row-selection="options.rowSelection">
             <template #bodyCell="{ column, record }">
@@ -107,7 +107,11 @@ const onSubmit = () => {
 }
 
 const loadData = (parameter) => {
-    return bizEquipmentPatrolInspectionPointApi.bizEquipmentPatrolInspectionPointPage(Object.assign(parameter)).then((data) => {
+    let params = {
+        ...parameter,
+        pointStatus:1
+    }
+    return bizEquipmentPatrolInspectionPointApi.bizEquipmentPatrolInspectionPointPage(Object.assign(params)).then((data) => {
         return data
     })
 }

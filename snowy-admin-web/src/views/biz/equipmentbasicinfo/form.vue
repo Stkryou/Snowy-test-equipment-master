@@ -102,6 +102,9 @@
                 <a-tab-pane :key="3" tab="设备文件" v-if="formData.id">
                     <equipmentfile :equipmentInfoId="formData.id" />
                 </a-tab-pane>
+                <a-tab-pane :key="4" tab="保养项目" v-if="formData.id">
+                    
+                </a-tab-pane>
             </a-tabs>
         </a-form>
         <template #footer>
