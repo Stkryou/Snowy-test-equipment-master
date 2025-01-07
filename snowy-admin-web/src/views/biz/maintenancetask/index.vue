@@ -13,6 +13,9 @@
 </a-space>
 </template> -->
             <template #bodyCell="{ column, record, index }">
+                <template v-if="column.dataIndex === 'taskNumber'">
+                    <a @click="taskDetailRef.onOpen(record)">{{ record.taskNumber }}</a>
+                </template>
                 <template v-if="column.dataIndex === 'code'">{{ index + 1 }}</template>
                 <template v-if="column.dataIndex === 'taskStatus'">
                     <span v-if="record.taskStatus === 0">待开始</span>
@@ -35,14 +38,17 @@
         </s-table>
     </a-card>
     <Form ref="formRef" @successful="tableRef.refresh(true)" />
+    <taskdetail ref="taskDetailRef" />
 </template>
 
 <script setup name="equipmentinspectiontask">
 import { cloneDeep } from 'lodash-es'
+import taskdetail from '@/views/biz/equipmentinspectiontask/taskdetail.vue'
 import Form from './form.vue'
 import bizEquipmentInspectionTaskApi from '@/api/biz/bizEquipmentInspectionTaskApi'
 const tableRef = ref()
 const formRef = ref()
+const taskDetailRef = ref()
 const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 const columns = [
     {

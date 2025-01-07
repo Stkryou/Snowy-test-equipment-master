@@ -22,7 +22,8 @@ logs/
 .apt_generated
 .factorypath
 .springBeans
-
+unpackage/
+package-lock.json
 ### IntelliJ IDEA ###
 .idea
 *.iws
