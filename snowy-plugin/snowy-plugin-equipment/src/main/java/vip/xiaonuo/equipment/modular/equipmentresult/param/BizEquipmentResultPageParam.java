@@ -48,4 +48,7 @@ public class BizEquipmentResultPageParam {
     @Schema(description = "关键词")
     private String searchKey;
 
+    @Schema(description = "任务id")
+    private String taskId;
+
 }

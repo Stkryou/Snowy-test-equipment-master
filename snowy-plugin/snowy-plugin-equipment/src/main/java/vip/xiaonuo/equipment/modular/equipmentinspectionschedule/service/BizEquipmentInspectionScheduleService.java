@@ -15,10 +15,7 @@ package vip.xiaonuo.equipment.modular.equipmentinspectionschedule.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.entity.BizEquipmentInspectionSchedule;
-import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.param.BizEquipmentInspectionScheduleAddParam;
-import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.param.BizEquipmentInspectionScheduleEditParam;
-import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.param.BizEquipmentInspectionScheduleIdParam;
-import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.param.BizEquipmentInspectionSchedulePageParam;
+import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.param.*;
 
 import java.util.List;
 
@@ -84,6 +81,7 @@ public interface BizEquipmentInspectionScheduleService extends IService<BizEquip
      * @author wsx
      * @date  2024/12/28 13:50
      **/
-    void createTaskList();
+    void createTaskList(String scheduleId);
 
+    void start(BizEquipmentInspectionStartParam bizEquipmentInspectionStartParam);
 }

@@ -87,7 +87,7 @@ public class BizEquipmentPatrolInspectionPoint {
 
     @Schema(description = "检查内容详情")
     @TableField(exist = false)
-    private List<BizEquipmentPatrolInspectionPointDetail> pointDetailList;
+    private List<BizEquipmentPatrolInspectionPointDetail> pointDetailAddParamList;
 
     @Schema(description = "设备列表")
     @TableField(exist = false)

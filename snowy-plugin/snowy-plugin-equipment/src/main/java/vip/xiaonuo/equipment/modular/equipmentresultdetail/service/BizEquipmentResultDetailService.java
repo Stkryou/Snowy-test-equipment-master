@@ -76,4 +76,6 @@ public interface BizEquipmentResultDetailService extends IService<BizEquipmentRe
     BizEquipmentResultDetail queryEntity(String id);
 
     List<BizEquipmentResultDetail> list(BizEquipmentResultDetailListParam equipmentEquipmentResultDetailListParam);
+
+    void submit(List<BizEquipmentResultDetailSubmitParam> equipmentResultDetailSubmitParamList);
 }

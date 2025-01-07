@@ -125,7 +125,7 @@ public class BizEquipmentRepairController {
      * @date  2025/01/03 13:45
      */
 
-    @Operation(summary = "获取设备维修状态")
+    @Operation(summary = "更新设备维修状态")
     @SaCheckPermission("/equipment/equipmentrepair/updateStatus")
     @PostMapping ("/equipment/equipmentrepair/updateStatus")
     public CommonResult<String> updateStatus(@RequestBody BizEquipmentRepairUpdateStatusParam equipmentRepairUpdateStatusParam) {

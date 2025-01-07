@@ -23,7 +23,7 @@ public class EquipmentScheduleTimer implements CommonTimerTaskRunner {
 
     @Override
     public void action(String extJson) {
-
-        equipmentEquipmentInspectionScheduleService.createTaskList();
+        String scheduleId = null;
+        equipmentEquipmentInspectionScheduleService.createTaskList(scheduleId );
     }
 }

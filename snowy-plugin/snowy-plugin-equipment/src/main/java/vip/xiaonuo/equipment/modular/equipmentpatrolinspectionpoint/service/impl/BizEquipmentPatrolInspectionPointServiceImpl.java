@@ -40,6 +40,7 @@ import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.param.BizEqu
 import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.service.BizEquipmentPatrolInspectionPointService;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -71,9 +72,22 @@ public class BizEquipmentPatrolInspectionPointServiceImpl extends ServiceImpl<Bi
         }
         if (ObjectUtil.isNotEmpty(equipmentEquipmentPatrolInspectionPointPageParam.getScheduleId())){
             List<String> pointIds = equipmentEquipmentRelationService.getRelationTargetIdListByObjectIdAndCategory(equipmentEquipmentPatrolInspectionPointPageParam.getScheduleId(), BizEquipmentRelationCategoryEnum.SCHEDULE_TO_POINT.getValue());
-            queryWrapper.lambda().in(BizEquipmentPatrolInspectionPoint::getId, pointIds);
+            if (CollUtil.isNotEmpty(pointIds)){
+                queryWrapper.lambda().in(BizEquipmentPatrolInspectionPoint::getId, pointIds);
+            }
+
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        if (ObjectUtil.isNotEmpty(equipmentEquipmentPatrolInspectionPointPageParam.getStatus())){
+            queryWrapper.lambda().eq(BizEquipmentPatrolInspectionPoint::getPointStatus, equipmentEquipmentPatrolInspectionPointPageParam.getStatus());
+        }
+        Page<BizEquipmentPatrolInspectionPoint> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Map<String, List<BizEquipmentPatrolInspectionPointDetail>> pointDetailMap = equipmentEquipmentPatrolInspectionPointDetailService.list().stream().collect(Collectors.groupingBy(BizEquipmentPatrolInspectionPointDetail::getPointId));
+        page.getRecords().forEach(item->{
+            if (pointDetailMap.containsKey(item.getId())){
+                item.setPointDetailAddParamList(pointDetailMap.get(item.getId()));
+            }
+        });
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -105,9 +119,9 @@ public class BizEquipmentPatrolInspectionPointServiceImpl extends ServiceImpl<Bi
         if (CollUtil.isNotEmpty(equipmentEquipmentPatrolInspectionPointEditParam.getEquipmentIdList())){
             equipmentEquipmentRelationService.saveRelationBatchWithClear(equipmentEquipmentPatrolInspectionPoint.getId(),equipmentEquipmentPatrolInspectionPointEditParam.getEquipmentIdList(),BizEquipmentRelationCategoryEnum.POINT_TO_EQUIPMENT.getValue());
         }
-        if (CollUtil.isNotEmpty(equipmentEquipmentPatrolInspectionPointEditParam.getPointDetailEditParamList())){
+        if (CollUtil.isNotEmpty(equipmentEquipmentPatrolInspectionPointEditParam.getPointDetailAddParamList())){
             equipmentEquipmentPatrolInspectionPointDetailService.remove(new QueryWrapper<BizEquipmentPatrolInspectionPointDetail>().lambda().eq(BizEquipmentPatrolInspectionPointDetail::getPointId,equipmentEquipmentPatrolInspectionPoint.getId()));
-            List<BizEquipmentPatrolInspectionPointDetail> equipmentEquipmentPatrolInspectionPointDetailList = equipmentEquipmentPatrolInspectionPointEditParam.getPointDetailEditParamList().stream().map(pointDetailEditParam -> {
+            List<BizEquipmentPatrolInspectionPointDetail> equipmentEquipmentPatrolInspectionPointDetailList = equipmentEquipmentPatrolInspectionPointEditParam.getPointDetailAddParamList().stream().map(pointDetailEditParam -> {
                 BizEquipmentPatrolInspectionPointDetail equipmentEquipmentPatrolInspectionPointDetail = BeanUtil.toBean(pointDetailEditParam, BizEquipmentPatrolInspectionPointDetail.class);
                 equipmentEquipmentPatrolInspectionPointDetail.setPointId(equipmentEquipmentPatrolInspectionPoint.getId());
                 return equipmentEquipmentPatrolInspectionPointDetail;
@@ -127,7 +141,7 @@ public class BizEquipmentPatrolInspectionPointServiceImpl extends ServiceImpl<Bi
     public BizEquipmentPatrolInspectionPoint detail(BizEquipmentPatrolInspectionPointIdParam equipmentEquipmentPatrolInspectionPointIdParam) {
         BizEquipmentPatrolInspectionPoint equipmentEquipmentPatrolInspectionPoint = this.queryEntity(equipmentEquipmentPatrolInspectionPointIdParam.getId());
         List<BizEquipmentPatrolInspectionPointDetail> equipmentEquipmentPatrolInspectionPointDetailList = equipmentEquipmentPatrolInspectionPointDetailService.list(new QueryWrapper<BizEquipmentPatrolInspectionPointDetail>().lambda().eq(BizEquipmentPatrolInspectionPointDetail::getPointId, equipmentEquipmentPatrolInspectionPoint.getId()));
-        equipmentEquipmentPatrolInspectionPoint.setPointDetailList(equipmentEquipmentPatrolInspectionPointDetailList);
+        equipmentEquipmentPatrolInspectionPoint.setPointDetailAddParamList(equipmentEquipmentPatrolInspectionPointDetailList);
         List<String> equipmentIds = equipmentEquipmentRelationService.getRelationTargetIdListByObjectId(equipmentEquipmentPatrolInspectionPoint.getId());
         if (CollUtil.isNotEmpty(equipmentIds)){
             equipmentEquipmentPatrolInspectionPoint.setEquipmentList(equipmentEquipmentBasicInfoService.listByIds(equipmentIds));

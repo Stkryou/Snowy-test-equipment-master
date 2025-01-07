@@ -19,11 +19,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import vip.xiaonuo.common.pojo.CommonEntity;
+import vip.xiaonuo.equipment.modular.equipmentbasicinfo.entity.BizEquipmentBasicInfo;
 import vip.xiaonuo.equipment.modular.equipmentcategory.entity.BizEquipmentCategory;
 import vip.xiaonuo.equipment.modular.equipmentclass.entity.BizEquipmentClass;
+import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.entity.BizEquipmentPatrolInspectionPoint;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 设备计划表实体
@@ -107,4 +110,12 @@ public class BizEquipmentInspectionSchedule extends CommonEntity {
     @Schema(description = "更新用户")
     @TableField(fill = FieldFill.UPDATE)
     private String updateUser;
+
+    @Schema(description = "巡检点列表")
+    @TableField(exist = false)
+    private List<BizEquipmentPatrolInspectionPoint> pointList;
+
+    @Schema(description = "设备列表(保养用)")
+    @TableField(exist = false)
+    private List<BizEquipmentBasicInfo> equipmentList;
 }

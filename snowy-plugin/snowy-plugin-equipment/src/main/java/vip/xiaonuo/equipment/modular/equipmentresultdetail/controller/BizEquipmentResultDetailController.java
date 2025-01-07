@@ -131,5 +131,18 @@ public class BizEquipmentResultDetailController {
         return CommonResult.data(equipmentEquipmentResultDetailService.list(equipmentEquipmentResultDetailListParam));
     }
 
-
+    /**
+     * 提交记录
+     *
+     * @author wsx
+     * @date  2024/12/28 13:53
+     */
+    @Operation(summary = "提交检查结果详情")
+    @CommonLog("提交检查结果详情")
+    @SaCheckPermission("/equipment/equipmentresultdetail/submit")
+    @PostMapping("/equipment/equipmentresultdetail/submit")
+    public CommonResult<String> submit(@RequestBody @Valid List<BizEquipmentResultDetailSubmitParam> equipmentResultDetailSubmitParamList) {
+        equipmentEquipmentResultDetailService.submit(equipmentResultDetailSubmitParamList);
+        return CommonResult.ok();
+    }
 }

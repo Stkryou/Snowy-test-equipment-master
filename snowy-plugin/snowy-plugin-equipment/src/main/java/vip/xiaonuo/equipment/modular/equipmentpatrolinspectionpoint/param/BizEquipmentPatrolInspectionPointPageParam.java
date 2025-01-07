@@ -52,4 +52,7 @@ public class BizEquipmentPatrolInspectionPointPageParam {
     @Schema(description = "计划ID")
     private String scheduleId;
 
+    @Schema(description = "状态")
+    private Integer status;
+
 }

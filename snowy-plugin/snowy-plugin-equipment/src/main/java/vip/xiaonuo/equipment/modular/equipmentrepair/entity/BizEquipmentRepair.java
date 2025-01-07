@@ -141,4 +141,10 @@ public class BizEquipmentRepair extends CommonEntity {
     @Schema(description = "设备集合")
     @TableField(exist = false)
     private List<BizEquipmentBasicInfo> equipmentInfos;
+
+    @Schema(description = "维修人")
+    private String repairUserId;
+
+    @Schema(description = "维修结果")
+    private String repairResult;
 }

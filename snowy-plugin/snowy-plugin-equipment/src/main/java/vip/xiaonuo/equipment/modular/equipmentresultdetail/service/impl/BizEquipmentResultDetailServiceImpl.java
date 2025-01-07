@@ -97,4 +97,11 @@ public class BizEquipmentResultDetailServiceImpl extends ServiceImpl<BizEquipmen
         return this.list(bizEquipmentResultDetailQueryWrapper);
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void submit(List<BizEquipmentResultDetailSubmitParam> equipmentResultDetailSubmitParamList) {
+        List<BizEquipmentResultDetail> bizEquipmentResultDetails = BeanUtil.copyToList(equipmentResultDetailSubmitParamList, BizEquipmentResultDetail.class);
+        this.updateBatchById(bizEquipmentResultDetails);
+    }
+
 }

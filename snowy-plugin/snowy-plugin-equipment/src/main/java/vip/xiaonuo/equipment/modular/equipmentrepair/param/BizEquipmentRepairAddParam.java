@@ -76,4 +76,6 @@ public class BizEquipmentRepairAddParam {
     /** 设备列表 */
     @Schema(description = "设备集合")
     private List<String> equipmentIds;
+
+
 }

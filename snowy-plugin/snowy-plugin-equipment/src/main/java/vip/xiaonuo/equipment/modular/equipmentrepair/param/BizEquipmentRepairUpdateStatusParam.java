@@ -41,4 +41,8 @@ public class BizEquipmentRepairUpdateStatusParam {
     private Integer repairStatus;
 
 
+    @Schema(description = "维修结果")
+    private String repairResult;
+
+
 }

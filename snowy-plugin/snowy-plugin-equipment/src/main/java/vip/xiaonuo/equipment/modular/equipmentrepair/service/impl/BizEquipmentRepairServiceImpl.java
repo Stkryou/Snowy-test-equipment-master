@@ -24,10 +24,12 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import oshi.driver.mac.net.NetStat;
 import vip.xiaonuo.auth.core.util.StpLoginUserUtil;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.equipment.modular.autoins.service.BizAutoinsService;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.entity.BizEquipmentBasicInfo;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.service.BizEquipmentBasicInfoService;
 import vip.xiaonuo.equipment.modular.equipmentclass.service.BizEquipmentClassService;
@@ -43,7 +45,9 @@ import vip.xiaonuo.equipment.modular.equipmentrepair.param.*;
 import vip.xiaonuo.equipment.modular.equipmentrepair.service.BizEquipmentRepairService;
 
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * 设备维修Service接口实现类
@@ -63,6 +67,9 @@ public class BizEquipmentRepairServiceImpl extends ServiceImpl<BizEquipmentRepai
     @Resource
     private BizEquipmentBasicInfoService bizEquipmentBasicInfoService;
 
+    @Resource
+    private BizAutoinsService bizAutoinsService;
+
 
     @Override
     public Page<BizEquipmentRepair> page(BizEquipmentRepairPageParam bizEquipmentRepairPageParam) {
@@ -74,12 +81,21 @@ public class BizEquipmentRepairServiceImpl extends ServiceImpl<BizEquipmentRepai
         } else {
             queryWrapper.lambda().orderByAsc(BizEquipmentRepair::getId);
         }
-        List<String> currentUserClass = bizEquipmentRelationService.getRelationObjectIdListByTargetIdAndCategory(StpLoginUserUtil.getLoginUser().getId(), BizEquipmentRelationCategoryEnum.CLASS_TO_USER.getValue());
-        if (CollUtil.isNotEmpty(currentUserClass)){
-            queryWrapper.lambda().in(BizEquipmentRepair::getRepairClassId,currentUserClass);
-        }
+//        List<String> currentUserClass = bizEquipmentRelationService.getRelationObjectIdListByTargetIdAndCategory(StpLoginUserUtil.getLoginUser().getId(), BizEquipmentRelationCategoryEnum.CLASS_TO_USER.getValue());
+//        if (!StpLoginUserUtil.getLoginUser().getAccount().equals("superAdmin")){
+//            if (CollUtil.isNotEmpty(currentUserClass)){
+//                queryWrapper.lambda().in(BizEquipmentRepair::getRepairClassId,currentUserClass);
+//            }
+//        }
         queryWrapper.lambda().orderByAsc(BizEquipmentRepair::getRepairStatus).orderByAsc(BizEquipmentRepair::getRepairPriority);
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<BizEquipmentRepair> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        page.getRecords().forEach(item->{
+            List<String> equipmentIds = bizEquipmentRelationService.getRelationTargetIdListByObjectIdAndCategory(item.getId(), BizEquipmentRelationCategoryEnum.REPAIR_TO_EQUIPMENT.getValue());
+            if (CollUtil.isNotEmpty(equipmentIds)){
+                item.setEquipmentInfos(bizEquipmentBasicInfoService.listByIds(equipmentIds));
+            }
+        });
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -87,9 +103,12 @@ public class BizEquipmentRepairServiceImpl extends ServiceImpl<BizEquipmentRepai
     public void add(BizEquipmentRepairAddParam bizEquipmentRepairAddParam) {
         BizEquipmentRepair bizEquipmentRepair = BeanUtil.toBean(bizEquipmentRepairAddParam, BizEquipmentRepair.class);
         bizEquipmentRepair.setRepairStatus(0);
+        bizEquipmentRepair.setRepairNo(bizAutoinsService.getAutoIns("RQ"));
         this.save(bizEquipmentRepair);
         if (CollUtil.isNotEmpty(bizEquipmentRepairAddParam.getEquipmentIds())){
             bizEquipmentRelationService.saveRelationBatchWithAppend(bizEquipmentRepair.getId(),bizEquipmentRepairAddParam.getEquipmentIds(), BizEquipmentRelationCategoryEnum.REPAIR_TO_EQUIPMENT.getValue());
+        }else {
+            throw new CommonException("请选择设备");
         }
         if (CollUtil.isNotEmpty(bizEquipmentRepairAddParam.getEquipmentFileAddParamList())){
             List<String> equipmentFileAddParamList = bizEquipmentRepairAddParam.getEquipmentFileAddParamList();
@@ -117,6 +136,8 @@ public class BizEquipmentRepairServiceImpl extends ServiceImpl<BizEquipmentRepai
         this.updateById(bizEquipmentRepair);
         if (CollUtil.isNotEmpty(bizEquipmentRepairEditParam.getEquipmentIds())){
             bizEquipmentRelationService.saveRelationBatchWithClear(bizEquipmentRepair.getId(),bizEquipmentRepairEditParam.getEquipmentIds(), BizEquipmentRelationCategoryEnum.REPAIR_TO_EQUIPMENT.getValue());
+        }else {
+            throw new CommonException("请选择设备");
         }
         if (CollUtil.isNotEmpty(bizEquipmentRepairEditParam.getEquipmentFileAddParamList())){
             List<BizEquipmentFileAddParam> equipmentFileAddParamList = bizEquipmentRepairEditParam.getEquipmentFileAddParamList();
@@ -143,10 +164,16 @@ public class BizEquipmentRepairServiceImpl extends ServiceImpl<BizEquipmentRepai
     public BizEquipmentRepair detail(BizEquipmentRepairIdParam bizEquipmentRepairIdParam) {
         BizEquipmentRepair bizEquipmentRepair = this.queryEntity(bizEquipmentRepairIdParam.getId());
         List<String> equipmentIds = bizEquipmentRelationService.getRelationTargetIdListByObjectIdAndCategory(bizEquipmentRepair.getId(), BizEquipmentRelationCategoryEnum.REPAIR_TO_EQUIPMENT.getValue());
-        List<BizEquipmentBasicInfo> bizEquipmentBasicInfos = bizEquipmentBasicInfoService.list(new QueryWrapper<BizEquipmentBasicInfo>().lambda().in(BizEquipmentBasicInfo::getId, equipmentIds));
-        bizEquipmentRepair.setEquipmentInfos(bizEquipmentBasicInfos);
+        if (ObjectUtil.isNotEmpty(equipmentIds)){
+            List<BizEquipmentBasicInfo> bizEquipmentBasicInfos = bizEquipmentBasicInfoService.list(new QueryWrapper<BizEquipmentBasicInfo>().lambda().in(BizEquipmentBasicInfo::getId, equipmentIds));
+            if (CollUtil.isNotEmpty(bizEquipmentBasicInfos)){
+                bizEquipmentRepair.setEquipmentInfos(bizEquipmentBasicInfos);
+            }
+        }
         List<BizEquipmentFile> bizEquipmentFileList = bizEquipmentFileService.list(new QueryWrapper<BizEquipmentFile>().lambda().eq(BizEquipmentFile::getParentId, bizEquipmentRepair.getId()));
-        bizEquipmentRepair.setEquipmentFileList(bizEquipmentFileList);
+        if (CollUtil.isNotEmpty(bizEquipmentFileList)){
+            bizEquipmentRepair.setEquipmentFileList(bizEquipmentFileList);
+        }
         return bizEquipmentRepair;
     }
 
@@ -168,21 +195,23 @@ public class BizEquipmentRepairServiceImpl extends ServiceImpl<BizEquipmentRepai
         switch (equipmentRepairUpdateStatusParam.getRepairStatus()){
             case 0 -> throw new CommonException("任务状态不能为待开始");
             case 1 -> {
-                if (ObjectUtil.equal(bizEquipmentRepair.getRepairStatus(), 0)){
+                if (!ObjectUtil.equal(bizEquipmentRepair.getRepairStatus(), 0)){
                     throw new CommonException("当前任务状态不为待开始,不能开始");
                 }
                 bizEquipmentRepair.setRepairStatus(1);
                 bizEquipmentRepair.setStartTime(DateUtil.date());
             }
             case 2 -> {
-                if (ObjectUtil.equal(bizEquipmentRepair.getRepairStatus(), 1)){
+                if (!ObjectUtil.equal(bizEquipmentRepair.getRepairStatus(), 1)){
                     throw new CommonException("当前任务状态不为维修中,不能验收");
                 }
                 bizEquipmentRepair.setRepairStatus(2);
                 bizEquipmentRepair.setEndTime(DateUtil.date());
+                bizEquipmentRepair.setRepairResult(equipmentRepairUpdateStatusParam.getRepairResult());
+                bizEquipmentRepair.setRepairUserId(StpLoginUserUtil.getLoginUser().getId());
             }
             case 3 -> {
-                if (ObjectUtil.equal(bizEquipmentRepair.getRepairStatus(), 2)){
+                if (!ObjectUtil.equal(bizEquipmentRepair.getRepairStatus(), 2)){
                     throw new CommonException("当前任务状态不为维修中,不能暂停");
                 }
                 bizEquipmentRepair.setRepairStatus(3);

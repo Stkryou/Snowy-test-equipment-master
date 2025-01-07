@@ -24,10 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.entity.BizEquipmentInspectionSchedule;
-import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.param.BizEquipmentInspectionScheduleAddParam;
-import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.param.BizEquipmentInspectionScheduleEditParam;
-import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.param.BizEquipmentInspectionScheduleIdParam;
-import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.param.BizEquipmentInspectionSchedulePageParam;
+import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.param.*;
 import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.service.BizEquipmentInspectionScheduleService;
 
 import jakarta.annotation.Resource;
@@ -120,5 +117,18 @@ public class BizEquipmentInspectionScheduleController {
     public CommonResult<BizEquipmentInspectionSchedule> detail(@Valid BizEquipmentInspectionScheduleIdParam equipmentEquipmentInspectionScheduleIdParam) {
         return CommonResult.data(equipmentEquipmentInspectionScheduleService.detail(equipmentEquipmentInspectionScheduleIdParam));
     }
+
+    /**
+     * 设备计划启动关闭
+     */
+    @Operation(summary = "删除设备计划表")
+    @CommonLog("删除设备计划表")
+    @SaCheckPermission("/equipment/equipmentinspectionschedule/start")
+    @PostMapping("/equipment/equipmentinspectionschedule/start")
+    public CommonResult<String> start(@RequestBody @Valid BizEquipmentInspectionStartParam bizEquipmentInspectionStartParam) {
+        equipmentEquipmentInspectionScheduleService.start(bizEquipmentInspectionStartParam);
+        return CommonResult.ok();
+    }
+
 
 }

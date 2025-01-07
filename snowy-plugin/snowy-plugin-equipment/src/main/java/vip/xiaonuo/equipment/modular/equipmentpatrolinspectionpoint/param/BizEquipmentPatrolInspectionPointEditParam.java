@@ -18,6 +18,7 @@ import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpointdetail.entity.BizEquipmentPatrolInspectionPointDetail;
 import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpointdetail.param.BizEquipmentPatrolInspectionPointDetailAddParam;
 
 import java.math.BigDecimal;
@@ -55,7 +56,7 @@ public class BizEquipmentPatrolInspectionPointEditParam {
     private List<String> equipmentIdList;
 
     @Schema(description = "巡检项目")
-    private List<BizEquipmentPatrolInspectionPointAddParam> pointDetailEditParamList;
+    private List<BizEquipmentPatrolInspectionPointDetail> pointDetailAddParamList;
 
     /** 扩展信息 */
     @Schema(description = "扩展信息")
