@@ -1,4 +1,6 @@
 <template>
+	<nav-public />
+	<nav-bar :title="'巡检点检'" :type="'switch'" :href="'/pages/work/index'" />
 	<view class="inspection">
 		<snowy-search placeholder="请输入关键字" v-model="searchFormState.searchKey" @confirm="loadData(true)"
 			@clear="loadData(true)">
@@ -42,44 +44,52 @@
 									<text>删除</text>
 
 								</view> -->
-								<view class="col-flex" @click="getDetail(item)">
+
+								<view class="col-flex" @click="getDetail(item)"
+									v-if="$snowy.hasPerm('inspectionDetail')">
 									<uv-icon name="eye" color="#506ce2"></uv-icon>
 									<text>详情</text>
 
 								</view>
-								<view class="col-flex" v-if="item.taskStatus === 0" @click="changeStatus(item, 1)">
-									<uv-icon name="play-circle" color="#506ce2"></uv-icon>
-									<text>启动</text>
+								<template v-if="$snowy.hasPerm('inspectionStart')">
+									<view class="col-flex" v-if="item.taskStatus === 0" @click=" changeStatus(item, 1)">
+										<uv-icon name="play-circle" color="#506ce2"></uv-icon>
+										<text>启动</text>
 
-								</view>
-								<view class="col-flex custom-disabled" v-else>
-									<uv-icon name="play-circle" color="#ccc"></uv-icon>
-									<text>启动</text>
+									</view>
+									<view class="col-flex custom-disabled" v-else>
+										<uv-icon name="play-circle" color="#ccc"></uv-icon>
+										<text>启动</text>
 
-								</view>
+									</view>
+								</template>
 
-								<view class="col-flex" v-if="item.taskStatus === 1" @click="changeStatus(item, 2)">
-									<uv-icon name="checkmark-circle" color="#506ce2"></uv-icon>
-									<text>完成</text>
+								<template v-if="$snowy.hasPerm('inspectionFinish')">
+									<view class="col-flex" v-if="item.taskStatus === 1" @click="changeStatus(item, 2)">
+										<uv-icon name="checkmark-circle" color="#506ce2"></uv-icon>
+										<text>完成</text>
 
-								</view>
-								<view class="col-flex custom-disabled" v-else>
-									<uv-icon name="checkmark-circle" color="#ccc"></uv-icon>
-									<text>完成</text>
+									</view>
+									<view class="col-flex custom-disabled" v-else>
+										<uv-icon name="checkmark-circle" color="#ccc"></uv-icon>
+										<text>完成</text>
 
-								</view>
+									</view>
+								</template>
+								<template v-if="$snowy.hasPerm('inspectionCancel')">
+									<view class="col-flex" v-if="(item.taskStatus === 0 || item.taskStatus === 1)"
+										@click="changeStatus(item, 3)">
+										<uv-icon name="close-circle" color="#506ce2"></uv-icon>
+										<text>作废</text>
 
-								<view class="col-flex" v-if="item.taskStatus === 0 || item.taskStatus === 1"
-									@click="changeStatus(item, 3)">
-									<uv-icon name="close-circle" color="#506ce2"></uv-icon>
-									<text>作废</text>
+									</view>
+									<view class="col-flex custom-disabled" v-else>
+										<uv-icon name="close-circle" color="#ccc"></uv-icon>
+										<text>作废</text>
 
-								</view>
-								<view class="col-flex custom-disabled" v-else>
-									<uv-icon name="close-circle" color="#ccc"></uv-icon>
-									<text>作废</text>
+									</view>
+								</template>
 
-								</view>
 
 
 
@@ -140,14 +150,12 @@ const loadData = (isReset) => {
 		.then((res) => {
 			if (uni.$xeu.isEmpty(res?.records
 			)) {
-				console.log('没有数据', res)
 				return;
 			}
 
 
 			dataSource.value = dataSource.value.concat(res.records);
 			parameter.current++;
-			console.log('dataSource', dataSource.value)
 		})
 		.finally(() => {
 			uni.stopPullDownRefresh();
@@ -166,23 +174,9 @@ onReachBottom(() => {
 
 // 展示
 onShow(() => {
-	uni.$once('formBackInspection', (data) => {
-		dataSource.value = []
-		loadData(true)
-	})
+	loadData(true)
 });
-const deleteEquipmentInspectionTask = (item) => {
-	let params = [
-		{
-			id: item.id
-		}
-	]
-	uni.$snowy.modal.confirm(`是否确认删除【${item.scheduleName}】的任务？`).then(data => {
-		equipmentInspectionTaskApi.equipmentInspectionTaskDelete(params).then(data => {
-			loadData(true);
-		})
-	})
-}
+
 const changeStatus = (item, status) => {
 	let params = {
 		ids: [item.id],

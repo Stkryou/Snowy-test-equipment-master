@@ -1,4 +1,6 @@
 <template>
+	<nav-public />
+	<nav-bar :title="'维修保养详情'" :type="'navigate'" :href="'/pages/equipment/maintenance/index'" />
 	<view class="inspection">
 
 		<template v-if="dataSource && dataSource.length > 0">
@@ -45,7 +47,6 @@
 <script setup>
 import { cloneDeep } from "lodash-es";
 import equipmentpatrolinspectionpointApi from "@/api/equipment/equipmentpatrolinspectionpointApi.js";
-console.log('equipmentpatrolinspectionpointApi', equipmentpatrolinspectionpointApi)
 import { reactive, ref, getCurrentInstance } from "vue";
 const searchFormState = reactive({});
 const parameter = reactive({
@@ -53,15 +54,7 @@ const parameter = reactive({
 	size: 10,
 });
 import { onLoad, onShow, onReady, onPullDownRefresh, onReachBottom, } from "@dcloudio/uni-app";
-const submitLoading = ref(false);
-const total = ref(0);
 const dataSource = ref([]);
-const selectedIndexs = ref([]);
-const selectedRows = ref([]);
-const popRef = ref();
-const formData = ref({});
-const personnelList = ref([]);
-const currentTarget = ref({})
 onLoad((option) => {
 	console.log('onLoad', option)
 	searchFormState.scheduleId = option.scheduleId
@@ -105,14 +98,14 @@ onReachBottom(() => {
 
 // 展示
 onShow(() => {
-	uni.$once('formBackInspection', (data) => {
-		dataSource.value = []
-		loadData(true)
-	})
+
+	loadData(true)
+
 });
+// 表单提交
 const toSummit = (item) => {
 	uni.navigateTo({
-		url: '/pages/equipment/maintenance/point?id=' + item.id
+		url: '/pages/equipment/inspection/point?id=' + item.id
 	})
 
 }

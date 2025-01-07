@@ -43,7 +43,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		z-index: 90;
+		z-index: 99;
 		background-color: #fafafa;
 		font-size: 24rpx;
 	}

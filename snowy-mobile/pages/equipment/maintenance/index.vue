@@ -1,4 +1,6 @@
 <template>
+	<nav-public />
+	<nav-bar :title="'维修保养'" :type="'switch'" :href="'/pages/work/index'" />
 	<view class="inspection">
 		<snowy-search placeholder="请输入关键字" v-model="searchFormState.searchKey" @confirm="loadData(true)"
 			@clear="loadData(true)">
@@ -42,7 +44,7 @@
 									<text>删除</text>
 
 								</view> -->
-								<view class="col-flex">
+								<view class="col-flex" @click="getDetail(item)">
 									<uv-icon name="eye" color="#506ce2"></uv-icon>
 									<text>详情</text>
 
@@ -157,23 +159,12 @@ onReachBottom(() => {
 
 // 展示
 onShow(() => {
-	uni.$once('formBackInspection', (data) => {
-		dataSource.value = []
-		loadData(true)
-	})
+
+
+	loadData(true)
+
 });
-const deleteEquipmentInspectionTask = (item) => {
-	let params = [
-		{
-			id: item.id
-		}
-	]
-	uni.$snowy.modal.confirm(`是否确认删除【${item.scheduleName}】的任务？`).then(data => {
-		equipmentInspectionTaskApi.equipmentInspectionTaskDelete(params).then(data => {
-			loadData(true);
-		})
-	})
-}
+
 const changeStatus = (item, status) => {
 	let params = {
 		ids: [item.id],
@@ -186,6 +177,12 @@ const changeStatus = (item, status) => {
 		})
 	})
 
+}
+const getDetail = (item) => {
+
+	uni.navigateTo({
+		url: '/pages/equipment/maintenance/detail?scheduleId=' + item.scheduleId,
+	})
 }
 </script>
 

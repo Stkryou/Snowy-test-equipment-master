@@ -383,27 +383,21 @@
           "path": "index",
           "style": {
             "navigationBarTitleText": "维修保养",
-            //#ifdef H5
             "navigationStyle": "custom"
-            //#endif
           }
         },
         {
           "path": "detail",
           "style": {
             "navigationBarTitleText": "维修保养详情",
-            //#ifdef H5
             "navigationStyle": "custom"
-            //#endif
           }
         },
         {
           "path": "point",
           "style": {
             "navigationBarTitleText": "维修保养提交",
-            //#ifdef H5
             "navigationStyle": "custom"
-            //#endif
           }
         }
       ]
@@ -415,6 +409,32 @@
           "path": "index",
           "style": {
             "navigationBarTitleText": "巡检点检",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "巡检点检详情",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "point",
+          "style": {
+            "navigationBarTitleText": "巡检点提交",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/equipment/workorder",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "维修工单",
             //#ifdef H5
             "navigationStyle": "custom"
             //#endif
@@ -423,16 +443,7 @@
         {
           "path": "detail",
           "style": {
-            "navigationBarTitleText": "巡检点检详情",
-            //#ifdef H5
-            "navigationStyle": "custom"
-            //#endif
-          }
-        },
-        {
-          "path": "point",
-          "style": {
-            "navigationBarTitleText": "巡检点提交",
+            "navigationBarTitleText": "维修工单详情",
             //#ifdef H5
             "navigationStyle": "custom"
             //#endif
@@ -477,7 +488,8 @@
     "autoscan": true,
     "custom": {
       "tui-(.*)": "@/components/thorui/thorui/tui-$1/tui-$1.vue",
-      "snowy-(.*)": "@/components/snowy/snowy-$1/snowy-$1.vue"
+      "snowy-(.*)": "@/components/snowy/snowy-$1/snowy-$1.vue",
+      "nav-(.*)": "@/components/nav/nav-$1/nav-$1.vue"
     }
   },
   "globalStyle": {

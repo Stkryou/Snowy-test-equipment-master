@@ -187,6 +187,7 @@ export default {
 				dictApi.dictTree().then((data) => {
 					if (data) {
 						// 缓存字典
+						console.log('字典数据', data)
 						commit('SET_dictTypeTreeData', data)
 						resolve(data)
 					}

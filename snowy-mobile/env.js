@@ -15,7 +15,7 @@ const defaultAllEnv = {
     name: "生产环境",
     // 服务端baseUrl
     // baseUrl: "http://www.bpmqms.cn:365/api",
-    baseUrl: "http://192.168.2.40:82",
+    baseUrl: "http://192.168.2.45:82",
     // 主租户域（企业版多租户使用：注意与后端snowy.config.common.front-url进行对应）
     mainTenantDomain: "http://localhost:9000",
     // mainTenantDomain: "http://www.bpmqms.cn:365",

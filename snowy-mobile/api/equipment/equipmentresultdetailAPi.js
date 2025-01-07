@@ -26,4 +26,20 @@ export default {
       data: data,
     });
   },
+  // 获取设备巡检点检管理详情
+  equipmentResultDetailList(data) {
+    return request({
+      url: "/equipment/equipmentresultdetail/list",
+      method: "GET",
+      data: data,
+    });
+  },
+  // 提交检查结果详情
+  equipmentResultDetailSubmit(data) {
+    return request({
+      url: "/equipment/equipmentresultdetail/submit",
+      method: "POST",
+      data: data,
+    });
+  },
 };
