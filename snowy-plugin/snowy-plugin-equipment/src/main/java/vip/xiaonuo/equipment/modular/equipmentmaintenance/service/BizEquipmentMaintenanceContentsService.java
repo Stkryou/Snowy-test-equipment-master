@@ -15,10 +15,7 @@ package vip.xiaonuo.equipment.modular.equipmentmaintenance.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import vip.xiaonuo.equipment.modular.equipmentmaintenance.entity.BizEquipmentMaintenanceContents;
-import vip.xiaonuo.equipment.modular.equipmentmaintenance.param.BizEquipmentMaintenanceContentsAddParam;
-import vip.xiaonuo.equipment.modular.equipmentmaintenance.param.BizEquipmentMaintenanceContentsEditParam;
-import vip.xiaonuo.equipment.modular.equipmentmaintenance.param.BizEquipmentMaintenanceContentsIdParam;
-import vip.xiaonuo.equipment.modular.equipmentmaintenance.param.BizEquipmentMaintenanceContentsPageParam;
+import vip.xiaonuo.equipment.modular.equipmentmaintenance.param.*;
 
 import java.util.List;
 
@@ -44,7 +41,7 @@ public interface BizEquipmentMaintenanceContentsService extends IService<BizEqui
      * @author wsx
      * @date  2025/01/07 18:24
      */
-    void add(BizEquipmentMaintenanceContentsAddParam equipmentEquipmentMaintenanceContentsAddParam);
+    void add(BizEquipmentMaintenanceContentsSaveOrUpdateParam equipmentMaintenanceContentsSaveOrUpdateParam);
 
     /**
      * 编辑设备保养

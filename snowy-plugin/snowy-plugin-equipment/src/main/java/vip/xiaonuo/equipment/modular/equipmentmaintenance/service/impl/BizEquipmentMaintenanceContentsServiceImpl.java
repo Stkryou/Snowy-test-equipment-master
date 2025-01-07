@@ -26,13 +26,11 @@ import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.equipment.modular.equipmentmaintenance.entity.BizEquipmentMaintenanceContents;
 import vip.xiaonuo.equipment.modular.equipmentmaintenance.mapper.BizEquipmentMaintenanceContentsMapper;
-import vip.xiaonuo.equipment.modular.equipmentmaintenance.param.BizEquipmentMaintenanceContentsAddParam;
-import vip.xiaonuo.equipment.modular.equipmentmaintenance.param.BizEquipmentMaintenanceContentsEditParam;
-import vip.xiaonuo.equipment.modular.equipmentmaintenance.param.BizEquipmentMaintenanceContentsIdParam;
-import vip.xiaonuo.equipment.modular.equipmentmaintenance.param.BizEquipmentMaintenanceContentsPageParam;
+import vip.xiaonuo.equipment.modular.equipmentmaintenance.param.*;
 import vip.xiaonuo.equipment.modular.equipmentmaintenance.service.BizEquipmentMaintenanceContentsService;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 设备保养Service接口实现类
@@ -59,9 +57,23 @@ public class BizEquipmentMaintenanceContentsServiceImpl extends ServiceImpl<BizE
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void add(BizEquipmentMaintenanceContentsAddParam equipmentEquipmentMaintenanceContentsAddParam) {
-        BizEquipmentMaintenanceContents equipmentEquipmentMaintenanceContents = BeanUtil.toBean(equipmentEquipmentMaintenanceContentsAddParam, BizEquipmentMaintenanceContents.class);
-        this.save(equipmentEquipmentMaintenanceContents);
+    public void add(BizEquipmentMaintenanceContentsSaveOrUpdateParam equipmentMaintenanceContentsSaveOrUpdateParam) {
+        if (ObjectUtil.isNotEmpty(equipmentMaintenanceContentsSaveOrUpdateParam.getEquipmentId())){
+            throw new CommonException("设备ID不能为空");
+        }
+        if (ObjectUtil.isEmpty(equipmentMaintenanceContentsSaveOrUpdateParam.getMaintenanceProjects())){
+            throw new CommonException("保养项目不能为空");
+        }
+        QueryWrapper<BizEquipmentMaintenanceContents> bizEquipmentMaintenanceContentsQueryWrapper = new QueryWrapper<>();
+        bizEquipmentMaintenanceContentsQueryWrapper.lambda().eq(BizEquipmentMaintenanceContents::getEquipmentId, equipmentMaintenanceContentsSaveOrUpdateParam.getEquipmentId());
+        this.remove(bizEquipmentMaintenanceContentsQueryWrapper);
+        List<BizEquipmentMaintenanceContents> bizEquipmentMaintenanceContentsList = equipmentMaintenanceContentsSaveOrUpdateParam.getMaintenanceProjects().stream().map(item -> {
+            BizEquipmentMaintenanceContents bizEquipmentMaintenanceContents = new BizEquipmentMaintenanceContents();
+            bizEquipmentMaintenanceContents.setEquipmentId(equipmentMaintenanceContentsSaveOrUpdateParam.getEquipmentId());
+            bizEquipmentMaintenanceContents.setMaintenanceProject(item);
+            return bizEquipmentMaintenanceContents;
+        }).toList();
+        this.saveBatch(bizEquipmentMaintenanceContentsList);
     }
 
     @Transactional(rollbackFor = Exception.class)

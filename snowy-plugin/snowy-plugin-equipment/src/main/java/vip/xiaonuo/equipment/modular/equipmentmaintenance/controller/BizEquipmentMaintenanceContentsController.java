@@ -24,10 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.equipment.modular.equipmentmaintenance.entity.BizEquipmentMaintenanceContents;
-import vip.xiaonuo.equipment.modular.equipmentmaintenance.param.BizEquipmentMaintenanceContentsAddParam;
-import vip.xiaonuo.equipment.modular.equipmentmaintenance.param.BizEquipmentMaintenanceContentsEditParam;
-import vip.xiaonuo.equipment.modular.equipmentmaintenance.param.BizEquipmentMaintenanceContentsIdParam;
-import vip.xiaonuo.equipment.modular.equipmentmaintenance.param.BizEquipmentMaintenanceContentsPageParam;
+import vip.xiaonuo.equipment.modular.equipmentmaintenance.param.*;
 import vip.xiaonuo.equipment.modular.equipmentmaintenance.service.BizEquipmentMaintenanceContentsService;
 
 import jakarta.annotation.Resource;
@@ -72,8 +69,8 @@ public class BizEquipmentMaintenanceContentsController {
     @CommonLog("添加设备保养")
     @SaCheckPermission("/equipment/equipmentmaintenance/add")
     @PostMapping("/equipment/equipmentmaintenance/add")
-    public CommonResult<String> add(@RequestBody @Valid BizEquipmentMaintenanceContentsAddParam equipmentEquipmentMaintenanceContentsAddParam) {
-        equipmentEquipmentMaintenanceContentsService.add(equipmentEquipmentMaintenanceContentsAddParam);
+    public CommonResult<String> add(@RequestBody @Valid BizEquipmentMaintenanceContentsSaveOrUpdateParam equipmentMaintenanceContentsSaveOrUpdateParam) {
+        equipmentEquipmentMaintenanceContentsService.add(equipmentMaintenanceContentsSaveOrUpdateParam);
         return CommonResult.ok();
     }
 
