@@ -24,15 +24,14 @@ import org.springframework.web.bind.annotation.RestController;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.equipment.modular.equipmentresult.entity.BizEquipmentResult;
-import vip.xiaonuo.equipment.modular.equipmentresult.param.BizEquipmentResultAddParam;
-import vip.xiaonuo.equipment.modular.equipmentresult.param.BizEquipmentResultEditParam;
-import vip.xiaonuo.equipment.modular.equipmentresult.param.BizEquipmentResultIdParam;
-import vip.xiaonuo.equipment.modular.equipmentresult.param.BizEquipmentResultPageParam;
+import vip.xiaonuo.equipment.modular.equipmentresult.param.*;
 import vip.xiaonuo.equipment.modular.equipmentresult.service.BizEquipmentResultService;
 
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+import vip.xiaonuo.equipment.modular.equipmentresult.vo.BizEquipmentResultVO;
+
 import java.util.List;
 
 /**
@@ -119,6 +118,20 @@ public class BizEquipmentResultController {
     @GetMapping("/equipment/equipmentresult/detail")
     public CommonResult<BizEquipmentResult> detail(@Valid BizEquipmentResultIdParam equipmentEquipmentResultIdParam) {
         return CommonResult.data(equipmentEquipmentResultService.detail(equipmentEquipmentResultIdParam));
+    }
+
+
+    /**
+     * 通过任务ID获取检查结果列表
+     *
+     * @author wsx
+     * @date  2024/12/28 13:53
+     */
+    @Operation(summary = "通过任务ID获取检查结果列表")
+    @SaCheckPermission("/equipment/equipmentresult/list")
+    @GetMapping("/equipment/equipmentresult/list")
+    public CommonResult<List<BizEquipmentResultVO>> list(BizEquipmentResultListParam bizEquipmentResultListParam) {
+        return CommonResult.data(equipmentEquipmentResultService.list(bizEquipmentResultListParam));
     }
 
 }

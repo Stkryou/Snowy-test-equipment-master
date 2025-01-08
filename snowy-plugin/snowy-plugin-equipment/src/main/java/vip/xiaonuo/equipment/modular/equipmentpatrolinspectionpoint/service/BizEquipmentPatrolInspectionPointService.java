@@ -21,6 +21,7 @@ import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.param.BizEqu
 import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.param.BizEquipmentPatrolInspectionPointPageParam;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 设备巡检点Service接口
@@ -77,5 +78,12 @@ public interface BizEquipmentPatrolInspectionPointService extends IService<BizEq
      * @date  2024/12/28 13:51
      **/
     BizEquipmentPatrolInspectionPoint queryEntity(String id);
+
+
+    /**
+     * 获取点位id 名称map
+     *
+     */
+    Map<String, String> getPointIdNameMap();
 
 }

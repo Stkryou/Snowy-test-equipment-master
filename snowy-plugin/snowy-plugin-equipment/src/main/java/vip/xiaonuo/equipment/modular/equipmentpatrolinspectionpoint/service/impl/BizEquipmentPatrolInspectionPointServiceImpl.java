@@ -39,6 +39,7 @@ import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.param.BizEqu
 import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.param.BizEquipmentPatrolInspectionPointPageParam;
 import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.service.BizEquipmentPatrolInspectionPointService;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -156,6 +157,16 @@ public class BizEquipmentPatrolInspectionPointServiceImpl extends ServiceImpl<Bi
             throw new CommonException("设备巡检点不存在，id值为：{}", id);
         }
         return equipmentEquipmentPatrolInspectionPoint;
+    }
+
+    @Override
+    public Map<String, String> getPointIdNameMap() {
+        List<BizEquipmentPatrolInspectionPoint> bizEquipmentPatrolInspectionPointList = this.list();
+        HashMap<String, String> pointIdNameMap = new HashMap<>();
+        for (BizEquipmentPatrolInspectionPoint bizEquipmentPatrolInspectionPoint : bizEquipmentPatrolInspectionPointList) {
+            pointIdNameMap.put(bizEquipmentPatrolInspectionPoint.getId(),bizEquipmentPatrolInspectionPoint.getPatrolInspectionPointName());
+        }
+        return pointIdNameMap;
     }
 
 }

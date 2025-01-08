@@ -82,21 +82,15 @@ public class BizEquipmentClassServiceImpl extends ServiceImpl<BizEquipmentClassM
             }
             queryWrapper.lambda().in(BizEquipmentClass::getClassType, type);
         }
-        List<JSONObject> userInfo = bizUserApi.userList();
-        List<UserNameVO> equipmentUsers = BeanUtil.copyToList(userInfo, UserNameVO.class);
-        Map<String, List<UserNameVO>> userList = equipmentUsers.stream().collect(Collectors.groupingBy(UserNameVO::getId));
         Page<BizEquipmentClass> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
-        if (CollUtil.isNotEmpty(userInfo)){
             page.getRecords().forEach(item -> {
                 List<String> userIds = equipmentEquipmentRelationService.getRelationTargetIdListByObjectIdAndCategory(item.getId(), BizEquipmentRelationCategoryEnum.CLASS_TO_USER.getValue());
-                for (String userId : userIds) {
-                    if (userList.containsKey(userId)) {
-                        List<UserNameVO> userNameVOS = userList.get(userId);
-                        item.setUserList(userNameVOS);
-                    }
+                if (CollUtil.isNotEmpty(userIds)){
+                    List<JSONObject> userInfo = bizUserApi.userList(userIds);
+                    List<UserNameVO> equipmentUsers = BeanUtil.copyToList(userInfo, UserNameVO.class);
+                    item.setUserList(equipmentUsers);
                 }
             });
-        }
         return page;
     }
 

@@ -39,6 +39,7 @@ import vip.xiaonuo.equipment.modular.equipmentbasicinfo.param.BizEquipmentBasicI
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.param.BizEquipmentBasicInfoPageParam;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.service.BizEquipmentBasicInfoService;
 
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -135,6 +136,19 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
         equipmentBasicInfoVOQueryWrapper.lambda().select(BizEquipmentBasicInfo::getEquipmentNumber, BizEquipmentBasicInfo::getEquipmentNumber);
         equipmentBasicInfoVOQueryWrapper.lambda().select(BizEquipmentBasicInfo::getEquipmentName, BizEquipmentBasicInfo::getEquipmentName);
         return this.list(equipmentBasicInfoVOQueryWrapper);
+    }
+
+    @Override
+    public HashMap<String, String> getEquipmentIdNameMap() {
+        List<BizEquipmentBasicInfo> bizEquipmentBasicInfos = this.list();
+        HashMap<String, String> equipmentIdNameMap = new HashMap<>();
+        if (CollUtil.isNotEmpty(bizEquipmentBasicInfos)){
+            for (BizEquipmentBasicInfo bizEquipmentBasicInfo : bizEquipmentBasicInfos) {
+                equipmentIdNameMap.put(bizEquipmentBasicInfo.getId(),bizEquipmentBasicInfo.getEquipmentName());
+            }
+            return equipmentIdNameMap;
+        }
+        return equipmentIdNameMap;
     }
 
 }

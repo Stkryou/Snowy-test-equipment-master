@@ -14,22 +14,34 @@ package vip.xiaonuo.equipment.modular.equipmentresultdetail.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.auth.core.pojo.SaBaseLoginUser;
+import vip.xiaonuo.auth.core.util.StpLoginUserUtil;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.equipment.modular.equipmentinspectiontask.entity.BizEquipmentInspectionTask;
+import vip.xiaonuo.equipment.modular.equipmentinspectiontask.service.BizEquipmentInspectionTaskService;
+import vip.xiaonuo.equipment.modular.equipmentresult.entity.BizEquipmentResult;
+import vip.xiaonuo.equipment.modular.equipmentresult.service.BizEquipmentResultService;
 import vip.xiaonuo.equipment.modular.equipmentresultdetail.entity.BizEquipmentResultDetail;
 import vip.xiaonuo.equipment.modular.equipmentresultdetail.mapper.BizEquipmentResultDetailMapper;
 import vip.xiaonuo.equipment.modular.equipmentresultdetail.param.*;
 import vip.xiaonuo.equipment.modular.equipmentresultdetail.service.BizEquipmentResultDetailService;
 
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 检查结果详情Service接口实现类
@@ -40,6 +52,11 @@ import java.util.List;
 @Service
 public class BizEquipmentResultDetailServiceImpl extends ServiceImpl<BizEquipmentResultDetailMapper, BizEquipmentResultDetail> implements BizEquipmentResultDetailService {
 
+    @Resource
+    private BizEquipmentResultService bizEquipmentResultService;
+
+    @Resource
+    private BizEquipmentInspectionTaskService bizEquipmentInspectionTaskService;
 
     @Override
     public Page<BizEquipmentResultDetail> page(BizEquipmentResultDetailPageParam equipmentEquipmentResultDetailPageParam) {
@@ -100,8 +117,50 @@ public class BizEquipmentResultDetailServiceImpl extends ServiceImpl<BizEquipmen
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void submit(List<BizEquipmentResultDetailSubmitParam> equipmentResultDetailSubmitParamList) {
+        if (CollUtil.isEmpty(equipmentResultDetailSubmitParamList)){
+            throw new CommonException("请选择检查结果详情");
+        }
+        ArrayList<BizEquipmentResultDetail> saveResultDetail = new ArrayList<>();
+        ArrayList<BizEquipmentResultDetail> updateResultDetail = new ArrayList<>();
         List<BizEquipmentResultDetail> bizEquipmentResultDetails = BeanUtil.copyToList(equipmentResultDetailSubmitParamList, BizEquipmentResultDetail.class);
-        this.updateBatchById(bizEquipmentResultDetails);
+        for (BizEquipmentResultDetail bizEquipmentResultDetail : bizEquipmentResultDetails) {
+            if (ObjectUtil.isEmpty(bizEquipmentResultDetail.getId())){
+                saveResultDetail.add(bizEquipmentResultDetail);
+            }else {
+                updateResultDetail.add(bizEquipmentResultDetail);
+            }
+        }
+        BizEquipmentResultDetailSubmitParam bizEquipmentResultDetailSubmitParam = equipmentResultDetailSubmitParamList.get(0);
+        if (ObjectUtil.isEmpty(bizEquipmentResultDetailSubmitParam.getResultId())){
+            throw new CommonException("请选择检查结果");
+        }
+        BizEquipmentResult bizEquipmentResult = bizEquipmentResultService.getById(bizEquipmentResultDetailSubmitParam.getResultId());
+        BizEquipmentInspectionTask task = bizEquipmentInspectionTaskService.getById(bizEquipmentResult.getTaskId());
+        if (ObjectUtil.isEmpty(task)){
+            throw new CommonException("任务不存在");
+        }
+        if (task.getTaskStatus() == 2 ){
+            throw new CommonException("任务已完成，无法提交检查结果");
+        }
+        if (task.getTaskStatus() == 3){
+            throw new CommonException("任务已作废，无法提交检查结果");
+        }
+        long abnormalNum = equipmentResultDetailSubmitParamList.stream()
+                .filter(detail -> detail.getPointDetailResult() == 0)
+                .count();
+        SaBaseLoginUser loginUser = StpLoginUserUtil.getLoginUser();
+        bizEquipmentResult.setUserId(loginUser.getId());
+        bizEquipmentResult.setInspectionTime(new Date());
+        bizEquipmentResult.setPointResult(abnormalNum > 0 ? (int) abnormalNum : 0);
+        bizEquipmentResultService.updateById(bizEquipmentResult);
+        if (CollUtil.isNotEmpty(saveResultDetail)){
+            this.saveBatch(saveResultDetail);
+        }
+        if (CollUtil.isNotEmpty(updateResultDetail)){
+            this.updateBatchById(updateResultDetail);
+        }
+
+
     }
 
 }

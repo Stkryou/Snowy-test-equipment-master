@@ -108,11 +108,17 @@ public class BizEquipmentInspectionTaskServiceImpl extends ServiceImpl<BizEquipm
         }
         Page<BizEquipmentInspectionTask> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
         page.getRecords().forEach(equipmentInspectionTask -> {
+            if (equipmentInspectionTask.getTaskType() == 2){
+                List<String> equipmentIds = equipmentEquipmentRelationService.getRelationTargetIdListByObjectIdAndCategory(equipmentInspectionTask.getScheduleId(), BizEquipmentRelationCategoryEnum.SCHEDULE_TO_EQUIPMENT.getValue());
+                if (CollUtil.isNotEmpty(equipmentIds)){
+                    equipmentInspectionTask.setEquipmentList(bizEquipmentBasicInfoService.listByIds(equipmentIds));
+                }
+            }else {
             List<String> pointIds = equipmentEquipmentRelationService.getRelationTargetIdListByObjectIdAndCategory(equipmentInspectionTask.getScheduleId(), BizEquipmentRelationCategoryEnum.SCHEDULE_TO_POINT.getValue());
             if (CollUtil.isNotEmpty(pointIds)){
                 List<BizEquipmentPatrolInspectionPoint> bizEquipmentPatrolInspectionPointList = bizEquipmentPatrolInspectionPointService.list(new QueryWrapper<BizEquipmentPatrolInspectionPoint>().lambda().in(BizEquipmentPatrolInspectionPoint::getId, pointIds));
                 equipmentInspectionTask.setPointList(bizEquipmentPatrolInspectionPointList);
-            }
+            }}
         });
         return page;
     }
@@ -148,7 +154,7 @@ public class BizEquipmentInspectionTaskServiceImpl extends ServiceImpl<BizEquipm
     public BizEquipmentInspectionTask queryEntity(String id) {
         BizEquipmentInspectionTask equipmentEquipmentInspectionTask = this.getById(id);
         if(ObjectUtil.isEmpty(equipmentEquipmentInspectionTask)) {
-            throw new CommonException("点巡检任务不存在，id值为：{}", id);
+            throw new CommonException("任务不存在，id值为：{}", id);
         }
         return equipmentEquipmentInspectionTask;
     }
@@ -183,16 +189,16 @@ public class BizEquipmentInspectionTaskServiceImpl extends ServiceImpl<BizEquipm
         switch (taskStatus) {
             case 0 -> throw new CommonException("任务状态不能为待开始");
             case 1 -> {
-                if (!ObjectUtil.equal(currentTaskStatus, 0)) {
+                if (ObjectUtil.equal(currentTaskStatus, 0) || ObjectUtil.equal(currentTaskStatus, 4) ) {
+                    bizEquipmentInspectionTaskUpdateWrapper.lambda().in(BizEquipmentInspectionTask::getId, bizEquipmentInspectionTaskUpdateStatusParam.getIds());
+                    bizEquipmentInspectionTaskUpdateWrapper.lambda().set(BizEquipmentInspectionTask::getTaskStatus, taskStatus);
+                }else {
                     throw new CommonException("当前任务状态不为待开始,不能开始");
                 }
-                bizEquipmentInspectionTaskUpdateWrapper.lambda().in(BizEquipmentInspectionTask::getId, bizEquipmentInspectionTaskUpdateStatusParam.getIds());
-                bizEquipmentInspectionTaskUpdateWrapper.lambda().set(BizEquipmentInspectionTask::getTaskStatus, taskStatus);
-                bizEquipmentInspectionTaskUpdateWrapper.lambda().set(BizEquipmentInspectionTask::getStartTime, DateUtil.date());
             }
             case 2 -> {
-                if (!ObjectUtil.equal(currentTaskStatus, 1)) {
-                    throw new CommonException("当前任务状态未处于未进行,不能完成");
+                if (ObjectUtil.equal(currentTaskStatus, 3)) {
+                    throw new CommonException("当前任务状态已经作废,不能完成");
                 }
                 bizEquipmentInspectionTaskUpdateWrapper.lambda().in(BizEquipmentInspectionTask::getId, bizEquipmentInspectionTaskUpdateStatusParam.getIds());
                 bizEquipmentInspectionTaskUpdateWrapper.lambda().set(BizEquipmentInspectionTask::getTaskStatus, taskStatus);
@@ -225,20 +231,16 @@ public class BizEquipmentInspectionTaskServiceImpl extends ServiceImpl<BizEquipm
             schedulePointHashMap.put(scheduleId, pointIds);
             allPointIds.addAll(pointIds);
         }
-        Map<String, List<BizEquipmentPatrolInspectionPointDetail>> pointMap = bizEquipmentPatrolInspectionPointDetailService.list(new QueryWrapper<BizEquipmentPatrolInspectionPointDetail>().lambda().in(BizEquipmentPatrolInspectionPointDetail::getPointId,allPointIds))
-                .stream().collect(Collectors.groupingBy(BizEquipmentPatrolInspectionPointDetail::getPointId));
+
+        Map<String, List<BizEquipmentPatrolInspectionPointDetail>> pointMap = new HashMap<>();
+        List<BizEquipmentPatrolInspectionPointDetail> pointDetailList = bizEquipmentPatrolInspectionPointDetailService.list(new QueryWrapper<BizEquipmentPatrolInspectionPointDetail>().lambda().in(BizEquipmentPatrolInspectionPointDetail::getPointId, allPointIds));
+        pointMap = pointDetailList.stream().collect(Collectors.groupingBy(BizEquipmentPatrolInspectionPointDetail::getPointId));
 
         //查询设备
         Map<String, List<BizEquipmentMaintenanceContents>> maintenanceContentsMap = bizEquipmentMaintenanceContentsService.list().stream().collect(Collectors.groupingBy(BizEquipmentMaintenanceContents::getEquipmentId));
         ArrayList<BizEquipmentResult> bizEquipmentResults = new ArrayList<>();
         ArrayList<BizEquipmentResultDetail> bizEquipmentResultDetails = new ArrayList<>();
         for (BizEquipmentInspectionTask bizEquipmentInspectionTask : bizEquipmentInspectionTasks) {
-            bizEquipmentInspectionTask.setId(IdUtil.getSnowflakeNextIdStr());
-            String equipmentResultId = IdUtil.getSnowflakeNextIdStr();
-            BizEquipmentResult bizEquipmentResult = new BizEquipmentResult();
-            bizEquipmentResult.setId(equipmentResultId);
-            bizEquipmentResult.setTaskId(bizEquipmentInspectionTask.getId());
-            bizEquipmentResults.add(bizEquipmentResult);
             //生成点检巡检任务
             if (bizEquipmentInspectionTask.getTaskType()<2){
                 List<String> pointIds = schedulePointHashMap.get(bizEquipmentInspectionTask.getScheduleId());
@@ -246,6 +248,14 @@ public class BizEquipmentInspectionTaskServiceImpl extends ServiceImpl<BizEquipm
                     continue;
                 }
                 for (String pointId : pointIds) {
+                    bizEquipmentInspectionTask.setId(IdUtil.getSnowflakeNextIdStr());
+                    String equipmentResultId = IdUtil.getSnowflakeNextIdStr();
+                    BizEquipmentResult bizEquipmentResult = new BizEquipmentResult();
+                    bizEquipmentResult.setId(equipmentResultId);
+                    bizEquipmentResult.setPointId(pointId);
+                    bizEquipmentResult.setTaskId(bizEquipmentInspectionTask.getId());
+                    bizEquipmentResult.setPointResult(0);
+                    bizEquipmentResults.add(bizEquipmentResult);
                     List<BizEquipmentPatrolInspectionPointDetail> bizEquipmentPatrolInspectionPointDetails = pointMap.get(pointId);
                     if (CollUtil.isNotEmpty(bizEquipmentPatrolInspectionPointDetails)){
                         for (BizEquipmentPatrolInspectionPointDetail bizEquipmentPatrolInspectionPointDetail : bizEquipmentPatrolInspectionPointDetails) {
@@ -263,6 +273,14 @@ public class BizEquipmentInspectionTaskServiceImpl extends ServiceImpl<BizEquipm
             else {
                 List<String>  equipmentIds = equipmentEquipmentRelationService.getRelationTargetIdListByObjectId(bizEquipmentInspectionTask.getScheduleId());
                 for (String equipmentId : equipmentIds) {
+                    bizEquipmentInspectionTask.setId(IdUtil.getSnowflakeNextIdStr());
+                    String equipmentResultId = IdUtil.getSnowflakeNextIdStr();
+                    BizEquipmentResult bizEquipmentResult = new BizEquipmentResult();
+                    bizEquipmentResult.setId(equipmentResultId);
+                    bizEquipmentResult.setEquipmentId(equipmentId);
+                    bizEquipmentResult.setPointResult(0);
+                    bizEquipmentResult.setTaskId(bizEquipmentInspectionTask.getId());
+                    bizEquipmentResults.add(bizEquipmentResult);
                     if (maintenanceContentsMap.containsKey(equipmentId)) {
                         List<BizEquipmentMaintenanceContents> bizEquipmentMaintenanceContents = maintenanceContentsMap.get(equipmentId);
                         for (BizEquipmentMaintenanceContents bizEquipmentMaintenanceContent : bizEquipmentMaintenanceContents) {

@@ -48,10 +48,20 @@ public class BizUserApiProvider implements BizUserApi {
 
     @SuppressWarnings("ALL")
     @Override
+    public List<JSONObject> userList(List<String> ids) {
+        List<BizUser> bizUserList = bizUserService.listByIds(ids);
+        return bizUserList.stream()
+                .map(user -> BeanUtil.beanToMap(user))
+                .map(JSONObject::new)
+                .collect(Collectors.toList());
+    }
+
+
+    @Override
     public List<JSONObject> userList() {
         List<BizUser> bizUserList = bizUserService.list();
         return bizUserList.stream()
-                .map(user -> BeanUtil.beanToMap(user))
+                .map(BeanUtil::beanToMap)
                 .map(JSONObject::new)
                 .collect(Collectors.toList());
     }

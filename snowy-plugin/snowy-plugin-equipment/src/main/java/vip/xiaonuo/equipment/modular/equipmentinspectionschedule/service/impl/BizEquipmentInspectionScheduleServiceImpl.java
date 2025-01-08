@@ -126,6 +126,14 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
                     List<BizEquipmentBasicInfo> bizEquipmentBasicInfos = bizEquipmentBasicInfoService.listByIds(equipmentIds);
                     equipmentInspectionSchedule.setEquipmentList(bizEquipmentBasicInfos);
                 }
+            }else {
+                List<String> pointIds = equipmentEquipmentRelationService.getRelationTargetIdListByObjectIdAndCategory(equipmentInspectionSchedule.getId(), BizEquipmentRelationCategoryEnum.SCHEDULE_TO_POINT.getValue());
+                if (CollUtil.isNotEmpty(pointIds)){
+                    List<BizEquipmentPatrolInspectionPoint> bizEquipmentPatrolInspectionPoints = bizEquipmentPatrolInspectionPointService.listByIds(pointIds);
+                    if (CollUtil.isNotEmpty(bizEquipmentPatrolInspectionPoints)){
+                        equipmentInspectionSchedule.setPointList(bizEquipmentPatrolInspectionPoints);
+                    }
+                }
             }
         });
         return page;
@@ -216,14 +224,14 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
                 if (bizEquipmentInspectionTask.getTaskStatus() == 4){
                     continue;
                 }
-                long betweenDay = DateUtil.between(bizEquipmentInspectionTask.getEndTime(), new Date(), DateUnit.DAY);
                 if (bizEquipmentInspectionTask.getTaskStatus() == 0 || bizEquipmentInspectionTask.getTaskStatus() == 1 ){
-                    if (betweenDay<0){
+                    if (DateUtil.compare(bizEquipmentInspectionTask.getStartTime(), new Date())<0){
                         bizEquipmentInspectionTask.setTaskStatus(4);
                         equipmentEquipmentInspectionTaskService.updateById(bizEquipmentInspectionTask);
                     }
                     continue;
                 }
+                long betweenDay = DateUtil.between(bizEquipmentInspectionTask.getEndTime(), new Date(), DateUnit.DAY);
                 if (equipmentEquipmentInspectionSchedule.getExecutionCycle() <= betweenDay) {
                     newBizEquipmentInspectionTask.setTaskNumber(bizAutoinsService.getAutoIns("TS"));
                     newBizEquipmentInspectionTask.setTaskStatus(0);
@@ -246,7 +254,7 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
         }
         if (CollUtil.isNotEmpty(bizEquipmentInspectionTasks)){
             equipmentEquipmentInspectionTaskService.createResultList(bizEquipmentInspectionTasks);
-            //人员异步通知
+            //人员通知
             sendMessage(bizEquipmentInspectionTasks);
         }
     }

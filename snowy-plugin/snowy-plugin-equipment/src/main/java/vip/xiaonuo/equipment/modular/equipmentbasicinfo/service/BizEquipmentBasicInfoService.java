@@ -21,6 +21,7 @@ import vip.xiaonuo.equipment.modular.equipmentbasicinfo.param.BizEquipmentBasicI
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.param.BizEquipmentBasicInfoPageParam;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.vo.EquipmentBasicInfoVO;
 
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -80,5 +81,11 @@ public interface BizEquipmentBasicInfoService extends IService<BizEquipmentBasic
     BizEquipmentBasicInfo queryEntity(String id);
 
     List<BizEquipmentBasicInfo> getEquipmentBasicInfoVOList(List<String> ids);
+
+
+    /**
+     * 获取设备ID名称MAP
+     */
+    HashMap<String, String> getEquipmentIdNameMap();
 
 }

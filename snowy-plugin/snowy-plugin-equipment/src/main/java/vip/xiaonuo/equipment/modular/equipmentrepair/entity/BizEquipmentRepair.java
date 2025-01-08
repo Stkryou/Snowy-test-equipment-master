@@ -142,8 +142,13 @@ public class BizEquipmentRepair extends CommonEntity {
     @TableField(exist = false)
     private List<BizEquipmentBasicInfo> equipmentInfos;
 
-    @Schema(description = "维修人")
+    @Schema(description = "维修人Id")
+    @Trans(type = TransType.RPC, targetClassName = "vip.xiaonuo.sys.modular.user.entity.SysUser", fields = "name", alias = "repairUserId", ref = "repairUserName")
     private String repairUserId;
+
+    @Schema(description = "维修人")
+    @TableField(exist = false)
+    private String repairUserName;
 
     @Schema(description = "维修结果")
     private String repairResult;
