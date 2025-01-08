@@ -28,7 +28,7 @@
                         <a-select v-model:value="formData.scheduleType" placeholder="请选择计划类型">
                             <a-select-option :value="0">巡检</a-select-option>
                             <a-select-option :value="1">点检</a-select-option>
-                            <a-select-option :value="2">保养</a-select-option>
+                            <!-- <a-select-option :value="2">保养</a-select-option> -->
                         </a-select>
                     </a-form-item>
                 </a-col>
@@ -116,7 +116,7 @@ const onOpen = (record) => {
         let recordData = cloneDeep(record)
         formData.value = Object.assign({}, recordData)
         formData.value.status = recordData.status === 1 ? true : false
-        data.value = formData.value.equipmentList;
+        data.value = formData.value.pointList || [];
 
     }
     getEquipmentClassList()
@@ -180,6 +180,7 @@ const onSuccessful = (res, arr) => {
     let newArr = arrData.filter((item, index) => {
         return arrData.findIndex(i => i.id === item.id) === index
     })
+    console.log(newArr, '111')
     data.value = newArr
 
 }

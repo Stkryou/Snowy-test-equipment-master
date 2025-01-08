@@ -107,7 +107,7 @@
         
         {
             title: '巡检班组',
-            dataIndex: 'inspectionClass',
+            dataIndex: 'inspectionClassName',
             align:'center'
         },
     ]

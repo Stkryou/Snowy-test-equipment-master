@@ -1,10 +1,10 @@
 <template>
-    <xn-form-container title="巡检" :width="800" v-model:open="open" :destroy-on-close="true" @close="onClose">
+    <xn-form-container title="保养" :width="800" v-model:open="open" :destroy-on-close="true" @close="onClose">
         <div class="text-right form-title">
             <a-button type="primary" @click="save">保存</a-button>
-            <a-button type="default" @click="addrow">添加一行</a-button>
+            <a-button @click="addrow">添加一行</a-button>
         </div>
-        <a-table :columns="columns" :dataSource="formData.resultList">
+        <a-table :columns="columns" :dataSource="formData.bizEquipmentResultDetailList">
             <template #bodyCell="{ column, record, index }">
                 <template v-if="column.dataIndex === 'code'">{{ index + 1 }}</template>
                 <template v-if="column.dataIndex === 'pointDetailName'">
@@ -43,17 +43,17 @@ const columns = [
         align: 'center',
     },
     {
-        title: '巡检名称',
+        title: '保养项目',
         dataIndex: 'pointDetailName',
         align: 'center',
     },
     {
-        title: '巡检结果',
+        title: '保养结果',
         dataIndex: 'pointDetailResult',
         align: 'center',
     },
     {
-        title: '巡检记录',
+        title: '保养记录',
         dataIndex: 'pointDetailValue',
         align: 'center',
     },
@@ -65,7 +65,6 @@ const onOpen = (record) => {
     if (record) {
         let recordData = cloneDeep(record)
         formData.value = Object.assign({}, recordData)
-        getResultList()
     }
 }
 // 关闭抽屉
@@ -76,24 +75,28 @@ const onClose = () => {
 // 默认要校验的
 const formRules = {
 }
-const addrow = () => {
-    formData.value.resultList.push({
-        pointDetailName: '',
-        pointDetailResult: 0,
-        pointDetailValue: '',
-    })
-}
 // 获取检查结果列表
-const getResultList = () => {
-    bizEquipmentResultDetailApi.bizEquipmentResultDetailList({ pointId: formData.value.id }).then(res => {
-        formData.value.resultList = res
+// const getResultList = () => {
+//     bizEquipmentResultDetailApi.bizEquipmentResultDetailList({ pointId: formData.value.id }).then(res => {
+//         formData.value.resultList = res
+//     })
+// }
+
+// 添加一行
+const addrow = () => {
+    formData.value.bizEquipmentResultDetailList.push({
+        pointDetailName: '',
+        pointDetailResult: 1,
+        pointDetailValue: '',
+        id:'',
+        resultId:formData.value.bizEquipmentResultDetailList[0].resultId
     })
 }
 
 // 验证并提交数据
 const save = () => {
     submitLoading.value = true
-    bizEquipmentResultDetailApi.bizEquipmentResultDetailSubmit(formData.value.resultList).then(res => {
+    bizEquipmentResultDetailApi.bizEquipmentResultDetailSubmit(formData.value.bizEquipmentResultDetailList).then(res => {
         onClose()
         emit('successful')
     }).finally(() => {
