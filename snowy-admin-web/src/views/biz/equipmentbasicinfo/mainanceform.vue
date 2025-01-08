@@ -8,6 +8,7 @@
                         <template #icon><plus-outlined /></template>
                         新增
                     </a-button>
+                    <a-button @click="uploadFormRef.onOpen()">导入</a-button>
                     <!-- <xn-batch-button v-if="hasPerm('bizEquipmentMaintenanceContentsBatchDelete')" buttonName="批量删除"
                         icon="DeleteOutlined" :selectedRowKeys="selectedRowKeys"
                         @batchCallBack="deleteBatchBizEquipmentMaintenanceContents" /> -->
@@ -29,13 +30,16 @@
         </s-table>
     </a-card>
     <Form ref="formRef" @successful="tableRef.refresh(true)" />
+    <uploadForm  ref="uploadFormRef" />
 </template>
 
 <script setup name="equipmentmaintenance">
 import { cloneDeep } from 'lodash-es'
 import Form from './addform.vue'
 import bizEquipmentMainanceApi from '@/api/biz/bizEquipmentMainanceApi'
+import uploadForm from './uploadform.vue'
 const tableRef = ref()
+const uploadFormRef = ref()
 const formRef = ref()
 const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 const props = defineProps({
