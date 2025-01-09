@@ -16,6 +16,7 @@ import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.equipment.modular.equipmentbasicinfo.entity.BizEquipmentBasicInfo;
 import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.entity.BizEquipmentPatrolInspectionPoint;
 
 import java.math.BigDecimal;
@@ -103,4 +104,8 @@ public class BizEquipmentInspectionTask {
     @Schema(description = "巡检点")
     @TableField(exist = false)
     private List<BizEquipmentPatrolInspectionPoint> pointList;
+
+    @Schema(description = "设备列表")
+    @TableField(exist = false)
+    private List<BizEquipmentBasicInfo> equipmentList;
 }

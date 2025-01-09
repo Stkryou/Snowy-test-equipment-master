@@ -23,6 +23,15 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.equipment.modular.equipmentbasicinfo.service.BizEquipmentBasicInfoService;
+import vip.xiaonuo.equipment.modular.equipmentinspectiontask.entity.BizEquipmentInspectionTask;
+import vip.xiaonuo.equipment.modular.equipmentinspectiontask.service.BizEquipmentInspectionTaskService;
+import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.entity.BizEquipmentPatrolInspectionPoint;
+import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.service.BizEquipmentPatrolInspectionPointService;
+import vip.xiaonuo.equipment.modular.equipmentrelation.enums.BizEquipmentRelationCategoryEnum;
+import vip.xiaonuo.equipment.modular.equipmentrelation.service.BizEquipmentRelationService;
+import vip.xiaonuo.equipment.modular.equipmentresult.param.*;
+import vip.xiaonuo.equipment.modular.equipmentresult.vo.BizEquipmentResultVO;
 import vip.xiaonuo.equipment.modular.equipmentresultdetail.entity.BizEquipmentResultDetail;
 import vip.xiaonuo.equipment.modular.equipmentresultdetail.service.BizEquipmentResultDetailService;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -30,13 +39,12 @@ import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.equipment.modular.equipmentresult.entity.BizEquipmentResult;
 import vip.xiaonuo.equipment.modular.equipmentresult.mapper.BizEquipmentResultMapper;
-import vip.xiaonuo.equipment.modular.equipmentresult.param.BizEquipmentResultAddParam;
-import vip.xiaonuo.equipment.modular.equipmentresult.param.BizEquipmentResultEditParam;
-import vip.xiaonuo.equipment.modular.equipmentresult.param.BizEquipmentResultIdParam;
-import vip.xiaonuo.equipment.modular.equipmentresult.param.BizEquipmentResultPageParam;
 import vip.xiaonuo.equipment.modular.equipmentresult.service.BizEquipmentResultService;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 检查结果Service接口实现类
@@ -49,6 +57,18 @@ public class BizEquipmentResultServiceImpl extends ServiceImpl<BizEquipmentResul
 
     @Resource
     private BizEquipmentResultDetailService equipmentEquipmentResultDetailService;
+
+    @Resource
+    private BizEquipmentInspectionTaskService bizEquipmentInspectionTaskService;
+
+    @Resource
+    private BizEquipmentPatrolInspectionPointService bizEquipmentPatrolInspectionPointService;
+
+    @Resource
+    private BizEquipmentBasicInfoService bizEquipmentBasicInfoService;
+
+    @Resource
+    private BizEquipmentRelationService bizEquipmentRelationService;
 
     @Override
     public Page<BizEquipmentResult> page(BizEquipmentResultPageParam equipmentEquipmentResultPageParam) {
@@ -109,5 +129,39 @@ public class BizEquipmentResultServiceImpl extends ServiceImpl<BizEquipmentResul
         }
         return equipmentEquipmentResult;
     }
+
+    @Override
+    public List<BizEquipmentResultVO> list(BizEquipmentResultListParam bizEquipmentResultListParam) {
+        BizEquipmentInspectionTask bizEquipmentInspectionTask = bizEquipmentInspectionTaskService.queryEntity(bizEquipmentResultListParam.getTaskId());
+        if (ObjectUtil.isNull(bizEquipmentInspectionTask)){
+            throw new CommonException("任务不存在");
+        }
+        Map<String, String> pointIdNameMap = bizEquipmentPatrolInspectionPointService.getPointIdNameMap();
+        HashMap<String, String> equipmentIdNameMap = bizEquipmentBasicInfoService.getEquipmentIdNameMap();
+        QueryWrapper<BizEquipmentResult> bizEquipmentResultQueryWrapper = new QueryWrapper<>();
+        bizEquipmentResultQueryWrapper.lambda().eq(BizEquipmentResult::getTaskId, bizEquipmentInspectionTask.getId());
+        List<BizEquipmentResult> bizEquipmentResultList = this.list(bizEquipmentResultQueryWrapper);
+        ArrayList<BizEquipmentResultVO> bizEquipmentResultVOS = new ArrayList<>();
+        for (BizEquipmentResult bizEquipmentResult : bizEquipmentResultList) {
+            BizEquipmentResultVO bizEquipmentResultVO = BeanUtil.toBean(bizEquipmentResult, BizEquipmentResultVO.class);
+            if (ObjectUtil.isNotEmpty(bizEquipmentResult.getPointId())){
+                if (pointIdNameMap.containsKey(bizEquipmentResult.getPointId())){
+                    bizEquipmentResultVO.setPointName(pointIdNameMap.get(bizEquipmentResult.getPointId()));
+                }
+            }
+            if (ObjectUtil.isNotEmpty(bizEquipmentResult.getEquipmentId())){
+                if (equipmentIdNameMap.containsKey(bizEquipmentResult.getEquipmentId())){
+                    bizEquipmentResultVO.setEquipmentIdName(equipmentIdNameMap.get(bizEquipmentResult.getEquipmentId()));
+                }
+            }
+            List<BizEquipmentResultDetail> bizEquipmentResultDetailList = equipmentEquipmentResultDetailService.list(new QueryWrapper<BizEquipmentResultDetail>().lambda().eq(BizEquipmentResultDetail::getResultId, bizEquipmentResult.getId()));
+            if (CollUtil.isNotEmpty(bizEquipmentResultDetailList)){
+                bizEquipmentResultVO.setBizEquipmentResultDetailList(bizEquipmentResultDetailList);
+            }
+            bizEquipmentResultVOS.add(bizEquipmentResultVO);
+        }
+        return bizEquipmentResultVOS;
+    }
+
 
 }

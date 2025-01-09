@@ -24,5 +24,13 @@ export default {
 	// 获取检查结果详情
 	bizEquipmentResultDetail(data) {
 		return request('detail', data, 'get')
+	},
+	// 通过任务id获取检查结果详情
+	bizEquipmentResultDetailByTaskId(data) {
+		return request('detailbytaskId', data, 'get')
+	},
+	bizEquipmentResultList(data){
+		return request('list', data, 'get')
 	}
+	
 }

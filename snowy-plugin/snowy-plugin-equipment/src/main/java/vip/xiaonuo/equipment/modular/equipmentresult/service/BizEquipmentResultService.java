@@ -15,10 +15,8 @@ package vip.xiaonuo.equipment.modular.equipmentresult.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import vip.xiaonuo.equipment.modular.equipmentresult.entity.BizEquipmentResult;
-import vip.xiaonuo.equipment.modular.equipmentresult.param.BizEquipmentResultAddParam;
-import vip.xiaonuo.equipment.modular.equipmentresult.param.BizEquipmentResultEditParam;
-import vip.xiaonuo.equipment.modular.equipmentresult.param.BizEquipmentResultIdParam;
-import vip.xiaonuo.equipment.modular.equipmentresult.param.BizEquipmentResultPageParam;
+import vip.xiaonuo.equipment.modular.equipmentresult.param.*;
+import vip.xiaonuo.equipment.modular.equipmentresult.vo.BizEquipmentResultVO;
 
 import java.util.List;
 
@@ -78,4 +76,5 @@ public interface BizEquipmentResultService extends IService<BizEquipmentResult> 
      **/
     BizEquipmentResult queryEntity(String id);
 
+    List<BizEquipmentResultVO> list(BizEquipmentResultListParam bizEquipmentResultListParam);
 }

@@ -1,5 +1,5 @@
 <template>
-    <xn-form-container title="选择保养设备" :width="700" v-model:open="open" :destroy-on-close="true" @close="onClose">
+    <xn-form-container title="选择设备" :width="700" v-model:open="open" :destroy-on-close="true" @close="onClose">
         <s-table ref="tableRef" :columns="columns" :data="loadData" :alert="options.alert.show" bordered
             :row-key="(record) => record.id" :tool-config="toolConfig" :row-selection="options.rowSelection">
             <template #bodyCell="{ column, record }">
@@ -17,8 +17,7 @@
 
 <script setup name="bizEquipmentPatrolInspectionPointForm">
 import { cloneDeep } from 'lodash-es'
-import { required } from '@/utils/formRules'
-import bizEquipmentBasicInfoApi from '@/api/biz/bizEquipmentBasicInfoApi'
+import {message} from 'ant-design-vue'
 import bizEquipmentPatrolInspectionPointApi from '@/api/biz/bizEquipmentPatrolInspectionPointApi'
 // 抽屉状态
 const open = ref(false)
@@ -84,7 +83,9 @@ const options = {
 const onSubmit = () => {
     console.log(selectedRowKeys.value, selectedRowsAll.value)
     if(selectedRowKeys.value.length === 0){
-        tableRef.value.alert('请选择设备')
+        // tableRef.value.alert('请选择设备')
+
+        message.error('请选择设备')
     }else{
         emit('successful', selectedRowKeys.value, selectedRowsAll.value);
         onClose()

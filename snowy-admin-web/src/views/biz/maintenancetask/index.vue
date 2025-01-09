@@ -43,7 +43,7 @@
 
 <script setup name="equipmentinspectiontask">
 import { cloneDeep } from 'lodash-es'
-import taskdetail from '@/views/biz/equipmentinspectiontask/taskdetail.vue'
+import taskdetail from './taskdetail.vue'
 import Form from './form.vue'
 import bizEquipmentInspectionTaskApi from '@/api/biz/bizEquipmentInspectionTaskApi'
 const tableRef = ref()

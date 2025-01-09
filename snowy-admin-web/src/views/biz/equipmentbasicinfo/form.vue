@@ -103,7 +103,7 @@
                     <equipmentfile :equipmentInfoId="formData.id" />
                 </a-tab-pane>
                 <a-tab-pane :key="4" tab="保养项目" v-if="formData.id">
-                    
+                    <mainanceform :equipmentInfoId="formData.id" />
                 </a-tab-pane>
             </a-tabs>
         </a-form>
@@ -122,6 +122,7 @@ import bizEquipmentCategoryApi from '@/api/biz/bizEquipmentCategoryApi'
 import bizEquipmentParameterApi from '@/api/biz/bizEquipmentParameterApi'
 import equipmentparameter from '../equipmentparameter/index.vue'
 import equipmentfile from './equipmentfile/index.vue'
+import mainanceform from './mainanceform.vue'
 // 抽屉状态
 const open = ref(false)
 const emit = defineEmits({ successful: null })

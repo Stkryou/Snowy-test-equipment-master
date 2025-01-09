@@ -111,6 +111,7 @@ const onOpen = (record) => {
         let recordData = cloneDeep(record)
         formData.value = Object.assign({}, recordData)
         formData.value.status = recordData.status === 1 ? true : false
+        data.value = recordData.equipmentList || []
 
     }
     getEquipmentClassList()

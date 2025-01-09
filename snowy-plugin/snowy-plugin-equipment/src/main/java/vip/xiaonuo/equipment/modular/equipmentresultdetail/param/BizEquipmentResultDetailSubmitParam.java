@@ -32,6 +32,10 @@ public class BizEquipmentResultDetailSubmitParam {
     @NotBlank(message = "id不能为空")
     private String id;
 
+    /** 巡检结果ID */
+    @Schema(description = "巡检结果ID")
+    private String resultId;
+
     /** 点位项目ID */
     @Schema(description = "点位项目ID")
     private String pointDetailId;

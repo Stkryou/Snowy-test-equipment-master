@@ -37,7 +37,9 @@
             </a-card>
         </a-col>
         <a-col :span="8">
-            <a-card>3</a-card>
+            <a-card title="设备运行趋势">
+                <ZheXianTu01 class="xn-ht400" />
+            </a-card>
         </a-col>
     </a-row>
 </template>
@@ -45,6 +47,7 @@
 <script setup lang="js">
 import DoughnutChartWithRoundedCorner from '@/components/Chart/eCBingZhuangTu/DoughnutChartWithRoundedCorner.vue'
 import BasicBar from '@/components/Chart/eCZhuZhuangTu/BasicBar.vue'
+import ZheXianTu01 from '@/components/Chart/g2ZheXianTu/ZheXianTu01.vue'
 const time = ref("")
 const interval = ref(null)
 

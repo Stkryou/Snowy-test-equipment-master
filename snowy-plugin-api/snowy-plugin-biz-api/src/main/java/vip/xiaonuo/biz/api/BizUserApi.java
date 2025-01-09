@@ -34,5 +34,7 @@ public interface BizUserApi {
     Page<JSONObject> userSelector(String orgId, String searchKey);
 
 
+    List<JSONObject> userList(List<String> userIds);
+
     List<JSONObject> userList();
 }

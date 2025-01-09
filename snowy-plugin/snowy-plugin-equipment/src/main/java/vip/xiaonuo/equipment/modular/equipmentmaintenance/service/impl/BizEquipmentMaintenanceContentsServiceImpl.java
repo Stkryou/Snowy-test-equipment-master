@@ -52,21 +52,24 @@ public class BizEquipmentMaintenanceContentsServiceImpl extends ServiceImpl<BizE
         } else {
             queryWrapper.lambda().orderByAsc(BizEquipmentMaintenanceContents::getId);
         }
+        if (ObjectUtil.isNotEmpty(equipmentEquipmentMaintenanceContentsPageParam.getEquipmentId())){
+            queryWrapper.lambda().eq(BizEquipmentMaintenanceContents::getEquipmentId, equipmentEquipmentMaintenanceContentsPageParam.getEquipmentId());
+        }
         return this.page(CommonPageRequest.defaultPage(), queryWrapper);
     }
 
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void add(BizEquipmentMaintenanceContentsSaveOrUpdateParam equipmentMaintenanceContentsSaveOrUpdateParam) {
-        if (ObjectUtil.isNotEmpty(equipmentMaintenanceContentsSaveOrUpdateParam.getEquipmentId())){
+        if (ObjectUtil.isEmpty(equipmentMaintenanceContentsSaveOrUpdateParam.getEquipmentId())){
             throw new CommonException("设备ID不能为空");
         }
         if (ObjectUtil.isEmpty(equipmentMaintenanceContentsSaveOrUpdateParam.getMaintenanceProjects())){
             throw new CommonException("保养项目不能为空");
         }
-        QueryWrapper<BizEquipmentMaintenanceContents> bizEquipmentMaintenanceContentsQueryWrapper = new QueryWrapper<>();
-        bizEquipmentMaintenanceContentsQueryWrapper.lambda().eq(BizEquipmentMaintenanceContents::getEquipmentId, equipmentMaintenanceContentsSaveOrUpdateParam.getEquipmentId());
-        this.remove(bizEquipmentMaintenanceContentsQueryWrapper);
+//        QueryWrapper<BizEquipmentMaintenanceContents> bizEquipmentMaintenanceContentsQueryWrapper = new QueryWrapper<>();
+//        bizEquipmentMaintenanceContentsQueryWrapper.lambda().eq(BizEquipmentMaintenanceContents::getEquipmentId, equipmentMaintenanceContentsSaveOrUpdateParam.getEquipmentId());
+//        this.remove(bizEquipmentMaintenanceContentsQueryWrapper);
         List<BizEquipmentMaintenanceContents> bizEquipmentMaintenanceContentsList = equipmentMaintenanceContentsSaveOrUpdateParam.getMaintenanceProjects().stream().map(item -> {
             BizEquipmentMaintenanceContents bizEquipmentMaintenanceContents = new BizEquipmentMaintenanceContents();
             bizEquipmentMaintenanceContents.setEquipmentId(equipmentMaintenanceContentsSaveOrUpdateParam.getEquipmentId());

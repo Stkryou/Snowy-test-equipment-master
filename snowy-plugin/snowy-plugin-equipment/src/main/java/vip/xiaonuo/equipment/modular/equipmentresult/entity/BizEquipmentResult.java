@@ -42,6 +42,11 @@ public class BizEquipmentResult {
     @Schema(description = "任务ID")
     private String taskId;
 
+    @Schema(description = "设备或者点位Id")
+    private String pointId;
+
+    @Schema(description = "设备Id")
+    private String equipmentId;
 
     /** 巡检人 */
     @Schema(description = "巡检人")
@@ -52,47 +57,14 @@ public class BizEquipmentResult {
     private Date inspectionTime;
 
 
-    /** 巡检点结果(0:异常 1:正常) */
-    @Schema(description = "巡检点结果(0:异常 1:正常)")
+    /** 巡巡检点结果异常数量 */
+    @Schema(description = "巡检点结果异常数量")
     private Integer pointResult;
 
     /** 备注 */
     @Schema(description = "备注")
     private String remark;
 
-    /** 租户id */
-    @Schema(description = "租户id")
-    private String tenantId;
-
-    /** 扩展信息 */
-    @Schema(description = "扩展信息")
-    private String extJson;
-
-    /** 删除标志 */
-    @Schema(description = "删除标志")
-    @TableLogic
-    @TableField(fill = FieldFill.INSERT)
-    private String deleteFlag;
-
-    /** 创建时间 */
-    @Schema(description = "创建时间")
-    @TableField(fill = FieldFill.INSERT)
-    private Date createTime;
-
-    /** 创建用户 */
-    @Schema(description = "创建用户")
-    @TableField(fill = FieldFill.INSERT)
-    private String createUser;
-
-    /** 更新时间 */
-    @Schema(description = "更新时间")
-    @TableField(fill = FieldFill.UPDATE)
-    private Date updateTime;
-
-    /** 更新用户 */
-    @Schema(description = "更新用户")
-    @TableField(fill = FieldFill.UPDATE)
-    private String updateUser;
 
     @Schema(description = "结果详情")
     @TableField(exist = false)

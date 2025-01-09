@@ -34,4 +34,10 @@ public class CacheConstant {
      */
     public static final String AUTH_C_PERMISSION_LIST_CACHE_KEY = "auth-c-permission-list:";
 
+
+    /**
+     * 定时任务防重复点击
+     */
+    public static final String TASK_REPEAT_CLICK_CACHE_KEY = "task-repeat-click:";
+
 }

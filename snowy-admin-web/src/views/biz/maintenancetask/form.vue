@@ -7,15 +7,19 @@
         @close="onClose"
     >
         <div class="form-title">计划名称：{{ formData.scheduleName }}</div>
-        <a-table :columns="columns" :dataSource="formData.pointList" bordered>
+        <a-table ref="tableRef" :columns="columns" :dataSource="pointList" bordered>
             <template #bodyCell="{ column, record ,index}">
                 <template v-if="column.dataIndex === 'code'">{{index+1}}</template>
+                <template v-if="column.dataIndex === 'pointResult'">
+                    <span v-if="record.pointResult === 0">正常</span>
+                    <span v-if="record.pointResult >1">异常项{{ record.pointResult }}</span>
+                </template>
                 <template v-if="column.dataIndex === 'operation'">
                     <a-button type="link" @click="taskRef.onOpen(record)">保养</a-button>
                 </template>
             </template>
         </a-table>
-        <taskForm ref="taskRef"/>
+        <taskForm ref="taskRef" @successful="getResultList(formData.id)"/>
     </xn-form-container>
 </template>
 
@@ -24,15 +28,17 @@
     import { required } from '@/utils/formRules'
     import bizEquipmentInspectionTaskApi from '@/api/biz/bizEquipmentInspectionTaskApi'
     import taskForm from './taskform.vue'
+    import bizEquipmentResultApi from '@/api/biz/bizEquipmentResultApi'
     // 抽屉状态
     const open = ref(false)
     const emit = defineEmits({ successful: null })
     const formRef = ref()
     const taskRef = ref()
+    const tableRef = ref()
     // 表单数据
     const formData = ref({})
     const submitLoading = ref(false)
-
+    const pointList = ref([])
     const columns = [
         {
             title:'序号',
@@ -41,7 +47,12 @@
         },
         {
             title:'设备名称',
-            dataIndex:'patrolInspectionPointName',
+            dataIndex:'equipmentIdName',
+            align:'center',
+        },
+        {
+            title:'巡检人',
+            dataIndex:'userName',
             align:'center',
         },
         {
@@ -51,7 +62,7 @@
         },
         {
             title:'巡检结果',
-            dataIndex:'inspectionResult',
+            dataIndex:'pointResult',
             align:'center',
         },
         // {
@@ -72,6 +83,10 @@
         if (record) {
             let recordData = cloneDeep(record)
             formData.value = Object.assign({}, recordData)
+            console.log(formData.value)
+            if(formData.value.id){
+                getResultList(formData.value.id)
+            }
         }
     }
     // 关闭抽屉
@@ -83,22 +98,14 @@
     // 默认要校验的
     const formRules = {
     }
-    // 验证并提交数据
-    const onSubmit = () => {
-        formRef.value.validate().then(() => {
-            submitLoading.value = true
-            const formDataParam = cloneDeep(formData.value)
-            bizEquipmentInspectionTaskApi
-                .bizEquipmentInspectionTaskSubmitForm(formDataParam, formDataParam.id)
-                .then(() => {
-                    onClose()
-                    emit('successful')
-                })
-                .finally(() => {
-                    submitLoading.value = false
-                })
+    // 通过任务获取设备点
+    const getResultList = (value) => {
+        bizEquipmentResultApi.bizEquipmentResultList({taskId:value}).then(res=>{
+            console.log(res,'res')
+            pointList.value = res;
         })
     }
+    
     // 抛出函数
     defineExpose({
         onOpen

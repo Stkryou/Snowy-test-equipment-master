@@ -3,7 +3,7 @@
         <div class="text-right form-title">
             <a-button type="primary" @click="save">保存</a-button>
         </div>
-        <a-table :columns="columns" :dataSource="formData.resultList">
+        <a-table :columns="columns" :dataSource="formData.bizEquipmentResultDetailList">
             <template #bodyCell="{ column, record, index }">
                 <template v-if="column.dataIndex === 'code'">{{ index + 1 }}</template>
                 <template v-if="column.dataIndex === 'pointDetailResult'">
@@ -61,7 +61,6 @@ const onOpen = (record) => {
     if (record) {
         let recordData = cloneDeep(record)
         formData.value = Object.assign({}, recordData)
-        getResultList()
     }
 }
 // 关闭抽屉
@@ -73,16 +72,16 @@ const onClose = () => {
 const formRules = {
 }
 // 获取检查结果列表
-const getResultList = () => {
-    bizEquipmentResultDetailApi.bizEquipmentResultDetailList({ pointId: formData.value.id }).then(res => {
-        formData.value.resultList = res
-    })
-}
+// const getResultList = () => {
+//     bizEquipmentResultDetailApi.bizEquipmentResultDetailList({ pointId: formData.value.id }).then(res => {
+//         formData.value.resultList = res
+//     })
+// }
 
 // 验证并提交数据
 const save = () => {
     submitLoading.value = true
-    bizEquipmentResultDetailApi.bizEquipmentResultDetailSubmit(formData.value.resultList).then(res => {
+    bizEquipmentResultDetailApi.bizEquipmentResultDetailSubmit(formData.value.bizEquipmentResultDetailList).then(res => {
         onClose()
         emit('successful')
     }).finally(() => {

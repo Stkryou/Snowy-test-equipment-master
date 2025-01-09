@@ -48,4 +48,7 @@ public class BizEquipmentMaintenanceContentsPageParam {
     @Schema(description = "关键词")
     private String searchKey;
 
+    @Schema(description = "设备id")
+    private String equipmentId;
+
 }
