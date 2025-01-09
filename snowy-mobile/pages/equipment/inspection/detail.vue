@@ -1,6 +1,7 @@
 <template>
 	<nav-public />
-	<nav-bar :title="'巡检点检详情'" :type="'navigate'" :href="'/pages/equipment/inspection/index'" />
+	<nav-bar :title="'巡检点检详情'" :type="'navigate'" :href="'/pages/equipment/inspection/index'"
+		:emitName="'backForInspectionDetail'" />
 	<view class="inspection">
 
 		<template v-if="dataSource && dataSource.length > 0">
@@ -98,7 +99,8 @@ onReachBottom(() => {
 
 // 展示
 onShow(() => {
-	loadData(true)
+	// console.log('onShow')
+	// loadData(true)
 });
 // 表单提交
 const toSummit = (item) => {

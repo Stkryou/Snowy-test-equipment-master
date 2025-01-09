@@ -1,6 +1,7 @@
 <template>
 	<nav-public />
-	<nav-bar :title="'维修保养详情'" :type="'navigate'" :href="'/pages/equipment/maintenance/index'" />
+	<nav-bar :title="'维修保养详情'" :type="'navigate'" :href="'/pages/equipment/maintenance/index'"
+		:emitName="'backForMaintenanceDetail'" />
 	<view class="inspection">
 
 		<template v-if="dataSource && dataSource.length > 0">

@@ -9,29 +9,29 @@
 </template>
 
 <script>
-	export default{
-		props:['title','href','type'],
-		data(){
-			return{
-				name:this.title
-			}
-		},
-		methods:{
-			toBack(){
-				console.log(this.title)
-				if(this.type == 'switch'){
-					uni.switchTab({
-						url:this.href
-					})
-				}else{
-					uni.navigateTo({
-						url:this.href
-					})
-				}
+export default {
+	props: ['title', 'href', 'type', 'emitName'],
+	data() {
+		return {
+			name: this.title
+		}
+	},
+	methods: {
+		toBack() {
+			console.log(this.title)
+			if (this.type == 'switch') {
+				uni.switchTab({
+					url: this.href
+				})
+			} else {
+				uni.$emit(this.emitName)
+				uni.navigateTo({
+					url: this.href
+				})
 			}
 		}
 	}
+}
 </script>
 
-<style>
-</style>
+<style></style>

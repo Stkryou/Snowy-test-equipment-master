@@ -32,7 +32,8 @@
 									任务类型
 								</uv-col>
 								<uv-col span="9" class="color3">
-									{{ item.taskType === 1 ? '点检' : item.taskType === 0 ? '巡检' : '' }}
+									{{ item.taskType === 2 ? '保养' : item.taskType === 1 ? '点检' : item.taskType === 0 ?
+										'巡检' : '' }}
 								</uv-col>
 							</uv-row>
 
@@ -44,35 +45,53 @@
 									<text>删除</text>
 
 								</view> -->
-								<view class="col-flex" @click="getDetail(item)">
+								<view class="col-flex" @click="getDetail(item)"
+									v-if="$snowy.hasPerm('maintenanceDetail')">
 									<uv-icon name="eye" color="#506ce2"></uv-icon>
 									<text>详情</text>
 
 								</view>
-								<view class="col-flex" v-if="item.taskStatus === 0" @click="changeStatus(item, 1)">
-									<uv-icon name="play-circle" color="#506ce2"></uv-icon>
-									<text>启动</text>
+								<template v-if="$snowy.hasPerm('maintenanceStart')">
+									<view class="col-flex" v-if="item.taskStatus === 0" @click="changeStatus(item, 1)">
+										<uv-icon name="play-circle" color="#506ce2"></uv-icon>
+										<text>启动</text>
 
-								</view>
-								<view class="col-flex custom-disabled" v-else>
-									<uv-icon name="play-circle" color="#ccc"></uv-icon>
-									<text>启动</text>
+									</view>
+									<view class="col-flex custom-disabled" v-else>
+										<uv-icon name="play-circle" color="#ccc"></uv-icon>
+										<text>启动</text>
 
-								</view>
+									</view>
+								</template>
+								<template v-if="$snowy.hasPerm('inspectionFinish')">
+									<view class="col-flex" v-if="item.taskStatus === 1" @click="changeStatus(item, 2)">
+										<uv-icon name="checkmark-circle" color="#506ce2"></uv-icon>
+										<text>完成</text>
+
+									</view>
+									<view class="col-flex custom-disabled" v-else>
+										<uv-icon name="checkmark-circle" color="#ccc"></uv-icon>
+										<text>完成</text>
+
+									</view>
+								</template>
+								<template v-if="$snowy.hasPerm('maintenanceCancel')">
+									<view class="col-flex" v-if="item.taskStatus === 0 || item.taskStatus === 1"
+										@click="changeStatus(item, 3)">
+										<uv-icon name="close-circle" color="#506ce2"></uv-icon>
+										<text>作废</text>
+
+									</view>
+									<view class="col-flex custom-disabled" v-else>
+										<uv-icon name="close-circle" color="#ccc"></uv-icon>
+										<text>作废</text>
+
+									</view>
+								</template>
 
 
 
-								<view class="col-flex" v-if="item.taskStatus === 0 || item.taskStatus === 1"
-									@click="changeStatus(item, 3)">
-									<uv-icon name="close-circle" color="#506ce2"></uv-icon>
-									<text>作废</text>
 
-								</view>
-								<view class="col-flex custom-disabled" v-else>
-									<uv-icon name="close-circle" color="#ccc"></uv-icon>
-									<text>作废</text>
-
-								</view>
 
 
 
@@ -81,10 +100,10 @@
 							<view class="inspection-item-status">
 
 								<uni-tag
-									:type="item.taskStatus === 0 ? 'error' : item.taskStatus === 1 ? 'primary' : item.taskStatus === 2 ? 'success' : ''"
+									:type="item.taskStatus === 0 ? 'error' : item.taskStatus === 1 ? 'primary' : item.taskStatus === 2 ? 'success' : item.taskStatus === 3 ? 'warning' : 'default'"
 									:text="item.taskStatus === 0 ? '待开始' : item.taskStatus === 1
 										? '进行中' :
-										item.taskStatus === 2 ? '完成' : '作废'
+										item.taskStatus === 2 ? '完成' : item.taskStatus === 3 ? '作废' : item.taskStatus === 4 ? '超期' : '其他'
 										"></uni-tag>
 							</view>
 						</view>
@@ -159,11 +178,11 @@ onReachBottom(() => {
 
 // 展示
 onShow(() => {
-
-
-	loadData(true)
-
+	uni.$once('backForMaintenanceDetail', (data) => {
+		loadData(true)
+	})
 });
+
 
 const changeStatus = (item, status) => {
 	let params = {

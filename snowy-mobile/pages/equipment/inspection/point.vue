@@ -22,7 +22,8 @@
 				<uni-easyinput v-model="item.pointDetailValue" :placeholder="`请输入` + `${item.pointDetailName}` + '详情值'
 					" :clear="false" />
 			</uni-forms-item>
-			<tui-button margin="50rpx 0" :preventClick="true" :shadow="true" @click="submit">提交</tui-button>
+			<tui-button v-if="$snowy.hasPerm('inspectionCancel')" margin="50rpx 0" :preventClick="true" :shadow="true"
+				@click="submit">提交</tui-button>
 		</uni-forms>
 	</view>
 </template>

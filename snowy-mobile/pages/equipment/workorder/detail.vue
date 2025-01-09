@@ -16,7 +16,7 @@
 				</uni-list>
 				<uni-list>
 					<uni-list-item title="优先级"
-						:rightText="$snowy.tool.dictTypeData('WORK_ORDER_PRIORITY', dataSource.WORK_ORDER_PRIORITY)" />
+						:rightText="$snowy.tool.dictTypeData('WORK_ORDER_PRIORITY', dataSource.repairPriority)" />
 				</uni-list>
 				<uni-list>
 					<uni-list-item title="报修人" :rightText="dataSource.repairPersonName" />
@@ -46,39 +46,41 @@
 					<uni-list-item title="维修人" :rightText="dataSource.repairUserName" />
 				</uni-list>
 				<uni-list>
-					<uni-list-item title="维修图片"  >
-					<template v-slot:footer>
-					
-							<image v-if="equipmentFileList && equipmentFileList.length > 0 && equipmentFileList[0].fileUrl" class="slot-image" :src="swiperInfo[0].fileUrl" mode="aspectFill" @click="imgPreview()"
-								></image>
-					</template>
+					<uni-list-item title="维修图片">
+						<template v-slot:footer>
+
+							<image
+								v-if="equipmentFileList && equipmentFileList.length > 0 && equipmentFileList[0].fileUrl"
+								class="slot-image" :src="swiperInfo[0].fileUrl" mode="aspectFill" @click="imgPreview()">
+							</image>
+						</template>
 
 					</uni-list-item>
 				</uni-list>
 			</uni-section>
-			<uni-section title="设备信息" type="line"  v-for="(item, index) in dataSource.equipmentInfos" :key="index">
+			<uni-section title="设备信息" type="line" v-for="(item, index) in dataSource.equipmentInfos" :key="index">
 				<uni-list>
-					<uni-list-item title="设备编号" :rightText="item.equipmentNumber" ></uni-list-item>
+					<uni-list-item title="设备编号" :rightText="item.equipmentNumber"></uni-list-item>
 				</uni-list>
 				<uni-list>
-					<uni-list-item title="设备名称" :rightText="item.equipmentName" ></uni-list-item>
+					<uni-list-item title="设备名称" :rightText="item.equipmentName"></uni-list-item>
 				</uni-list>
 				<uni-list>
-					<uni-list-item title="设备制造商" :rightText="item.equipmentManufacturer" ></uni-list-item>
+					<uni-list-item title="设备制造商" :rightText="item.equipmentManufacturer"></uni-list-item>
 				</uni-list>
 				<uni-list>
-					<uni-list-item title="设备供应商" :rightText="item.equipmentSupplier" ></uni-list-item>
+					<uni-list-item title="设备供应商" :rightText="item.equipmentSupplier"></uni-list-item>
 				</uni-list>
 				<uni-list>
-					<uni-list-item title="设备状态" :rightText="item.status==1?'使用':'停用'" ></uni-list-item>
+					<uni-list-item title="设备状态" :rightText="item.status == 1 ? '使用' : '停用'"></uni-list-item>
 				</uni-list>
 
-					
-					
-					
-					
-				
-				
+
+
+
+
+
+
 
 			</uni-section>
 
@@ -91,7 +93,7 @@
 import { cloneDeep } from "lodash-es";
 import equipmentRepairApi from "@/api/equipment/equipmentRepairApi.js";
 import { reactive, ref, getCurrentInstance } from "vue";
-	// import { prefixUrl } from "@/utils/api-adaptive"
+// import { prefixUrl } from "@/utils/api-adaptive"
 const searchFormState = reactive({});
 const parameter = reactive({
 	current: 1,
@@ -103,7 +105,7 @@ const parameter = reactive({
 // 	}, {
 // 		image: `${store.getters.allEnv[store.getters.envKey].baseUrl}${prefixUrl('/mobile/')}swiper/swiper2.jpg`
 // 	}])
-const equipmentFileList=ref([])
+const equipmentFileList = ref([])
 import { onLoad, onShow, onReady, onPullDownRefresh, onReachBottom, } from "@dcloudio/uni-app";
 const dataSource = ref({});
 onLoad((option) => {
@@ -114,7 +116,7 @@ onLoad((option) => {
 				)) {
 					return;
 				}
-				equipmentFileList.value=res.equipmentFileList||[]
+				equipmentFileList.value = res.equipmentFileList || []
 
 				dataSource.value = res;
 				console.log('dataSource', dataSource.value)
@@ -125,23 +127,23 @@ onLoad((option) => {
 
 });
 
-const imgPreview=(url)=> {
-	let imgsData=[]
-	equipmentFileList.value?.map((item, index)=>{
+const imgPreview = (url) => {
+	let imgsData = []
+	equipmentFileList.value?.map((item, index) => {
 		imgsData.push(item.fileUrl)
 	})
 	console.log('imgsData', imgsData)
-          
-            uni.previewImage({
-                current: 0,
-                urls: imgsData,
-            });
 
-		}
+	uni.previewImage({
+		current: 0,
+		urls: imgsData,
+	});
+
+}
 </script>
 
 <style lang="scss" scoped>
-.slot-image{
+.slot-image {
 	width: 50rpx;
 	height: 50rpx;
 }

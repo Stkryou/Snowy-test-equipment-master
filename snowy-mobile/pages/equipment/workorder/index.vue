@@ -42,47 +42,54 @@
 									<text>删除</text>
 
 								</view> -->
-								<view class="col-flex" @click="getDetail(item)">
+								<view class="col-flex" @click="getDetail(item)"
+									v-if="$snowy.hasPerm('workorderDetail')">
 									<uv-icon name="eye" color="#506ce2"></uv-icon>
 									<text>详情</text>
 
 								</view>
-								<view class="col-flex" v-if="item.repairStatus === 0" @click="changeStatus(item, 1)">
-									<uv-icon name="play-circle" color="#506ce2"></uv-icon>
-									<text>启动</text>
+								<template v-if="$snowy.hasPerm('workorderStart')">
+									<view class="col-flex" v-if="item.repairStatus === 0"
+										@click="changeStatus(item, 1)">
+										<uv-icon name="play-circle" color="#506ce2"></uv-icon>
+										<text>启动</text>
 
-								</view>
-								<view class="col-flex custom-disabled" v-else>
-									<uv-icon name="play-circle" color="#ccc"></uv-icon>
-									<text>启动</text>
+									</view>
+									<view class="col-flex custom-disabled" v-else>
+										<uv-icon name="play-circle" color="#ccc"></uv-icon>
+										<text>启动</text>
 
-								</view>
+									</view>
+								</template>
 
-								<view class="col-flex" v-if="item.repairStatus === 1" @click="changeStatus(item, 2)">
-									<uv-icon name="checkmark-circle" color="#506ce2"></uv-icon>
-									<text>完成</text>
+								<template v-if="$snowy.hasPerm('workorderFinsh')">
 
-								</view>
-								<view class="col-flex custom-disabled" v-else>
-									<uv-icon name="checkmark-circle" color="#ccc"></uv-icon>
-									<text>完成</text>
+									<view class="col-flex" v-if="item.repairStatus === 1"
+										@click="changeStatus(item, 2)">
+										<uv-icon name="checkmark-circle" color="#506ce2"></uv-icon>
+										<text>完成</text>
 
-								</view>
+									</view>
+									<view class="col-flex custom-disabled" v-else>
+										<uv-icon name="checkmark-circle" color="#ccc"></uv-icon>
+										<text>完成</text>
 
-								<view class="col-flex" v-if="item.repairStatus === 0 || item.repairStatus === 1"
-									@click="changeStatus(item, 3)">
-									<uv-icon name="close-circle" color="#506ce2"></uv-icon>
-									<text>暂停</text>
+									</view>
+								</template>
 
-								</view>
-								<view class="col-flex custom-disabled" v-else>
-									<uv-icon name="close-circle" color="#ccc"></uv-icon>
-									<text>暂停</text>
+								<template v-if="$snowy.hasPerm('workorderPause')">
+									<view class="col-flex" v-if="item.repairStatus === 0 || item.repairStatus === 1"
+										@click="changeStatus(item, 3)">
+										<uv-icon name="close-circle" color="#506ce2"></uv-icon>
+										<text>暂停</text>
 
-								</view>
+									</view>
+									<view class="col-flex custom-disabled" v-else>
+										<uv-icon name="close-circle" color="#ccc"></uv-icon>
+										<text>暂停</text>
 
-
-
+									</view>
+								</template>
 
 							</view>
 							<view class="inspection-item-status">
@@ -157,13 +164,7 @@ onReachBottom(() => {
 	loadData();
 });
 
-// 展示
-onShow(() => {
-	uni.$once('formBackInspection', (data) => {
-		dataSource.value = []
-		loadData(true)
-	})
-});
+
 
 const changeStatus = (item, status) => {
 	let params = {
@@ -171,7 +172,7 @@ const changeStatus = (item, status) => {
 		repairStatus: status
 	}
 	console.log(status == 2)
-	let message = status === 1 ? '是否确认启动【' + item.repairNo + '】的任务？' : status === 3 ? '是否确认暂停【' + item.repairNo + '】的任务？' : status === 2 ? '是否确认完成【' + item.repairNo + '】的任务？' : ''
+	let message = status === 1 ? '是否确认启动【' + item.repairNo + '】的工单？' : status === 3 ? '是否确认暂停【' + item.repairNo + '】的工单？' : status === 2 ? '是否确认完成【' + item.repairNo + '】的工单？' : ''
 	if (status === 2) {
 		submitData.value.id = item.id
 		submitData.value.repairStatus = status
