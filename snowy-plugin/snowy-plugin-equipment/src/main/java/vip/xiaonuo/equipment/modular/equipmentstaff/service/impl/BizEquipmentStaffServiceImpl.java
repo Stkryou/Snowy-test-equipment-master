@@ -74,15 +74,15 @@ public class BizEquipmentStaffServiceImpl extends ServiceImpl<BizEquipmentStaffM
         }
         Page<BizEquipmentStaff> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
         List<BizEquipmentStaff> records = page.getRecords();
-        List<BizEquipmentRelation> relationListByObjectIdListAndCategory = equipmentEquipmentRelationService.getRelationListByObjectIdListAndCategory(CollUtil.map(records, BizEquipmentStaff::getStaffId, true), BizEquipmentRelationCategoryEnum.STAFF_TO_EQUIPMENT.getValue());
-        if(CollUtil.isNotEmpty(relationListByObjectIdListAndCategory)){
+        records.stream().forEach(x->{
+            List<BizEquipmentRelation> relationListByObjectIdListAndCategory = equipmentEquipmentRelationService.getRelationListByObjectIdListAndCategory(CollUtil.map(records, BizEquipmentStaff::getStaffId, true), BizEquipmentRelationCategoryEnum.STAFF_TO_EQUIPMENT.getValue());
             List<String> equipmentIds = CollUtil.map(relationListByObjectIdListAndCategory, BizEquipmentRelation::getTargetId, true);
-            List<BizEquipmentBasicInfo> bizEquipmentBasicInfos = bizEquipmentBasicInfoService.listByIds(equipmentIds);
-            records.stream().forEach(x->{
+            if (CollUtil.isEmpty(equipmentIds)){
+                List<BizEquipmentBasicInfo> bizEquipmentBasicInfos = bizEquipmentBasicInfoService.listByIds(equipmentIds);
                 x.setEquipmentIds(equipmentIds);
                 x.setEquipmentList(bizEquipmentBasicInfos);
-            });
-        }
+            }
+        });
         return page;
     }
 

@@ -144,15 +144,14 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
     public void add(BizEquipmentInspectionScheduleAddParam equipmentEquipmentInspectionScheduleAddParam) {
         BizEquipmentInspectionSchedule equipmentEquipmentInspectionSchedule = BeanUtil.toBean(equipmentEquipmentInspectionScheduleAddParam, BizEquipmentInspectionSchedule.class);
         equipmentEquipmentInspectionSchedule.setScheduleNumber(autoinsService.getAutoIns("IS"));
-        equipmentEquipmentInspectionSchedule.setStatus(0);
         this.save(equipmentEquipmentInspectionSchedule);
         if (ObjectUtil.isNotEmpty(equipmentEquipmentInspectionScheduleAddParam.getPointIdList())){
             if (ObjectUtil.equal(equipmentEquipmentInspectionScheduleAddParam.getScheduleType(),2)){
                 equipmentEquipmentRelationService.saveRelationBatchWithAppend(equipmentEquipmentInspectionSchedule.getId(),equipmentEquipmentInspectionScheduleAddParam.getPointIdList(), BizEquipmentRelationCategoryEnum.SCHEDULE_TO_EQUIPMENT.getValue());
             }else {
                 equipmentEquipmentRelationService.saveRelationBatchWithAppend(equipmentEquipmentInspectionSchedule.getId(),equipmentEquipmentInspectionScheduleAddParam.getPointIdList(), BizEquipmentRelationCategoryEnum.SCHEDULE_TO_POINT.getValue());
-                this.createTaskList(equipmentEquipmentInspectionSchedule.getId());
             }
+            this.createTaskList(equipmentEquipmentInspectionSchedule.getId());
         }
     }
 

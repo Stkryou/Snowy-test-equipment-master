@@ -36,7 +36,7 @@ import java.util.List;
  **/
 @Getter
 @Setter
-@TableName("biz_equipment_repair")
+@TableName("BIZ_EQUIPMENT_REPAIR")
 public class BizEquipmentRepair extends CommonEntity {
 
     /** 主键 */

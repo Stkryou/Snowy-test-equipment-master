@@ -27,7 +27,7 @@ import java.util.Date;
  **/
 @Getter
 @Setter
-@TableName("biz_equipment_rectification_register")
+@TableName("BIZ_EQUIPMENT_RECTIFICATION_REGISTER")
 public class BizEquipmentRectificationRegister {
 
     /** 主键 */
