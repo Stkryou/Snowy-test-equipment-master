@@ -29,7 +29,7 @@ import java.util.Date;
  **/
 @Getter
 @Setter
-@TableName("biz_equipment_maintenance_contents")
+@TableName("BIZ_EQUIPMENT_MAINTENANCE_CONTENTS")
 public class BizEquipmentMaintenanceContents {
 
     /** 主键 */
