@@ -7,6 +7,7 @@
 			:alert="options.alert.show"
 			bordered
 			:row-key="(record) => record.id"
+			:tool-config="toolConfig"
 		>
 			<template #bodyCell="{ column, record }">
 				<template v-if="column.dataIndex === 'avatar'">
@@ -22,7 +23,7 @@
 
 <script setup name="sysUser">
 	import userApi from '@/api/sys/userApi'
-
+	const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 	const columns = [
 		{
 			headalign: 'center',
