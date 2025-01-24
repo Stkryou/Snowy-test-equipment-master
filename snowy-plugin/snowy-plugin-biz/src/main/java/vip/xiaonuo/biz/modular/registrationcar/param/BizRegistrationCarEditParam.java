@@ -12,7 +12,10 @@
  */
 package vip.xiaonuo.biz.modular.registrationcar.param;
 
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jdk.dynalink.linker.LinkerServices;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -20,6 +23,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 用车登记编辑参数
@@ -63,5 +67,8 @@ public class BizRegistrationCarEditParam {
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
+
+    @Schema(description = "还车附件")
+    private List<String> carAnnex;
 
 }

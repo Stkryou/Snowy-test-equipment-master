@@ -14,13 +14,23 @@ package vip.xiaonuo.biz.modular.registrationcar.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.biz.modular.car.entity.BizCar;
+import vip.xiaonuo.biz.modular.car.service.BizCarService;
+import vip.xiaonuo.biz.modular.relation.enums.BizRelationCategoryEnum;
+import vip.xiaonuo.biz.modular.relation.service.BizRelationService;
+import vip.xiaonuo.biz.modular.user.entity.BizUser;
+import vip.xiaonuo.biz.modular.user.service.BizUserService;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -31,8 +41,11 @@ import vip.xiaonuo.biz.modular.registrationcar.param.BizRegistrationCarEditParam
 import vip.xiaonuo.biz.modular.registrationcar.param.BizRegistrationCarIdParam;
 import vip.xiaonuo.biz.modular.registrationcar.param.BizRegistrationCarPageParam;
 import vip.xiaonuo.biz.modular.registrationcar.service.BizRegistrationCarService;
+import vip.xiaonuo.dev.api.DevFileApi;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 用车登记Service接口实现类
@@ -43,12 +56,25 @@ import java.util.List;
 @Service
 public class BizRegistrationCarServiceImpl extends ServiceImpl<BizRegistrationCarMapper, BizRegistrationCar> implements BizRegistrationCarService {
 
+    @Resource
+    private BizRelationService bizRelationService;
+
+
+    @Resource
+    private BizCarService bizCarService;
+
+    @Resource
+    private BizUserService bizUserService;
+
+    @Resource
+    private DevFileApi devFileApi;
 
     @Override
     public Page<BizRegistrationCar> page(BizRegistrationCarPageParam bizRegistrationCarPageParam) {
         QueryWrapper<BizRegistrationCar> queryWrapper = new QueryWrapper<BizRegistrationCar>().checkSqlInjection();
-        if(ObjectUtil.isNotEmpty(bizRegistrationCarPageParam.getCarUseName())) {
-            queryWrapper.lambda().like(BizRegistrationCar::getCarUseName, bizRegistrationCarPageParam.getCarUseName());
+        if (ObjectUtil.isNotEmpty(bizRegistrationCarPageParam.getCarUseName())){
+            List<BizUser> bizUsers = bizUserService.list(new QueryWrapper<BizUser>().lambda().like(BizUser::getName, bizRegistrationCarPageParam.getCarUseName()));
+            queryWrapper.lambda().in(BizRegistrationCar::getCarUseId, bizUsers);
         }
         if(ObjectUtil.isAllNotEmpty(bizRegistrationCarPageParam.getSortField(), bizRegistrationCarPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(bizRegistrationCarPageParam.getSortOrder());
@@ -63,8 +89,20 @@ public class BizRegistrationCarServiceImpl extends ServiceImpl<BizRegistrationCa
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void add(BizRegistrationCarAddParam bizRegistrationCarAddParam) {
+        BizCar bizCar = bizCarService.queryEntity(bizRegistrationCarAddParam.getCarId());
+        if (bizCar.getCarStatus() == 0){
+            throw new CommonException("车辆未启用");
+        }
+        switch (bizCar.getCarUseStatus()) {
+            case 1 -> throw new CommonException("车辆正在使用");
+            case 2 -> throw new CommonException("车辆正在维修");
+            case 3 -> throw new CommonException("车辆已报废");
+        }
         BizRegistrationCar bizRegistrationCar = BeanUtil.toBean(bizRegistrationCarAddParam, BizRegistrationCar.class);
         this.save(bizRegistrationCar);
+
+        bizCar.setCarUseStatus(1);
+        bizCarService.updateById(bizCar);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -73,6 +111,13 @@ public class BizRegistrationCarServiceImpl extends ServiceImpl<BizRegistrationCa
         BizRegistrationCar bizRegistrationCar = this.queryEntity(bizRegistrationCarEditParam.getId());
         BeanUtil.copyProperties(bizRegistrationCarEditParam, bizRegistrationCar);
         this.updateById(bizRegistrationCar);
+//        if (CollUtil.isNotEmpty(bizRegistrationCarEditParam.getCarAnnex())){
+//            bizRelationService.saveRelationBatchWithClear(bizRegistrationCar.getId(),bizRegistrationCarEditParam.getCarAnnex(), BizRelationCategoryEnum.BIZ_CAR_REGISTER_FILE.getValue());
+//        }
+        BizCar bizCar = bizCarService.queryEntity(bizRegistrationCar.getCarId());
+        bizCar.setCarUseStatus(0);
+        bizCarService.updateById(bizCar);
+
     }
 
     @Transactional(rollbackFor = Exception.class)

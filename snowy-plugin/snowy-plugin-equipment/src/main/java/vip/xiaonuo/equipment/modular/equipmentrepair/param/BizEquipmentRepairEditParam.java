@@ -75,7 +75,7 @@ public class BizEquipmentRepairEditParam {
 
     /** 设备名称 */
     @Schema(description = "维修照片")
-    private List<BizEquipmentFileAddParam> equipmentFileAddParamList;
+    private List<String> equipmentFileAddParamList;
     /** 设备列表 */
     @Schema(description = "设备集合")
     private List<String> equipmentIds;

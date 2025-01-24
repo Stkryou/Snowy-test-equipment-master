@@ -233,8 +233,11 @@ public class BizEquipmentInspectionTaskServiceImpl extends ServiceImpl<BizEquipm
         }
 
         Map<String, List<BizEquipmentPatrolInspectionPointDetail>> pointMap = new HashMap<>();
-        List<BizEquipmentPatrolInspectionPointDetail> pointDetailList = bizEquipmentPatrolInspectionPointDetailService.list(new QueryWrapper<BizEquipmentPatrolInspectionPointDetail>().lambda().in(BizEquipmentPatrolInspectionPointDetail::getPointId, allPointIds));
-        pointMap = pointDetailList.stream().collect(Collectors.groupingBy(BizEquipmentPatrolInspectionPointDetail::getPointId));
+        List<BizEquipmentPatrolInspectionPointDetail> pointDetailList = null;
+        if (CollUtil.isNotEmpty(allPointIds)){
+            pointDetailList = bizEquipmentPatrolInspectionPointDetailService.list(new QueryWrapper<BizEquipmentPatrolInspectionPointDetail>().lambda().in(BizEquipmentPatrolInspectionPointDetail::getPointId, allPointIds));
+            pointMap = pointDetailList.stream().collect(Collectors.groupingBy(BizEquipmentPatrolInspectionPointDetail::getPointId));
+        }
 
         //查询设备
         Map<String, List<BizEquipmentMaintenanceContents>> maintenanceContentsMap = bizEquipmentMaintenanceContentsService.list().stream().collect(Collectors.groupingBy(BizEquipmentMaintenanceContents::getEquipmentId));

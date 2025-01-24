@@ -28,6 +28,9 @@ import lombok.Setter;
 public class BizEquipmentResultDetailListParam {
 
     /** 主键 */
-    @NotBlank(message = "点位Id不能为空")
+    @Schema(description = "点位Id")
     private String pointId;
+
+    @Schema(description = "检查结果Id")
+    private String resultId;
 }

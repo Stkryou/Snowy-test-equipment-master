@@ -68,6 +68,9 @@ public class BizEquipmentResultDetailServiceImpl extends ServiceImpl<BizEquipmen
         } else {
             queryWrapper.lambda().orderByAsc(BizEquipmentResultDetail::getId);
         }
+        if (ObjectUtil.isNotEmpty(equipmentEquipmentResultDetailPageParam.getResultId())){
+            queryWrapper.lambda().eq(BizEquipmentResultDetail::getResultId, equipmentEquipmentResultDetailPageParam.getResultId());
+        }
         return this.page(CommonPageRequest.defaultPage(), queryWrapper);
     }
 
@@ -110,7 +113,12 @@ public class BizEquipmentResultDetailServiceImpl extends ServiceImpl<BizEquipmen
     @Override
     public List<BizEquipmentResultDetail> list(BizEquipmentResultDetailListParam equipmentEquipmentResultDetailListParam) {
         QueryWrapper<BizEquipmentResultDetail> bizEquipmentResultDetailQueryWrapper = new QueryWrapper<>();
-        bizEquipmentResultDetailQueryWrapper.lambda().eq(BizEquipmentResultDetail::getPointId, equipmentEquipmentResultDetailListParam.getPointId());
+        if (ObjectUtil.isNotEmpty(equipmentEquipmentResultDetailListParam.getPointId())){
+            bizEquipmentResultDetailQueryWrapper.lambda().eq(BizEquipmentResultDetail::getPointId, equipmentEquipmentResultDetailListParam.getPointId());
+        }
+        if (ObjectUtil.isNotEmpty(equipmentEquipmentResultDetailListParam.getResultId())){
+            bizEquipmentResultDetailQueryWrapper.lambda().eq(BizEquipmentResultDetail::getResultId, equipmentEquipmentResultDetailListParam.getResultId());
+        }
         return this.list(bizEquipmentResultDetailQueryWrapper);
     }
 

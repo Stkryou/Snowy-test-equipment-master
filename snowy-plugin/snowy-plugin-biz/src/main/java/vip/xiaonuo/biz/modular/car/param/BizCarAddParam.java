@@ -67,6 +67,9 @@ public class BizCarAddParam {
     @Schema(description = "相关附件")
     private String carAnnex;
 
+    @Schema(description = "车辆使用状态(0:闲置 1:使用中 2:维修 3:报废)")
+    private Integer carUseStatus;
+
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;

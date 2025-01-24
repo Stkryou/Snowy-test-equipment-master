@@ -80,7 +80,25 @@ public class BizEquipmentResultServiceImpl extends ServiceImpl<BizEquipmentResul
         } else {
             queryWrapper.lambda().orderByAsc(BizEquipmentResult::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        if (ObjectUtil.isNotEmpty(equipmentEquipmentResultPageParam.getTaskId())){
+            queryWrapper.lambda().eq(BizEquipmentResult::getTaskId, equipmentEquipmentResultPageParam.getTaskId());
+        }
+        Page<BizEquipmentResult> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Map<String, String> pointIdNameMap = bizEquipmentPatrolInspectionPointService.getPointIdNameMap();
+        HashMap<String, String> equipmentIdNameMap = bizEquipmentBasicInfoService.getEquipmentIdNameMap();
+        for (BizEquipmentResult record : page.getRecords()) {
+            if(ObjectUtil.isNotEmpty(record.getPointId())){
+                if (pointIdNameMap.containsKey(record.getPointId())){
+                    record.setPointName(pointIdNameMap.get(record.getPointId()));
+                }
+            }
+            if(ObjectUtil.isNotEmpty(record.getEquipmentId())){
+                if (equipmentIdNameMap.containsKey(record.getEquipmentId())){
+                    record.setEquipmentName(equipmentIdNameMap.get(record.getEquipmentId()));
+                }
+            }
+        }
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)

@@ -15,6 +15,7 @@ package vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.service.imp
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -124,6 +125,7 @@ public class BizEquipmentPatrolInspectionPointServiceImpl extends ServiceImpl<Bi
             equipmentEquipmentPatrolInspectionPointDetailService.remove(new QueryWrapper<BizEquipmentPatrolInspectionPointDetail>().lambda().eq(BizEquipmentPatrolInspectionPointDetail::getPointId,equipmentEquipmentPatrolInspectionPoint.getId()));
             List<BizEquipmentPatrolInspectionPointDetail> equipmentEquipmentPatrolInspectionPointDetailList = equipmentEquipmentPatrolInspectionPointEditParam.getPointDetailAddParamList().stream().map(pointDetailEditParam -> {
                 BizEquipmentPatrolInspectionPointDetail equipmentEquipmentPatrolInspectionPointDetail = BeanUtil.toBean(pointDetailEditParam, BizEquipmentPatrolInspectionPointDetail.class);
+                equipmentEquipmentPatrolInspectionPointDetail.setId(IdUtil.getSnowflake().nextIdStr());
                 equipmentEquipmentPatrolInspectionPointDetail.setPointId(equipmentEquipmentPatrolInspectionPoint.getId());
                 return equipmentEquipmentPatrolInspectionPointDetail;
             }).toList();

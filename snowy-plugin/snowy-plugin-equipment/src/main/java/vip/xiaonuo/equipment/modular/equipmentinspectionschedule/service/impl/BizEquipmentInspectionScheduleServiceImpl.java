@@ -201,7 +201,7 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
             equipmentEquipmentInspectionScheduleQueryWrapper.lambda().eq(BizEquipmentInspectionSchedule::getId, scheduleId);
         }else {
             equipmentEquipmentInspectionScheduleQueryWrapper.lambda().eq(BizEquipmentInspectionSchedule::getStatus, 1);
-            equipmentEquipmentInspectionScheduleQueryWrapper.lambda().lt(BizEquipmentInspectionSchedule::getScheduleDeadline, new Date())
+            equipmentEquipmentInspectionScheduleQueryWrapper.lambda().gt(BizEquipmentInspectionSchedule::getScheduleDeadline, new Date())
                     .or()
                     .isNull(BizEquipmentInspectionSchedule::getScheduleDeadline);
         }
@@ -247,7 +247,7 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
                 newBizEquipmentInspectionTask.setScheduleId(equipmentEquipmentInspectionSchedule.getId());
                 newBizEquipmentInspectionTask.setScheduleName(equipmentEquipmentInspectionSchedule.getScheduleName());
                 newBizEquipmentInspectionTask.setTaskType(equipmentEquipmentInspectionSchedule.getScheduleType());
-                newBizEquipmentInspectionTask.setStartTime(new Date());
+                newBizEquipmentInspectionTask.setStartTime(DateUtil.offsetDay(new Date(), equipmentEquipmentInspectionSchedule.getExecutionCycle()));
                 bizEquipmentInspectionTasks.add(newBizEquipmentInspectionTask);
             }
         }

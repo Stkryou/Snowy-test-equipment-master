@@ -24,7 +24,6 @@ import java.util.List;
  * @date  2024/12/28 13:50
  **/
 public interface BizEquipmentInspectionTaskMapper extends BaseMapper<BizEquipmentInspectionTask> {
-    List<BizEquipmentInspectionTask> lastTask();
 
     List<String> lastTaskIds();
 }

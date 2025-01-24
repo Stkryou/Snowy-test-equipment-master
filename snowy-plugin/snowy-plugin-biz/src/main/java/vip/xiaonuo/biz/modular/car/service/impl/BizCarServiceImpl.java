@@ -14,13 +14,17 @@ package vip.xiaonuo.biz.modular.car.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.biz.modular.oafile.entity.BizOAFile;
+import vip.xiaonuo.biz.modular.oafile.service.BizOAFileService;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -43,6 +47,8 @@ import java.util.List;
 @Service
 public class BizCarServiceImpl extends ServiceImpl<BizCarMapper, BizCar> implements BizCarService {
 
+    @Resource
+    private BizOAFileService bizOAFileService;
 
     @Override
     public Page<BizCar> page(BizCarPageParam bizCarPageParam) {
@@ -63,7 +69,14 @@ public class BizCarServiceImpl extends ServiceImpl<BizCarMapper, BizCar> impleme
         } else {
             queryWrapper.lambda().orderByAsc(BizCar::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<BizCar> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        page.getRecords().forEach(bizCar -> {
+            List<BizOAFile> fileList = bizOAFileService.list(new QueryWrapper<BizOAFile>().lambda().eq(BizOAFile::getParentId, bizCar.getId()));
+            if (CollUtil.isNotEmpty(fileList)){
+                bizCar.setCarAnnex(fileList);
+            }
+        });
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -79,6 +92,13 @@ public class BizCarServiceImpl extends ServiceImpl<BizCarMapper, BizCar> impleme
         BizCar bizCar = this.queryEntity(bizCarEditParam.getId());
         BeanUtil.copyProperties(bizCarEditParam, bizCar);
         this.updateById(bizCar);
+        bizOAFileService.remove(new QueryWrapper<BizOAFile>().lambda().eq(BizOAFile::getParentId, bizCar.getId()));
+        if (ObjectUtil.isNotEmpty(bizCarEditParam.getCarAnnex())){
+            for (BizOAFile carAnnex : bizCarEditParam.getCarAnnex()) {
+                carAnnex.setParentId(bizCar.getId());
+            }
+            bizOAFileService.saveBatch(bizCarEditParam.getCarAnnex());
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)

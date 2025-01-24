@@ -3,6 +3,6 @@
 <mapper namespace="vip.xiaonuo.equipment.modular.equipmentinspectiontask.mapper.BizEquipmentInspectionTaskMapper">
 
     <select id="lastTaskIds" resultType="java.lang.String">
-        SELECT MAX(ID) FROM BIZ_EQUIPMENT_INSPECTION_TASK GROUP BY SCHEDULE_ID
+        SELECT MAX(ID) FROM BIZ_EQUIPMENT_INSPECTION_TASK WHERE TASK_STATUS != 3 GROUP BY SCHEDULE_ID
     </select>
 </mapper>

@@ -136,7 +136,7 @@ public class BizEquipmentRepair extends CommonEntity {
 
     @Schema(description = "维修照片")
     @TableField(exist = false)
-    private List<BizEquipmentFile> equipmentFileList;
+    private List<String> equipmentFileList;
 
     @Schema(description = "设备集合")
     @TableField(exist = false)

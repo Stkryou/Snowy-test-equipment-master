@@ -13,9 +13,12 @@
 package vip.xiaonuo.equipment.modular.equipmentresult.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.common.pojo.CommonEntity;
 import vip.xiaonuo.equipment.modular.equipmentresultdetail.entity.BizEquipmentResultDetail;
 
 import java.math.BigDecimal;
@@ -31,7 +34,7 @@ import java.util.List;
 @Getter
 @Setter
 @TableName("BIZ_EQUIPMENT_RESULT")
-public class BizEquipmentResult {
+public class BizEquipmentResult extends CommonEntity {
 
     /** 主键 */
     @TableId
@@ -42,15 +45,29 @@ public class BizEquipmentResult {
     @Schema(description = "任务ID")
     private String taskId;
 
-    @Schema(description = "设备或者点位Id")
+    @Schema(description = "点位Id")
     private String pointId;
 
     @Schema(description = "设备Id")
     private String equipmentId;
 
+    @Schema(description = "点位名称")
+    @TableField(exist = false)
+    private String pointName;
+
+    @Schema(description = "设备名称")
+    @TableField(exist = false)
+    private String equipmentName;
+
     /** 巡检人 */
     @Schema(description = "巡检人")
+    @Trans(type = TransType.RPC, targetClassName = "vip.xiaonuo.sys.modular.user.entity.SysUser", fields = "name", alias = "userId", ref = "userName")
     private String userId;
+
+    /** 巡检人 */
+    @Schema(description = "巡检人")
+    @TableField(exist = false)
+    private String userName;
 
     /** 巡检时间 */
     @Schema(description = "巡检时间")

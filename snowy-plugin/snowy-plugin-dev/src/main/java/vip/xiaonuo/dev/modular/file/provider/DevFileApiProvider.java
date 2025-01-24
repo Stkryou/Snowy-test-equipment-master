@@ -12,15 +12,19 @@
  */
 package vip.xiaonuo.dev.modular.file.provider;
 
+import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.dev.api.DevFileApi;
+import vip.xiaonuo.dev.modular.file.entity.DevFile;
 import vip.xiaonuo.dev.modular.file.enums.DevFileEngineTypeEnum;
 import vip.xiaonuo.dev.modular.file.service.DevFileService;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -80,5 +84,12 @@ public class DevFileApiProvider implements DevFileApi {
         return Optional.ofNullable(devFileService.getById(id))
                 .map(JSONUtil::parseObj)
                 .orElse(new JSONObject());
+    }
+
+    @Override
+    public JSONArray getFileInfoListById(List<String> ids) {
+        return Optional.ofNullable(devFileService.list(new QueryWrapper<DevFile>().lambda().in(DevFile::getId, ids)))
+                .map(JSONUtil::parseArray)
+                .orElse(new JSONArray());
     }
 }

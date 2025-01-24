@@ -55,7 +55,6 @@ public class BizEquipmentInspectionScheduleEditParam {
     private Integer status;
 
     /** 计划截止时间 */
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", timezone = "UTC")
     @Schema(description = "计划截止时间")
     private Date scheduleDeadline;
 

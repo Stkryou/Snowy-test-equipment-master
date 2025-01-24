@@ -13,11 +13,19 @@
 package vip.xiaonuo.biz.modular.registrationcar.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.biz.modular.car.entity.BizCar;
+import vip.xiaonuo.biz.modular.user.entity.BizUser;
+import vip.xiaonuo.common.pojo.CommonEntity;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 用车登记实体
@@ -28,12 +36,25 @@ import java.util.Date;
 @Getter
 @Setter
 @TableName("BIZ_REGISTRATION_CAR")
-public class BizRegistrationCar {
+public class BizRegistrationCar extends CommonEntity {
 
     /** 主键 */
     @TableId
     @Schema(description = "主键")
     private String id;
+
+    /** 车辆id */
+    @Schema(description = "车辆id")
+    @Trans(type = TransType.SIMPLE, target = BizUser.class, fields = "carName", alias = "carId", ref = "carName")
+    private String carId;
+
+    @Schema(description = "组织id")
+    private String orgId;
+
+    /** 车辆名称 */
+    @Schema(description = "车辆名称")
+    @TableField(exist = false)
+    private String carName;
 
     /** 租户id */
     @Schema(description = "租户id")
@@ -41,6 +62,12 @@ public class BizRegistrationCar {
 
     /** 用车人 */
     @Schema(description = "用车人")
+    @Trans(type = TransType.RPC, targetClassName = "vip.xiaonuo.sys.modular.user.entity.SysUser", fields = "name", alias = "carUseId", ref = "carUseName")
+    private String carUseId;
+
+    /** 用车人 */
+    @Schema(description = "用车人")
+    @TableField(exist = false)
     private String carUseName;
 
     /** 用车开始日期 */
@@ -92,4 +119,12 @@ public class BizRegistrationCar {
     @Schema(description = "更新用户")
     @TableField(fill = FieldFill.UPDATE)
     private String updateUser;
+
+    @Schema(description = "还车附件")
+    @TableField(exist = false)
+    private List<String> carFiles;
+
+    @Schema(description = "还车附件详情")
+    @TableField(exist = false)
+    private List<Map> carFileList;
 }

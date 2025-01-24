@@ -16,8 +16,10 @@ import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
-import java.math.BigDecimal;
+import vip.xiaonuo.biz.modular.oafile.entity.BizOAFile;
+
 import java.util.Date;
+import java.util.List;
 
 /**
  * 车辆信息 实体
@@ -71,9 +73,17 @@ public class BizCar {
     @Schema(description = "年检时间")
     private Date carAnnualInspectionTime;
 
+
+
+    @Schema(description = "车辆使用状态(0:闲置 1:使用中 2:维修 3:报废)")
+    private Integer carUseStatus;
+
+
     /** 相关附件 */
     @Schema(description = "相关附件")
-    private String carAnnex;
+    @TableField(exist = false)
+    private List<BizOAFile> carAnnex;
+
 
     /** 扩展信息 */
     @Schema(description = "扩展信息")

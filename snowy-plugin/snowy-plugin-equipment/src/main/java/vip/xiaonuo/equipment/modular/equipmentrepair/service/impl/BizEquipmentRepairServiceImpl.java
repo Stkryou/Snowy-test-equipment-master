@@ -94,6 +94,10 @@ public class BizEquipmentRepairServiceImpl extends ServiceImpl<BizEquipmentRepai
             if (CollUtil.isNotEmpty(equipmentIds)){
                 item.setEquipmentInfos(bizEquipmentBasicInfoService.listByIds(equipmentIds));
             }
+            List<BizEquipmentFile> bizEquipmentFileList = bizEquipmentFileService.list(new QueryWrapper<BizEquipmentFile>().lambda().eq(BizEquipmentFile::getParentId, item.getId()));
+            if (CollUtil.isNotEmpty(bizEquipmentFileList)){
+                item.setEquipmentFileList(bizEquipmentFileList.stream().map(BizEquipmentFile::getFileUrl).collect(Collectors.toList()));
+            }
         });
         return page;
     }
@@ -117,11 +121,16 @@ public class BizEquipmentRepairServiceImpl extends ServiceImpl<BizEquipmentRepai
                 bizEquipmentFile.setParentId(bizEquipmentRepair.getId());
                 bizEquipmentFile.setFileTitle("设备维修现场图片");
                 bizEquipmentFile.setFileUrl(equipmentFileAddParam);
-                String[] split = equipmentFileAddParam.split(Pattern.quote(StrUtil.DOT), 2);
-                if (ObjectUtil.isNotEmpty(split[1])){
-                    bizEquipmentFile.setFileSuffix(split[1]);
-                }
                 bizEquipmentFile.setFileType(1);
+                try {
+                    String[] split = equipmentFileAddParam.split(Pattern.quote(StrUtil.DOT), 2);
+                    if (ObjectUtil.isNotEmpty(split[1])){
+                        bizEquipmentFile.setFileSuffix(split[1]);
+                    }
+                }finally {
+                    bizEquipmentFile.setFileSuffix("Undefined");
+                }
+
                 return bizEquipmentFile;
             }).toList();
             bizEquipmentFileService.saveBatch(bizEquipmentFiles);
@@ -140,12 +149,23 @@ public class BizEquipmentRepairServiceImpl extends ServiceImpl<BizEquipmentRepai
             throw new CommonException("请选择设备");
         }
         if (CollUtil.isNotEmpty(bizEquipmentRepairEditParam.getEquipmentFileAddParamList())){
-            List<BizEquipmentFileAddParam> equipmentFileAddParamList = bizEquipmentRepairEditParam.getEquipmentFileAddParamList();
+            List<String> equipmentFileAddParamList = bizEquipmentRepairEditParam.getEquipmentFileAddParamList();
             QueryWrapper<BizEquipmentFile> bizEquipmentFileQueryWrapper = new QueryWrapper<>();
             bizEquipmentFileQueryWrapper.lambda().eq(BizEquipmentFile::getParentId,bizEquipmentRepair.getId());
             bizEquipmentFileService.remove(bizEquipmentFileQueryWrapper);
             List<BizEquipmentFile> bizEquipmentFiles = equipmentFileAddParamList.stream().map(equipmentFileAddParam -> {
                 BizEquipmentFile bizEquipmentFile = BeanUtil.toBean(equipmentFileAddParam, BizEquipmentFile.class);
+                bizEquipmentFile.setFileTitle("设备维修现场图片");
+                try {
+                    String[] split = equipmentFileAddParam.split(Pattern.quote(StrUtil.DOT), 2);
+                    if (ObjectUtil.isNotEmpty(split[1])){
+                        bizEquipmentFile.setFileSuffix(split[1]);
+                    }
+                }finally {
+                    bizEquipmentFile.setFileSuffix("Undefined");
+                }
+                bizEquipmentFile.setFileType(1);
+                bizEquipmentFile.setFileUrl(equipmentFileAddParam);
                 bizEquipmentFile.setParentId(bizEquipmentRepair.getId());
                 return bizEquipmentFile;
             }).toList();
@@ -172,7 +192,7 @@ public class BizEquipmentRepairServiceImpl extends ServiceImpl<BizEquipmentRepai
         }
         List<BizEquipmentFile> bizEquipmentFileList = bizEquipmentFileService.list(new QueryWrapper<BizEquipmentFile>().lambda().eq(BizEquipmentFile::getParentId, bizEquipmentRepair.getId()));
         if (CollUtil.isNotEmpty(bizEquipmentFileList)){
-            bizEquipmentRepair.setEquipmentFileList(bizEquipmentFileList);
+            bizEquipmentRepair.setEquipmentFileList(bizEquipmentFileList.stream().map(BizEquipmentFile::getFileUrl).collect(Collectors.toList()));
         }
         return bizEquipmentRepair;
     }

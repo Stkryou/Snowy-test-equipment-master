@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.biz.modular.registrationcar.param;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -33,7 +34,14 @@ public class BizRegistrationCarAddParam {
 
     /** 用车人 */
     @Schema(description = "用车人")
-    private String carUseName;
+    private String carUseId;
+
+    /** 车辆id */
+    @Schema(description = "车辆id")
+    private String carId;
+
+    @Schema(description = "组织id")
+    private String orgId;
 
     /** 用车开始日期 */
     @Schema(description = "用车开始日期")
