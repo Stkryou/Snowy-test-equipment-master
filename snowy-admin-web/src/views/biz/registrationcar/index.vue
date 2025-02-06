@@ -38,10 +38,13 @@
                     />
                 </a-space>
             </template>
-            <template #bodyCell="{ column, record }">
+            <template #bodyCell="{ column, record ,index}">
+                <template v-if="column.dataIndex === 'code'">{{ index+1 }}</template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
-                        <a @click="formRef.onOpen(record)" v-if="hasPerm('bizRegistrationCarEdit')">编辑</a>
+                        <!-- <a @click="formRef.onOpen(record)" v-if="hasPerm('bizRegistrationCarEdit')">编辑</a> -->
+                        <!-- <a-divider type="vertical" v-if="hasPerm(['bizRegistrationCarEdit', 'bizRegistrationCarDelete'], 'and')" /> -->
+                        <a @click="returnFormRef.onOpen(record)" v-if="hasPerm('bizRegistrationCarEdit')">还车</a>
                         <a-divider type="vertical" v-if="hasPerm(['bizRegistrationCarEdit', 'bizRegistrationCarDelete'], 'and')" />
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteBizRegistrationCar(record)">
                             <a-button type="link" danger size="small" v-if="hasPerm('bizRegistrationCarDelete')">删除</a-button>
@@ -52,46 +55,63 @@
         </s-table>
     </a-card>
     <Form ref="formRef" @successful="tableRef.refresh(true)" />
+    <ReturnForm ref="returnFormRef" @successful="tableRef.refresh(true)" />
 </template>
 
 <script setup name="registrationcar">
     import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
+    import ReturnForm from './returncarform.vue'
     import bizRegistrationCarApi from '@/api/biz/bizRegistrationCarApi'
     const searchFormState = ref({})
     const searchFormRef = ref()
     const tableRef = ref()
     const formRef = ref()
+    const returnFormRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
     const columns = [
         {
+            title:'序号',
+            dataIndex:'code',
+            align:'center',
+            width:'60px'
+        },
+        {
             title: '用车人',
-            dataIndex: 'carUseName'
+            dataIndex: 'carUseName',
+            align:'center',
         },
         {
-            title: '用车开始日期',
-            dataIndex: 'carBeginDate'
-        },
-        {
-            title: '用车结束时间',
-            dataIndex: 'carEndTime'
+            title: '车辆名称',
+            dataIndex: 'carName',
+            align:'center',
         },
         {
             title: '出发位置',
-            dataIndex: 'carDepartureAddress'
+            dataIndex: 'carDepartureAddress',
+            align:'center',
         },
         {
             title: '用车事由',
-            dataIndex: 'carReason'
+            dataIndex: 'carReason',
+            align:'center',
+        },
+        
+        {
+            title: '用车开始日期',
+            dataIndex: 'carBeginDate',
+            align:'center',
+        },
+        {
+            title: '用车结束时间',
+            dataIndex: 'carEndTime',
+            align:'center',
         },
         {
             title: '停放位置',
-            dataIndex: 'carPickingLocation'
-        },
-        {
-            title: '扩展信息',
-            dataIndex: 'extJson'
-        },
+            dataIndex: 'carPickingLocation',
+            align:'center',
+        }
     ]
     // 操作栏通过权限判断是否显示
     if (hasPerm(['bizRegistrationCarEdit', 'bizRegistrationCarDelete'])) {
@@ -99,7 +119,7 @@
             title: '操作',
             dataIndex: 'action',
             align: 'center',
-            width: '150px'
+            width: '200px'
         })
     }
     const selectedRowKeys = ref([])

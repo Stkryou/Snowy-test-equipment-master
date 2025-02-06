@@ -49,10 +49,11 @@
                 <a-col :span="12">
                     <a-form-item label="是否启用：" name="carStatus">
                         <!-- <a-input v-model:value="formData.carStatus" placeholder="请输入是否启用" allow-clear /> -->
-                         <a-select v-model:value="formData.carStatus">
+                        <!-- <a-select v-model:value="formData.carStatus">
                             <a-select-option :value="1">启用</a-select-option>
                             <a-select-option :value="0">未启用</a-select-option>
-                         </a-select>
+                         </a-select> -->
+                        <a-switch v-model:checked="formData.carStatus" />
                     </a-form-item>
                 </a-col>
             </a-row>
@@ -61,7 +62,8 @@
                     <a-form-item label="相关附件：" name="carAnnex">
                         <!-- <a-input v-model:value="formData.carAnnex" placeholder="请输入相关附件" allow-clear /> -->
                         <a-spin :spinning="uploadLoading">
-                            <a-upload-dragger :show-upload-list="false" :custom-request="customRequestLocal">
+                            <!-- <a-upload-dragger v-if="!formData.fileUrl"
+                                :custom-request="customRequestLocal">
                                 <img src="/src/assets/images/fileImg/file.png" class="record-img" v-if="hasUploaded" />
                                 <template v-else>
                                     <p class="ant-upload-drag-icon">
@@ -69,7 +71,23 @@
                                     </p>
                                     <p class="ant-upload-text">单击或拖动文件到此区域进行上传</p>
                                 </template>
-                            </a-upload-dragger>
+</a-upload-dragger>
+<span v-else>
+    {{ formData.fileUrl }}
+    <CloseCircleOutlined @click="formData.fileUrl = ''" />
+</span> -->
+
+                            <a-upload v-model:file-list="formData.carAnnex" :custom-request="customRequestLocal"
+                                :show-upload-list="{ showDownloadIcon: true, showRemoveIcon: true }">
+                                <a-button>
+                                    <upload-outlined></upload-outlined>
+                                    选择文件
+                                </a-button>
+                                <template #downloadIcon>download</template>
+                                <template #removeIcon>
+                                    <DeleteOutlined @click="handleClick" />
+                                </template>
+                            </a-upload>
                         </a-spin>
                     </a-form-item>
                 </a-col>
@@ -92,10 +110,11 @@ const open = ref(false)
 const emit = defineEmits({ successful: null })
 const formRef = ref()
 // 表单数据
-const formData = ref({})
+const formData = ref({fileUrl: []})
 const submitLoading = ref(false)
 const uploadLoading = ref(false)
 const hasUploaded = ref(false)
+const fileList = ref([])
 
 // 打开抽屉
 const onOpen = (record) => {
@@ -103,6 +122,8 @@ const onOpen = (record) => {
     if (record) {
         let recordData = cloneDeep(record)
         formData.value = Object.assign({}, recordData)
+        formData.value.carStatus = recordData.carStatus === 1 ? true : false
+        formData.value.fileUrl = formData.value.carAnnex ? JSON.stringify(formData.value.carAnnex) : ''
     }
 }
 // 关闭抽屉
@@ -120,14 +141,23 @@ const formRules = {
     carIdentificationNumber: [{ required, message: '请输入车牌识别代码', trigger: 'blur' }],
     carPrice: [{ required, message: '请输入购置价格', trigger: 'blur' }],
     carAnnualInspectionTime: [{ required, message: '请选择年检时间', trigger: 'blur' }],
-    carStatus: [{ required, message: '请输入是否启用', trigger: 'blur' }],
-    carAnnex: [{ required, message: '请输入相关附件', trigger: 'blur' }]
+    carStatus: [{ required, message: '请输入是否启用', trigger: 'blur' }]
 }
+const fileListData = ref([])
 // 验证并提交数据
 const onSubmit = () => {
     formRef.value.validate().then(() => {
         submitLoading.value = true
         const formDataParam = cloneDeep(formData.value)
+        formDataParam.carStatus = formDataParam.carStatus ? 1 : 0;
+        formDataParam.carUseStatus = formDataParam.carUseStatus ? formDataParam.carUseStatus : 0;
+        // formDataParam.carAnnex = JSON.stringify(formDataParam.carAnnex)
+        let arr = formDataParam.carAnnex
+        formDataParam.carAnnex = []
+        arr.forEach(item => {   
+            formDataParam.carAnnex.push({name:item.name,url:item.response})
+        })
+        
         bizCarApi
             .bizCarSubmitForm(formDataParam, formDataParam.id)
             .then(() => {
@@ -140,21 +170,40 @@ const onSubmit = () => {
     })
 }
 
+const beforeUpload = file => {
+    formData.value.carAnnex = [...(formData.value.carAnnex || []), file];
+    return false;
+}
+
 // 上传本地文件
 const customRequestLocal = (data) => {
-   
+
     uploadLoading.value = true
     const fileData = new FormData()
     fileData.append('file', data.file)
     fileApi
-		.fileUploadLocalReturnUrl(fileData)
-		.then((res) => {
-			console.log(res,'res')
-			formData.value.fileUrl = res
-		})
-		.finally(() => {
-			uploadLoading.value = false
-		})
+        .fileUploadDynamicReturnUrl(fileData)
+        .then((res) => {
+            
+            
+            
+            // fileListData.value.push(res)
+            // formData.value.carAnnex.push(res)
+            data.onSuccess(res, data.file)
+            // formData.value.fileUrl.push(res)
+            // formData.value.carAnnex.push({
+            //     uid: -1,
+            //     name: data.file.name,
+            //     status: 'done',
+            //     url: res,
+            // })
+
+        }).catch((err) => { 
+            data.onError(err,err,data.file)
+         })
+        .finally(() => {
+            uploadLoading.value = false
+        })
 }
 
 // 抛出函数

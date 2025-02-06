@@ -2,9 +2,13 @@
     <xn-form-container :title="formData.id ? '编辑用车登记' : '增加用车登记'" :width="700" v-model:open="open"
         :destroy-on-close="true" @close="onClose">
         <a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal" :labelCol="{ style: { width: '120px' } }">
-            <a-form-item label="用车部门：" name="ordId">
+            <a-form-item label="选择车辆：" name="carId">
+                <a-input v-if="formData.carName" v-model:value="formData.carName" allow-clear />
+                <a-button v-else type="primary" @click="carFormRef.onOpen()">选择车辆</a-button>
+            </a-form-item>
+            <a-form-item label="用车部门：" name="orgId">
                 <!-- <a-input v-model:value="formData.ordId" placeholder="请输入用车人" allow-clear /> -->
-                <a-tree-select v-model:value="formData.ordId" show-search style="width: 100%" @change="getOrd"
+                <a-tree-select v-model:value="formData.orgId" show-search style="width: 100%" @change="getOrd"
                     :dropdown-style="{ maxHeight: '400px', overflow: 'auto' }" placeholder="请选择部门" allow-clear
                     tree-default-expand-all :tree-data="treeData" tree-node-filter-prop="label" :field-names="{
                         children: 'children',
@@ -13,16 +17,23 @@
                     }">
                 </a-tree-select>
             </a-form-item>
-            <a-form-item label="用车人：" name="carUseName">
+            <a-form-item label="用车人：" name="carUseId">
                 <!-- <a-input v-model:value="formData.carUseName" placeholder="请输入用车人" allow-clear /> -->
-                <a-tree-select v-model:value="formData.carUseName" show-search style="width: 100%" @change="getOrd"
+                <a-tree-select v-model:value="formData.carUseId" show-search style="width: 100%" @change="getOrd"
                     :dropdown-style="{ maxHeight: '400px', overflow: 'auto' }" placeholder="请选择用车人" allow-clear
                     tree-default-expand-all :tree-data="userTreeData" tree-node-filter-prop="label" :field-names="{
                         children: 'children',
                         label: 'name',
-                        value: 'name'
+                        value: 'id'
                     }">
                 </a-tree-select>
+            </a-form-item>
+            
+            <a-form-item label="出发位置：" name="carDepartureAddress">
+                <a-input v-model:value="formData.carDepartureAddress" placeholder="请输入出发位置" allow-clear />
+            </a-form-item>
+            <a-form-item label="用车事由：" name="carReason">
+                <a-input v-model:value="formData.carReason" placeholder="请输入用车事由" allow-clear />
             </a-form-item>
             <a-form-item label="用车开始日期：" name="carBeginDate">
                 <a-date-picker v-model:value="formData.carBeginDate" value-format="YYYY-MM-DD HH:mm:ss" show-time
@@ -32,23 +43,13 @@
                 <a-date-picker v-model:value="formData.carEndTime" value-format="YYYY-MM-DD HH:mm:ss" show-time
                     placeholder="请选择用车结束时间" style="width: 100%" />
             </a-form-item>
-            <a-form-item label="出发位置：" name="carDepartureAddress">
-                <a-input v-model:value="formData.carDepartureAddress" placeholder="请输入出发位置" allow-clear />
-            </a-form-item>
-            <a-form-item label="用车事由：" name="carReason">
-                <a-input v-model:value="formData.carReason" placeholder="请输入用车事由" allow-clear />
-            </a-form-item>
-            <a-form-item label="停放位置：" name="carPickingLocation">
-                <a-input v-model:value="formData.carPickingLocation" placeholder="请输入停放位置" allow-clear />
-            </a-form-item>
-            <a-form-item label="扩展信息：" name="extJson">
-                <a-input v-model:value="formData.extJson" placeholder="请输入扩展信息" allow-clear />
-            </a-form-item>
+            
         </a-form>
         <template #footer>
             <a-button style="margin-right: 8px" @click="onClose">关闭</a-button>
             <a-button type="primary" @click="onSubmit" :loading="submitLoading">保存</a-button>
         </template>
+        <carForm ref="carFormRef" @successful="onCarSuccessful" />
     </xn-form-container>
 </template>
 
@@ -56,11 +57,13 @@
 import { cloneDeep } from 'lodash-es'
 import { required } from '@/utils/formRules'
 import bizRegistrationCarApi from '@/api/biz/bizRegistrationCarApi'
+import carForm from './carform.vue'
 import bizUserApi from '@/api/biz/bizUserApi'
 // 抽屉状态
 const open = ref(false)
 const emit = defineEmits({ successful: null })
 const formRef = ref()
+const carFormRef = ref()
 // 表单数据
 const formData = ref({})
 const submitLoading = ref(false)
@@ -71,6 +74,7 @@ const onOpen = (record) => {
     if (record) {
         let recordData = cloneDeep(record)
         formData.value = Object.assign({}, recordData)
+        getOrd(formData.value.orgId)
     }
 }
 // 关闭抽屉
@@ -79,8 +83,17 @@ const onClose = () => {
     formData.value = {}
     open.value = false
 }
+const onCarSuccessful = (e)=>{
+    formData.value.carId = e.id;
+    formData.value.carName = e.carName;
+}
 // 默认要校验的
 const formRules = {
+    carId:[{ required: true, message: '请选择车辆', trigger: 'change' }],
+    orgId:[{ required: true, message: '请选择用车部门', trigger: 'change' }],
+    carUseId:[{ required: true, message: '请选择用车人', trigger: 'change' }],
+    carDepartureAddress:[{ required: true, message: '请输入出发位置', trigger: 'blur' }],
+    carReason:[{ required: true, message: '请输入用车事由', trigger: 'blur' }],
 }
 // 验证并提交数据
 const onSubmit = () => {
@@ -120,6 +133,8 @@ const getOrd = (e) => {
         }
     })
 }
+
+
 
 getOrdList()
 // 抛出函数
