@@ -207,7 +207,7 @@
 	const loadData = (parameter) => {
 		if (!moduleType.value) {
 			return menuApi.menuModuleSelector().then((data) => {
-				moduleTypeList.value = data
+				moduleTypeList.value = data.sort((a, b) => a.sortCode - b.sortCode)
 				moduleType.value = data.length > 0 ? data[0].id : ''
 				searchFormState.value.module = moduleType.value
 				return menuApi.menuTree(Object.assign(parameter, searchFormState.value)).then((data) => {
