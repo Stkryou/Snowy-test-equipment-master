@@ -10,32 +10,48 @@
 		@close="onClose"
 	>
 		<process-detail-state-img :state-code="recordData.stateCode" />
+
 		<a-tabs v-model:activeKey="activeKey">
 			<a-tab-pane key="flowForm" tab="表单">
-				<snowy-form-build
-					v-if="formType === 'DESIGN'"
-					ref="formBuildRef"
-					:value="jsonData"
-					:config="formConfig"
-					:app-data="sysConfig.LISENSE_CODE"
-				/>
-				<component
-					v-else-if="formType === 'DEFINE'"
-					:is="customFormsLayouts"
-					:value="initiatorDataJson"
-					:disabled="true"
-				/>
-				<div v-else>
-					<a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" description="流程表单类型不正确，请联系管理员重置流程。" />
-				</div>
+				<a-card>
+					<snowy-form-build
+						v-if="formType === 'DESIGN'"
+						ref="formBuildRef"
+						:value="jsonData"
+						:config="formConfig"
+						:app-data="sysConfig.LISENSE_CODE" />
+
+					<component
+						v-else-if="formType === 'DEFINE'"
+						:is="customFormsLayouts"
+						:value="initiatorDataJson"
+						:disabled="true" />
+					<div v-else>
+						<a-empty
+							:image="Empty.PRESENTED_IMAGE_SIMPLE"
+							description="流程表单类型不正确，请联系管理员重置流程。"
+						/></div
+				></a-card>
+				<a-card
+					title="流转记录"
+					:bordered="true"
+					class="custom-card"
+					:headStyle="{ fontSize: '16px', fontWeight: 'bold' }"
+				>
+					<timelineForm :commentList="commentList" />
+				</a-card>
 			</a-tab-pane>
 			<a-tab-pane key="flowChart" tab="流程图">
 				<flowChart v-model="modelDesignData" :selector-api-function="selectorApiFunction" />
 			</a-tab-pane>
-			<a-tab-pane key="flowTrunRecord" tab="流转记录">
+			<!-- <a-tab-pane key="flowTrunRecord" tab="流转记录">
 				<timelineForm :commentList="commentList" />
-			</a-tab-pane>
+			</a-tab-pane> -->
 		</a-tabs>
+		<a-button type="primary" @click="handlePrint" style="position: absolute; top: 14px; left: 110px">
+			<template #icon><PrinterOutlined /></template>
+			打印
+		</a-button>
 	</xn-form-container>
 </template>
 
@@ -52,6 +68,7 @@
 	import { loadComponent } from '@/components/XnWorkflow/customForm'
 	import workFlowUtils from '@/components/XnWorkflow/core/index'
 	import sysConfig from '@/config/index'
+	import { PrinterOutlined } from '@ant-design/icons-vue'
 
 	const visible = ref(false)
 	const recordData = ref({})
@@ -129,6 +146,35 @@
 				return Promise.resolve(data)
 			})
 		}
+	}
+
+	// 添加打印方法
+	const handlePrint = () => {
+		// 保存当前页面的滚动位置
+		const scrollPos = window.pageYOffset
+
+		// 创建打印样式
+		const style = document.createElement('style')
+		style.innerHTML = `
+    @media print {
+      .ant-btn, .no-print {
+        display: none !important;
+      }
+      body {
+        padding: 20px;
+      }
+    }
+  `
+		document.head.appendChild(style)
+
+		// 执行打印
+		window.print()
+
+		// 打印完成后移除样式
+		document.head.removeChild(style)
+
+		// 恢复滚动位置
+		window.scrollTo(0, scrollPos)
 	}
 	const onOpen = (id) => {
 		visible.value = true
