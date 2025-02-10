@@ -52,6 +52,11 @@
 						{{ record.abstractTitle }}
 					</ellipsis>
 				</template>
+				<template v-if="column.dataIndex === 'title'">
+					<ellipsis :length="30" tooltip>
+						{{ record.title }}
+					</ellipsis>
+				</template>
 				<template v-if="column.dataIndex === 'action'">
 					<a @click="detailTaskRef.onOpen(record.id)">详情</a>
 				</template>
@@ -75,30 +80,36 @@
 		{
 			title: '标题',
 			dataIndex: 'title',
+			fixed: 'left',
+			width: 100,
 			ellipsis: true
 		},
 		{
 			title: '摘要',
 			dataIndex: 'abstractTitle',
-			width: '200px'
+			width: 200
 		},
 		{
 			title: '办理节点',
 			dataIndex: 'doneActivityName',
+			width: 100,
 			ellipsis: true
 		},
 		{
 			title: '发起人',
-			dataIndex: 'initiatorName'
+			dataIndex: 'initiatorName',
+			width: 100
 		},
 		{
 			title: '发起人组织',
 			dataIndex: 'initiatorOrgName',
+			width: 200,
 			ellipsis: true
 		},
 		{
 			title: '发起人职位',
 			dataIndex: 'initiatorPositionName',
+			width: 120,
 			ellipsis: true
 		},
 		{
@@ -109,18 +120,21 @@
 		{
 			title: '发起时间',
 			dataIndex: 'initiatorTime',
+			width: 140,
 			ellipsis: true
 		},
 		{
 			title: '办理时间',
 			dataIndex: 'doneTime',
+			width: 140,
 			ellipsis: true
 		},
 		{
 			title: '操作',
 			dataIndex: 'action',
 			align: 'center',
-			width: 100
+			fixed: 'right',
+			width: 80
 		}
 	]
 	const loadData = (parameter) => {

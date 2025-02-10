@@ -104,6 +104,7 @@
 		{
 			title: '标题',
 			dataIndex: 'title',
+			fixed: 'left',
 			ellipsis: true
 		},
 		{
@@ -141,7 +142,8 @@
 			title: '操作',
 			dataIndex: 'action',
 			align: 'center',
-			width: '100px'
+			fixed: 'right',
+			width: 100
 		}
 	]
 	const selectedRowKeys = ref([])

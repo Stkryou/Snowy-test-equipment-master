@@ -37,6 +37,7 @@
 					:bordered="true"
 					class="custom-card"
 					:headStyle="{ fontSize: '16px', fontWeight: 'bold' }"
+					v-if="commentList.length > 0"
 				>
 					<timelineForm :commentList="commentList" />
 				</a-card>
