@@ -54,7 +54,13 @@
         <!-- 报表设计插件 -->
         <module>snowy-plugin-urp</module>
 
-        <!-- 是设备管理系统插件 -->
+        <!-- 设备管理系统插件 -->
         <module>snowy-plugin-equipment</module>
+
+        <!-- 客户管理系统插件 -->
+        <module>snowy-plugin-crm</module>
+
+        <!-- 仓库管理系统插件 -->
+        <module>snowy-plugin-wms</module>
     </modules>
 </project>

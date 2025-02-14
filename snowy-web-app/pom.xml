@@ -89,6 +89,17 @@
             <artifactId>snowy-plugin-equipment</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>vip.xiaonuo</groupId>
+            <artifactId>snowy-plugin-crm</artifactId>
+        </dependency>
+
+        <!--仓储管理系统插件 -->
+        <dependency>
+            <groupId>vip.xiaonuo</groupId>
+            <artifactId>snowy-plugin-wms</artifactId>
+        </dependency>
+
         <!-- C端功能插件 -->
         <dependency>
             <groupId>vip.xiaonuo</groupId>

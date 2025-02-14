@@ -56,5 +56,11 @@
 
         <!-- 设备管理系统插件api接口 -->
         <module>snowy-plugin-equipment-api</module>
+
+        <!-- 客户关系管理系统插件api接口 -->
+        <module>snowy-plugin-crm-api</module>
+
+        <!-- 仓储管理系统插件api接口 -->
+        <module>snowy-plugin-wms-api</module>
     </modules>
 </project>

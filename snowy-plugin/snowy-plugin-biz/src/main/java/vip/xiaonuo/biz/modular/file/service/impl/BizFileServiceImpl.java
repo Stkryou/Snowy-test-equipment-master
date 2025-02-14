@@ -259,6 +259,9 @@ public class BizFileServiceImpl extends ServiceImpl<BizFileMapper, BizFile> impl
      */
     private void checkPermission(String categoryId) {
         String currentId = StpLoginUserUtil.getLoginUser().getId();
+        if (currentId == null) {
+            throw new CommonException("无法获取当前登录用户信息");
+        }
         BizFileCategory bizFileCategory = bizFileCategoryService.queryEntity(categoryId);
         if (!bizFileCategory.getParentId().equals("0")){
             List<String> ids = bizRelationService.getRelationTargetIdListByObjectIdAndCategory(categoryId, BizRelationCategoryEnum.BIZ_FILE_CATEGORY_USER.getValue());
