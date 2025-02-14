@@ -23,8 +23,12 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.auth.core.util.StpLoginUserUtil;
+import vip.xiaonuo.biz.modular.relation.enums.BizRelationCategoryEnum;
+import vip.xiaonuo.biz.modular.relation.service.BizRelationService;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -48,6 +52,8 @@ import java.util.stream.Collectors;
 @Service
 public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMapper, BizFileCategory> implements BizFileCategoryService {
 
+    @Resource
+    private BizRelationService bizRelationService;
 
     @Override
     public Page<BizFileCategory> page(BizFileCategoryPageParam bizFileCategoryPageParam) {
@@ -84,21 +90,44 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
         // 转换并保存
         BizFileCategory bizFileCategory = BeanUtil.toBean(bizFileCategoryAddParam, BizFileCategory.class);
         this.save(bizFileCategory);
+        //添加自身id
+        String id = StpLoginUserUtil.getLoginUser().getId();
+        bizFileCategoryAddParam.getUserIds().add(id);
+        bizRelationService.saveRelationBatchWithAppend(bizFileCategory.getId(), bizFileCategoryAddParam.getUserIds(), BizRelationCategoryEnum.BIZ_FILE_CATEGORY_USER.getValue());
     }
 
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void edit(BizFileCategoryEditParam bizFileCategoryEditParam) {
+        String currentUserId = StpLoginUserUtil.getLoginUser().getId();
         BizFileCategory bizFileCategory = this.queryEntity(bizFileCategoryEditParam.getId());
+        if (!ObjectUtil.equal(bizFileCategory.getCreateUser(), currentUserId)){
+            throw new CommonException("您没有权限修改该分类");
+        }
         BeanUtil.copyProperties(bizFileCategoryEditParam, bizFileCategory);
         this.updateById(bizFileCategory);
+        //添加自身id
+        String id = StpLoginUserUtil.getLoginUser().getId();
+        bizFileCategoryEditParam.getUserIds().add(id);
+        bizRelationService.saveRelationBatchWithClear(bizFileCategory.getId(), bizFileCategoryEditParam.getUserIds(), BizRelationCategoryEnum.BIZ_FILE_CATEGORY_USER.getValue());
     }
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void delete(List<BizFileCategoryIdParam> bizFileCategoryIdParamList) {
+    public void delete(BizFileCategoryIdParam bizFileCategoryIdParam) {
+        String currentUserId = StpLoginUserUtil.getLoginUser().getId();
+        //删除树形结构
+        BizFileCategory bizFileCategory = queryEntity(bizFileCategoryIdParam.getId());
+        if (!ObjectUtil.equal(bizFileCategory.getCreateUser(), currentUserId)){
+            throw new CommonException("您没有权限删除该分类");
+        }
+        //存在子节点不允许删除
+        HashSet<String> childIds = getChildIds(bizFileCategoryIdParam.getId());
+        if (ObjectUtil.isNotEmpty(childIds)){
+            throw new CommonException("存在子节点不允许删除");
+        }
         // 执行删除
-        this.removeByIds(CollStreamUtil.toList(bizFileCategoryIdParamList, BizFileCategoryIdParam::getId));
+        this.removeById(bizFileCategoryIdParam.getId());
     }
 
     @Override

@@ -12,11 +12,14 @@
  */
 package vip.xiaonuo.biz.modular.file.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.img.ImgUtil;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.stream.StreamUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -28,9 +31,13 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import vip.xiaonuo.auth.core.util.StpLoginUserUtil;
 import vip.xiaonuo.biz.modular.file.enums.BizFileTypeEnum;
 import vip.xiaonuo.biz.modular.filecategory.entity.BizFileCategory;
+import vip.xiaonuo.biz.modular.filecategory.enums.BizFileCategoryEnum;
 import vip.xiaonuo.biz.modular.filecategory.service.BizFileCategoryService;
+import vip.xiaonuo.biz.modular.relation.enums.BizRelationCategoryEnum;
+import vip.xiaonuo.biz.modular.relation.service.BizRelationService;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -73,6 +80,9 @@ public class BizFileServiceImpl extends ServiceImpl<BizFileMapper, BizFile> impl
     @Resource
     private CommonProperties commonProperties;
 
+    @Resource
+    private BizRelationService bizRelationService;
+
     @Override
     public Page<BizFile> page(BizFilePageParam bizFilePageParam) {
         QueryWrapper<BizFile> queryWrapper = new QueryWrapper<BizFile>().checkSqlInjection();
@@ -96,6 +106,7 @@ public class BizFileServiceImpl extends ServiceImpl<BizFileMapper, BizFile> impl
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void add(BizFileAddParam bizFileAddParam) {
+        checkPermission(bizFileAddParam.getCategoryId());
         BizFile bizFile = BeanUtil.toBean(bizFileAddParam, BizFile.class);
         this.save(bizFile);
     }
@@ -103,6 +114,7 @@ public class BizFileServiceImpl extends ServiceImpl<BizFileMapper, BizFile> impl
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void edit(BizFileEditParam bizFileEditParam) {
+        checkPermission(bizFileEditParam.getCategoryId());
         BizFile bizFile = this.queryEntity(bizFileEditParam.getId());
         BeanUtil.copyProperties(bizFileEditParam, bizFile);
         this.updateById(bizFile);
@@ -111,6 +123,10 @@ public class BizFileServiceImpl extends ServiceImpl<BizFileMapper, BizFile> impl
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void delete(List<BizFileIdParam> bizFileIdParamList) {
+        List<BizFile> bizFiles = this.listByIds(CollStreamUtil.toList(bizFileIdParamList, BizFileIdParam::getId));
+        if (CollUtil.isNotEmpty(bizFiles)){
+            checkPermission(bizFiles.get(0).getCategoryId());
+        }
         // 执行删除
         this.removeByIds(CollStreamUtil.toList(bizFileIdParamList, BizFileIdParam::getId));
     }
@@ -236,6 +252,20 @@ public class BizFileServiceImpl extends ServiceImpl<BizFileMapper, BizFile> impl
                 || ImgUtil.IMAGE_TYPE_BMP.equals(fileSuffix)
                 || ImgUtil.IMAGE_TYPE_PNG.equals(fileSuffix)
                 || ImgUtil.IMAGE_TYPE_PSD.equals(fileSuffix);
+    }
+
+    /**
+     * 校验权限
+     */
+    private void checkPermission(String categoryId) {
+        String currentId = StpLoginUserUtil.getLoginUser().getId();
+        BizFileCategory bizFileCategory = bizFileCategoryService.queryEntity(categoryId);
+        if (!bizFileCategory.getParentId().equals("0")){
+            List<String> ids = bizRelationService.getRelationTargetIdListByObjectIdAndCategory(categoryId, BizRelationCategoryEnum.BIZ_FILE_CATEGORY_USER.getValue());
+            if (!ids.contains(currentId)) {
+                throw new CommonException("当前用户没有权限在该分类操作文件");
+            }
+        }
     }
 }
 

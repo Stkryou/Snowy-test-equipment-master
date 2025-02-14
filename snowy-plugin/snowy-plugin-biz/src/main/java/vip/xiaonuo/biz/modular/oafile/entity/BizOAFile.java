@@ -27,7 +27,7 @@ import java.util.Date;
  **/
 @Getter
 @Setter
-@TableName("BIZ_CAR_FILE")
+@TableName("BIZ_OA_FILE")
 public class BizOAFile {
 
     /** 主键 */

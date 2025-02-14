@@ -62,7 +62,7 @@ public interface BizFileCategoryService extends IService<BizFileCategory> {
      * @author wsx
      * @date  2025/01/20 15:33
      */
-    void delete(List<BizFileCategoryIdParam> bizFileCategoryIdParamList);
+    void delete(BizFileCategoryIdParam bizFileCategoryIdParam);
 
     /**
      * 获取文件分类 详情

@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import vip.xiaonuo.biz.modular.sealborrow.param.BizSealBorrowIdParam;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.biz.modular.seal.entity.BizSeal;
@@ -77,6 +78,7 @@ public class BizSealController {
         return CommonResult.ok();
     }
 
+
     /**
      * 编辑印章管理
      *
@@ -119,6 +121,12 @@ public class BizSealController {
     @GetMapping("/biz/seal/detail")
     public CommonResult<BizSeal> detail(@Valid BizSealIdParam bizSealIdParam) {
         return CommonResult.data(bizSealService.detail(bizSealIdParam));
+    }
+    @Operation(summary = "印章列表")
+    @SaCheckPermission("/biz/seal/list")
+    @GetMapping("/biz/seal/list")
+    public CommonResult<List<BizSeal>> list() {
+        return CommonResult.data(bizSealService.list());
     }
 
 }

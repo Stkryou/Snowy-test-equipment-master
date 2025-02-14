@@ -78,4 +78,5 @@ public interface BizSealBorrowService extends IService<BizSealBorrow> {
      **/
     BizSealBorrow queryEntity(String id);
 
+    void sealReturn(BizSealBorrowIdParam bizSealBorrowIdParam);
 }

@@ -45,7 +45,7 @@ public class BizRegistrationCar extends CommonEntity {
 
     /** 车辆id */
     @Schema(description = "车辆id")
-    @Trans(type = TransType.SIMPLE, target = BizUser.class, fields = "carName", alias = "carId", ref = "carName")
+    @Trans(type = TransType.SIMPLE, target = BizCar.class, fields = "carName", alias = "carId", ref = "carName")
     private String carId;
 
     @Schema(description = "组织id")

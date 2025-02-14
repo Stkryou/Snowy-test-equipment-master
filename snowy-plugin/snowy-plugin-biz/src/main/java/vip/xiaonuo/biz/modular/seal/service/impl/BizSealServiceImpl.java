@@ -23,6 +23,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.biz.modular.oafile.entity.BizOAFile;
 import vip.xiaonuo.biz.modular.oafile.service.BizOAFileService;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
@@ -81,6 +82,9 @@ public class BizSealServiceImpl extends ServiceImpl<BizSealMapper, BizSeal> impl
         this.updateById(bizSeal);
         if (CollUtil.isNotEmpty(bizSealEditParam.getSealFiles())){
             bizOAFileService.removeByParentId(bizSeal.getId());
+            for (BizOAFile carAnnex : bizSealEditParam.getSealFiles()) {
+                carAnnex.setParentId(bizSeal.getId());
+            }
             bizOAFileService.saveBatch(bizSealEditParam.getSealFiles());
         }
     }

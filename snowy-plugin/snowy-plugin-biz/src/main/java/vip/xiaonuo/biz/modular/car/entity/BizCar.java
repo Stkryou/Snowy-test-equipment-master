@@ -17,6 +17,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import vip.xiaonuo.biz.modular.oafile.entity.BizOAFile;
+import vip.xiaonuo.common.pojo.CommonEntity;
 
 import java.util.Date;
 import java.util.List;
@@ -30,7 +31,7 @@ import java.util.List;
 @Getter
 @Setter
 @TableName("BIZ_CAR")
-public class BizCar {
+public class BizCar extends CommonEntity {
 
     /** 是否启用 */
     @Schema(description = "是否启用")
@@ -73,10 +74,14 @@ public class BizCar {
     @Schema(description = "年检时间")
     private Date carAnnualInspectionTime;
 
-
+    /** 保险过期时间时间 */
+    @Schema(description = "保险过期时间时间")
+    private Date insuranceExpireTime;
 
     @Schema(description = "车辆使用状态(0:闲置 1:使用中 2:维修 3:报废)")
     private Integer carUseStatus;
+
+
 
 
     /** 相关附件 */

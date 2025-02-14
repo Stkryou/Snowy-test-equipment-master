@@ -50,6 +50,7 @@ public class BizSealBorrowServiceImpl extends ServiceImpl<BizSealBorrowMapper, B
     @Resource
     private BizSealService bizSealService;
 
+
     @Override
     public Page<BizSealBorrow> page(BizSealBorrowPageParam bizSealBorrowPageParam) {
         QueryWrapper<BizSealBorrow> queryWrapper = new QueryWrapper<BizSealBorrow>().checkSqlInjection();
@@ -111,6 +112,12 @@ public class BizSealBorrowServiceImpl extends ServiceImpl<BizSealBorrowMapper, B
             throw new CommonException("印章借用不存在，id值为：{}", id);
         }
         return bizSealBorrow;
+    }
+
+    @Override
+    public void sealReturn(BizSealBorrowIdParam bizSealBorrowIdParam) {
+        BizSealBorrow bizSealBorrow = queryEntity(bizSealBorrowIdParam.getId());
+
     }
 
 }

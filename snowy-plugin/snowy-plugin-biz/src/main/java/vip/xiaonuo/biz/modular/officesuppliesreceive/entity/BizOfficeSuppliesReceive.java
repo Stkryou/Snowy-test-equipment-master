@@ -18,6 +18,7 @@ import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.biz.modular.user.entity.BizUser;
 import vip.xiaonuo.common.pojo.CommonEntity;
 
 import java.math.BigDecimal;
@@ -41,7 +42,7 @@ public class BizOfficeSuppliesReceive extends CommonEntity {
 
     /** 审核人 */
     @Schema(description = "审核人")
-    @Trans(type = TransType.RPC, targetClassName = "vip.xiaonuo.sys.modular.user.entity.SysUser", fields = "name", alias = "auditId", ref = "auditName")
+    @Trans(type = TransType.SIMPLE, target = BizUser.class, fields = "name", alias = "auditId", ref = "auditName")
     private String auditId;
 
     @Schema(description = "审核人名称")

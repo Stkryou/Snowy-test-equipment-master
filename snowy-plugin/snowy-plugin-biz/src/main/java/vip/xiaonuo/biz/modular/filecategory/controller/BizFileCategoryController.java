@@ -103,9 +103,8 @@ public class BizFileCategoryController {
     @CommonLog("删除文件分类 ")
     @SaCheckPermission("/biz/filecategory/delete")
     @PostMapping("/biz/filecategory/delete")
-    public CommonResult<String> delete(@RequestBody @Valid @NotEmpty(message = "集合不能为空")
-                                                   List<BizFileCategoryIdParam> bizFileCategoryIdParamList) {
-        bizFileCategoryService.delete(bizFileCategoryIdParamList);
+    public CommonResult<String> delete(@RequestBody @Valid BizFileCategoryIdParam bizFileCategoryIdParam) {
+        bizFileCategoryService.delete(bizFileCategoryIdParam);
         return CommonResult.ok();
     }
 

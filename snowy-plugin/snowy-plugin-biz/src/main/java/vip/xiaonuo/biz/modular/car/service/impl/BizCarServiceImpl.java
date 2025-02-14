@@ -71,7 +71,7 @@ public class BizCarServiceImpl extends ServiceImpl<BizCarMapper, BizCar> impleme
         }
         Page<BizCar> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
         page.getRecords().forEach(bizCar -> {
-            List<BizOAFile> fileList = bizOAFileService.list(new QueryWrapper<BizOAFile>().lambda().eq(BizOAFile::getParentId, bizCar.getId()));
+            List<BizOAFile> fileList = bizOAFileService.listByParentId(bizCar.getId());
             if (CollUtil.isNotEmpty(fileList)){
                 bizCar.setCarAnnex(fileList);
             }
@@ -92,13 +92,14 @@ public class BizCarServiceImpl extends ServiceImpl<BizCarMapper, BizCar> impleme
         BizCar bizCar = this.queryEntity(bizCarEditParam.getId());
         BeanUtil.copyProperties(bizCarEditParam, bizCar);
         this.updateById(bizCar);
-        bizOAFileService.remove(new QueryWrapper<BizOAFile>().lambda().eq(BizOAFile::getParentId, bizCar.getId()));
         if (ObjectUtil.isNotEmpty(bizCarEditParam.getCarAnnex())){
+            bizOAFileService.remove(new QueryWrapper<BizOAFile>().lambda().eq(BizOAFile::getParentId, bizCar.getId()));
             for (BizOAFile carAnnex : bizCarEditParam.getCarAnnex()) {
                 carAnnex.setParentId(bizCar.getId());
             }
             bizOAFileService.saveBatch(bizCarEditParam.getCarAnnex());
         }
+
     }
 
     @Transactional(rollbackFor = Exception.class)

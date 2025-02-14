@@ -115,6 +115,8 @@ public class GlobalConfigure implements WebMvcConfigurer {
             "/ureport/res/**",
             /* 移动端静态资源 */
             "/mobile/**",
+            /*企微回调资源*/
+            "/WW_verify_CojKi8isedO5pvBt.txt",
 
             /* 认证相关 */
             "/auth/c/getPicCaptcha",
@@ -339,6 +341,7 @@ public class GlobalConfigure implements WebMvcConfigurer {
         registry.addResourceHandler("doc.html").addResourceLocations(ResourceUtils.CLASSPATH_URL_PREFIX + "/META-INF/resources/");
         registry.addResourceHandler("/webjars/**").addResourceLocations(ResourceUtils.CLASSPATH_URL_PREFIX + "/META-INF/resources/webjars/");
         registry.addResourceHandler("/ureport/res/**").addResourceLocations(ResourceUtils.CLASSPATH_URL_PREFIX + "/META-INF/resources/ureport-asserts/");
+        registry.addResourceHandler("/**").addResourceLocations("classpath:/static/");
     }
 
     /**

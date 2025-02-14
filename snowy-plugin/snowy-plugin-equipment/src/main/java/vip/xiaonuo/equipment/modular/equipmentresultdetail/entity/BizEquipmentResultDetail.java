@@ -18,6 +18,7 @@ import lombok.Getter;
 import lombok.Setter;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 检查结果详情实体
@@ -92,4 +93,8 @@ public class BizEquipmentResultDetail {
     @Schema(description = "更新用户")
     @TableField(fill = FieldFill.UPDATE)
     private String updateUser;
+
+    @Schema(description = "照片列表")
+    @TableField(exist = false)
+    private List<String> photoList;
 }

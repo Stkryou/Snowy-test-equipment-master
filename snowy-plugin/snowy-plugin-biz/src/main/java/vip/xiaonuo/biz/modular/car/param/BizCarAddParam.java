@@ -63,6 +63,10 @@ public class BizCarAddParam {
     @Schema(description = "年检时间")
     private Date carAnnualInspectionTime;
 
+    /** 保险过期时间时间 */
+    @Schema(description = "保险过期时间时间")
+    private Date insuranceExpireTime;
+
     /** 相关附件 */
     @Schema(description = "相关附件")
     private String carAnnex;

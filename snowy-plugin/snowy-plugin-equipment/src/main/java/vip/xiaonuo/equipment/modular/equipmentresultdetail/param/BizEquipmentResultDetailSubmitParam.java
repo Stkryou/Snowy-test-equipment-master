@@ -17,6 +17,8 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
+
 /**
  * 检查结果详情编辑参数
  *
@@ -54,5 +56,8 @@ public class BizEquipmentResultDetailSubmitParam {
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
+
+    @Schema(description = "图片列表")
+    private List<String> resultPhotoList;
 
 }

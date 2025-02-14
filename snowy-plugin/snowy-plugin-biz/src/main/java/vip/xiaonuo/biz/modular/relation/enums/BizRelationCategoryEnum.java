@@ -24,7 +24,11 @@ import lombok.Getter;
 public enum BizRelationCategoryEnum {
 
     /** 车辆登记附件 */
-    BIZ_CAR_REGISTER_FILE("BIZ_CAR_REGISTER_FILE");
+    BIZ_CAR_REGISTER_FILE("BIZ_CAR_REGISTER_FILE"),
+    /** 会议参会用户 */
+    BIZ_MEETING_ORDER_USER("BIZ_MEETING_ORDER_USER"),
+    /** 文件分类用户权限 */
+    BIZ_FILE_CATEGORY_USER("BIZ_FILE_CATEGORY_USER");
 
     private final String value;
 

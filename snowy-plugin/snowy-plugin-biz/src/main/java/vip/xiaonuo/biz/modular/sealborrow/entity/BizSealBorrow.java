@@ -13,9 +13,14 @@
 package vip.xiaonuo.biz.modular.sealborrow.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.biz.modular.seal.entity.BizSeal;
+import vip.xiaonuo.common.pojo.CommonEntity;
+
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -28,7 +33,7 @@ import java.util.Date;
 @Getter
 @Setter
 @TableName("BIZ_SEAL_BORROW")
-public class BizSealBorrow {
+public class BizSealBorrow extends CommonEntity {
 
     /** 主键 */
     @TableId
@@ -37,11 +42,23 @@ public class BizSealBorrow {
 
     /** 印章ID */
     @Schema(description = "印章ID")
+    @Trans(type = TransType.SIMPLE, target = BizSeal.class, fields = "sealName", alias = "sealId", ref = "sealName")
     private String sealId;
+
+    /** 印章名称 */
+    @Schema(description = "印章名称")
+    @TableField(exist = false)
+    private String sealName;
 
     /** 借用人ID */
     @Schema(description = "借用人ID")
+    @Trans(type = TransType.RPC, targetClassName = "vip.xiaonuo.sys.modular.user.entity.SysUser", fields = "name", alias = "borrowId", ref = "borrowName")
     private String borrowId;
+
+    /** 借用人名称 */
+    @Schema(description = "借用人名称")
+    @TableField(exist = false)
+    private String borrowName;
 
     /** 备注 */
     @Schema(description = "备注")
@@ -73,23 +90,4 @@ public class BizSealBorrow {
     @TableField(fill = FieldFill.INSERT)
     private String deleteFlag;
 
-    /** 创建时间 */
-    @Schema(description = "创建时间")
-    @TableField(fill = FieldFill.INSERT)
-    private Date createTime;
-
-    /** 创建用户 */
-    @Schema(description = "创建用户")
-    @TableField(fill = FieldFill.INSERT)
-    private String createUser;
-
-    /** 更新时间 */
-    @Schema(description = "更新时间")
-    @TableField(fill = FieldFill.UPDATE)
-    private Date updateTime;
-
-    /** 更新用户 */
-    @Schema(description = "更新用户")
-    @TableField(fill = FieldFill.UPDATE)
-    private String updateUser;
 }

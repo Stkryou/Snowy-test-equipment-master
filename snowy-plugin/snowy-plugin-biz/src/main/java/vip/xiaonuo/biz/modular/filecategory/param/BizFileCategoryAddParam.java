@@ -20,6 +20,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 文件分类 添加参数
@@ -50,5 +51,8 @@ public class BizFileCategoryAddParam {
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
+
+    @Schema(description = "权限用户列表")
+    private List<String> userIds;
 
 }

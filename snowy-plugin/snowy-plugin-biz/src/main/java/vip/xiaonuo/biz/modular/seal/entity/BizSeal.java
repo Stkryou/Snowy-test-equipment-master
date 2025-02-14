@@ -17,6 +17,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import vip.xiaonuo.biz.modular.oafile.entity.BizOAFile;
+import vip.xiaonuo.common.pojo.CommonEntity;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -31,7 +32,7 @@ import java.util.List;
 @Getter
 @Setter
 @TableName("BIZ_SEAL")
-public class BizSeal {
+public class BizSeal extends CommonEntity {
 
     /** 主键 */
     @TableId
@@ -97,5 +98,6 @@ public class BizSeal {
     private String updateUser;
 
 
+    @TableField(exist = false)
     private List<BizOAFile> sealFiles;
 }

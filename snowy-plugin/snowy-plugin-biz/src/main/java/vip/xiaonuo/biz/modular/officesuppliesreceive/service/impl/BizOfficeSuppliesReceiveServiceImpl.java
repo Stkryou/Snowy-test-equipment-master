@@ -71,8 +71,20 @@ public class BizOfficeSuppliesReceiveServiceImpl extends ServiceImpl<BizOfficeSu
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void edit(BizOfficeSuppliesReceiveEditParam bizOfficeSuppliesReceiveEditParam) {
-        BizOfficeSuppliesReceive bizOfficeSuppliesReceive = this.queryEntity(bizOfficeSuppliesReceiveEditParam.getId());
-        BeanUtil.copyProperties(bizOfficeSuppliesReceiveEditParam, bizOfficeSuppliesReceive);
+        BizOfficeSuppliesReceive bizOfficeSuppliesReceive = queryEntity(bizOfficeSuppliesReceiveEditParam.getId());
+        if (!bizOfficeSuppliesReceive.getReceiveStatus().equals(0)){
+            throw new CommonException("办公用品领用状态已审核，不能重复审批");
+        }
+        if (bizOfficeSuppliesReceiveEditParam.getReceiveStatus().equals(1)){
+            bizOfficeSuppliesReceive.setReceiveStatus(1);
+        }else{
+            bizOfficeSuppliesReceive.setReceiveStatus(2);
+            bizOfficeSuppliesService.operateStock(bizOfficeSuppliesReceive.getOfficeSuppliesId(), 1, bizOfficeSuppliesReceive.getReceiveNum());
+        }
+        if (ObjectUtil.isNotEmpty(bizOfficeSuppliesReceiveEditParam.getAuditOpinion())){
+            bizOfficeSuppliesReceive.setAuditOpinion(bizOfficeSuppliesReceiveEditParam.getAuditOpinion());
+        }
+        bizOfficeSuppliesReceive.setAuditId(StpLoginUserUtil.getLoginUser().getId());
         this.updateById(bizOfficeSuppliesReceive);
     }
 
@@ -82,6 +94,7 @@ public class BizOfficeSuppliesReceiveServiceImpl extends ServiceImpl<BizOfficeSu
         // 执行删除
         this.removeByIds(CollStreamUtil.toList(bizOfficeSuppliesReceiveIdParamList, BizOfficeSuppliesReceiveIdParam::getId));
     }
+
 
     @Override
     public BizOfficeSuppliesReceive detail(BizOfficeSuppliesReceiveIdParam bizOfficeSuppliesReceiveIdParam) {

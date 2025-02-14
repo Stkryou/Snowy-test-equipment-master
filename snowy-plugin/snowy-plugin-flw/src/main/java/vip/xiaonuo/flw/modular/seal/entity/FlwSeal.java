@@ -55,6 +55,9 @@ public class FlwSeal extends CommonEntity {
     @Schema(description = "是否默认")
     private String isDefault;
 
+    @Schema(description = "借用状态")
+    private Integer borrowStatus;
+
     /** 印章图片 */
     @Schema(description = "印章图片")
     private String sealImg;

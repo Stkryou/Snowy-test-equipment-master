@@ -70,6 +70,10 @@ public class BizCarEditParam {
     @Schema(description = "年检时间")
     private Date carAnnualInspectionTime;
 
+    /** 保险过期时间时间 */
+    @Schema(description = "保险过期时间时间")
+    private Date insuranceExpireTime;
+
 
     @Schema(description = "车辆使用状态(0:闲置 1:使用中 2:维修 3:报废)")
     private Integer carUseStatus;

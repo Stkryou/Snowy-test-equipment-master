@@ -15,8 +15,10 @@ package vip.xiaonuo.equipment.modular.equipmentresultdetail.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -30,6 +32,7 @@ import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.entity.BizEquipmentInspectionTask;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.service.BizEquipmentInspectionTaskService;
+import vip.xiaonuo.equipment.modular.equipmentrelation.service.BizEquipmentRelationService;
 import vip.xiaonuo.equipment.modular.equipmentresult.entity.BizEquipmentResult;
 import vip.xiaonuo.equipment.modular.equipmentresult.service.BizEquipmentResultService;
 import vip.xiaonuo.equipment.modular.equipmentresultdetail.entity.BizEquipmentResultDetail;
@@ -57,6 +60,9 @@ public class BizEquipmentResultDetailServiceImpl extends ServiceImpl<BizEquipmen
 
     @Resource
     private BizEquipmentInspectionTaskService bizEquipmentInspectionTaskService;
+
+    @Resource
+    private BizEquipmentRelationService bizEquipmentRelationService;
 
     @Override
     public Page<BizEquipmentResultDetail> page(BizEquipmentResultDetailPageParam equipmentEquipmentResultDetailPageParam) {
@@ -119,7 +125,15 @@ public class BizEquipmentResultDetailServiceImpl extends ServiceImpl<BizEquipmen
         if (ObjectUtil.isNotEmpty(equipmentEquipmentResultDetailListParam.getResultId())){
             bizEquipmentResultDetailQueryWrapper.lambda().eq(BizEquipmentResultDetail::getResultId, equipmentEquipmentResultDetailListParam.getResultId());
         }
-        return this.list(bizEquipmentResultDetailQueryWrapper);
+        List<BizEquipmentResultDetail> list = this.list(bizEquipmentResultDetailQueryWrapper);
+        if (CollUtil.isNotEmpty(list)){
+            list.forEach(item -> {
+                if (ObjectUtil.isNotEmpty(item.getExtJson())){
+                    item.setPhotoList(JSONUtil.toList(JSONUtil.parseArray(item.getExtJson()), String.class));
+                }
+            });
+        }
+        return list;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -130,12 +144,16 @@ public class BizEquipmentResultDetailServiceImpl extends ServiceImpl<BizEquipmen
         }
         ArrayList<BizEquipmentResultDetail> saveResultDetail = new ArrayList<>();
         ArrayList<BizEquipmentResultDetail> updateResultDetail = new ArrayList<>();
-        List<BizEquipmentResultDetail> bizEquipmentResultDetails = BeanUtil.copyToList(equipmentResultDetailSubmitParamList, BizEquipmentResultDetail.class);
-        for (BizEquipmentResultDetail bizEquipmentResultDetail : bizEquipmentResultDetails) {
-            if (ObjectUtil.isEmpty(bizEquipmentResultDetail.getId())){
+        for (BizEquipmentResultDetailSubmitParam bizEquipmentResultDetailSubmitParam : equipmentResultDetailSubmitParamList) {
+            BizEquipmentResultDetail bizEquipmentResultDetail = BeanUtil.toBean(bizEquipmentResultDetailSubmitParam, BizEquipmentResultDetail.class);
+            if (ObjectUtil.isEmpty(bizEquipmentResultDetailSubmitParam.getId())){
+                bizEquipmentResultDetail.setId(IdUtil.getSnowflakeNextIdStr());
                 saveResultDetail.add(bizEquipmentResultDetail);
             }else {
                 updateResultDetail.add(bizEquipmentResultDetail);
+            }
+            if (CollUtil.isNotEmpty(bizEquipmentResultDetailSubmitParam.getResultPhotoList())){
+                bizEquipmentResultDetail.setExtJson(JSONUtil.toJsonStr(bizEquipmentResultDetailSubmitParam.getResultPhotoList()));
             }
         }
         BizEquipmentResultDetailSubmitParam bizEquipmentResultDetailSubmitParam = equipmentResultDetailSubmitParamList.get(0);
