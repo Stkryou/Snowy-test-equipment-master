@@ -101,5 +101,6 @@ public class BizMeetingRoom {
     private String updateUser;
 
     @Schema(description = "预约记录")
+    @TableField(exist = false)
     private List<BizMeetingOrder> bizMeetingOrderList;
 }
