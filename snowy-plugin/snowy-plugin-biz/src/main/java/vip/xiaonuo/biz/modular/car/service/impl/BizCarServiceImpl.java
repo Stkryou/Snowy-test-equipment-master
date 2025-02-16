@@ -93,11 +93,13 @@ public class BizCarServiceImpl extends ServiceImpl<BizCarMapper, BizCar> impleme
         BeanUtil.copyProperties(bizCarEditParam, bizCar);
         this.updateById(bizCar);
         if (ObjectUtil.isNotEmpty(bizCarEditParam.getCarAnnex())){
-            bizOAFileService.remove(new QueryWrapper<BizOAFile>().lambda().eq(BizOAFile::getParentId, bizCar.getId()));
+            bizOAFileService.removeByParentId(bizCar.getId());
             for (BizOAFile carAnnex : bizCarEditParam.getCarAnnex()) {
                 carAnnex.setParentId(bizCar.getId());
             }
             bizOAFileService.saveBatch(bizCarEditParam.getCarAnnex());
+        }else {
+            bizOAFileService.removeByParentId(bizCar.getId());
         }
 
     }

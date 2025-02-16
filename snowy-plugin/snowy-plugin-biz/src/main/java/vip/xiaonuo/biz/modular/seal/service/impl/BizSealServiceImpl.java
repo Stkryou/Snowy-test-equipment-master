@@ -86,6 +86,8 @@ public class BizSealServiceImpl extends ServiceImpl<BizSealMapper, BizSeal> impl
                 carAnnex.setParentId(bizSeal.getId());
             }
             bizOAFileService.saveBatch(bizSealEditParam.getSealFiles());
+        }else {
+            bizOAFileService.removeByParentId(bizSeal.getId());
         }
     }
 
