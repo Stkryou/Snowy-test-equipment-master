@@ -54,6 +54,11 @@ public class BizAddressBookServiceImpl extends ServiceImpl<BizAddressBookMapper,
         } else {
             queryWrapper.lambda().orderByAsc(BizAddressBook::getId);
         }
+
+        if(ObjectUtil.isNotEmpty(bizAddressBookPageParam.getSearchKey())){
+            queryWrapper.lambda().like(BizAddressBook::getName, bizAddressBookPageParam.getSearchKey()).or()
+                    .like(BizAddressBook::getMobilePhone, bizAddressBookPageParam.getSearchKey());
+        }
         return this.page(CommonPageRequest.defaultPage(), queryWrapper);
     }
 

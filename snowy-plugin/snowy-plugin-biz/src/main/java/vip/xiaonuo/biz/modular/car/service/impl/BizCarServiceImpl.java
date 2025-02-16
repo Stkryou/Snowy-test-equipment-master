@@ -23,6 +23,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.biz.modular.addressbook.entity.BizAddressBook;
 import vip.xiaonuo.biz.modular.oafile.entity.BizOAFile;
 import vip.xiaonuo.biz.modular.oafile.service.BizOAFileService;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -69,6 +70,11 @@ public class BizCarServiceImpl extends ServiceImpl<BizCarMapper, BizCar> impleme
         } else {
             queryWrapper.lambda().orderByAsc(BizCar::getId);
         }
+        if(ObjectUtil.isNotEmpty(bizCarPageParam.getSearchKey())){
+            queryWrapper.lambda().like(BizCar::getCarModelNumber, bizCarPageParam.getSearchKey()).or()
+                    .like(BizCar::getCarName, bizCarPageParam.getSearchKey()).or().like(BizCar::getCarType,bizCarPageParam.getSearchKey());
+        }
+
         Page<BizCar> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
         page.getRecords().forEach(bizCar -> {
             List<BizOAFile> fileList = bizOAFileService.listByParentId(bizCar.getId());
