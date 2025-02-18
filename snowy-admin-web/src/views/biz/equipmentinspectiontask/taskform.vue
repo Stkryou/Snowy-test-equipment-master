@@ -13,6 +13,29 @@
                 <template v-if="column.dataIndex === 'pointDetailValue'">
                     <a-textarea v-model:value="record[column.dataIndex]" :autosize="{ minRows: 1, maxRows: 5 }" />
                 </template>
+                <template v-if="column.dataIndex === 'resultPhotoList'">
+                    <!-- <a-upload :file-list="record.resultPhotoList"  style="width:100px;height:100px;"
+                        :custom-request="customRequest" list-type="picture-card" :max-size="2" :multiple="true"
+                        :show-upload-list="false">
+                        <a-icon type="plus" />
+                        <div class="ant-upload-text" v-if="!previewImage">点击上传</div>
+                        <img v-else alt="example" style="width: 100%" :src="!previewImage" />
+                    </a-upload> -->
+                    <!-- <template v-if="!record.resultPhotoList"> -->
+                        <a-upload v-if="!record.resultPhotoList" list-type="picture-card"
+                            :custom-request="e => customRequest(e, record.id)" :show-upload-list="false">
+                            
+                            上传附件
+                        </a-upload>
+                        <span v-else>
+                            <a-image :width="70" :src="record.resultPhotoList" /><br />
+                            <a @click="uploadImg(record.id)">重新上传</a>
+                        </span>
+                    <!-- </template> -->
+                    <!-- <template v-else>
+                        <a-image :width="60" :src="record.resultPhotoList" />
+                    </template> -->
+                </template>
             </template>
         </a-table>
 
@@ -24,6 +47,7 @@ import { cloneDeep } from 'lodash-es'
 import { required } from '@/utils/formRules'
 import bizEquipmentInspectionTaskApi from '@/api/biz/bizEquipmentInspectionTaskApi'
 import bizEquipmentResultDetailApi from '@/api/biz/bizEquipmentResultDetailApi'
+import fileApi from '@/api/dev/fileApi'
 // 抽屉状态
 const open = ref(false)
 const emit = defineEmits({ successful: null })
@@ -31,7 +55,40 @@ const formRef = ref()
 // 表单数据
 const formData = ref({})
 const submitLoading = ref(false)
+// 上传loading
+const uploadLoading = ref(false)
+// 上传图片
+const customRequest = (options, id) => {
+    const fileData = new FormData()
+    console.log(options, 'filess', id)
+    fileData.append('file', options.file)
 
+    fileApi
+        .fileUploadLocalReturnUrl(fileData)
+        .then((res) => {
+            // fileList.value.push({ url: res })
+            // previewVisible.value = true
+            // previewImage.value = res
+            // 查询id
+            formData.value.bizEquipmentResultDetailList.forEach(item => {
+                if (item.id === id) {
+                    item.resultPhotoList = res
+                }
+            })
+        })
+        .finally(() => {
+            uploadLoading.value = false
+        })
+}
+
+const uploadImg = (id) => {
+    // previewImage.value = "";
+    formData.value.bizEquipmentResultDetailList.forEach(item => {
+        if (item.id === id) {
+            item.resultPhotoList = ''
+        }
+    })
+};
 const columns = [
     {
         title: '序号',
@@ -53,6 +110,12 @@ const columns = [
         dataIndex: 'pointDetailValue',
         align: 'center',
     },
+    {
+        title: '巡检附件',
+        dataIndex: 'resultPhotoList',
+        align: 'center',
+    }
+
 ]
 
 // 打开抽屉
@@ -115,5 +178,10 @@ defineExpose({
 .text-right {
     text-align: right;
 
+}
+
+:deep(.ant-upload) {
+    width: 80px !important;
+    height: 80px !important;
 }
 </style>

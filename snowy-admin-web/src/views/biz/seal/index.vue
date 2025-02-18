@@ -27,6 +27,9 @@
             </template>
             <template #bodyCell="{ column, record ,index}">
                 <template v-if="column.dataIndex === 'code'">{{index+1}}</template>
+                <template v-if="column.dataIndex === 'sealTypr'">
+							{{ $TOOL.dictTypeData('FLW_SEAL_TYPE', record.sealTypr) }}
+						</template>
                 <template v-if="column.dataIndex === 'sealUserStatus'">
                     {{ record.sealUserStatus == false ? '禁用' : '启用' }}
                 </template>
@@ -68,7 +71,7 @@
             align: 'center'
         },
         {
-            title: '用印材料名称',
+            title: '印章类型',
             dataIndex: 'sealTypr',
             align: 'center'
         },

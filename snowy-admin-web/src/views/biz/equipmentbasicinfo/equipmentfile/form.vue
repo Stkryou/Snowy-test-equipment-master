@@ -22,9 +22,9 @@
                     </a-upload-dragger>
                     <span v-if="formData.fileUrl" style="color:aliceblue;margin-top:10px;">上传成功</span>
             </a-form-item>
-            <a-form-item label="文件后缀：" name="fileSuffix">
+            <!-- <a-form-item label="文件后缀：" name="fileSuffix">
                 <a-input v-model:value="formData.fileSuffix" placeholder="请输入文件后缀" allow-clear />
-            </a-form-item>
+            </a-form-item> -->
 
         </a-form>
         <template #footer>

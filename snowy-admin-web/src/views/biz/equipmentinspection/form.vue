@@ -100,6 +100,8 @@ import bizEquipmentInspectionScheduleApi from '@/api/biz/bizEquipmentInspectionS
 import bizEquipmentClassApi from '@/api/biz/bizEquipmentClassApi'
 import FormPatrol from './formPatrol.vue'
 import {message} from 'ant-design-vue'
+import dayjs from 'dayjs'
+// import  {formatDate} from '@/utils/format'
 // 抽屉状态
 const open = ref(false)
 const emit = defineEmits({ successful: null })
@@ -117,7 +119,8 @@ const onOpen = (record) => {
         formData.value = Object.assign({}, recordData)
         formData.value.status = recordData.status === 1 ? true : false
         data.value = formData.value.pointList || [];
-
+        formData.value.scheduleDeadline = recordData.scheduleDeadline ? dayjs(recordData.scheduleDeadline) : ''
+        console.log(formData.value.scheduleDeadline,'sss')
     }
     getEquipmentClassList()
 }
@@ -180,7 +183,6 @@ const onSuccessful = (res, arr) => {
     let newArr = arrData.filter((item, index) => {
         return arrData.findIndex(i => i.id === item.id) === index
     })
-    console.log(newArr, '111')
     data.value = newArr
 
 }
@@ -190,6 +192,8 @@ const onSubmit = () => {
         submitLoading.value = true
         const formDataParam = cloneDeep(formData.value)
         formDataParam.status = formDataParam.status ? 1 : 0
+        formDataParam.scheduleDeadline = dayjs(formDataParam.scheduleDeadline).format('YYYY-MM-DD HH:ss:mm')
+        console.log(formDataParam)
         if (data.value.length) {
             formDataParam.pointIdList = []
             data.value.forEach(item => {

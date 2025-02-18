@@ -126,6 +126,7 @@ import FormPatrol from './formPatrol.vue'
 import fileApi from '@/api/dev/fileApi'
 import tool from '@/utils/tool'
 import bizUserApi from '@/api/biz/bizUserApi'
+import dayjs from 'dayjs'
 // 抽屉状态
 const open = ref(false)
 const emit = defineEmits({ successful: null })
@@ -206,6 +207,7 @@ const onOpen = (record) => {
     if (record) {
         let recordData = cloneDeep(record)
         formData.value = Object.assign({}, recordData)
+        formData.value.appointeTime = recordData.appointeTime ? dayjs(recordData.appointeTime) : ''
     }
 }
 // 关闭抽屉
@@ -216,8 +218,13 @@ const onClose = () => {
 }
 // 默认要校验的
 const formRules = {
-
+    repairPersionId:[{ required: true, message: '请选择报修人', trigger: 'change' }],
+    repairType:[{ required: true, message: '请选择维修类型', trigger: 'change' }],
+    phoneNumber:[{ required: true, message: '请输入手机号', trigger: 'change' }],
+    appointeTime:[{ required: true, message: '请选择约定时间', trigger: 'change' }],
+    breakDownDescription:[{ required: true, message: '请输入问题描述', trigger: 'change' }],
 }
+
 // 上传loading
 const uploadLoading = ref(false)
 // 上传图片
@@ -253,6 +260,7 @@ const onSubmit = () => {
             arr.push(item.id)
         })
         formDataParam.equipmentIds = arr;
+        formDataParam.appointeTime = dayjs(formDataParam.appointeTime).format('YYYY-MM-DD HH:ss:mm')
         bizEquipmentRepairApi
             .bizEquipmentRepairSubmitForm(formDataParam, formDataParam.id)
             .then(() => {

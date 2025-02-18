@@ -1,8 +1,8 @@
 <template>
-    <xn-form-container :title="formData.id ? '编辑车辆信息 ' : '增加车辆信息 '" :width="700" v-model:open="open"
+    <xn-form-container :title="formData.id ? '编辑车辆信息 ' : '增加车辆信息 '" :width="1000" v-model:open="open"
         :destroy-on-close="true" @close="onClose">
         <a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal"
-            :labelCol="{ style: { width: '120px' } }">
+            :labelCol="{ style: { width: '150px' } }">
             <a-row :gutter="24">
                 <a-col :span="12">
                     <a-form-item label="车辆名称：" name="carName">
@@ -41,18 +41,21 @@
             </a-row>
             <a-row :gutter="24">
                 <a-col :span="12">
-                    <a-form-item label="年检时间：" name="carAnnualInspectionTime">
+                    <a-form-item label="下一次年检时间：" name="carAnnualInspectionTime">
                         <a-date-picker v-model:value="formData.carAnnualInspectionTime"
-                            value-format="YYYY-MM-DD HH:mm:ss" show-time placeholder="请选择年检时间" style="width: 100%" />
+                            value-format="YYYY-MM-DD HH:mm:ss" show-time placeholder="请选择下一次年检时间" style="width: 100%" />
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
+                    <a-form-item label="下一次保险到期时间：" name="insuranceExpireTime">
+                        <a-date-picker v-model:value="formData.insuranceExpireTime"
+                            value-format="YYYY-MM-DD HH:mm:ss" show-time placeholder="请选择下一次保险到期时间" style="width: 100%" />
+                    </a-form-item>
+                </a-col>
+            </a-row>
+            <a-row :gutter="24">
+                <a-col :span="12">
                     <a-form-item label="是否启用：" name="carStatus">
-                        <!-- <a-input v-model:value="formData.carStatus" placeholder="请输入是否启用" allow-clear /> -->
-                        <!-- <a-select v-model:value="formData.carStatus">
-                            <a-select-option :value="1">启用</a-select-option>
-                            <a-select-option :value="0">未启用</a-select-option>
-                         </a-select> -->
                         <a-switch v-model:checked="formData.carStatus" />
                     </a-form-item>
                 </a-col>
@@ -60,22 +63,7 @@
             <a-row :gutter="24">
                 <a-col :span="24">
                     <a-form-item label="相关附件：" name="carAnnex">
-                        <!-- <a-input v-model:value="formData.carAnnex" placeholder="请输入相关附件" allow-clear /> -->
                         <a-spin :spinning="uploadLoading">
-                            <!-- <a-upload-dragger v-if="!formData.fileUrl"
-                                :custom-request="customRequestLocal">
-                                <img src="/src/assets/images/fileImg/file.png" class="record-img" v-if="hasUploaded" />
-                                <template v-else>
-                                    <p class="ant-upload-drag-icon">
-                                        <inbox-outlined></inbox-outlined>
-                                    </p>
-                                    <p class="ant-upload-text">单击或拖动文件到此区域进行上传</p>
-                                </template>
-</a-upload-dragger>
-<span v-else>
-    {{ formData.fileUrl }}
-    <CloseCircleOutlined @click="formData.fileUrl = ''" />
-</span> -->
 
                             <a-upload v-model:file-list="formData.carAnnex" :custom-request="customRequestLocal"
                                 :show-upload-list="{ showDownloadIcon: true, showRemoveIcon: true }">
@@ -141,6 +129,7 @@ const formRules = {
     carIdentificationNumber: [{ required, message: '请输入车牌识别代码', trigger: 'blur' }],
     carPrice: [{ required, message: '请输入购置价格', trigger: 'blur' }],
     carAnnualInspectionTime: [{ required, message: '请选择年检时间', trigger: 'blur' }],
+    insuranceExpireTime: [{ required, message: '请选择保险到期时间', trigger: 'blur' }],
     carStatus: [{ required, message: '请输入是否启用', trigger: 'blur' }]
 }
 const fileListData = ref([])
@@ -152,7 +141,7 @@ const onSubmit = () => {
         formDataParam.carStatus = formDataParam.carStatus ? 1 : 0;
         formDataParam.carUseStatus = formDataParam.carUseStatus ? formDataParam.carUseStatus : 0;
         // formDataParam.carAnnex = JSON.stringify(formDataParam.carAnnex)
-        let arr = formDataParam.carAnnex
+        let arr = formDataParam.carAnnex || []
         formDataParam.carAnnex = []
         arr.forEach(item => {   
             formDataParam.carAnnex.push({name:item.name,url:item.response})

@@ -38,14 +38,17 @@ const service = axios.create({
 	baseURL: '/api', // api base_url
 	timeout: sysConfig.TIMEOUT // 请求超时时间
 })
-
 // HTTP request 拦截器
 service.interceptors.request.use(
 	(config) => {
 		const token = tool.data.get('TOKEN')
 		if (token) {
-			config.headers[sysConfig.TOKEN_NAME] = sysConfig.TOKEN_PREFIX + token
+			config.headers[sysConfig.TOKEN_NAME] = sysConfig.TOKEN_PREFIX + token;
 		}
+		if(import.meta.env.MODE==='development'){
+			config.headers['Domain'] = 'http://www.bpmqms.cn:365'
+		}
+		console.log(import.meta.env,'meta')
 		if (!sysConfig.REQUEST_CACHE && config.method === 'get') {
 			config.params = config.params || {}
 			config.params._ = new Date().getTime()

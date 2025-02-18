@@ -48,6 +48,12 @@
                     <a-tag color="#87d068" v-if="record.carUseStatus === 2">维修</a-tag>
                     <a-tag color="#108ee9" v-if="record.carUseStatus === 3">报废</a-tag>
                 </template>
+                <template v-if="column.dataIndex === 'carAnnualInspectionTime'">
+                    {{dayjs(record.carAnnualInspectionTime).diff(new Date(),"day") > 0 ? dayjs(record.carAnnualInspectionTime).diff(new Date(),"day") : '已到期'}}
+                </template>
+                <template v-if="column.dataIndex === 'insuranceExpireTime'">
+                    {{dayjs(record.insuranceExpireTime).diff(new Date(),"day") >0 ?dayjs(record.insuranceExpireTime).diff(new Date(),"day") :'已到期'}}
+                </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('bizCarEdit')">编辑</a>
@@ -67,6 +73,7 @@
 import { cloneDeep } from 'lodash-es'
 import Form from './form.vue'
 import bizCarApi from '@/api/biz/bizCarApi'
+import dayjs from 'dayjs'
 const searchFormState = ref({})
 const searchFormRef = ref()
 const tableRef = ref()
@@ -110,15 +117,15 @@ const columns = [
         align: 'center',
     },
     {
-        title: '年检时间',
+        title: '下一次年检时间(天)',
         dataIndex: 'carAnnualInspectionTime',
         align: 'center',
     },
-    // {
-    //     title: '相关附件',
-    //     dataIndex: 'carAnnex',
-    //     align: 'center',
-    // },
+    {
+        title: '下一次保险过期时间(天)',
+        dataIndex: 'insuranceExpireTime',
+        align: 'center',
+    },
     {
         title: '是否启用',
         dataIndex: 'carStatus',

@@ -22,9 +22,9 @@
                 </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
-                        <a @click="formRef.onOpen(record)" v-if="hasPerm('bizOfficeSuppliesReceiveEdit')">审核</a>
+                        <a @click="formRef.onOpen(record)" v-if="hasPerm('bizOfficeSuppliesReceiveEdit') && record.receiveStatus == 0">审核</a>
                         <a-divider type="vertical"
-                            v-if="hasPerm(['bizOfficeSuppliesReceiveEdit', 'bizOfficeSuppliesReceiveDelete'], 'and')" />
+                            v-if="hasPerm(['bizOfficeSuppliesReceiveEdit', 'bizOfficeSuppliesReceiveDelete'], 'and') && record.receiveStatus ==0" />
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteBizOfficeSuppliesReceive(record)">
                             <a-button type="link" danger size="small"
                                 v-if="hasPerm('bizOfficeSuppliesReceiveDelete')">删除</a-button>
@@ -74,7 +74,7 @@ const columns = [
     },
     {
         title: '审核人',
-        dataIndex: 'auditId',
+        dataIndex: 'auditName',
         align: 'center',
     },
     {

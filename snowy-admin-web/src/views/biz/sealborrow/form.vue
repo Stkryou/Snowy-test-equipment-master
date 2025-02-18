@@ -73,6 +73,10 @@
     }
     // 默认要校验的
     const formRules = {
+        sealId:[{ required, message: '请选择印章', trigger: 'blur' }],
+        borrowId:[{required,message:'请选择借用人',trigger:'blur'}],
+        borrowTime:[{required,message:'请选择借用时间',trigger:'blur'}],
+        returnTime:[{required,message:'请选择归还时间',trigger:'blur'}]
     }
     // 验证并提交数据
     const onSubmit = () => {

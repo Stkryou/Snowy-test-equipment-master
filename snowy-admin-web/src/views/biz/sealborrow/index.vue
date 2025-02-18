@@ -29,8 +29,8 @@
                 <template v-if="column.dataIndex === 'code'">{{index+1}}</template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
-                        <a @click="formRef.onOpen(record)" v-if="hasPerm('bizSealBorrowEdit')">归还</a>
-                        <a-divider type="vertical" v-if="hasPerm(['bizSealBorrowEdit', 'bizSealBorrowDelete'], 'and')" />
+                        <a @click="formRef.onOpen(record)" v-if="hasPerm('bizSealBorrowEdit') && !record.returnTime" >归还</a>
+                        <a-divider type="vertical" v-if="hasPerm(['bizSealBorrowEdit', 'bizSealBorrowDelete'],'and') && !record.returnTime" />
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteBizSealBorrow(record)">
                             <a-button type="link" danger size="small" v-if="hasPerm('bizSealBorrowDelete')">删除</a-button>
                         </a-popconfirm>
@@ -57,13 +57,13 @@
             width:60
         },
         {
-            title: '印章ID',
-            dataIndex: 'sealId',
+            title: '印章',
+            dataIndex: 'sealName',
             align:'center'
         },
         {
-            title: '借用人ID',
-            dataIndex: 'borrowId',
+            title: '借用人',
+            dataIndex: 'borrowName',
             align:'center'
         },
         {
