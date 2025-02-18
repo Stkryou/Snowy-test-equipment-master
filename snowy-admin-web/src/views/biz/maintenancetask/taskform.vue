@@ -17,6 +17,17 @@
                 <template v-if="column.dataIndex === 'pointDetailValue'">
                     <a-textarea v-model:value="record[column.dataIndex]" :autosize="{ minRows: 1, maxRows: 5 }" />
                 </template>
+                <template v-if="column.dataIndex === 'resultPhotoList'">
+                        <a-upload v-if="!record.resultPhotoList" list-type="picture-card"
+                            :custom-request="e => customRequest(e, record.id)" :show-upload-list="false">
+                            
+                            上传附件
+                        </a-upload>
+                        <span v-else>
+                            <a-image :width="70" :src="record.resultPhotoList" /><br />
+                            <a @click="uploadImg(record.id)">重新上传</a>
+                        </span>
+                </template>
             </template>
         </a-table>
 
@@ -28,6 +39,7 @@ import { cloneDeep } from 'lodash-es'
 import { required } from '@/utils/formRules'
 import bizEquipmentInspectionTaskApi from '@/api/biz/bizEquipmentInspectionTaskApi'
 import bizEquipmentResultDetailApi from '@/api/biz/bizEquipmentResultDetailApi'
+import fileApi from '@/api/dev/fileApi'
 // 抽屉状态
 const open = ref(false)
 const emit = defineEmits({ successful: null })
@@ -57,6 +69,11 @@ const columns = [
         dataIndex: 'pointDetailValue',
         align: 'center',
     },
+    {
+        title:'保养文件',
+        dataIndex:'resultPhotoList',
+        align: 'center',
+    }
 ]
 
 // 打开抽屉
@@ -92,6 +109,40 @@ const addrow = () => {
         resultId:formData.value.bizEquipmentResultDetailList[0].resultId
     })
 }
+// 上传loading
+const uploadLoading = ref(false)
+// 上传图片
+const customRequest = (options, id) => {
+    const fileData = new FormData()
+    console.log(options, 'filess', id)
+    fileData.append('file', options.file)
+
+    fileApi
+        .fileUploadLocalReturnUrl(fileData)
+        .then((res) => {
+            // fileList.value.push({ url: res })
+            // previewVisible.value = true
+            // previewImage.value = res
+            // 查询id
+            formData.value.bizEquipmentResultDetailList.forEach(item => {
+                if (item.id === id) {
+                    item.resultPhotoList = res
+                }
+            })
+        })
+        .finally(() => {
+            uploadLoading.value = false
+        })
+}
+
+const uploadImg = (id) => {
+    // previewImage.value = "";
+    formData.value.bizEquipmentResultDetailList.forEach(item => {
+        if (item.id === id) {
+            item.resultPhotoList = ''
+        }
+    })
+};
 
 // 验证并提交数据
 const save = () => {
@@ -130,5 +181,9 @@ defineExpose({
 .text-right {
     text-align: right;
 
+}
+:deep(.ant-upload) {
+    width: 80px !important;
+    height: 80px !important;
 }
 </style>

@@ -450,7 +450,30 @@
           }
         }
       ]
-    }
+    },
+	{
+	    "root": "pages/biz/worklog",
+	    "pages": [{
+	        "path": "index",
+	        "style": {
+	            "navigationBarTitleText": "工作日志管理",
+	            "enablePullDownRefresh": false,
+	            //#ifdef H5
+	            "navigationStyle": "custom"
+	            //#endif
+	        }
+	    },{
+	        "path": "form",
+	        "style": {
+	            "navigationBarTitleText": "工作日志管理",
+	            "enablePullDownRefresh": false,
+	            //#ifdef H5
+	            "navigationStyle": "custom"
+	            //#endif
+	        }
+	    }]
+	}
+
   ],
   "tabBar": {
     "color": "#000000",

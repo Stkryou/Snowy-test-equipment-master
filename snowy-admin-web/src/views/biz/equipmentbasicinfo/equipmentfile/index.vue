@@ -16,7 +16,8 @@
 
                 <template v-if="column.dataIndex === 'fileType'">{{ record.fileType === 1 ? '照片' : '文件' }}</template>
                 <template v-if="column.dataIndex === 'fileUrl'">
-                    <a-image v-if="record.fileUrl" :src="record.fileUrl" width="100" height="100" />
+                    <a-image v-if="record.fileType==1" :src="record.fileUrl" width="100" height="100" />
+                    <span v-else>{{ record.fileUrl }}</span>
                 </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
@@ -65,7 +66,8 @@ const columns = [
     {
         title: '文件地址',
         dataIndex: 'fileUrl',
-        align: 'center'
+        align: 'center',
+        width:'200px'
     },
     {
         title: '文件后缀',

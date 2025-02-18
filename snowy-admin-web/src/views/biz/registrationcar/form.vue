@@ -19,7 +19,7 @@
             </a-form-item>
             <a-form-item label="用车人：" name="carUseId">
                 <!-- <a-input v-model:value="formData.carUseName" placeholder="请输入用车人" allow-clear /> -->
-                <a-tree-select v-model:value="formData.carUseId" show-search style="width: 100%" @change="getOrd"
+                <a-tree-select v-model:value="formData.carUseId" show-search style="width: 100%"
                     :dropdown-style="{ maxHeight: '400px', overflow: 'auto' }" placeholder="请选择用车人" allow-clear
                     tree-default-expand-all :tree-data="userTreeData" tree-node-filter-prop="label" :field-names="{
                         children: 'children',
@@ -125,10 +125,8 @@ const getOrdList = () => {
 const userTreeData = ref([])
 
 const getOrd = (e) => {
-    console.log(e, 'eeee')
     bizUserApi.userSelector({ orgId: e, size: 1000, current: 1 }).then((res) => {
         if (res) {
-            console.log(res, 'res')
             userTreeData.value = res.records;
         }
     })

@@ -95,6 +95,7 @@ import bizEquipmentInspectionScheduleApi from '@/api/biz/bizEquipmentInspectionS
 import bizEquipmentClassApi from '@/api/biz/bizEquipmentClassApi'
 import FormPatrol from './formPatrol.vue'
 import {message} from 'ant-design-vue'
+import dayjs from 'dayjs'
 // 抽屉状态
 const open = ref(false)
 const emit = defineEmits({ successful: null })
@@ -112,6 +113,7 @@ const onOpen = (record) => {
         formData.value = Object.assign({}, recordData)
         formData.value.status = recordData.status === 1 ? true : false
         data.value = recordData.equipmentList || []
+        formData.value.scheduleDeadline = recordData.scheduleDeadline ? dayjs(recordData.scheduleDeadline) : ''
 
     }
     getEquipmentClassList()
@@ -194,6 +196,7 @@ const onSubmit = () => {
         const formDataParam = cloneDeep(formData.value)
         formDataParam.status = formDataParam.status ? 1 : 0
         formDataParam.scheduleType = '2'
+        formDataParam.scheduleDeadline = dayjs(formDataParam.scheduleDeadline).format('YYYY-MM-DD HH:ss:mm')
         if (data.value.length) {
             formDataParam.pointIdList = []
             data.value.forEach(item => {

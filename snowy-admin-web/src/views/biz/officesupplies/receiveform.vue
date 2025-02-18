@@ -21,7 +21,7 @@
                 </a-tree-select>
             </a-form-item>
             <a-form-item label="当前库存" name="stock">
-                <a-input v-model:value="formData.stock" placeholder="请输入领用数量" allow-clear />
+                <a-input v-model:value="formData.stock" allow-clear placeholder="当前库存数" disabled />
             </a-form-item>
             <a-form-item label="领用数量：" name="receiveNum">
                 <a-input v-model:value="formData.receiveNum" placeholder="请输入领用数量" allow-clear />
