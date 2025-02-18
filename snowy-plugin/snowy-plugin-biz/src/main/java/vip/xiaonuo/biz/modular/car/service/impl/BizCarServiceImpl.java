@@ -102,6 +102,7 @@ public class BizCarServiceImpl extends ServiceImpl<BizCarMapper, BizCar> impleme
             bizOAFileService.removeByParentId(bizCar.getId());
             for (BizOAFile carAnnex : bizCarEditParam.getCarAnnex()) {
                 carAnnex.setParentId(bizCar.getId());
+                carAnnex.setId(null);
             }
             bizOAFileService.saveBatch(bizCarEditParam.getCarAnnex());
         }else {
@@ -131,4 +132,8 @@ public class BizCarServiceImpl extends ServiceImpl<BizCarMapper, BizCar> impleme
         return bizCar;
     }
 
+    @Override
+    public List<BizCar> validList() {
+        return this.list(new QueryWrapper<BizCar>().lambda().eq(BizCar::getCarStatus,1).eq(BizCar::getCarUseStatus,0));
+    }
 }

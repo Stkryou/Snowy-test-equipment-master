@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.biz.modular.meetingroom.param;
 
+import com.alibaba.excel.annotation.format.DateTimeFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -57,9 +58,11 @@ public class BizMeetingRoomPageParam {
 
     /** 预约记录 */
     @Schema(description = "预约开始记录")
+    @DateTimeFormat("yyyy-MM-dd")
     private Date orderStartTime;
 
     @Schema(description = "预约结束记录")
+    @DateTimeFormat("yyyy-MM-dd")
     private Date orderEndTime;
 
 }

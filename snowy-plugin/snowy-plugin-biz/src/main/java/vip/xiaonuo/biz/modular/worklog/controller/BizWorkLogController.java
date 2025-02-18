@@ -17,10 +17,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import vip.xiaonuo.biz.modular.worklog.vo.BizWorkLogSummaryVO;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.biz.modular.worklog.entity.BizWorkLog;
@@ -87,7 +85,7 @@ public class BizWorkLogController {
     @CommonLog("编辑工作日志")
     @SaCheckPermission("/biz/worklog/edit")
     @PostMapping("/biz/worklog/edit")
-    public CommonResult<String> edit(@RequestBody @Valid BizWorkLogEditParam bizWorkLogEditParam) {
+    public CommonResult<String> edit(@RequestBody @Valid @NotEmpty(message = "集合不能为空")List<BizWorkLogEditParam> bizWorkLogEditParam) {
         bizWorkLogService.edit(bizWorkLogEditParam);
         return CommonResult.ok();
     }
@@ -121,4 +119,16 @@ public class BizWorkLogController {
         return CommonResult.data(bizWorkLogService.detail(bizWorkLogIdParam));
     }
 
+    /**
+     * 获取工作日志汇总
+     *
+     * @author yong
+     * @date  2025/02/16 15:55
+     */
+    @Operation(summary = "获取工作日志汇总")
+    @SaCheckPermission("/biz/worklog/getWorkLogSummary")
+    @GetMapping("/biz/worklog/getWorkLogSummary")
+    public CommonResult<Page<BizWorkLogSummaryVO>> getWorkLogSummary(BizWorkLogPageParam bizWorkLogPageParam) {
+        return CommonResult.data(bizWorkLogService.getWorkLogSummary(bizWorkLogPageParam));
+    }
 }

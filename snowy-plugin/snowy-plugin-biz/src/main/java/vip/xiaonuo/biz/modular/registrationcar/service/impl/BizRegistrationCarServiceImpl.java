@@ -72,10 +72,18 @@ public class BizRegistrationCarServiceImpl extends ServiceImpl<BizRegistrationCa
     @Override
     public Page<BizRegistrationCar> page(BizRegistrationCarPageParam bizRegistrationCarPageParam) {
         QueryWrapper<BizRegistrationCar> queryWrapper = new QueryWrapper<BizRegistrationCar>().checkSqlInjection();
-        if (ObjectUtil.isNotEmpty(bizRegistrationCarPageParam.getCarUseName())){
-            List<BizUser> bizUsers = bizUserService.list(new QueryWrapper<BizUser>().lambda().like(BizUser::getName, bizRegistrationCarPageParam.getCarUseName()));
-            queryWrapper.lambda().in(BizRegistrationCar::getCarUseId, bizUsers);
+        if (ObjectUtil.isNotEmpty(bizRegistrationCarPageParam.getSearchKey())) {
+            String searchKey = "%" + bizRegistrationCarPageParam.getSearchKey() + "%";
+            queryWrapper.and(wrapper ->
+                    wrapper
+                            // 关联 BIZ_CAR 表
+                            .apply("EXISTS (SELECT 1 FROM BIZ_CAR WHERE BIZ_REGISTRATION_CAR.CAR_ID = BIZ_CAR.ID AND BIZ_CAR.CAR_NAME LIKE {0})", searchKey)
+                            .or()
+                            // 关联 SYS_USER 表
+                            .apply("EXISTS (SELECT 1 FROM SYS_USER WHERE SYS_USER.ID = BIZ_REGISTRATION_CAR.CAR_USE_ID AND SYS_USER.NAME LIKE {0})", searchKey)
+            );
         }
+        queryWrapper.lambda().eq(BizRegistrationCar::getIfEnd,0);
         if(ObjectUtil.isAllNotEmpty(bizRegistrationCarPageParam.getSortField(), bizRegistrationCarPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(bizRegistrationCarPageParam.getSortOrder());
             queryWrapper.orderBy(true, bizRegistrationCarPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
@@ -99,6 +107,7 @@ public class BizRegistrationCarServiceImpl extends ServiceImpl<BizRegistrationCa
             case 3 -> throw new CommonException("车辆已报废");
         }
         BizRegistrationCar bizRegistrationCar = BeanUtil.toBean(bizRegistrationCarAddParam, BizRegistrationCar.class);
+        bizRegistrationCar.setIfEnd(false);
         this.save(bizRegistrationCar);
 
         bizCar.setCarUseStatus(1);
@@ -110,6 +119,7 @@ public class BizRegistrationCarServiceImpl extends ServiceImpl<BizRegistrationCa
     public void edit(BizRegistrationCarEditParam bizRegistrationCarEditParam) {
         BizRegistrationCar bizRegistrationCar = this.queryEntity(bizRegistrationCarEditParam.getId());
         BeanUtil.copyProperties(bizRegistrationCarEditParam, bizRegistrationCar);
+        bizRegistrationCar.setIfEnd(true);
         this.updateById(bizRegistrationCar);
 //        if (CollUtil.isNotEmpty(bizRegistrationCarEditParam.getCarAnnex())){
 //            bizRelationService.saveRelationBatchWithClear(bizRegistrationCar.getId(),bizRegistrationCarEditParam.getCarAnnex(), BizRelationCategoryEnum.BIZ_CAR_REGISTER_FILE.getValue());

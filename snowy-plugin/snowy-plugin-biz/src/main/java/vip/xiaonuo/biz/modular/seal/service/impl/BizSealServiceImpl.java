@@ -23,6 +23,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.biz.modular.car.entity.BizCar;
 import vip.xiaonuo.biz.modular.oafile.entity.BizOAFile;
 import vip.xiaonuo.biz.modular.oafile.service.BizOAFileService;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -60,6 +61,11 @@ public class BizSealServiceImpl extends ServiceImpl<BizSealMapper, BizSeal> impl
         } else {
             queryWrapper.lambda().orderByAsc(BizSeal::getId);
         }
+        if(ObjectUtil.isNotEmpty(bizSealPageParam.getSearchKey())){
+            queryWrapper.lambda().like(BizSeal::getSealName, bizSealPageParam.getSearchKey()).or()
+                    .like(BizSeal::getSealManager, bizSealPageParam.getSearchKey());
+        }
+
         Page<BizSeal> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
         page.getRecords().forEach(item -> {
             item.setSealFiles(bizOAFileService.listByParentId(item.getId()));
@@ -84,6 +90,7 @@ public class BizSealServiceImpl extends ServiceImpl<BizSealMapper, BizSeal> impl
             bizOAFileService.removeByParentId(bizSeal.getId());
             for (BizOAFile carAnnex : bizSealEditParam.getSealFiles()) {
                 carAnnex.setParentId(bizSeal.getId());
+                carAnnex.setId(null);
             }
             bizOAFileService.saveBatch(bizSealEditParam.getSealFiles());
         }else {

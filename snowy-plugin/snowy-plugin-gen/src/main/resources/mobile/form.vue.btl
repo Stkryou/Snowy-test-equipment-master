@@ -111,7 +111,7 @@
         })
     })
     const submit = () => {
-        const submit = () => {
+       
             <% if (dfcWhether == 'N') { %>
             formRef.value.validate().then(res => {
                 ${classNameFirstLower}Api.${classNameFirstLower}SubmitForm(formData.value, !formData.value.id).then(data => {
@@ -156,7 +156,6 @@
                 })
             })
             <% } %>
-        }
     }
 </script>
 <style lang="scss" scoped>

@@ -50,10 +50,22 @@ public class BizSealBorrowServiceImpl extends ServiceImpl<BizSealBorrowMapper, B
     @Resource
     private BizSealService bizSealService;
 
-
     @Override
     public Page<BizSealBorrow> page(BizSealBorrowPageParam bizSealBorrowPageParam) {
         QueryWrapper<BizSealBorrow> queryWrapper = new QueryWrapper<BizSealBorrow>().checkSqlInjection();
+
+        if (ObjectUtil.isNotEmpty(bizSealBorrowPageParam.getSearchKey())) {
+            String searchKey = "%" + bizSealBorrowPageParam.getSearchKey() + "%";
+            queryWrapper.and(wrapper ->
+                    wrapper
+                            // 关联 BIZ_CAR 表
+                            .apply("EXISTS (SELECT 1 FROM BIZ_SEAL WHERE BIZ_SEAL_BORROW.SEAL_ID = BIZ_SEAL.ID AND BIZ_SEAL.SEAL_NAME LIKE {0})", searchKey)
+                            .or()
+                            // 关联 SYS_USER 表
+                            .apply("EXISTS (SELECT 1 FROM SYS_USER WHERE SYS_USER.ID = BIZ_SEAL_BORROW.BORROW_ID AND SYS_USER.NAME LIKE {0})", searchKey)
+            );
+        }
+        queryWrapper.and(i -> i.apply(" RETURN_TIME IS NULL"));
         if(ObjectUtil.isAllNotEmpty(bizSealBorrowPageParam.getSortField(), bizSealBorrowPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(bizSealBorrowPageParam.getSortOrder());
             queryWrapper.orderBy(true, bizSealBorrowPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
@@ -87,6 +99,7 @@ public class BizSealBorrowServiceImpl extends ServiceImpl<BizSealBorrowMapper, B
         BizSealBorrow bizSealBorrow = this.queryEntity(bizSealBorrowEditParam.getId());
         BeanUtil.copyProperties(bizSealBorrowEditParam, bizSealBorrow);
         bizSealBorrow.setReturnTime(new Date());
+
         this.updateById(bizSealBorrow);
         BizSeal bizSeal = bizSealService.queryEntity(bizSealBorrow.getSealId());
         bizSeal.setBorrowStatus(false);

@@ -19,6 +19,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import vip.xiaonuo.biz.modular.car.entity.BizCar;
+import vip.xiaonuo.biz.modular.org.entity.BizOrg;
 import vip.xiaonuo.biz.modular.user.entity.BizUser;
 import vip.xiaonuo.common.pojo.CommonEntity;
 
@@ -49,7 +50,12 @@ public class BizRegistrationCar extends CommonEntity {
     private String carId;
 
     @Schema(description = "组织id")
+    @Trans(type = TransType.SIMPLE, target = BizOrg.class, fields = "name", alias = "orgId", ref = "orgName")
     private String orgId;
+
+    @Schema(description = "组织名称 ")
+    @TableField(exist = false)
+    private String orgName;
 
     /** 车辆名称 */
     @Schema(description = "车辆名称")
@@ -94,32 +100,6 @@ public class BizRegistrationCar extends CommonEntity {
     @Schema(description = "扩展信息")
     private String extJson;
 
-    /** 删除标志 */
-    @Schema(description = "删除标志")
-    @TableLogic
-    @TableField(fill = FieldFill.INSERT)
-    private String deleteFlag;
-
-    /** 创建时间 */
-    @Schema(description = "创建时间")
-    @TableField(fill = FieldFill.INSERT)
-    private Date createTime;
-
-    /** 创建用户 */
-    @Schema(description = "创建用户")
-    @TableField(fill = FieldFill.INSERT)
-    private String createUser;
-
-    /** 更新时间 */
-    @Schema(description = "更新时间")
-    @TableField(fill = FieldFill.UPDATE)
-    private Date updateTime;
-
-    /** 更新用户 */
-    @Schema(description = "更新用户")
-    @TableField(fill = FieldFill.UPDATE)
-    private String updateUser;
-
     @Schema(description = "还车附件")
     @TableField(exist = false)
     private List<String> carFiles;
@@ -127,4 +107,7 @@ public class BizRegistrationCar extends CommonEntity {
     @Schema(description = "还车附件详情")
     @TableField(exist = false)
     private List<Map> carFileList;
+
+    @Schema(description = "是否还车  0:未还  1:已还")
+    private Boolean ifEnd;
 }

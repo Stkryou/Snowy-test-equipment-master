@@ -2,4 +2,15 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="vip.xiaonuo.biz.modular.plantask.mapper.BizPlanTaskMapper">
 
+    <select id="getPlanTaskSummary" resultType="vip.xiaonuo.biz.modular.plantask.vo.BizPlanTaskSummaryVO">
+        SELECT A.ID,A.PLAN_TYPE,A.PLAN_CONTENT,A.SUM_UP,A.CREATE_USER,B.ORG_ID FROM BIZ_PLAN_TASK A LEFT OUTER JOIN
+            SYS_USER B ON A.CREATE_USER = B.ID
+        <where>
+            A.DELETE_FLAG = 'NOT_DELETE'
+            <if test="ew.sqlSegment !=null and ew.sqlSegment !=''">
+                and
+                ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
 </mapper>

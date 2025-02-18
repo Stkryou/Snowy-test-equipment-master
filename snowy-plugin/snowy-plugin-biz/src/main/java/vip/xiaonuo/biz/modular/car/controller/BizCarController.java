@@ -121,4 +121,16 @@ public class BizCarController {
         return CommonResult.data(bizCarService.detail(bizCarIdParam));
     }
 
+    /**
+     * 获取有效车辆信息
+     *
+     * @author yong
+     * @date  2025/02/17 16:15
+     */
+    @Operation(summary = "获取有效车辆信息")
+    @SaCheckPermission("/biz/car/validList")
+    @GetMapping("/biz/car/validList")
+    public CommonResult<List<BizCar>> validList() {
+        return CommonResult.data(bizCarService.validList());
+    }
 }

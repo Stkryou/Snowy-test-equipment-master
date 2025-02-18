@@ -12,8 +12,13 @@
  */
 package vip.xiaonuo.biz.modular.plantask.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.toolkit.Constants;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.apache.ibatis.annotations.Param;
 import vip.xiaonuo.biz.modular.plantask.entity.BizPlanTask;
+import vip.xiaonuo.biz.modular.plantask.vo.BizPlanTaskSummaryVO;
 
 /**
  * 计划任务Mapper接口
@@ -22,4 +27,5 @@ import vip.xiaonuo.biz.modular.plantask.entity.BizPlanTask;
  * @date  2025/02/12 16:45
  **/
 public interface BizPlanTaskMapper extends BaseMapper<BizPlanTask> {
+    Page<BizPlanTaskSummaryVO> getPlanTaskSummary(Page<BizPlanTaskSummaryVO> page, @Param(Constants.WRAPPER) QueryWrapper<BizPlanTask> queryWrapper);
 }

@@ -14,14 +14,23 @@ package vip.xiaonuo.biz.modular.plantask.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.auth.core.util.StpLoginUserUtil;
+import vip.xiaonuo.biz.modular.org.entity.BizOrg;
+import vip.xiaonuo.biz.modular.org.service.BizOrgService;
+import vip.xiaonuo.biz.modular.plantask.vo.BizPlanTaskSummaryVO;
+import vip.xiaonuo.biz.modular.seal.entity.BizSeal;
+import vip.xiaonuo.biz.modular.worklog.entity.BizWorkLog;
+import vip.xiaonuo.biz.modular.worklog.vo.BizWorkLogSummaryVO;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -44,6 +53,8 @@ import java.util.List;
 @Service
 public class BizPlanTaskServiceImpl extends ServiceImpl<BizPlanTaskMapper, BizPlanTask> implements BizPlanTaskService {
 
+    @Resource
+    BizOrgService bizOrgService;
 
     @Override
     public Page<BizPlanTask> page(BizPlanTaskPageParam bizPlanTaskPageParam) {
@@ -57,6 +68,9 @@ public class BizPlanTaskServiceImpl extends ServiceImpl<BizPlanTaskMapper, BizPl
         }
         if (ObjectUtil.isNotEmpty(bizPlanTaskPageParam.getPlanType())){
             queryWrapper.lambda().eq(BizPlanTask::getPlanType, bizPlanTaskPageParam.getPlanType());
+        }
+        if(ObjectUtil.isNotEmpty(bizPlanTaskPageParam.getSearchKey())){
+            queryWrapper.lambda().like(BizPlanTask::getPlanType, bizPlanTaskPageParam.getSearchKey());
         }
         return this.page(CommonPageRequest.defaultPage(), queryWrapper);
     }
@@ -112,4 +126,18 @@ public class BizPlanTaskServiceImpl extends ServiceImpl<BizPlanTaskMapper, BizPl
         return this.page(CommonPageRequest.defaultPage(), queryWrapper);
     }
 
+    @Override
+    public Page<BizPlanTaskSummaryVO> getPlanTaskSummary(BizPlanTaskPageParam bizPlanTaskPageParam) {
+        QueryWrapper<BizPlanTask> queryWrapper  = new QueryWrapper<>();
+        List<BizOrg> orgList = bizOrgService.list();
+        List<BizOrg> bizOrgList = bizOrgService.getChildListById(orgList, bizPlanTaskPageParam.getOrgId(), true);
+        List<String> orgIds = CollUtil.map(bizOrgList, BizOrg::getId, true);
+        if (CollUtil.isNotEmpty(orgIds)) {
+            queryWrapper.in("B.ORG_ID",orgIds);
+        }
+        if(ObjectUtil.isNotEmpty(bizPlanTaskPageParam.getPlanTime())){
+            queryWrapper.eq("DATE_FORMAT(A.PLAN_TIME, '%Y-%m')", bizPlanTaskPageParam.getPlanTime());
+        }
+        return this.baseMapper.getPlanTaskSummary(CommonPageRequest.defaultPage(),queryWrapper);
+    }
 }

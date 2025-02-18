@@ -89,5 +89,4 @@ public class BizSealBorrow extends CommonEntity {
     @TableLogic
     @TableField(fill = FieldFill.INSERT)
     private String deleteFlag;
-
 }

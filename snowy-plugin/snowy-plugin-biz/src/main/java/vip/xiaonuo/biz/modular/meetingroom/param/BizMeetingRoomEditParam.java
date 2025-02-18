@@ -68,4 +68,7 @@ public class BizMeetingRoomEditParam {
     @Schema(description = "扩展信息")
     private String extJson;
 
+    /** 会议室使用状态(0;空闲 1:使用中) */
+    @Schema(description = "会议室使用状态(0;空闲 1:使用中)")
+    private Boolean mtUsed;
 }

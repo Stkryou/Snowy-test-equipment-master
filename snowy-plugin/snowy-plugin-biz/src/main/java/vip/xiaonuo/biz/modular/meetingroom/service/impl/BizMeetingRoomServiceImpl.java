@@ -15,7 +15,9 @@ package vip.xiaonuo.biz.modular.meetingroom.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.*;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -26,6 +28,8 @@ import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.biz.modular.meetingorder.entity.BizMeetingOrder;
 import vip.xiaonuo.biz.modular.meetingorder.param.BizMeetingOrderListParam;
 import vip.xiaonuo.biz.modular.meetingorder.service.BizMeetingOrderService;
+import vip.xiaonuo.biz.modular.meetingroom.vo.BizMeetingRoomVO;
+import vip.xiaonuo.biz.modular.worklog.vo.BizWorkLogSummaryVO;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -37,8 +41,9 @@ import vip.xiaonuo.biz.modular.meetingroom.param.BizMeetingRoomIdParam;
 import vip.xiaonuo.biz.modular.meetingroom.param.BizMeetingRoomPageParam;
 import vip.xiaonuo.biz.modular.meetingroom.service.BizMeetingRoomService;
 
-import java.util.List;
-import java.util.Map;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -52,6 +57,7 @@ public class BizMeetingRoomServiceImpl extends ServiceImpl<BizMeetingRoomMapper,
 
     @Resource
     private BizMeetingOrderService bizMeetingOrderService;
+
 
     @Override
     public Page<BizMeetingRoom> page(BizMeetingRoomPageParam bizMeetingRoomPageParam) {
@@ -119,5 +125,45 @@ public class BizMeetingRoomServiceImpl extends ServiceImpl<BizMeetingRoomMapper,
         return bizMeetingRoom;
     }
 
+    @Override
+    public List<Map<String,Object>> queryRoomList(BizMeetingRoomPageParam bizMeetingRoomPageParam) {
+        List<BizMeetingRoom> roomList= this.list();
+        List<Map<String,Object>> result = CollUtil.newArrayList();
+        if(CollUtil.isEmpty(roomList)) return null;
+        QueryWrapper<BizMeetingOrder> orderQueryWrapper = new QueryWrapper<BizMeetingOrder>().checkSqlInjection();
+        orderQueryWrapper.lambda().orderByAsc(BizMeetingOrder::getMeetingStartTime);
+        orderQueryWrapper.lambda().between(BizMeetingOrder::getMeetingStartTime,bizMeetingRoomPageParam.getOrderStartTime(),bizMeetingRoomPageParam.getOrderEndTime());
+        List<BizMeetingOrder> orderList = bizMeetingOrderService.list(orderQueryWrapper);
+        Map<String, List<BizMeetingOrder>> orderMap = orderList.stream().collect(Collectors.groupingBy(BizMeetingOrder::getRoomId));
 
+        result = roomList.stream().map(x -> {
+            Map<String,Object> map = new HashMap<>();
+            map.put("Id",x.getId());
+            map.put("mtName",x.getMtName());
+            map.put("mtPeoplenum",x.getMtPeoplenum());
+            List<BizMeetingOrder> subOrderList = orderMap.get(x.getId());
+            for (int i = 1; i <= 7; i++) {
+                String day = "week" + i;
+                BizMeetingRoomVO.Week week = new BizMeetingRoomVO.Week();
+                DateTime offset = DateUtil.offset(bizMeetingRoomPageParam.getOrderStartTime(), DateField.DAY_OF_MONTH, i -1);
+                week.setDate(DateUtil.format(offset, "yyyy-MM-dd"));
+                week.setCan_reser(true);
+                if(DateUtil.compare(offset, DateUtil.date(), DatePattern.NORM_DATE_PATTERN) < 0) week.setCan_reser(false);
+                if(CollUtil.isNotEmpty(subOrderList)){
+                    List<BizMeetingOrder> collect = subOrderList.stream().filter(y -> ObjectUtil.equal(DateUtil.format(y.getMeetingStartTime(), "yyyy-MM-dd"), DateUtil.format(offset, "yyyy-MM-dd")) && ObjectUtil.equal(y.getTimePeriod(),"AM")).collect(Collectors.toList());
+                    List<BizMeetingRoomVO.OrderList> orderLists = BeanUtil.copyToList(collect, BizMeetingRoomVO.OrderList.class);
+                    week.setAm(orderLists);
+                    collect = subOrderList.stream().filter(y -> ObjectUtil.equal(DateUtil.format(y.getMeetingStartTime(), "yyyy-MM-dd"), DateUtil.format(offset, "yyyy-MM-dd")) && ObjectUtil.equal(y.getTimePeriod(),"PM")).collect(Collectors.toList());
+                     orderLists = BeanUtil.copyToList(collect, BizMeetingRoomVO.OrderList.class);
+                    week.setPm(orderLists);
+                    collect = subOrderList.stream().filter(y -> ObjectUtil.equal(DateUtil.format(y.getMeetingStartTime(), "yyyy-MM-dd"), DateUtil.format(offset, "yyyy-MM-dd")) && ObjectUtil.equal(y.getTimePeriod(),"ALL")).collect(Collectors.toList());
+                    orderLists = BeanUtil.copyToList(collect, BizMeetingRoomVO.OrderList.class);
+                    week.setAll(orderLists);
+                }
+                map.put(day,week);
+            }
+            return map;
+        }).collect(Collectors.toList());
+        return result;
+    }
 }

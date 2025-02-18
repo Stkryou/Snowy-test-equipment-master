@@ -19,6 +19,7 @@ import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.format.annotation.DateTimeFormat;
 import vip.xiaonuo.biz.modular.oafile.entity.BizOAFile;
 
 import java.math.BigDecimal;
@@ -53,6 +54,7 @@ public class BizMeetingOrderAddParam {
 
     /** 会议开始时间 */
     @Schema(description = "会议开始时间")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private Date meetingStartTime;
 
     /** 会议结束时间 */
@@ -78,5 +80,16 @@ public class BizMeetingOrderAddParam {
     @Schema(description = "会议材料")
     @TableField(exist = false)
     private List<BizOAFile> meetingFiles;
+
+    @Schema(description = "开始时间")
+    @TableField(exist = false)
+    private String startTime;
+
+    @Schema(description = "结束时间")
+    @TableField(exist = false)
+    private String endTime;
+
+    @Schema(description = "议预约状态(0:撤销 1:正常）")
+    private Integer meetingOrderStatus;
 
 }

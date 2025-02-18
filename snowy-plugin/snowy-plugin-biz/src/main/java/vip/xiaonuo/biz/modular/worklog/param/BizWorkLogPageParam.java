@@ -12,9 +12,12 @@
  */
 package vip.xiaonuo.biz.modular.worklog.param;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.format.annotation.DateTimeFormat;
+
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -48,4 +51,17 @@ public class BizWorkLogPageParam {
     @Schema(description = "关键词")
     private String searchKey;
 
+    /** 开始日期 */
+    @Schema(description = "开始日期")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date startDate;
+
+    /** 结束日期 */
+    @Schema(description = "结束日期")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date endDate;
+
+    /** 机构id */
+    @Schema(description = "机构id")
+    private String orgId;
 }

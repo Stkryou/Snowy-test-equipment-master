@@ -21,6 +21,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import vip.xiaonuo.biz.modular.plantask.vo.BizPlanTaskSummaryVO;
+import vip.xiaonuo.biz.modular.worklog.param.BizWorkLogPageParam;
+import vip.xiaonuo.biz.modular.worklog.vo.BizWorkLogSummaryVO;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.biz.modular.plantask.entity.BizPlanTask;
@@ -135,4 +138,16 @@ public class BizPlanTaskController {
         return CommonResult.data(bizPlanTaskService.detail(bizPlanTaskIdParam));
     }
 
+    /**
+     * 获取计划任务汇总
+     *
+     * @author yong
+     * @date  2025/02/16 15:55
+     */
+    @Operation(summary = "获取计划任务汇总")
+    @SaCheckPermission("/biz/plantask/getPlanTaskSummary")
+    @GetMapping("/biz/plantask/getPlanTaskSummary")
+    public CommonResult<Page<BizPlanTaskSummaryVO>> getPlanTaskSummary(BizPlanTaskPageParam bizPlanTaskPageParam) {
+        return CommonResult.data(bizPlanTaskService.getPlanTaskSummary(bizPlanTaskPageParam));
+    }
 }
