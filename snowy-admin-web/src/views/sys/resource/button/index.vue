@@ -1,5 +1,11 @@
 <template>
-	<xn-form-container title="按钮权限" :width="700" :visible="visible" :destroy-on-close="true" @close="onClose">
+	<xn-form-container
+		:title="`${recordData?.title} - 按钮权限`"
+		:width="700"
+		:visible="visible"
+		:destroy-on-close="true"
+		@close="onClose"
+	>
 		<s-table
 			ref="tableRef"
 			:columns="columns"
