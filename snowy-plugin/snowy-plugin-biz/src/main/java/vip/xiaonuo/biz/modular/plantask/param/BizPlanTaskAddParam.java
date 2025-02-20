@@ -12,13 +12,17 @@
  */
 package vip.xiaonuo.biz.modular.plantask.param;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.format.annotation.DateTimeFormat;
+
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Date;
 
 /**
@@ -33,6 +37,7 @@ public class BizPlanTaskAddParam {
 
     /** 计划年月 */
     @Schema(description = "计划年月")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private Date planTime;
 
     /** 计划类型 */

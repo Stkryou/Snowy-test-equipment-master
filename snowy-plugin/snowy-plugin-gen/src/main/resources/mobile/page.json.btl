@@ -20,7 +20,16 @@
         //#endif
     }
 },
-
+ {
+    "path": "pages/${moduleName}/${busName}/detail",
+    "style": {
+        "navigationBarTitleText": "${functionName}详情",
+        "enablePullDownRefresh": false,
+        //#ifdef H5
+        "navigationStyle": "custom"
+        //#endif
+    }
+},
 
 // 使用分包（微信小程序开发主包不能超过2m，所以建议使用分包）
 {
@@ -38,6 +47,16 @@
         "path": "form",
         "style": {
             "navigationBarTitleText": "${functionName}管理",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+        }
+    },
+    {
+        "path": "detail",
+        "style": {
+            "navigationBarTitleText": "${functionName}详情",
             "enablePullDownRefresh": false,
             //#ifdef H5
             "navigationStyle": "custom"

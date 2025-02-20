@@ -19,6 +19,7 @@ import vip.xiaonuo.biz.modular.worklog.param.BizWorkLogAddParam;
 import vip.xiaonuo.biz.modular.worklog.param.BizWorkLogEditParam;
 import vip.xiaonuo.biz.modular.worklog.param.BizWorkLogIdParam;
 import vip.xiaonuo.biz.modular.worklog.param.BizWorkLogPageParam;
+import vip.xiaonuo.biz.modular.worklog.vo.BizWorkLogSummaryVO;
 
 import java.util.List;
 
@@ -52,7 +53,7 @@ public interface BizWorkLogService extends IService<BizWorkLog> {
      * @author wsx
      * @date  2025/02/13 11:31
      */
-    void edit(BizWorkLogEditParam bizWorkLogEditParam);
+    void edit(List<BizWorkLogEditParam> bizWorkLogEditParam);
 
     /**
      * 删除工作日志
@@ -78,4 +79,11 @@ public interface BizWorkLogService extends IService<BizWorkLog> {
      **/
     BizWorkLog queryEntity(String id);
 
+    /**
+     * 获取工作日志汇总
+     *
+     * @author yong
+     * @date  2025/02/16 15:57
+     **/
+    Page<BizWorkLogSummaryVO> getWorkLogSummary(BizWorkLogPageParam bizWorkLogPageParam);
 }

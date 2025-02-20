@@ -19,6 +19,7 @@ import vip.xiaonuo.biz.modular.plantask.param.BizPlanTaskAddParam;
 import vip.xiaonuo.biz.modular.plantask.param.BizPlanTaskEditParam;
 import vip.xiaonuo.biz.modular.plantask.param.BizPlanTaskIdParam;
 import vip.xiaonuo.biz.modular.plantask.param.BizPlanTaskPageParam;
+import vip.xiaonuo.biz.modular.plantask.vo.BizPlanTaskSummaryVO;
 
 import java.util.List;
 
@@ -79,4 +80,12 @@ public interface BizPlanTaskService extends IService<BizPlanTask> {
     BizPlanTask queryEntity(String id);
 
     Page<BizPlanTask> currentUserPage(BizPlanTaskPageParam bizPlanTaskPageParam);
+
+    /**
+     * 获取计划任务汇总
+     *
+     * @author yong
+     * @date  2025/02/16 15:55
+     */
+    Page<BizPlanTaskSummaryVO> getPlanTaskSummary(BizPlanTaskPageParam bizPlanTaskPageParam);
 }

@@ -1,0 +1,77 @@
+<template>
+<view class="inspection">
+
+		<template v-if="dataSource">
+			<uni-section title="详情" type="line">
+            	<% for(var i = 0; i < configList.~size; i++) { %>
+            <% if(!configList[i].needTableId && configList[i].whetherAddUpdate && configList[i].fieldNameCamelCase != 'tenantId') { %>    
+                	<uni-list>
+					<uni-list-item title=""${configList[i].fieldRemark}" :rightText="dataSource.${configList[i].fieldNameCamelCase}" />
+				</uni-list>
+            <% } %>
+            <% } %>
+		
+			</uni-section>
+
+		</template>
+		<snowy-empty v-else :fixed="true" />
+	</view>
+ 
+    </view>
+</template>
+
+<script setup name="${classNameFirstLower}Form">
+    <%
+    var iptTool = 0;
+    for(var i = 0; i < configList.~size; i++) {
+        if(!configList[i].needTableId) {
+        if(configList[i].effectType == 'select' || configList[i].effectType == 'radio' || configList[i].effectType == 'checkbox') {
+            iptTool++;
+        }
+        }
+    }
+    %>
+    import { onLoad } from "@dcloudio/uni-app"
+    import ${classNameFirstLower}Api from '@/api/${moduleName}/${classNameLowerKebab}-api'
+    import { reactive, ref, getCurrentInstance } from "vue"
+
+    const dataSource = ref({})
+    // 常用正则规则大全：https://any86.github.io/any-rule/
+    // 去pages/biz/user/form.vue中寻找示例
+    const rules = reactive({
+    })
+    <% for(var i = 0; i < configList.~size; i++) { %>
+    <% if(!configList[i].needTableId) { %>
+    <% if(configList[i].effectType == 'radio' || configList[i].effectType == 'checkbox') { %>
+    const ${configList[i].fieldNameCamelCase}Options = ref([])	
+    <% } %>
+	<% if(configList[i].effectType == 'select') { %>	
+	const get${configList[i].fieldNameCamelCaseFirstUpper}Options = (param, callback) => callback({ state: CallbackState.SUCCESS, data: uni.$snowy.tool.dictList('${configList[i].dictTypeCode}') })
+	<% } %>
+    <% } %>
+    <% } %>
+
+
+ 
+    onLoad((option) => {
+        <% for(var i = 0; i < configList.~size; i++) { %>
+        <% if(!configList[i].needTableId) { %>
+        <% if(configList[i].effectType == 'radio' || configList[i].effectType == 'checkbox') { %>
+        ${configList[i].fieldNameCamelCase}Options.value = uni.$snowy.tool.dictList('${configList[i].dictTypeCode}')
+        <% } %>
+        <% } %>
+        <% } %>
+        if(!option.id){
+            return
+        }
+        ${classNameFirstLower}Api.${classNameFirstLower}Detail({
+            id: option.id
+        }).then(data => {
+            dataSource.value = data
+       
+        })
+    })
+ 
+</script>
+<style lang="scss" scoped>
+</style>

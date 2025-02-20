@@ -19,8 +19,10 @@ import vip.xiaonuo.biz.modular.meetingroom.param.BizMeetingRoomAddParam;
 import vip.xiaonuo.biz.modular.meetingroom.param.BizMeetingRoomEditParam;
 import vip.xiaonuo.biz.modular.meetingroom.param.BizMeetingRoomIdParam;
 import vip.xiaonuo.biz.modular.meetingroom.param.BizMeetingRoomPageParam;
+import vip.xiaonuo.biz.modular.meetingroom.vo.BizMeetingRoomVO;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 会议室管理Service接口
@@ -78,5 +80,5 @@ public interface BizMeetingRoomService extends IService<BizMeetingRoom> {
      **/
     BizMeetingRoom queryEntity(String id);
 
-
+    List<Map<String,Object>> queryRoomList(BizMeetingRoomPageParam bizMeetingRoomPageParam);
 }

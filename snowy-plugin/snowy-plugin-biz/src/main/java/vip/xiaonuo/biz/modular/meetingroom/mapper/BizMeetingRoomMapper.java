@@ -12,8 +12,14 @@
  */
 package vip.xiaonuo.biz.modular.meetingroom.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Param;
 import vip.xiaonuo.biz.modular.meetingroom.entity.BizMeetingRoom;
+import vip.xiaonuo.biz.modular.meetingroom.vo.BizMeetingRoomVO;
+
+import java.util.Date;
+import java.util.List;
 
 /**
  * 会议室管理Mapper接口
@@ -22,4 +28,5 @@ import vip.xiaonuo.biz.modular.meetingroom.entity.BizMeetingRoom;
  * @date  2025/02/14 14:32
  **/
 public interface BizMeetingRoomMapper extends BaseMapper<BizMeetingRoom> {
+    List<BizMeetingRoomVO> queryRoomList(@Param("orderStartTime") Date orderStartTime, @Param("orderEndTime") Date orderEndTime);
 }

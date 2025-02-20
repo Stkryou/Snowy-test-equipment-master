@@ -1,5 +1,6 @@
 package vip.xiaonuo.sys.modular.sys;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.tree.Tree;
@@ -12,8 +13,10 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import jakarta.annotation.Resource;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.util.CommonAvatarUtil;
@@ -112,6 +115,7 @@ public class SysApiProvider implements SysApi {
 
     @Transactional(rollbackFor = Exception.class)
     @Override
+    @Async
     public void initTenDataForCategoryId(String tenId, String tenName) {
         // ==============给租户初始化组织=================
         SysOrg sysOrg = new SysOrg();
@@ -135,9 +139,12 @@ public class SysApiProvider implements SysApi {
 
         // ==============给租户初始化模块=================
         Map<String, String> moduleIdRelation = MapUtil.newHashMap();
+
         List<SysModule> sysModuleList = sysModuleService.list(new LambdaQueryWrapper<SysModule>().eq(SysModule::getCategory,
-                SysResourceCategoryEnum.MODULE.getValue()).in(SysModule::getCode, SysBuildInEnum.BUILD_IN_MODULE_CODE.getValue(),
-                SysBuildInEnum.BUILD_IN_MODULE_CODE_BIZ.getValue()))
+                SysResourceCategoryEnum.MODULE.getValue())
+//                        .in(SysModule::getCode, SysBuildInEnum.BUILD_IN_MODULE_CODE.getValue(),
+//                SysBuildInEnum.BUILD_IN_MODULE_CODE_BIZ.getValue())
+                )
                 .stream().peek(sysModule -> {
                     String oldId = sysModule.getId();
                     String newId = IdWorker.getIdStr();
@@ -147,14 +154,26 @@ public class SysApiProvider implements SysApi {
                 }).collect(Collectors.toList());
         sysModuleService.saveBatch(sysModuleList);
 
+//        // ==============给租户初始化模块菜单与按钮=================
+//        List<SysMenu> sysMenuAndButtonList = sysMenuService.list(new LambdaQueryWrapper<SysMenu>().in(SysMenu::getCategory,
+//                SysResourceCategoryEnum.MENU.getValue(), SysResourceCategoryEnum.BUTTON.getValue())
+//                .ne(SysMenu::getCode, SysBuildInEnum.BUILD_IN_NO_TEN_MENU_CODE.getValue())).stream().peek(sysMenu -> {
+//                    if(sysMenu.getCategory().equals(SysResourceCategoryEnum.MENU.getValue())) {
+//                        sysMenu.setModule(moduleIdRelation.get(sysMenu.getModule()));
+//                    }
+//        }).collect(Collectors.toList());
+
         // ==============给租户初始化模块菜单与按钮=================
         List<SysMenu> sysMenuAndButtonList = sysMenuService.list(new LambdaQueryWrapper<SysMenu>().in(SysMenu::getCategory,
-                SysResourceCategoryEnum.MENU.getValue(), SysResourceCategoryEnum.BUTTON.getValue())
-                .ne(SysMenu::getCode, SysBuildInEnum.BUILD_IN_NO_TEN_MENU_CODE.getValue())).stream().peek(sysMenu -> {
+                        SysResourceCategoryEnum.MENU.getValue(), SysResourceCategoryEnum.BUTTON.getValue())
+                )
+                .stream()
+                .filter(sysMenu -> !SysBuildInEnum.BUILD_IN_NO_TEN_MENU_CODE.getValue().equals(sysMenu.getCode()))
+                .peek(sysMenu -> {
                     if(sysMenu.getCategory().equals(SysResourceCategoryEnum.MENU.getValue())) {
                         sysMenu.setModule(moduleIdRelation.get(sysMenu.getModule()));
                     }
-        }).collect(Collectors.toList());
+                }).collect(Collectors.toList());
 
         List<TreeNode<String>> treeNodeList = sysMenuAndButtonList.stream().map(sysMenu ->
                 new TreeNode<>(sysMenu.getId(), sysMenu.getParentId(), sysMenu.getTitle(), sysMenu.getSortCode())

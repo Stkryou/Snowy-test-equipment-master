@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import vip.xiaonuo.biz.modular.meetingroom.vo.BizMeetingRoomVO;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.biz.modular.meetingroom.entity.BizMeetingRoom;
@@ -34,6 +35,7 @@ import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 会议室管理控制器
@@ -121,4 +123,16 @@ public class BizMeetingRoomController {
         return CommonResult.data(bizMeetingRoomService.detail(bizMeetingRoomIdParam));
     }
 
+    /**
+     * 获取会议室列表
+     *
+     * @author yong
+     * @date  2025/02/17 17:40
+     */
+    @Operation(summary = "获取会议室列表")
+    //@SaCheckPermission("/biz/meetingroom/queryRoomList")
+    @GetMapping("/biz/meetingroom/queryRoomList")
+    public CommonResult<List<Map<String,Object>>> queryRoomList(BizMeetingRoomPageParam bizMeetingRoomPageParam){
+        return CommonResult.data(bizMeetingRoomService.queryRoomList(bizMeetingRoomPageParam));
+    }
 }

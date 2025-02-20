@@ -15,6 +15,8 @@ package vip.xiaonuo.biz.modular.plantask.param;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.format.annotation.DateTimeFormat;
+
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -50,5 +52,13 @@ public class BizPlanTaskPageParam {
 
     @Schema(description = "计划类型")
     private String planType;
+
+    /** 机构id */
+    @Schema(description = "机构id")
+    private String orgId;
+
+    /** 年月 */
+    @Schema(description = "年月")
+    private String planTime;
 
 }

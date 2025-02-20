@@ -103,4 +103,8 @@ public class BizMeetingRoom {
     @Schema(description = "预约记录")
     @TableField(exist = false)
     private List<BizMeetingOrder> bizMeetingOrderList;
+
+    /** 会议室使用状态(0;空闲 1:使用中) */
+    @Schema(description = "会议室使用状态(0;空闲 1:使用中)")
+    private Boolean mtUsed;
 }

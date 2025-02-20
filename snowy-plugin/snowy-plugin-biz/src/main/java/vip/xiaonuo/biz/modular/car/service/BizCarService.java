@@ -78,4 +78,12 @@ public interface BizCarService extends IService<BizCar> {
      **/
     BizCar queryEntity(String id);
 
+    /**
+     * 获取有效车辆信息
+     *
+     * @author yong
+     * @date  2025/02/17 16:15
+     */
+    List<BizCar> validList();
+
 }

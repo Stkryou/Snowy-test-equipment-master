@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="vip.xiaonuo.biz.modular.meetingroom.mapper.BizMeetingRoomMapper">
+    <select id="queryRoomList" resultType="vip.xiaonuo.biz.modular.meetingroom.vo.BizMeetingRoomVO">
+--         select a.ID,a.MT_NAME,a.MT_PEOPLENUM,b.SERIES_DATE from BIZ_MEETING_ROOM a
+--         left join (SELECT	DATE_ADD( #{orderStartTime}, INTERVAL SN DAY ) AS series_date
+--                    FROM	BIZ_NUMBER WHERE	DATE_ADD( #{orderStartTime}, INTERVAL SN DAY ) &lt;= #{orderEndTime}) b ON 1 = 1
+--         WHERE	a.DELETE_FLAG = 'NOT_DELETE' 	AND a.MT_STATUS = 1
+--         ORDER BY  a.MT_NAME, b.SERIES_DATE
+            SELECT	DATE_ADD( #{orderStartTime}, INTERVAL SN DAY ) AS series_date
+                   FROM	BIZ_NUMBER WHERE	DATE_ADD( #{orderStartTime}, INTERVAL SN DAY ) &lt;= #{orderEndTime}
 
+    </select>
 </mapper>

@@ -15,6 +15,8 @@ package vip.xiaonuo.biz.modular.meetingorder.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -39,6 +41,7 @@ import vip.xiaonuo.biz.modular.meetingorder.mapper.BizMeetingOrderMapper;
 import vip.xiaonuo.biz.modular.meetingorder.service.BizMeetingOrderService;
 import vip.xiaonuo.dev.api.DevMessageApi;
 
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -99,12 +102,23 @@ public class BizMeetingOrderServiceImpl extends ServiceImpl<BizMeetingOrderMappe
                 throw new CommonException("请选择参会人员");
             }
         }
+
+        DateTime startTime = DateUtil.parse(bizMeetingOrderAddParam.getStartTime(), "HH:mm:ss");
+        DateTime endTime = DateUtil.parse(bizMeetingOrderAddParam.getEndTime(), "HH:mm:ss");
+        DateTime startDate = DateUtil.date(bizMeetingOrderAddParam.getMeetingStartTime()).setField(Calendar.HOUR_OF_DAY,startTime.getField(java.util.Calendar.HOUR_OF_DAY))
+                .setField(Calendar.MINUTE,startTime.getField(Calendar.MINUTE));
+        DateTime endDate = DateUtil.date(bizMeetingOrderAddParam.getMeetingStartTime()).setField(Calendar.HOUR_OF_DAY,endTime.getField(java.util.Calendar.HOUR_OF_DAY))
+                .setField(Calendar.MINUTE,endTime.getField(Calendar.MINUTE));
+        bizMeetingOrderAddParam.setMeetingStartTime(startDate);
+        bizMeetingOrderAddParam.setMeetingEndTime(endDate);
+
         if (bizMeetingOrderAddParam.getMeetingStartTime().after(bizMeetingOrderAddParam.getMeetingEndTime())){
             throw new CommonException("会议开始时间不能大于结束时间");
         }
         if (bizMeetingOrderAddParam.getMeetingStartTime().before(new Date())){
             throw new CommonException("会议开始时间不能小于当前时间");
         }
+
         isOrder(bizMeetingOrderAddParam.getRoomId(),bizMeetingOrderAddParam.getMeetingStartTime(),bizMeetingOrderAddParam.getMeetingEndTime());
         BizMeetingOrder bizMeetingOrder = BeanUtil.toBean(bizMeetingOrderAddParam, BizMeetingOrder.class);
         this.save(bizMeetingOrder);
