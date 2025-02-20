@@ -10,8 +10,9 @@
   "keywords": [],
   "author": "xiaonuo-Team",
   "dependencies": {
+    "dayjs": "^1.11.13",
     "default-passive-events": "^2.0.0",
-    "sm-crypto": "0.3.11",
-    "lodash-es": "^4.17.21"
+    "lodash-es": "^4.17.21",
+    "sm-crypto": "0.3.11"
   }
 }

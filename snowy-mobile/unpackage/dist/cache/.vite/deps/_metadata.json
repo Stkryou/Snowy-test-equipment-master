@@ -1,29 +1,44 @@
 {
-  "hash": "8c679afa",
-  "configHash": "622fad1a",
-  "lockfileHash": "803db272",
-  "browserHash": "8fa830b4",
+  "hash": "42282f55",
+  "configHash": "0e21badd",
+  "lockfileHash": "2b55d5e2",
+  "browserHash": "6b1aa666",
   "optimized": {
     "default-passive-events": {
       "src": "../../../../../node_modules/default-passive-events/dist/index.module.js",
       "file": "default-passive-events.js",
-      "fileHash": "a34731a1",
+      "fileHash": "5d251345",
       "needsInterop": true
     },
     "sm-crypto": {
       "src": "../../../../../node_modules/sm-crypto/src/index.js",
       "file": "sm-crypto.js",
-      "fileHash": "8b9350fa",
+      "fileHash": "74ce9916",
       "needsInterop": true
     },
     "lodash-es": {
       "src": "../../../../../node_modules/lodash-es/lodash.js",
       "file": "lodash-es.js",
-      "fileHash": "71fb41fc",
+      "fileHash": "405088ac",
       "needsInterop": false
+    },
+    "dayjs": {
+      "src": "../../../../../node_modules/dayjs/dayjs.min.js",
+      "file": "dayjs.js",
+      "fileHash": "e41ea9a3",
+      "needsInterop": true
+    },
+    "dayjs/locale/zh-cn": {
+      "src": "../../../../../node_modules/dayjs/locale/zh-cn.js",
+      "file": "dayjs_locale_zh-cn.js",
+      "fileHash": "7e9aaa5b",
+      "needsInterop": true
     }
   },
   "chunks": {
+    "chunk-Y4FSXG72": {
+      "file": "chunk-Y4FSXG72.js"
+    },
     "chunk-Y2F7D3TJ": {
       "file": "chunk-Y2F7D3TJ.js"
     }
