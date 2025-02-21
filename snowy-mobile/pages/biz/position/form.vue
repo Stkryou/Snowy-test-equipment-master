@@ -38,9 +38,9 @@
 	const dynamicFieldConfigList = ref([])
 	const dynamicFormData = ref({})
 	if (config.IS_ENTTERPRISE) {
-		bizPositionApi.positionDynamicFieldConfigList().then(data => {
-			dynamicFieldConfigList.value = data || []
-		})
+		// bizPositionApi.positionDynamicFieldConfigList().then(data => {
+		// 	dynamicFieldConfigList.value = data || []
+		// })
 	}
 	// 加載
 	onLoad(async (option) => {

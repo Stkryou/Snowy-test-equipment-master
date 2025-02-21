@@ -61,9 +61,9 @@
 	const dynamicFieldConfigList = ref([])
 	const dynamicFormData = ref({})
 	if (config.IS_ENTTERPRISE) {
-		bizOrgApi.orgDynamicFieldConfigList().then(data => {
-			dynamicFieldConfigList.value = data || []
-		})
+		// bizOrgApi.orgDynamicFieldConfigList().then(data => {
+		// 	dynamicFieldConfigList.value = data || []
+		// })
 	}
 	// 加載
 	onLoad(async (option) => {
