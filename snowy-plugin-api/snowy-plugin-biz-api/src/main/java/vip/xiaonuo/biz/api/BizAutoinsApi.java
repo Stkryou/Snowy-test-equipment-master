@@ -9,6 +9,7 @@ package vip.xiaonuo.biz.api;
  * \* Description:
  * \
  */
+
 public interface BizAutoinsApi {
 
     /**

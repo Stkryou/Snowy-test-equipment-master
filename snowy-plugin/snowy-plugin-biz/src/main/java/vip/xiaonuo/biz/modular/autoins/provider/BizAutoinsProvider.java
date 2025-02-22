@@ -1,6 +1,7 @@
 package vip.xiaonuo.biz.modular.autoins.provider;
 
 import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
 import vip.xiaonuo.biz.api.BizAutoinsApi;
 import vip.xiaonuo.biz.api.BizOrgApi;
 import vip.xiaonuo.biz.modular.autoins.service.BizAutoinsService;
@@ -14,10 +15,11 @@ import vip.xiaonuo.biz.modular.autoins.service.BizAutoinsService;
  * \* Description:
  * \
  */
+@Service
 public class BizAutoinsProvider implements BizAutoinsApi {
 
     @Resource
-    BizAutoinsService bizAutoinsService;
+    private BizAutoinsService bizAutoinsService;
 
     @Override
     public String getAutoIns(String insName) {

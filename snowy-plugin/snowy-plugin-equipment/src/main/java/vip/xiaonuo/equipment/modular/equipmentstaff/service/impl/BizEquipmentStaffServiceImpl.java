@@ -73,11 +73,10 @@ public class BizEquipmentStaffServiceImpl extends ServiceImpl<BizEquipmentStaffM
             queryWrapper.lambda().like(BizEquipmentStaff::getStaffPhone, equipmentEquipmentStaffPageParam.getStaffPhone());
         }
         Page<BizEquipmentStaff> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
-        List<BizEquipmentStaff> records = page.getRecords();
-        records.stream().forEach(x->{
-            List<BizEquipmentRelation> relationListByObjectIdListAndCategory = equipmentEquipmentRelationService.getRelationListByObjectIdListAndCategory(CollUtil.map(records, BizEquipmentStaff::getStaffId, true), BizEquipmentRelationCategoryEnum.STAFF_TO_EQUIPMENT.getValue());
+        page.getRecords().stream().forEach(x->{
+            List<BizEquipmentRelation> relationListByObjectIdListAndCategory = equipmentEquipmentRelationService.getRelationListByObjectIdAndCategory(x.getStaffId(), BizEquipmentRelationCategoryEnum.STAFF_TO_EQUIPMENT.getValue());
             List<String> equipmentIds = CollUtil.map(relationListByObjectIdListAndCategory, BizEquipmentRelation::getTargetId, true);
-            if (CollUtil.isEmpty(equipmentIds)){
+            if (CollUtil.isNotEmpty(equipmentIds)){
                 List<BizEquipmentBasicInfo> bizEquipmentBasicInfos = bizEquipmentBasicInfoService.listByIds(equipmentIds);
                 x.setEquipmentIds(equipmentIds);
                 x.setEquipmentList(bizEquipmentBasicInfos);
@@ -91,7 +90,9 @@ public class BizEquipmentStaffServiceImpl extends ServiceImpl<BizEquipmentStaffM
     public void add(BizEquipmentStaffAddParam equipmentEquipmentStaffAddParam) {
         BizEquipmentStaff equipmentEquipmentStaff = BeanUtil.toBean(equipmentEquipmentStaffAddParam, BizEquipmentStaff.class);
         this.save(equipmentEquipmentStaff);
-        equipmentEquipmentRelationService.saveRelationBatchWithAppend(equipmentEquipmentStaff.getStaffId(),equipmentEquipmentStaffAddParam.getEquipmentInfoIds(), BizEquipmentRelationCategoryEnum.STAFF_TO_EQUIPMENT.getValue());
+        if (CollUtil.isNotEmpty(equipmentEquipmentStaffAddParam.getEquipmentInfoIds())){
+            equipmentEquipmentRelationService.saveRelationBatchWithAppend(equipmentEquipmentStaff.getStaffId(),equipmentEquipmentStaffAddParam.getEquipmentInfoIds(), BizEquipmentRelationCategoryEnum.STAFF_TO_EQUIPMENT.getValue());
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
