@@ -120,6 +120,7 @@ public class BizClue {
     @TableField(fill = FieldFill.UPDATE)
     private String updateUser;
 
+    @Schema(description = "线索跟进记录")
     @TableField(exist = false)
     private List<BizCrmClueRecord> bizCrmClueRecordList;
 }
