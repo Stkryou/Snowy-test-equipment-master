@@ -121,4 +121,17 @@ public class WmsWarehouseReceiptController {
         return CommonResult.data(wmsWarehouseReceiptService.detail(wmsWarehouseReceiptIdParam));
     }
 
+    /**
+     * 入库单审核
+     *
+     * @author qf
+     * @date  2025/02/22 09:33
+     */
+    @Operation(summary = "入库单审核")
+    @SaCheckPermission("/wms/warehousereceipt/audit")
+    @GetMapping("/wms/warehousereceipt/audit")
+    public CommonResult<String> audit(List<String> ids) {
+        wmsWarehouseReceiptService.audit(ids);
+        return CommonResult.ok();
+    }
 }

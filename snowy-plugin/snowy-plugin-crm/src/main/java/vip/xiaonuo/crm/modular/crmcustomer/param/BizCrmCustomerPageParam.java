@@ -60,4 +60,8 @@ public class BizCrmCustomerPageParam {
     @Schema(description = "客户编号")
     private String customerCode;
 
+    /** 状态（1正常，0停用） */
+    @Schema(description = "状态（1正常，0停用）")
+    private Integer status;
+
 }

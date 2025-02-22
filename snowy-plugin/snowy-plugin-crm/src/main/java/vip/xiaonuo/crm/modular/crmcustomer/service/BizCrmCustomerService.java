@@ -95,4 +95,6 @@ public interface BizCrmCustomerService extends IService<BizCrmCustomer> {
     void receivePublicSea(List<BizCrmCustomerIdParam> bizCrmCustomerIdParamList);
 
     void allocation(List<BizCrmCustomerAllocationParam> bizCrmCustomerAllocationParams);
+
+    List<BizCrmCustomer> list();
 }

@@ -19,10 +19,13 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.auth.core.pojo.SaBaseLoginUser;
 import vip.xiaonuo.auth.core.util.StpLoginUserUtil;
+import vip.xiaonuo.biz.api.BizAutoinsApi;
+import vip.xiaonuo.biz.api.BizOrgApi;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -41,7 +44,8 @@ import java.util.List;
  **/
 @Service
 public class BizCrmCustomerServiceImpl extends ServiceImpl<BizCrmCustomerMapper, BizCrmCustomer> implements BizCrmCustomerService {
-
+    @Resource
+    BizAutoinsApi bizAutoinsApi;
 
     @Override
     public Page<BizCrmCustomer> page(BizCrmCustomerPageParam bizCrmCustomerPageParam) {
@@ -55,6 +59,10 @@ public class BizCrmCustomerServiceImpl extends ServiceImpl<BizCrmCustomerMapper,
         if(ObjectUtil.isNotEmpty(bizCrmCustomerPageParam.getCustomerCode())) {
             queryWrapper.lambda().like(BizCrmCustomer::getCustomerCode, bizCrmCustomerPageParam.getCustomerCode());
         }
+        if(ObjectUtil.isNotEmpty(bizCrmCustomerPageParam.getStatus())) {
+            queryWrapper.lambda().like(BizCrmCustomer::getStatus, bizCrmCustomerPageParam.getStatus());
+        }
+
         if(ObjectUtil.isAllNotEmpty(bizCrmCustomerPageParam.getSortField(), bizCrmCustomerPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(bizCrmCustomerPageParam.getSortOrder());
             queryWrapper.orderBy(true, bizCrmCustomerPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
@@ -116,6 +124,7 @@ public class BizCrmCustomerServiceImpl extends ServiceImpl<BizCrmCustomerMapper,
     @Override
     public void add(BizCrmCustomerAddParam bizCrmCustomerAddParam) {
         BizCrmCustomer bizCrmCustomer = BeanUtil.toBean(bizCrmCustomerAddParam, BizCrmCustomer.class);
+        bizCrmCustomer.setCustomerCode(bizAutoinsApi.getAutoIns("CM",false));
         if (ObjectUtil.isEmpty(bizCrmCustomerAddParam.getCustomerSeaType())){
             throw new CommonException("客户区域类型不能为空");
         }
@@ -185,4 +194,7 @@ public class BizCrmCustomerServiceImpl extends ServiceImpl<BizCrmCustomerMapper,
         this.updateBatchById(bizCrmCustomers);
     }
 
+    public List<BizCrmCustomer>  list(){
+        return this.list(new QueryWrapper<BizCrmCustomer>().lambda().eq(BizCrmCustomer::getStatus,1));
+    }
 }

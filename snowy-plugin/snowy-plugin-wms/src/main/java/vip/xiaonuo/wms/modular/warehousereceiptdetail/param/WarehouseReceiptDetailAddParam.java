@@ -47,10 +47,6 @@ public class WarehouseReceiptDetailAddParam {
     @Schema(description = "物料单价")
     private BigDecimal price;
 
-    /** 折扣率 */
-    @Schema(description = "折扣率")
-    private BigDecimal rate;
-
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;

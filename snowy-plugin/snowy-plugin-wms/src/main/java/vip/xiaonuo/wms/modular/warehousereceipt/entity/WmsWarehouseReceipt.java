@@ -13,9 +13,15 @@
 package vip.xiaonuo.wms.modular.warehousereceipt.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.common.pojo.CommonEntity;
+import vip.xiaonuo.wms.modular.smaterial.entity.WmsMaterial;
+import vip.xiaonuo.wms.modular.supplier.entity.WmsSupplier;
+
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -28,7 +34,7 @@ import java.util.Date;
 @Getter
 @Setter
 @TableName("BIZ_WMS_WAREHOUSE_RECEIPT")
-public class WmsWarehouseReceipt {
+public class WmsWarehouseReceipt extends CommonEntity {
 
     /** 主键 */
     @TableId
@@ -45,6 +51,7 @@ public class WmsWarehouseReceipt {
 
     /** 供应商id */
     @Schema(description = "供应商id")
+    @Trans(type = TransType.SIMPLE,target = WmsSupplier.class,fields = {"supplierCode", "supplierName"})
     private String supplierId;
 
     /** 单据类型 */
@@ -59,29 +66,16 @@ public class WmsWarehouseReceipt {
     @Schema(description = "扩展信息")
     private String extJson;
 
-    /** 删除标志 */
-    @Schema(description = "删除标志")
-    @TableLogic
-    @TableField(fill = FieldFill.INSERT)
-    private String deleteFlag;
+    /** 折扣率 */
+    @Schema(description = "折扣率")
+    private BigDecimal rate;
 
-    /** 创建时间 */
-    @Schema(description = "创建时间")
-    @TableField(fill = FieldFill.INSERT)
-    private Date createTime;
+    /** 应付金额 */
+    @Schema(description = "应付金额")
+    private BigDecimal paymentAmount;
 
-    /** 创建用户 */
-    @Schema(description = "创建用户")
-    @TableField(fill = FieldFill.INSERT)
-    private String createUser;
+    /** 是否审核 */
+    @Schema(description = "是否审核 0：未审核  1：已审核")
+    private Boolean ifAduit;
 
-    /** 更新时间 */
-    @Schema(description = "更新时间")
-    @TableField(fill = FieldFill.UPDATE)
-    private Date updateTime;
-
-    /** 更新用户 */
-    @Schema(description = "更新用户")
-    @TableField(fill = FieldFill.UPDATE)
-    private String updateUser;
 }

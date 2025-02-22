@@ -177,5 +177,16 @@ public class BizCrmCustomerController {
         return CommonResult.ok();
     }
 
-
+    /**
+     * 获取客户档案列表
+     *
+     * @author yjy
+     * @date  2025/02/21 17:14
+     */
+    @Operation(summary = "获取客户档案列表")
+    @SaCheckPermission("/crm/crmcustomer/list")
+    @GetMapping("/crm/crmcustomer/list")
+    public CommonResult<List<BizCrmCustomer>> list() {
+        return CommonResult.data(bizCrmCustomerService.list());
+    }
 }

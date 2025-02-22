@@ -96,4 +96,8 @@ public class WarehouseReceiptDetailServiceImpl extends ServiceImpl<WarehouseRece
         return warehouseReceiptDetail;
     }
 
+    @Override
+    public List<WarehouseReceiptDetail> getListByBillId(String billid) {
+        return this.list(new QueryWrapper<WarehouseReceiptDetail>().lambda().eq(WarehouseReceiptDetail::getBillId, billid));
+    }
 }

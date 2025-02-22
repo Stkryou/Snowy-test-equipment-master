@@ -78,4 +78,6 @@ public interface WarehouseReceiptDetailService extends IService<WarehouseReceipt
      **/
     WarehouseReceiptDetail queryEntity(String id);
 
+    List<WarehouseReceiptDetail> getListByBillId(String billid);
+
 }

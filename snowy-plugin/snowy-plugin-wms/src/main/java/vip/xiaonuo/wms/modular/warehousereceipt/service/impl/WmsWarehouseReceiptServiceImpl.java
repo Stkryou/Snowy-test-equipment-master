@@ -69,6 +69,11 @@ public class WmsWarehouseReceiptServiceImpl extends ServiceImpl<WmsWarehouseRece
         if(ObjectUtil.isNotEmpty(wmsWarehouseReceiptPageParam.getBillType())) {
             queryWrapper.lambda().eq(WmsWarehouseReceipt::getBillType, wmsWarehouseReceiptPageParam.getBillType());
         }
+
+        if(ObjectUtil.isNotEmpty(wmsWarehouseReceiptPageParam.getIfAduit())) {
+            queryWrapper.lambda().eq(WmsWarehouseReceipt::getIfAduit, wmsWarehouseReceiptPageParam.getIfAduit());
+        }
+
         if(ObjectUtil.isAllNotEmpty(wmsWarehouseReceiptPageParam.getSortField(), wmsWarehouseReceiptPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(wmsWarehouseReceiptPageParam.getSortOrder());
             queryWrapper.orderBy(true, wmsWarehouseReceiptPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
@@ -82,11 +87,11 @@ public class WmsWarehouseReceiptServiceImpl extends ServiceImpl<WmsWarehouseRece
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void add(WmsWarehouseReceiptAddParam wmsWarehouseReceiptAddParam) {
+        if(wmsWarehouseReceiptAddParam.getDetails().stream().filter(x->ObjectUtil.isNotNull(x.getMaterialId())).collect(Collectors.toList()).size() == 0) throw new CommonException("无有效的明细数据!");
         WmsWarehouseReceipt wmsWarehouseReceipt = BeanUtil.toBean(wmsWarehouseReceiptAddParam, WmsWarehouseReceipt.class);
         String billId = bizAutoinsApi.getAutoIns("RK");
         wmsWarehouseReceipt.setBillId(billId);
         this.save(wmsWarehouseReceipt);
-        if(wmsWarehouseReceiptAddParam.getDetails().stream().filter(x->ObjectUtil.isNotNull(x.getMaterialId())).collect(Collectors.toList()).size() == 0) throw new CommonException("无有效的明细数据!");
         List<WarehouseReceiptDetail> warehouseReceiptDetails = BeanUtil.copyToList(wmsWarehouseReceiptAddParam.getDetails(), WarehouseReceiptDetail.class);
         warehouseReceiptDetails.stream().forEach(x->{
             x.setBillId(wmsWarehouseReceipt.getId());
@@ -97,9 +102,14 @@ public class WmsWarehouseReceiptServiceImpl extends ServiceImpl<WmsWarehouseRece
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void edit(WmsWarehouseReceiptEditParam wmsWarehouseReceiptEditParam) {
+        if(wmsWarehouseReceiptEditParam.getDetails().stream().filter(x->ObjectUtil.isNotNull(x.getMaterialId())).collect(Collectors.toList()).size() == 0) throw new CommonException("无有效的明细数据!");
         WmsWarehouseReceipt wmsWarehouseReceipt = this.queryEntity(wmsWarehouseReceiptEditParam.getId());
         BeanUtil.copyProperties(wmsWarehouseReceiptEditParam, wmsWarehouseReceipt);
         this.updateById(wmsWarehouseReceipt);
+        warehouseReceiptDetailService.remove(new QueryWrapper<WarehouseReceiptDetail>().lambda().eq(WarehouseReceiptDetail::getBillId, wmsWarehouseReceiptEditParam.getId()));
+        List<WarehouseReceiptDetail> warehouseReceiptDetails = BeanUtil.copyToList(wmsWarehouseReceiptEditParam.getDetails(), WarehouseReceiptDetail.class);
+        warehouseReceiptDetails.stream().forEach(x-> x.setBillId(wmsWarehouseReceipt.getId()));
+        warehouseReceiptDetailService.saveBatch(warehouseReceiptDetails);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -107,6 +117,7 @@ public class WmsWarehouseReceiptServiceImpl extends ServiceImpl<WmsWarehouseRece
     public void delete(List<WmsWarehouseReceiptIdParam> wmsWarehouseReceiptIdParamList) {
         // 执行删除
         this.removeByIds(CollStreamUtil.toList(wmsWarehouseReceiptIdParamList, WmsWarehouseReceiptIdParam::getId));
+        warehouseReceiptDetailService.remove(new QueryWrapper<WarehouseReceiptDetail>().lambda().in(WarehouseReceiptDetail::getBillId,CollStreamUtil.toList(wmsWarehouseReceiptIdParamList, WmsWarehouseReceiptIdParam::getId)));
     }
 
     @Override
@@ -123,4 +134,8 @@ public class WmsWarehouseReceiptServiceImpl extends ServiceImpl<WmsWarehouseRece
         return wmsWarehouseReceipt;
     }
 
+    @Override
+    public void audit(List<String> ids) {
+
+    }
 }

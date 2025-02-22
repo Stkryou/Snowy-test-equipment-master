@@ -17,10 +17,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.wms.modular.warehousereceiptdetail.entity.WarehouseReceiptDetail;
@@ -119,6 +116,19 @@ public class WarehouseReceiptDetailController {
     @GetMapping("/wms/warehousereceiptdetail/detail")
     public CommonResult<WarehouseReceiptDetail> detail(@Valid WarehouseReceiptDetailIdParam warehouseReceiptDetailIdParam) {
         return CommonResult.data(warehouseReceiptDetailService.detail(warehouseReceiptDetailIdParam));
+    }
+
+    /**
+     * 通过入库单id获取入库单明细表详情
+     *
+     * @author yong
+     * @date  2025/02/22 13:36
+     */
+    @Operation(summary = "通过入库单id获取入库单明细表详情")
+    @SaCheckPermission("/wms/warehousereceiptdetail/getListByBillId")
+    @GetMapping("/wms/warehousereceiptdetail/getListByBillId")
+    public CommonResult<List<WarehouseReceiptDetail>> getListByBillId(@RequestParam String billId) {
+        return CommonResult.data(warehouseReceiptDetailService.getListByBillId(billId));
     }
 
 }

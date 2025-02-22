@@ -78,4 +78,12 @@ public interface WmsWarehouseReceiptService extends IService<WmsWarehouseReceipt
      **/
     WmsWarehouseReceipt queryEntity(String id);
 
+    /**
+     * 入库单审核
+     *
+     * @author qf
+     * @date  2025/02/22 09:33
+     **/
+    void audit(List<String> ids);
+
 }

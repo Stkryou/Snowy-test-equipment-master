@@ -55,8 +55,20 @@ public class WmsWarehouseReceiptAddParam {
     @Schema(description = "扩展信息")
     private String extJson;
 
+    /** 折扣率 */
+    @Schema(description = "折扣率")
+    private BigDecimal rate;
+
+    /** 应付金额 */
+    @Schema(description = "应付金额")
+    private BigDecimal paymentAmount;
+
     /** 明细 */
     @Schema(description = "明细")
     @NotEmpty(message = "明细集合不允许为空")
     private List<WarehouseReceiptDetailAddParam> details;
+
+    /** 是否审核 */
+    @Schema(description = "是否审核 0：未审核  1：已审核")
+    private Boolean ifAduit;
 }

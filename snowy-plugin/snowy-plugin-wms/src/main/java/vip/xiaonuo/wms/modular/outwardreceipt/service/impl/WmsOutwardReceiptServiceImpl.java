@@ -19,8 +19,10 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.biz.api.BizAutoinsApi;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -31,8 +33,12 @@ import vip.xiaonuo.wms.modular.outwardreceipt.param.WmsOutwardReceiptEditParam;
 import vip.xiaonuo.wms.modular.outwardreceipt.param.WmsOutwardReceiptIdParam;
 import vip.xiaonuo.wms.modular.outwardreceipt.param.WmsOutwardReceiptPageParam;
 import vip.xiaonuo.wms.modular.outwardreceipt.service.WmsOutwardReceiptService;
+import vip.xiaonuo.wms.modular.outwardreceiptdetail.entity.OutwardReceiptDetail;
+import vip.xiaonuo.wms.modular.outwardreceiptdetail.service.OutwardReceiptDetailService;
+import vip.xiaonuo.wms.modular.warehousereceiptdetail.entity.WarehouseReceiptDetail;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 仓库管理-出库单Service接口实现类
@@ -43,6 +49,11 @@ import java.util.List;
 @Service
 public class WmsOutwardReceiptServiceImpl extends ServiceImpl<WmsOutwardReceiptMapper, WmsOutwardReceipt> implements WmsOutwardReceiptService {
 
+    @Resource
+    BizAutoinsApi bizAutoinsApi;
+
+    @Resource
+    OutwardReceiptDetailService outwardReceiptDetailService;
 
     @Override
     public Page<WmsOutwardReceipt> page(WmsOutwardReceiptPageParam wmsOutwardReceiptPageParam) {
@@ -72,8 +83,16 @@ public class WmsOutwardReceiptServiceImpl extends ServiceImpl<WmsOutwardReceiptM
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void add(WmsOutwardReceiptAddParam wmsOutwardReceiptAddParam) {
+        if(wmsOutwardReceiptAddParam.getDetails().stream().filter(x->ObjectUtil.isNotNull(x.getMaterialId())).collect(Collectors.toList()).size() == 0) throw new CommonException("无有效的明细数据!");
         WmsOutwardReceipt wmsOutwardReceipt = BeanUtil.toBean(wmsOutwardReceiptAddParam, WmsOutwardReceipt.class);
+        String billId = bizAutoinsApi.getAutoIns("CK");
+        wmsOutwardReceipt.setBillId(billId);
         this.save(wmsOutwardReceipt);
+        List<OutwardReceiptDetail> outwardReceiptDetails = BeanUtil.copyToList(wmsOutwardReceiptAddParam.getDetails(), OutwardReceiptDetail.class);
+        outwardReceiptDetails.stream().forEach(x->{
+            x.setBillId(wmsOutwardReceipt.getId());
+        });
+        outwardReceiptDetailService.saveBatch(outwardReceiptDetails);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -82,6 +101,10 @@ public class WmsOutwardReceiptServiceImpl extends ServiceImpl<WmsOutwardReceiptM
         WmsOutwardReceipt wmsOutwardReceipt = this.queryEntity(wmsOutwardReceiptEditParam.getId());
         BeanUtil.copyProperties(wmsOutwardReceiptEditParam, wmsOutwardReceipt);
         this.updateById(wmsOutwardReceipt);
+        outwardReceiptDetailService.remove(new QueryWrapper<OutwardReceiptDetail>().lambda().eq(OutwardReceiptDetail::getBillId, wmsOutwardReceipt.getId()));
+        List<OutwardReceiptDetail> outwardReceiptDetails = BeanUtil.copyToList(wmsOutwardReceiptEditParam.getDetails(), OutwardReceiptDetail.class);
+        outwardReceiptDetails.stream().forEach(x-> x.setBillId(wmsOutwardReceipt.getId()));
+        outwardReceiptDetailService.saveBatch(outwardReceiptDetails);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -89,6 +112,7 @@ public class WmsOutwardReceiptServiceImpl extends ServiceImpl<WmsOutwardReceiptM
     public void delete(List<WmsOutwardReceiptIdParam> wmsOutwardReceiptIdParamList) {
         // 执行删除
         this.removeByIds(CollStreamUtil.toList(wmsOutwardReceiptIdParamList, WmsOutwardReceiptIdParam::getId));
+        outwardReceiptDetailService.remove(new QueryWrapper<OutwardReceiptDetail>().lambda().in(OutwardReceiptDetail::getBillId, CollStreamUtil.toList(wmsOutwardReceiptIdParamList, WmsOutwardReceiptIdParam::getId)));
     }
 
     @Override

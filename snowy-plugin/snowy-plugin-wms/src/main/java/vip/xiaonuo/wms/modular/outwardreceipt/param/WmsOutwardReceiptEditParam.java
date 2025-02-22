@@ -18,8 +18,11 @@ import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.wms.modular.outwardreceiptdetail.param.OutwardReceiptDetailAddParam;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 仓库管理-出库单编辑参数
@@ -37,8 +40,7 @@ public class WmsOutwardReceiptEditParam {
     private String id;
 
     /** 出库单据 */
-    @Schema(description = "出库单据", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "billId不能为空")
+    @Schema(description = "出库单据")
     private String billId;
 
     /** 供应商id */
@@ -57,4 +59,15 @@ public class WmsOutwardReceiptEditParam {
     @Schema(description = "扩展信息")
     private String extJson;
 
+    /** 应收金额 */
+    @Schema(description = "应收金额")
+    private BigDecimal receivAmount;
+
+    /** 折扣率 */
+    @Schema(description = "折扣率")
+    private BigDecimal rate;
+
+    /** 明细 */
+    @Schema(description = "明细")
+    private List<OutwardReceiptDetailAddParam> details;
 }

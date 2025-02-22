@@ -13,9 +13,14 @@
 package vip.xiaonuo.wms.modular.warehousereceiptdetail.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.common.pojo.CommonEntity;
+import vip.xiaonuo.wms.modular.smaterial.entity.WmsMaterial;
+
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -28,7 +33,7 @@ import java.util.Date;
 @Getter
 @Setter
 @TableName("BIZ_WMS_WAREHOUSE_RECEIPT_DETAIL")
-public class WarehouseReceiptDetail {
+public class WarehouseReceiptDetail extends CommonEntity {
 
     /** 主键 */
     @TableId
@@ -45,6 +50,7 @@ public class WarehouseReceiptDetail {
 
     /** 物料ID */
     @Schema(description = "物料ID")
+    @Trans(type = TransType.SIMPLE,target = WmsMaterial.class,fields = {"materialCode", "materialName","materialUnit","materialSpecification"})
     private String materialId;
 
     /** 物料数量 */
@@ -55,37 +61,7 @@ public class WarehouseReceiptDetail {
     @Schema(description = "物料单价")
     private BigDecimal price;
 
-    /** 折扣率 */
-    @Schema(description = "折扣率")
-    private BigDecimal rate;
-
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
-
-    /** 删除标志 */
-    @Schema(description = "删除标志")
-    @TableLogic
-    @TableField(fill = FieldFill.INSERT)
-    private String deleteFlag;
-
-    /** 创建时间 */
-    @Schema(description = "创建时间")
-    @TableField(fill = FieldFill.INSERT)
-    private Date createTime;
-
-    /** 创建用户 */
-    @Schema(description = "创建用户")
-    @TableField(fill = FieldFill.INSERT)
-    private String createUser;
-
-    /** 更新时间 */
-    @Schema(description = "更新时间")
-    @TableField(fill = FieldFill.UPDATE)
-    private Date updateTime;
-
-    /** 更新用户 */
-    @Schema(description = "更新用户")
-    @TableField(fill = FieldFill.UPDATE)
-    private String updateUser;
 }
