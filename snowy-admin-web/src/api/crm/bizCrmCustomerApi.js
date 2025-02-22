@@ -32,5 +32,9 @@ export default {
 	// 获取公海客户分页
 	crmCustomerPublicSeaPage(data) {
 		return request('publicSeaPage', data, 'get')
+	},
+	//客户列表
+	crmCustomerList(data) {
+		return request('list', data, 'get')
 	}
 }

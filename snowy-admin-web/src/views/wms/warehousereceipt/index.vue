@@ -16,9 +16,11 @@
                 <a-col :span="6">
                     <a-form-item label="供应商" name="supplierId">
                         <!-- supplierList -->
-                        <a-select v-model:value="searchFormState.supplierId" placeholder="请选择供应商">
-                            <a-select-option :value="item.id" :key="item.id" v-for="item in supplierList">{{
-                                item.supplierName }}</a-select-option>
+                        <a-select v-model:value="searchFormState.supplierId" placeholder="请选择供应商" show-search
+                            optionFilterProp="label">
+                            <a-select-option :value="item.id" :key="item.id" v-for="item in supplierList"
+                                :label="item.supplierName">{{
+                                    item.supplierName }}</a-select-option>
                         </a-select>
                         <!-- <a-input v-model:value="searchFormState.supplierId" placeholder="请输入供应商id" /> -->
                     </a-form-item>
@@ -51,7 +53,10 @@
                     </a-button>
                     <xn-batch-button v-if="hasPerm('wmsWarehouseReceiptBatchDelete')" buttonName="批量删除"
                         icon="DeleteOutlined" :selectedRowKeys="selectedRowKeys"
-                        @batchCallBack="deleteBatchWmsWarehouseReceipt" />
+                        @batchCallBack="deleteBatchWmsWarehouseReceipt" :disabledFlag="disabledFlag" />
+                    <xn-batch-button v-if="hasPerm('wmsOutwardReceiptBatchInput')" buttonName="批量审核"
+                        icon="ClockCircleOutlined" :selectedRowKeys="selectedRowKeys"
+                        @batchCallBack="wmsOutwardReceiptBatchInput" :disabledFlag="disabledFlag" />
                 </a-space>
             </template>
             <template #bodyCell="{ column, record }">
@@ -64,12 +69,24 @@
                 </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
-                        <a @click="formRef.onOpen(record)" v-if="hasPerm('wmsWarehouseReceiptEdit')">编辑</a>
+                        <a-popconfirm title="确定审核通过吗？" @confirm="wmsWarehouseReceiptInput(record)"
+                            :disabled="record.ifAudit == true">
+                            <a-button type="link" v-if="hasPerm('wmsWarehouseReceiptInput')"
+                                :disabled="record.ifAudit == true">审核</a-button>
+                        </a-popconfirm>
+
+                        <a-divider type="vertical"
+                            v-if="hasPerm(['wmsWarehouseReceiptInput', 'wmsWarehouseReceiptEdit'], 'and')" />
+
+                        <a-button type="link" size="small" v-if="hasPerm('wmsWarehouseReceiptEdit')"
+                            @click="formRef.onOpen(record)" :disabled="record.ifAudit == true">编辑</a-button>
+
                         <a-divider type="vertical"
                             v-if="hasPerm(['wmsWarehouseReceiptEdit', 'wmsWarehouseReceiptDelete'], 'and')" />
-                        <a-popconfirm title="确定要删除吗？" @confirm="deleteWmsWarehouseReceipt(record)">
-                            <a-button type="link" danger size="small"
-                                v-if="hasPerm('wmsWarehouseReceiptDelete')">删除</a-button>
+                        <a-popconfirm title="确定要删除吗？" @confirm="deleteWmsWarehouseReceipt(record)"
+                            :disabled="record.ifAudit == true">
+                            <a-button type="link" danger size="small" v-if="hasPerm('wmsWarehouseReceiptDelete')"
+                                :disabled="record.ifAudit == true">删除</a-button>
                         </a-popconfirm>
                     </a-space>
                 </template>
@@ -93,12 +110,14 @@ const tableRef = ref()
 const formRef = ref()
 const formDetailRef = ref()
 const supplierList = ref([])
+const disabledFlag = ref(false);//可删除/審核标志位
 const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 // 查询区域显示更多控制
 const advanced = ref(false)
 const toggleAdvanced = () => {
     advanced.value = !advanced.value
 }
+const billTypeOptions = tool.dictList('BILL_TYPE')
 const columns = [
     {
         title: '序号',
@@ -151,6 +170,12 @@ const options = {
     rowSelection: {
         onChange: (selectedRowKey, selectedRows) => {
             selectedRowKeys.value = selectedRowKey
+            if (selectedRows.length > 0) {
+                disabledFlag.value = selectedRows.some((item) => item.ifAudit === true)
+
+            } else {
+                disabledFlag.value = false
+            }
         }
     }
 }
@@ -194,5 +219,18 @@ const deleteBatchWmsWarehouseReceipt = (params) => {
         tableRef.value.clearRefreshSelected()
     })
 }
-const billTypeOptions = tool.dictList('BILL_TYPE')
+// 入库
+const wmsWarehouseReceiptInput = (record) => {
+    wmsWarehouseReceiptApi.wmsWarehouseReceiptAudit({ ids: record.id }).then(() => {
+        tableRef.value.refresh(true)
+    })
+}
+//批量入库
+const wmsOutwardReceiptBatchInput = (params) => {
+    const ids = params.map((item) => item.id).join(",")
+    wmsWarehouseReceiptApi.wmsWarehouseReceiptAudit({ ids }).then(() => {
+        tableRef.value.clearRefreshSelected()
+    })
+}
+
 </script>

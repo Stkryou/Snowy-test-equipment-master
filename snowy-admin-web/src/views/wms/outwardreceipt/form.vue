@@ -4,15 +4,15 @@
         <a-form ref="formRef" :model="formData" :rules="formRules" layout="layout">
 
             <a-row :gutter="24">
-                <a-col :span="6"> <a-form-item label="入库单据：" name="billId">
-                        <a-input v-model:value="formData.billId" placeholder="系统自动生成单据" allow-clear readOnly />
+                <a-col :span="6"> <a-form-item label="出库单据：" name="billId">
+                        <a-input v-model:value="formData.billId" placeholder="系统自动生成单据" allow-clear readonly />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
-                    <a-form-item label="供应商：" name="supplierName">
-                        <a-input v-model:value="formData.supplierName" placeholder="请选择供应商">
+                    <a-form-item label="客户：" name="customerName">
+                        <a-input v-model:value="formData.customerName" placeholder="请选择客户" readonly>
                             <template #suffix>
-                                <a-tooltip title="点击查看供应商">
+                                <a-tooltip title="点击查看客户">
                                     <SearchOutlined style="color: rgba(0, 0, 0, 0.45)"
                                         @click="supplierFormRef.onOpen(formData)" />
                                 </a-tooltip>
@@ -35,7 +35,7 @@
                 <a-col :span="6">
                     <a-form-item label="总金额(元)" name="totalPrice">
                         <a-input-number v-model:value="formData.totalPrice" style="margin: -5px 0  ;width: 100%;"
-                            readOnly />
+                            readonly />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
@@ -45,8 +45,8 @@
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
-                    <a-form-item label="应付金额(元)" name="paymentAmount">
-                        <a-input-number v-model:value="formData.paymentAmount" style="margin: -5px 0  ;width: 100%;"
+                    <a-form-item label="应付金额(元)" name="receivAmount">
+                        <a-input-number v-model:value="formData.receivAmount" style="margin: -5px 0  ;width: 100%;"
                             :min="0" :precision="2" />
                     </a-form-item>
                 </a-col>
@@ -58,7 +58,7 @@
             <a-table ref="tableRef" :columns="columns" :dataSource="dataSource" bordered
                 :row-key="(record) => record.materialCode" :pagination="false">
                 <template #bodyCell="{ column, record, index }">
-                    <template v-if="column.dataIndex === 'materialCode'">
+                    <template v-if="column.dataIndex === 'materialCode'" readonly>
                         <a-input v-model:value="record.materialCode">
                             <template #suffix>
                                 <a-tooltip title="点击查看物料/图纸信息">
@@ -78,10 +78,10 @@
                     <template v-if="column.dataIndex === 'materialUnit'">
                         {{ $TOOL.dictTypeData('MATERIAL_UNIT', record.materialUnit) }}
                     </template>
-                    <template v-if="column.dataIndex === 'price'">
+                    <!-- <template v-if="column.dataIndex === 'price'">
                         <a-input-number v-model:value="record.price" style="margin: -5px 0  ;width: 100%;" :min="0"
                             :precision="2" @blur="changePrice" />
-                    </template>
+                    </template> -->
                     <template v-if="column.dataIndex === 'action'">
                         <a-space>
                             <a-popconfirm title="确定要删除吗？" @confirm="deleteMaterial(index)">
@@ -103,14 +103,14 @@
             <a-button type="primary" @click="onSubmit" :loading="submitLoading">保存</a-button>
         </template>
     </xn-form-container>
-    <supplierForm ref="supplierFormRef" @successful="getSupplier" />
+    <supplierForm ref="supplierFormRef" @successful="getCustomer" />
     <baseMaterialForm ref="baseMaterialFormRef" @successful="getBaseMaterial" />
 </template>
 
 <script setup name="wmsOutwardReceiptForm">
 import { cloneDeep } from 'lodash-es'
 import { required } from '@/utils/formRules'
-import supplierForm from './supplierform.vue'
+import supplierForm from './customerform.vue'
 import baseMaterialForm from "./basematerialform.vue"
 import wmsOutwardReceiptApi from '@/api/wms/wmsOutwardReceiptApi'
 import dayjs from 'dayjs'
@@ -281,17 +281,17 @@ const addRow = () => {
 const formRules = {
     // billId: [required('请选择单据日期')],
     billDate: [required('请选择单据日期')],
-    supplierName: [required('请选择供应商')],
+    customerName: [required('请选择客户')],
     billType: [required('请选择单据类型')],
-    paymentAmount: [required('请输入应付金额')]
+    receivAmount: [required('请输入应付金额')]
 }
-// 获取供应商信息
-const getSupplier = (val) => {
+// 获取客户信息
+const getCustomer = (val) => {
 
-    formData.value.supplierId = val.id;
-    formData.value.supplierName = val.supplierName;
-    if (formData.value.supplierName) {
-        formRef.value.clearValidate("supplierName")
+    formData.value.customerId = val.id;
+    formData.value.customerName = val.customerName;
+    if (formData.value.customerName) {
+        formRef.value.clearValidate("customerName")
 
     }
 }
@@ -308,6 +308,7 @@ const getBaseMaterial = (val) => {
         }
     })
     dataSource.value.splice(dataSource.value.length - 1, arr.length, ...arr)
+    changePrice()
 
 }
 const changePrice = () => {
@@ -337,7 +338,7 @@ const changeTotalPrice = () => {
 //更改应付款
 const changePaymentAmount = () => {
     const sum = formData.value.totalPrice * formData.value.rate / 100
-    formData.value.paymentAmount = sum.toFixed(2)
+    formData.value.receivAmount = sum.toFixed(2)
 }
 // 抛出函数
 defineExpose({

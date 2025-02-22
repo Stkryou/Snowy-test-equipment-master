@@ -29,5 +29,9 @@ export default {
 	// 根据出库单id获取出库单明细详情
 	wmsOutwardReceiptGetListByBillIdl(data) {
 		return detailRequest('getListByBillId', data, 'get')
+	},
+	// 出库单审核
+	wmsOutwardReceiptAudit(data) {
+		return request('audit', data, 'get')
 	}
 }

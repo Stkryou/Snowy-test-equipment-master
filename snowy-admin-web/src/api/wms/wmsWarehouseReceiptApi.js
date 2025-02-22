@@ -29,5 +29,10 @@ export default {
 	// 通过入库单id获取入库单明细表详情
 	wmsWarehouseReceiptGetListByBillIdl(data) {
 		return detailRequest('getListByBillId', data, 'get')
+	},
+	// 入库单审核
+	wmsWarehouseReceiptAudit(data) {
+		return request('audit', data, 'get')
 	}
+	//
 }

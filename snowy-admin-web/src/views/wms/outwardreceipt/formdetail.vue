@@ -4,12 +4,12 @@
 
             <a-row :gutter="24">
                 <a-col :span="6"> <a-form-item label="入库单据：" name="billId">
-                        <a-input v-model:value="formData.billId" placeholder="系统自动生成单据" allow-clear disabled />
+                        <a-input v-model:value="formData.billId" placeholder="系统自动生成单据" allow-clear readonly />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
-                    <a-form-item label="供应商：" name="supplierName">
-                        <a-input v-model:value="formData.supplierName" placeholder="请选择供应商" readOnly>
+                    <a-form-item label="客户：" name="customerName">
+                        <a-input v-model:value="formData.customerName" placeholder="请选择客户" readonly>
 
                         </a-input>
 
@@ -18,42 +18,44 @@
                 <a-col :span="6">
                     <a-form-item label="单据日期：" name="billDate">
                         <a-date-picker v-model:value="formData.billDate" value-format="YYYY-MM-DD HH:mm:ss" show-time
-                            placeholder="请选择单据日期" style="width: 100%" readOnly />
+                            placeholder="请选择单据日期" style="width: 100%" readonly />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
                     <a-form-item label="单据类型：" name="billType">
                         <a-select v-model:value="formData.billType" placeholder="请选择单据类型" :options="billTypeOptions"
-                            readOnly />
+                            readonly />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
                     <a-form-item label="总金额(元)" name="totalPrice">
                         <a-input-number v-model:value="formData.totalPrice" style="margin: -5px 0  ;width: 100%;"
-                            readOnly />
+                            readonly />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
                     <a-form-item label="折扣率" name="rate">
                         <a-input-number v-model:value="formData.rate" style="margin: -5px 0  ;width: 100%;" :min="0"
-                            :max="100" addon-after="%" :precision="2" readOnly />
+                            addon-after="%" :precision="2" readonly />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
-                    <a-form-item label="应付金额(元)" name="paymentAmount">
-                        <a-input-number v-model:value="formData.paymentAmount" style="margin: -5px 0  ;width: 100%;"
-                            :min="0" :max="100" :precision="2" readOnly />
+                    <a-form-item label="应付金额(元)" name="receivAmount">
+                        <a-input-number v-model:value="formData.receivAmount" style="margin: -5px 0  ;width: 100%;"
+                            readonly />
                     </a-form-item>
                 </a-col>
             </a-row>
 
         </a-form>
-        <a-card title="入库明细">
+        <a-card title="出库明细">
 
             <a-table ref="tableRef" :columns="columns" :dataSource="dataSource" bordered
                 :row-key="(record) => record.materialCode" :pagination="false">
                 <template #bodyCell="{ column, record, index }">
-
+                    <template v-if="column.dataIndex === 'materialUnit'">
+                        {{ $TOOL.dictTypeData('MATERIAL_UNIT', record.materialUnit) }}
+                    </template>
                 </template>
             </a-table>
 
@@ -72,7 +74,6 @@ import { cloneDeep } from 'lodash-es'
 import wmsOutwardReceiptApi from '@/api/wms/wmsOutwardReceiptApi'
 
 const dataSource = ref([])
-const currentTime = dayjs().format('YYYY-MM-DD HH:mm:ss');
 // 抽屉状态
 const open = ref(false)
 const emit = defineEmits({ successful: null })
@@ -131,11 +132,11 @@ const columns = [
     //     title: '应付金额',
     //     dataIndex: 'extJson'
     // },
-    {
-        title: '操作',
-        dataIndex: 'action',
-        align: 'center'
-    }
+    // {
+    //     title: '操作',
+    //     dataIndex: 'action',
+    //     align: 'center'
+    // }
 ]
 // 打开抽屉
 const onOpen = (record) => {
@@ -145,9 +146,6 @@ const onOpen = (record) => {
         let recordData = cloneDeep(record)
         formData.value = Object.assign({}, recordData)
         getDetail(record.id)
-    } else {
-        formData.value.billDate = currentTime
-        formData.value.rate = 100
     }
     billTypeOptions.value = tool.dictList('BILL_TYPE')
 }

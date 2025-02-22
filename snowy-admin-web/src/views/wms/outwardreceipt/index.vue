@@ -8,10 +8,12 @@
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
-                    <a-form-item label="供应商" name="customerId">
-                        <a-select v-model:value="searchFormState.supplierId" placeholder="请选择供应商">
-                            <a-select-option :value="item.id" :key="item.id" v-for="item in supplierList">{{
-                                item.supplierName }}</a-select-option>
+                    <a-form-item label="客户" name="customerId">
+                        <a-select v-model:value="searchFormState.customerId" placeholder="请选客户" show-search
+                            optionFilterProp="label">
+                            <a-select-option :value="item.id" :key="item.id" v-for="item in customerList"
+                                :label="item.customerName">{{
+                                    item.customerName }}</a-select-option>
                         </a-select>
                     </a-form-item>
                 </a-col>
@@ -49,6 +51,9 @@
                     <xn-batch-button v-if="hasPerm('wmsOutwardReceiptBatchDelete')" buttonName="批量删除"
                         icon="DeleteOutlined" :selectedRowKeys="selectedRowKeys"
                         @batchCallBack="deleteBatchWmsOutwardReceipt" />
+                    <!-- <xn-batch-button v-if="hasPerm('wmsOutwardReceiptBatchOutPut')" buttonName="批量审核"
+                        icon="ClockCircleOutlined" :selectedRowKeys="selectedRowKeys"
+                        @batchCallBack="wmsOutwardReceiptBatchOutPut" /> -->
                 </a-space>
             </template>
             <template #bodyCell="{ column, record }">
@@ -61,12 +66,20 @@
                 </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
-                        <a @click="formRef.onOpen(record)" v-if="hasPerm('wmsOutwardReceiptEdit')">编辑</a>
+                        <a-popconfirm title="确定审核通过吗？" @confirm="wmsWarehouseReceiptOutput(record)">
+                            <a-button type="link" v-if="hasPerm('wmsWarehouseReceiptInput')"
+                                :disabled="record.ifAudit == true">审核</a-button>
+                        </a-popconfirm>
+
+                        <a-divider type="vertical"
+                            v-if="hasPerm(['wmsWarehouseReceiptInput', 'wmsWarehouseReceiptEdit'], 'and')" />
+                        <a-button type="link" size="small" @click="formRef.onOpen(record)"
+                            v-if="hasPerm('wmsOutwardReceiptEdit')" :disabled="record.ifAudit == true">编辑</a-button>
                         <a-divider type="vertical"
                             v-if="hasPerm(['wmsOutwardReceiptEdit', 'wmsOutwardReceiptDelete'], 'and')" />
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteWmsOutwardReceipt(record)">
-                            <a-button type="link" danger size="small"
-                                v-if="hasPerm('wmsOutwardReceiptDelete')">删除</a-button>
+                            <a-button type="link" danger size="small" v-if="hasPerm('wmsOutwardReceiptDelete')"
+                                :disabled="record.ifAudit == true">删除</a-button>
                         </a-popconfirm>
                     </a-space>
                 </template>
@@ -80,6 +93,7 @@
 <script setup name="outwardreceipt">
 import { cloneDeep } from 'lodash-es'
 import Form from './form.vue'
+import bizCrmCustomerApi from "@/api/crm/bizCrmCustomerApi"
 import wmsSupplierApi from '@/api/wms/wmsSupplierApi'
 import wmsOutwardReceiptApi from '@/api/wms/wmsOutwardReceiptApi'
 import formDetail from "./formdetail.vue"
@@ -94,6 +108,7 @@ const advanced = ref(false)
 const toggleAdvanced = () => {
     advanced.value = !advanced.value
 }
+const customerList = ref([])
 const columns = [
     {
         title: '序号',
@@ -107,8 +122,8 @@ const columns = [
         align: 'center'
     },
     {
-        title: '供应商id',
-        dataIndex: 'customerId',
+        title: '客户',
+        dataIndex: 'customerName',
         align: 'center'
     },
     {
@@ -148,12 +163,12 @@ const options = {
         }
     }
 }
-const getSupplierList = () => {
-    wmsSupplierApi.wmsSupplierList().then((res) => {
-        supplierList.value = res
+const getCustomerList = () => {
+    bizCrmCustomerApi.crmCustomerList().then((res) => {
+        customerList.value = res
     })
 }
-getSupplierList();
+getCustomerList();
 const loadData = (parameter) => {
     const searchFormParam = cloneDeep(searchFormState.value)
     // billDate范围查询条件重载
@@ -182,9 +197,18 @@ const deleteWmsOutwardReceipt = (record) => {
         tableRef.value.refresh(true)
     })
 }
+// 出库
+const wmsWarehouseReceiptOutput = (record) => {
+
+    wmsOutwardReceiptApi.wmsOutwardReceiptAudit({ id: record.id }).then(() => {
+        tableRef.value.refresh(true)
+    })
+}
+
 // 批量删除
 const deleteBatchWmsOutwardReceipt = (params) => {
-    wmsOutwardReceiptApi.wmsOutwardReceiptDelete(params).then(() => {
+    const ids = params.map((item) => item.id).join(",")
+    wmsOutwardReceiptApi.wmsOutwardReceiptDelete(ids).then(() => {
         tableRef.value.clearRefreshSelected()
     })
 }

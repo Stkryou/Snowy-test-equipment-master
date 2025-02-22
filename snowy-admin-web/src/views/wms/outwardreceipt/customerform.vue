@@ -1,16 +1,16 @@
 <template>
-    <xn-form-container title="供应商选择" :width="'85%'" :visible="visible" :destroy-on-close="true" @close="onClose">
+    <xn-form-container title="客户选择" :width="'85%'" :visible="visible" :destroy-on-close="true" @close="onClose">
 
         <a-form ref="formRef" :model="formData" layout="layout">
             <a-row :gutter="24">
                 <a-col :span="6">
-                    <a-form-item label="供应商编码" name="supplierCode">
-                        <a-input v-model:value="formData.supplierCode" placeholder="请输入供应商编码" />
+                    <a-form-item label="客户编码" name="customerCode">
+                        <a-input v-model:value="formData.customerCode" placeholder="请输入客户编码" />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
-                    <a-form-item label="供应商名称" name="supplierName">
-                        <a-input v-model:value="formData.supplierName" placeholder="请输入供应商名称" />
+                    <a-form-item label="客户名称" name="customerName">
+                        <a-input v-model:value="formData.customerName" placeholder="请输入客户名称" />
                     </a-form-item>
                 </a-col>
 
@@ -25,6 +25,9 @@
             :row-selection="rowSelection">
 
             <template #bodyCell="{ column, record, index }">
+                <template v-if="column.dataIndex === 'customerType'">
+                    <span>{{ record.customerType === 1 ? '企业' : record.customerType === 2 ? '个人' : '其他' }}</span>
+                </template>
             </template>
         </s-table>
 
@@ -42,16 +45,15 @@
 </template>
 
 <script setup name="pchPlanForm">
-import tool from "@/utils/tool";
 import { cloneDeep } from 'lodash-es'
 import { message } from 'ant-design-vue'
-import wmsSupplierApi from '@/api/wms/wmsSupplierApi'
+import bizCrmCustomerApi from '@/api/crm/bizCrmCustomerApi'
 const formRef = ref()
 // 抽屉状态
 const visible = ref(false)
 const emit = defineEmits({ successful: null })
-const supplierData = ref([])
-const supplierId = ref("")
+const customerData = ref([])
+const customerId = ref("")
 // 表单数据
 const formData = ref({})
 const submitLoading = ref(false)
@@ -64,49 +66,53 @@ const columns = [
         align: 'center'
     },
     {
-        title: '供应商编码',
-        dataIndex: 'supplierCode',
-        align: 'center'
+        title: '客户类型',
+        dataIndex: 'customerType',
+        align: 'center',
+        fixed: 'left',
     },
     {
-        title: '供应商名称',
-        dataIndex: 'supplierName',
-        align: 'center'
+        title: '客户名称',
+        dataIndex: 'customerName',
+        align: 'center',
+        fixed: 'left',
     },
     {
-        title: '手机号码',
-        dataIndex: 'supplierSmartphone',
-        align: 'center'
+        title: '客户编号',
+        dataIndex: 'customerCode',
+        align: 'center',
     },
     {
-        title: '联系人',
-        dataIndex: 'supplierContact',
-        align: 'center'
+        title: '联系电话',
+        dataIndex: 'phone',
+        align: 'center',
     },
     {
-        title: '统一社会信用代码',
-        dataIndex: 'supplierUsci',
-        align: 'center'
+        title: '电子邮箱',
+        dataIndex: 'email',
+        align: 'center',
     },
     {
-        title: '联系地址',
-        dataIndex: 'supplierAddress',
-        align: 'center'
+        title: '社会统一代码',
+        dataIndex: 'organizationCode',
+        align: 'center',
     },
-
 ]
 
 
 // 打开抽屉
 const onOpen = (record) => {
     visible.value = true
-    console.log("record", record)
     if (record) {
         let recordData = cloneDeep(record);
-        let { supplierId: id, supplierName } = recordData;
-        let obj = { supplierId, supplierName }
-        supplierData.value = [obj];
-        supplierId.value = id;
+        let { customerId: id, customerName } = recordData;
+        if (customerId) {
+            let obj = { customerId, customerName }
+            customerData.value = [obj];
+            customerId.value = id;
+        }
+
+
         formData.value = Object.assign({}, recordData)
     }
 }
@@ -135,13 +141,12 @@ const reset = () => {
 
 const loadData = (parameter) => {
     const searchFormParam = cloneDeep(formData.value)
-    searchFormParam.enabled = true
-    return wmsSupplierApi.wmsSupplierPage(Object.assign(parameter, searchFormParam)).then((data) => {
+    searchFormParam.status = 1
+    return bizCrmCustomerApi.bizCrmCustomerPage(Object.assign(parameter, searchFormParam)).then((data) => {
         let { records } = data;
-        console.log("records", records, supplierId.value)
-        if (records && supplierId.value) {
+        if (records && customerId.value) {
             rowSelection.selectedRows = records.filter((item) => {
-                return item.id == supplierId.value;
+                return item.id == customerId.value;
             });
             //   workData.value = rowSelection.selectedRows;
             rowSelection.selectedRowKeys = rowSelection.selectedRows.map(
@@ -157,7 +162,7 @@ const loadData = (parameter) => {
 
 const rowSelection = {
     onChange: (selectedRowKeys, selectedRows) => {
-        supplierData.value = selectedRows;
+        customerData.value = selectedRows;
         console.log("selectedRows", selectedRows)
     },
     // getCheckboxProps: (record) => ({
@@ -170,14 +175,14 @@ const rowSelection = {
 
 // 验证并提交数据
 const onSubmit = () => {
-    console.log(supplierData.value, 'supplierData.value')
-    if (supplierData.value == undefined || supplierData.value.length == 0) {
-        return message.error("请选择供应商");
+    console.log(customerData.value, 'customerData.value')
+    if (customerData.value == undefined || customerData.value.length == 0) {
+        return message.error("请选择客户");
     }
 
-    emit("successful", supplierData.value[0]);
+    emit("successful", customerData.value[0]);
     onClose();
-    supplierData.value = []
+    customerData.value = []
 
 }
 // 抛出函数

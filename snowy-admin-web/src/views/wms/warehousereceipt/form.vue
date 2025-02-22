@@ -5,12 +5,12 @@
 
             <a-row :gutter="24">
                 <a-col :span="6"> <a-form-item label="入库单据：" name="billId">
-                        <a-input v-model:value="formData.billId" placeholder="系统自动生成单据" allow-clear readOnly />
+                        <a-input v-model:value="formData.billId" placeholder="系统自动生成单据" allow-clear readonly />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
                     <a-form-item label="供应商：" name="supplierName">
-                        <a-input v-model:value="formData.supplierName" placeholder="请选择供应商">
+                        <a-input v-model:value="formData.supplierName" placeholder="请选择供应商" readonly>
                             <template #suffix>
                                 <a-tooltip title="点击查看供应商">
                                     <SearchOutlined style="color: rgba(0, 0, 0, 0.45)"
@@ -35,7 +35,7 @@
                 <a-col :span="6">
                     <a-form-item label="总金额(元)" name="totalPrice">
                         <a-input-number v-model:value="formData.totalPrice" style="margin: -5px 0  ;width: 100%;"
-                            readOnly />
+                            readonly />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
@@ -59,7 +59,7 @@
                 :row-key="(record) => record.materialCode" :pagination="false">
                 <template #bodyCell="{ column, record, index }">
                     <template v-if="column.dataIndex === 'materialCode'">
-                        <a-input v-model:value="record.materialCode">
+                        <a-input v-model:value="record.materialCode" readonly>
                             <template #suffix>
                                 <a-tooltip title="点击查看物料/图纸信息">
                                     <SearchOutlined style="color: rgba(0, 0, 0, 0.45)"

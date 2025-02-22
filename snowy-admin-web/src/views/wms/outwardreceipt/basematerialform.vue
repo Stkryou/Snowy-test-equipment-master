@@ -2,22 +2,22 @@
     <xn-form-container title="物料选择" :width="'85%'" :visible="visible" :destroy-on-close="true" @close="onClose">
         <a-form ref="formRef" :model="formData" layout="layout">
             <a-row :gutter="24">
-                <a-col :span="6">
+                <!-- <a-col :span="6">
                     <a-form-item label="物料编码" name="materialCode">
                         <a-input v-model:value="formData.materialCode" placeholder="请输入物料编码" />
                     </a-form-item>
-                </a-col>
+                </a-col> -->
                 <a-col :span="6">
                     <a-form-item label="物料名称" name="materialName">
                         <a-input v-model:value="formData.materialName" placeholder="请输入物料名称" />
                     </a-form-item>
                 </a-col>
-                <a-col :span="6">
+                <!-- <a-col :span="6">
                     <a-form-item label="物料类别" name="materialType">
                         <a-input v-model:value="formData.materialType" placeholder="请输入物料名称" />
 
                     </a-form-item>
-                </a-col>
+                </a-col> -->
                 <a-col :span="4">
                     <a-button type="primary" @click="tableRef.refresh(true)">查询</a-button>
                     <a-button style="margin: 0 8px" @click="reset">重置</a-button>
@@ -32,20 +32,9 @@
             :row-selection="rowSelection">
 
             <template #bodyCell="{ column, record, index }">
-                <!-- <template v-if="column.dataIndex === 'serviceArea'">
-                    {{ $TOOL.dictTypeData('SERVICE_AREA', record.serviceArea) }}
-                </template> -->
-                <template v-if="column.dataIndex === 'materialType'">
-                    {{ $TOOL.dictTypeData('MATERIAL_TYPE', record.materialType) }}
-                </template>
+
                 <template v-if="column.dataIndex === 'materialUnit'">
                     {{ $TOOL.dictTypeData('MATERIAL_UNIT', record.materialUnit) }}
-                </template>
-                <template v-if="column.dataIndex === 'supplierLevel'">
-                    {{ $TOOL.dictTypeData('SUPPLIER_LEVEL', record.supplierLevel) }}
-                </template>
-                <template v-if="column.dataIndex === 'enterpriseProperty'">
-                    {{ $TOOL.dictTypeData('ENTERPRISE_PROPERTY', record.enterpriseProperty) }}
                 </template>
 
             </template>
@@ -63,7 +52,7 @@
 <script setup name="pchPlanForm">
 import { cloneDeep } from 'lodash-es'
 import { message } from 'ant-design-vue';
-import wmsMaterialApi from '@/api/wms/wmsMaterialApi'
+import stockRemainApi from '@/api/wms/stockRemainApi'
 // 抽屉状态
 const visible = ref(false)
 const emit = defineEmits({ successful: null })
@@ -85,18 +74,38 @@ const columns = [
         align: 'center'
     },
     {
-        title: '服务范围',
-        dataIndex: 'serviceArea',
-        align: 'center'
-    },
-    {
-        title: '物料类别',
-        dataIndex: 'materialType',
-        align: 'center'
-    },
-    {
         title: '物料名称',
         dataIndex: 'materialName',
+        align: 'center'
+    },
+    {
+        title: '规格',
+        dataIndex: 'materialSpecification',
+        align: 'center'
+    },
+    {
+        title: '供应商编码',
+        dataIndex: 'supplierCode',
+        align: 'center'
+    },
+    {
+        title: '供应商名称',
+        dataIndex: 'supplierName',
+        align: 'center'
+    },
+    {
+        title: '数量',
+        dataIndex: 'qty',
+        align: 'center'
+    },
+    {
+        title: '单价',
+        dataIndex: 'price',
+        align: 'center'
+    },
+    {
+        title: '入库日期',
+        dataIndex: 'strInDate',
         align: 'center'
     },
     // {
@@ -104,26 +113,26 @@ const columns = [
     //     dataIndex: 'materialBarCode',
     //     align: 'center'
     // },
-    {
-        title: '规格型号',
-        dataIndex: 'materialSpecification',
-        align: 'center'
-    },
-    {
-        title: '物料单位',
-        dataIndex: 'materialUnit',
-        align: 'center'
-    },
-    {
-        title: '供应商级别',
-        dataIndex: 'supplierLevel',
-        align: 'center'
-    },
-    {
-        title: '企业性质',
-        dataIndex: 'enterpriseProperty',
-        align: 'center'
-    },
+    // {
+    //     title: '入库日期',
+    //     dataIndex: 'strInDate',
+    //     align: 'center'
+    // },
+    // {
+    //     title: '物料单位',
+    //     dataIndex: 'materialUnit',
+    //     align: 'center'
+    // },
+    // {
+    //     title: '供应商级别',
+    //     dataIndex: 'supplierLevel',
+    //     align: 'center'
+    // },
+    // {
+    //     title: '企业性质',
+    //     dataIndex: 'enterpriseProperty',
+    //     align: 'center'
+    // },
 
     // {
     //     title: '最近进价',
@@ -177,7 +186,7 @@ const materialData = ref()
 const loadData = (parameter) => {
     const searchFormParam = cloneDeep(formData.value)
 
-    return wmsMaterialApi.wmsMaterialPage(Object.assign(parameter, searchFormParam)).then((data) => {
+    return stockRemainApi.stockRemainPage(Object.assign(parameter, searchFormParam)).then((data) => {
         return data
     })
 }
@@ -199,7 +208,7 @@ const onSubmit = () => {
     if (materialData.value == undefined || materialData.value.length == 0) {
         return message.error("请选择物料");
     }
-    materialData.value.forEach((item) => item.materialId = item.id)
+    materialData.value.forEach((item) => item.materialId = item.materialId)
     emit("successful", materialData.value);
     onClose();
     materialData.value = []

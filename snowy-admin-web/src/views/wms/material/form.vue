@@ -1,41 +1,60 @@
 <template>
-    <xn-form-container :title="formData.id ? '编辑物料档案' : '增加物料档案'" :width="700" v-model:open="open"
+    <xn-form-container :title="formData.id ? '编辑物料档案' : '增加物料档案'" :width="900" v-model:open="open"
         :destroy-on-close="true" @close="onClose">
-        <a-form ref="formRef" :model="formData" :rules="formRules" layout="vertical">
-            <a-form-item label="物料编码：" name="materialCode" v-if="formData.id">
-                <a-input v-model:value="formData.materialCode" placeholder="请输入物料编码" allow-clear />
-            </a-form-item>
-            <a-form-item label="物料名称：" name="materialName">
-                <a-input v-model:value="formData.materialName" placeholder="请输入物料名称" allow-clear />
-            </a-form-item>
-            <a-form-item label="物料类别：" name="materialType">
-                <a-select v-model:value="formData.materialType" placeholder="请选择物料类别" :options="materialTypeOptions" />
-            </a-form-item>
-
-            <!-- <a-form-item label="物料条码：" name="materialBarCode" v-if="formData.id">
+        <a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal"
+            :labelCol="{ style: { width: '100px' } }">
+            <a-row :gutter="24">
+                <a-col :span="12" v-if="formData.id">
+                    <a-form-item label="物料编码：" name="materialCode">
+                        <a-input v-model:value="formData.materialCode" placeholder="请输入物料编码" allow-clear />
+                    </a-form-item>
+                </a-col>
+                <a-col :span="12">
+                    <a-form-item label="物料名称：" name="materialName">
+                        <a-input v-model:value="formData.materialName" placeholder="请输入物料名称" allow-clear />
+                    </a-form-item>
+                </a-col>
+                <a-col :span="12">
+                    <a-form-item label="物料类别：" name="materialType">
+                        <a-select v-model:value="formData.materialType" placeholder="请选择物料类别"
+                            :options="materialTypeOptions" />
+                    </a-form-item>
+                </a-col>
+                <a-col :span="12">
+                    <!-- <a-form-item label="物料条码：" name="materialBarCode" v-if="formData.id">
                 <a-input v-model:value="formData.materialBarCode" placeholder="请输入物料条码" allow-clear />
             </a-form-item> -->
-            <a-form-item label="规格型号：" name="materialSpecification">
-                <a-input v-model:value="formData.materialSpecification" placeholder="请输入规格型号" allow-clear />
-            </a-form-item>
-            <a-form-item label="物料单位：" name="materialUnit">
-                <a-select v-model:value="formData.materialUnit" placeholder="请选择物料单位" :options="materialUnitOptions" />
-            </a-form-item>
-            <a-form-item label="服务范围：" name="serviceArea">
-                <a-select v-model:value="formData.serviceArea" placeholder="请选择服务范围" :options="serviceAreaOptions" />
-            </a-form-item>
+                    <a-form-item label="规格型号：" name="materialSpecification">
+                        <a-input v-model:value="formData.materialSpecification" placeholder="请输入规格型号" allow-clear />
+                    </a-form-item>
+                </a-col>
+                <a-col :span="12">
+                    <a-form-item label="物料单位：" name="materialUnit">
+                        <a-select v-model:value="formData.materialUnit" placeholder="请选择物料单位"
+                            :options="materialUnitOptions" />
+                    </a-form-item>
+                </a-col>
+                <a-col :span="12">
+                    <a-form-item label="服务范围：" name="serviceArea">
+                        <a-select v-model:value="formData.serviceArea" placeholder="请选择服务范围"
+                            :options="serviceAreaOptions" />
+                    </a-form-item>
+                </a-col>
+                <a-col :span="12">
 
-
-            <a-form-item label="供应商级别：" name="supplierLevel">
-                <a-select v-model:value="formData.supplierLevel" placeholder="请选择供应商级别"
-                    :options="supplierLevelOptions" />
-            </a-form-item>
-            <a-form-item label="企业性质：" name="enterpriseProperty">
-                <a-select v-model:value="formData.enterpriseProperty" placeholder="请选择企业性质"
-                    :options="enterprisePropertyOptions" />
-            </a-form-item>
-
-            <!-- <a-form-item label="最近进价：" name="latestPurchasePrice">
+                    <a-form-item label="供应商级别：" name="supplierLevel">
+                        <a-select v-model:value="formData.supplierLevel" placeholder="请选择供应商级别"
+                            :options="supplierLevelOptions" />
+                    </a-form-item>
+                </a-col>
+                <a-col :span="12">
+                    <a-form-item label="企业性质：" name="enterpriseProperty">
+                        <a-select v-model:value="formData.enterpriseProperty" placeholder="请选择企业性质"
+                            :options="enterprisePropertyOptions" />
+                    </a-form-item>
+                </a-col>
+                <a-col :span="24">
+                    <!-- <a-form-item label="最近进价：" name="latestPurchasePrice">
                 <a-input-number style="width: 100%;" :min="0" :precision="2"
                     v-model:value="formData.latestPurchasePrice" placeholder="请输入最近进价" allow-clear />
             </a-form-item>
@@ -43,12 +62,14 @@
                 <a-input-number style="width: 100%;" :min="0" :precision="2" v-model:value="formData.latestBid"
                     placeholder="请输入最近出价" allow-clear />
             </a-form-item> -->
-            <a-form-item label="备注：" name="note">
-                <a-textarea v-model:value="formData.note" placeholder="请输入备注" allow-clear row="4" />
-            </a-form-item>
-            <!-- <a-form-item label="扩展信息：" name="extJson">
+                    <a-form-item label="备注：" name="note">
+                        <a-textarea v-model:value="formData.note" placeholder="请输入备注" allow-clear row="4" />
+                    </a-form-item>
+                </a-col>
+                <!-- <a-form-item label="扩展信息：" name="extJson">
                 <a-input v-model:value="formData.extJson" placeholder="请输入扩展信息" allow-clear />
             </a-form-item> -->
+            </a-row>
         </a-form>
         <template #footer>
             <a-button style="margin-right: 8px" @click="onClose">关闭</a-button>
