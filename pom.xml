@@ -81,6 +81,12 @@
                 <version>${snowy.version}</version>
             </dependency>
 
+            <dependency>
+                <groupId>vip.xiaonuo</groupId>
+                <artifactId>snowy-plugin-erp-api</artifactId>
+                <version>${snowy.version}</version>
+            </dependency>
+
             <!-- snowy-plugin-client-api -->
             <dependency>
                 <groupId>vip.xiaonuo</groupId>
@@ -190,6 +196,13 @@
             <dependency>
                 <groupId>vip.xiaonuo</groupId>
                 <artifactId>snowy-plugin-wms</artifactId>
+                <version>${snowy.version}</version>
+            </dependency>
+
+            <!-- snowy-plugin-erp -->
+            <dependency>
+                <groupId>vip.xiaonuo</groupId>
+                <artifactId>snowy-plugin-erp</artifactId>
                 <version>${snowy.version}</version>
             </dependency>
 

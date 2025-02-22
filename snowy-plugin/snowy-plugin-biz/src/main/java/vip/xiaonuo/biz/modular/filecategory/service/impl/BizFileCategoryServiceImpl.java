@@ -27,8 +27,13 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.auth.core.util.StpLoginUserUtil;
+import vip.xiaonuo.biz.modular.org.entity.BizOrg;
+import vip.xiaonuo.biz.modular.org.service.BizOrgService;
+import vip.xiaonuo.biz.modular.relation.entity.BizRelation;
 import vip.xiaonuo.biz.modular.relation.enums.BizRelationCategoryEnum;
 import vip.xiaonuo.biz.modular.relation.service.BizRelationService;
+import vip.xiaonuo.biz.modular.user.entity.BizUser;
+import vip.xiaonuo.biz.modular.user.service.BizUserService;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -54,6 +59,12 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
 
     @Resource
     private BizRelationService bizRelationService;
+
+    @Resource
+    private BizOrgService bizOrgService;
+
+    @Resource
+    private BizUserService bizUserService;
 
     @Override
     public Page<BizFileCategory> page(BizFileCategoryPageParam bizFileCategoryPageParam) {
@@ -90,10 +101,19 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
         // 转换并保存
         BizFileCategory bizFileCategory = BeanUtil.toBean(bizFileCategoryAddParam, BizFileCategory.class);
         this.save(bizFileCategory);
+        //用户集合
+        Set<String> userIds = new HashSet<>();
         //添加自身id
         String id = StpLoginUserUtil.getLoginUser().getId();
-        bizFileCategoryAddParam.getUserIds().add(id);
-        bizRelationService.saveRelationBatchWithAppend(bizFileCategory.getId(), bizFileCategoryAddParam.getUserIds(), BizRelationCategoryEnum.BIZ_FILE_CATEGORY_USER.getValue());
+        userIds.add(id);
+        if (CollUtil.isNotEmpty(bizFileCategoryAddParam.getOrgIds())){
+            List<BizOrg> allOrgList = bizOrgService.getAllOrgList();
+            List<BizOrg> childListByIdList = bizOrgService.getChildListByIdList(allOrgList, bizFileCategoryAddParam.getOrgIds(), true);
+            Set<String> userSet = bizUserService.getUserListByOrgList(childListByIdList.stream().map(BizOrg::getId).toList());
+            userIds.addAll(userSet);
+
+        }
+        bizRelationService.saveRelationBatchWithAppend(bizFileCategory.getId(), userIds.stream().toList(), BizRelationCategoryEnum.BIZ_FILE_CATEGORY_USER.getValue());
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -106,10 +126,19 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
         }
         BeanUtil.copyProperties(bizFileCategoryEditParam, bizFileCategory);
         this.updateById(bizFileCategory);
+        //用户集合
+        Set<String> userIds = new HashSet<>();
         //添加自身id
         String id = StpLoginUserUtil.getLoginUser().getId();
-        bizFileCategoryEditParam.getUserIds().add(id);
-        bizRelationService.saveRelationBatchWithClear(bizFileCategory.getId(), bizFileCategoryEditParam.getUserIds(), BizRelationCategoryEnum.BIZ_FILE_CATEGORY_USER.getValue());
+        userIds.add(id);
+        if (CollUtil.isNotEmpty(bizFileCategoryEditParam.getOrgIds())){
+            List<BizOrg> allOrgList = bizOrgService.getAllOrgList();
+            List<BizOrg> childListByIdList = bizOrgService.getChildListByIdList(allOrgList, bizFileCategoryEditParam.getOrgIds(), true);
+            Set<String> userSet = bizUserService.getUserListByOrgList(childListByIdList.stream().map(BizOrg::getId).toList());
+            userIds.addAll(userSet);
+
+        }
+        bizRelationService.saveRelationBatchWithClear(bizFileCategory.getId(), userIds.stream().toList(), BizRelationCategoryEnum.BIZ_FILE_CATEGORY_USER.getValue());
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -124,7 +153,7 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
         //存在子节点不允许删除
         HashSet<String> childIds = getChildIds(bizFileCategoryIdParam.getId());
         if (ObjectUtil.isNotEmpty(childIds)){
-            throw new CommonException("存在子节点不允许删除");
+            throw new CommonException("存在子分类不允许删除");
         }
         // 执行删除
         this.removeById(bizFileCategoryIdParam.getId());
@@ -132,7 +161,14 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
 
     @Override
     public BizFileCategory detail(BizFileCategoryIdParam bizFileCategoryIdParam) {
-        return this.queryEntity(bizFileCategoryIdParam.getId());
+        BizFileCategory bizFileCategory = this.queryEntity(bizFileCategoryIdParam.getId());
+        List<String> userIds = bizRelationService.getRelationTargetIdListByObjectIdAndCategory(bizFileCategory.getId(), BizRelationCategoryEnum.BIZ_FILE_CATEGORY_USER.getValue());
+        List<BizUser> userList = bizUserService.listByIds(userIds);
+        List<BizOrg> bizOrgs = bizOrgService.listByIds(userList.stream().map(BizUser::getOrgId).toList());
+        if (CollUtil.isNotEmpty(bizOrgs)){
+            bizFileCategory.setOrgList(bizOrgs.stream().map(BizOrg::getId).toList());
+        }
+        return bizFileCategory;
     }
 
     @Override
@@ -146,6 +182,8 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
 
     @Override
     public List<Tree<String>> tree() {
+        String currentUserId = StpLoginUserUtil.getLoginUser().getId();
+        ArrayList<String> categoryIds = new ArrayList<>(bizRelationService.getRelationObjectIdListByTargetIdAndCategory(currentUserId, BizRelationCategoryEnum.BIZ_FILE_CATEGORY_USER.getValue()));
         //查询是否存在根节点
         BizFileCategory parentNode = this.getOne(new QueryWrapper<BizFileCategory>().lambda().eq(BizFileCategory::getParentId, "0"));
         if (ObjectUtil.isNull(parentNode)){
@@ -154,8 +192,11 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
             bizFileCategory.setParentId("0");
             bizFileCategory.setSort(0);
             this.save(bizFileCategory);
+            categoryIds.add(bizFileCategory.getId());
+        }else {
+            categoryIds.add(parentNode.getId());
         }
-        List<BizFileCategory> bizDocumentCategoryList = this.list();
+        List<BizFileCategory> bizDocumentCategoryList = this.listByIds(categoryIds);
         List<TreeNode<String>> treeNodeList = bizDocumentCategoryList.stream().map(bizFileCategory ->
                 new TreeNode<>(bizFileCategory.getId(), bizFileCategory.getParentId(), bizFileCategory.getCategoryName(),bizFileCategory.getSort())).collect(Collectors.toList());
         return TreeUtil.build(treeNodeList, "0");
@@ -186,6 +227,15 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
         }
 
         return ids;
+    }
+
+    @Override
+    public List<String> getFileCategoryIdsByPermission() {
+        String currentUserId = StpLoginUserUtil.getLoginUser().getId();
+        if (ObjectUtil.isNotEmpty(currentUserId)){
+            return bizRelationService.getRelationObjectIdListByTargetIdAndCategory(currentUserId, BizRelationCategoryEnum.BIZ_FILE_CATEGORY_USER.getValue());
+        }
+        return null;
     }
 
     HashSet<String> getChildIds(String id) {

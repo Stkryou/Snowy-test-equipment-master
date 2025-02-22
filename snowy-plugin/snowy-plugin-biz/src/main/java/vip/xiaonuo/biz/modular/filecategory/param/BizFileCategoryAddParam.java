@@ -53,6 +53,6 @@ public class BizFileCategoryAddParam {
     private String extJson;
 
     @Schema(description = "权限用户列表")
-    private List<String> userIds;
+    private List<String> orgIds;
 
 }

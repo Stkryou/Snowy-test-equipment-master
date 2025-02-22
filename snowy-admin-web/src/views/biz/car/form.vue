@@ -35,7 +35,8 @@
                 </a-col>
                 <a-col :span="12">
                     <a-form-item label="购置价格：" name="carPrice">
-                        <a-input v-model:value="formData.carPrice" placeholder="请输入购置价格" allow-clear />
+                        <!-- <a-input v-model:value="formData.carPrice" placeholder="请输入购置价格" allow-clear /> -->
+                        <a-input-number v-model:value="formData.carPrice" prefix="￥" style="width: 100%" />
                     </a-form-item>
                 </a-col>
             </a-row>
@@ -43,13 +44,13 @@
                 <a-col :span="12">
                     <a-form-item label="下一次年检时间：" name="carAnnualInspectionTime">
                         <a-date-picker v-model:value="formData.carAnnualInspectionTime"
-                            value-format="YYYY-MM-DD HH:mm:ss" show-time placeholder="请选择下一次年检时间" style="width: 100%" />
+                            value-format="YYYY-MM-DD" placeholder="请选择下一次年检时间" style="width: 100%" />
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
                     <a-form-item label="下一次保险到期时间：" name="insuranceExpireTime">
                         <a-date-picker v-model:value="formData.insuranceExpireTime"
-                            value-format="YYYY-MM-DD HH:mm:ss" show-time placeholder="请选择下一次保险到期时间" style="width: 100%" />
+                            value-format="YYYY-MM-DD" placeholder="请选择下一次保险到期时间" style="width: 100%" />
                     </a-form-item>
                 </a-col>
             </a-row>
@@ -93,6 +94,7 @@ import { cloneDeep } from 'lodash-es'
 import { required } from '@/utils/formRules'
 import bizCarApi from '@/api/biz/bizCarApi'
 import fileApi from '@/api/dev/fileApi'
+import dayjs from 'dayjs'
 // 抽屉状态
 const open = ref(false)
 const emit = defineEmits({ successful: null })
@@ -112,6 +114,9 @@ const onOpen = (record) => {
         formData.value = Object.assign({}, recordData)
         formData.value.carStatus = recordData.carStatus === 1 ? true : false
         formData.value.fileUrl = formData.value.carAnnex ? JSON.stringify(formData.value.carAnnex) : ''
+        // formData.value.carAnnualInspectionTime = dayjs(formData.value.carAnnualInspectionTime)
+    }else{
+        formData.value.carStatus = true;
     }
 }
 // 关闭抽屉
@@ -141,6 +146,8 @@ const onSubmit = () => {
         formDataParam.carStatus = formDataParam.carStatus ? 1 : 0;
         formDataParam.carUseStatus = formDataParam.carUseStatus ? formDataParam.carUseStatus : 0;
         // formDataParam.carAnnex = JSON.stringify(formDataParam.carAnnex)
+        formDataParam.carAnnualInspectionTime = dayjs(formDataParam.carAnnualInspectionTime).format("YYYY-MM-DD HH:mm:ss")
+        formDataParam.insuranceExpireTime = dayjs(formDataParam.insuranceExpireTime).format("YYYY-MM-DD HH:mm:ss")
         let arr = formDataParam.carAnnex || []
         formDataParam.carAnnex = []
         arr.forEach(item => {   

@@ -1,5 +1,5 @@
 <template>
-    <xn-form-container title="选择巡检点" :width="700" v-model:open="open" :destroy-on-close="true" @close="onClose">
+    <xn-form-container title="选择设备" :width="700" v-model:open="open" :destroy-on-close="true" @close="onClose">
         <s-table ref="tableRef" :columns="columns" :data="loadData" :alert="options.alert.show" bordered
             :row-key="(record) => record.id" :tool-config="toolConfig" :row-selection="options.rowSelection">
             <template #bodyCell="{ column, record }">

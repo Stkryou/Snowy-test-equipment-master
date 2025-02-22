@@ -30,9 +30,9 @@ import jakarta.annotation.Resource;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.biz.api.BizAutoinsApi;
 import vip.xiaonuo.dev.api.DevMessageApi;
 import vip.xiaonuo.dev.api.DevSmsApi;
-import vip.xiaonuo.equipment.modular.autoins.service.BizAutoinsService;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.entity.BizEquipmentBasicInfo;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.service.BizEquipmentBasicInfoService;
 import vip.xiaonuo.equipment.modular.equipmentclass.entity.BizEquipmentClass;
@@ -83,12 +83,11 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
     private BizEquipmentClassService bizEquipmentClassService;
 
     @Resource
-    private BizAutoinsService bizAutoinsService;
+    private BizAutoinsApi autoinsService;
+
     @Resource
     private DevMessageApi devMessageApi;
 
-    @Resource
-    private BizAutoinsService autoinsService;
 
     @Resource
     private BizEquipmentBasicInfoService bizEquipmentBasicInfoService;
@@ -232,7 +231,7 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
                 }
                 long betweenDay = DateUtil.between(bizEquipmentInspectionTask.getEndTime(), new Date(), DateUnit.DAY);
                 if (equipmentEquipmentInspectionSchedule.getExecutionCycle() <= betweenDay) {
-                    newBizEquipmentInspectionTask.setTaskNumber(bizAutoinsService.getAutoIns("TS"));
+                    newBizEquipmentInspectionTask.setTaskNumber(autoinsService.getAutoIns("TS"));
                     newBizEquipmentInspectionTask.setTaskStatus(0);
                     newBizEquipmentInspectionTask.setScheduleId(equipmentEquipmentInspectionSchedule.getId());
                     newBizEquipmentInspectionTask.setScheduleName(equipmentEquipmentInspectionSchedule.getScheduleName());
@@ -242,7 +241,7 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
                 }
             }else {
                 //初始化任务
-                newBizEquipmentInspectionTask.setTaskNumber(bizAutoinsService.getAutoIns("TS"));
+                newBizEquipmentInspectionTask.setTaskNumber(autoinsService.getAutoIns("TS"));
                 newBizEquipmentInspectionTask.setTaskStatus(0);
                 newBizEquipmentInspectionTask.setScheduleId(equipmentEquipmentInspectionSchedule.getId());
                 newBizEquipmentInspectionTask.setScheduleName(equipmentEquipmentInspectionSchedule.getScheduleName());

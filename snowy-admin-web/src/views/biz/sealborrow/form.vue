@@ -32,8 +32,8 @@
             <a-form-item label="归还时间：" name="returnTime" v-if="formData.id">
                 <a-date-picker v-model:value="formData.returnTime" value-format="YYYY-MM-DD HH:mm:ss" show-time placeholder="请选择归还时间" style="width: 100%" />
             </a-form-item>
-            <a-form-item label="备注：" name="remake">
-                <a-input v-model:value="formData.remake" placeholder="请输入备注" allow-clear />
+            <a-form-item label="备注：" name="remark">
+                <a-input v-model:value="formData.remark" placeholder="请输入备注" allow-clear />
             </a-form-item>
         </a-form>
         <template #footer>

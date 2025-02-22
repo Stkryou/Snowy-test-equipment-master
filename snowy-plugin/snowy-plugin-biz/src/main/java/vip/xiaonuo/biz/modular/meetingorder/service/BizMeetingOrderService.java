@@ -81,4 +81,7 @@ public interface BizMeetingOrderService extends IService<BizMeetingOrder> {
     Page<BizMeetingRoomOrderVO> orderPage(BizMeetingRoomOrderPageParam bizMeetingOrderPageParam);
 
     List<BizMeetingOrder> list(BizMeetingOrderListParam bizMeetingOrderQueryParam);
+
+    Page<BizMeetingRoomOrderVO> getMyMeetingOrderList(BizMeetingOrderPageParam bizMeetingOrderPageParam);
+
 }

@@ -84,4 +84,10 @@ public interface BizFileCategoryService extends IService<BizFileCategory> {
 
 
     HashSet<String> getFileCategoryIdsById(String id);
+
+    /**
+     * 获取有权限的文件分类Id
+     */
+    List<String> getFileCategoryIdsByPermission();
+
 }

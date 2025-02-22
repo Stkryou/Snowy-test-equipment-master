@@ -6,11 +6,14 @@
                     :field-names="treeFieldNames" @select="treeSelect">
                     <template #title="{ id, name, parentId }">
                         <a-dropdown :trigger="['contextmenu']">
-                            <span>{{ name }}</span>
+                            
+                            <a-tooltip placement="top" title="左键选中分类，右键可新增下级分类或修改本分类名称" :color="color">
+                                <span>{{ name }}</span>
+                            </a-tooltip>
                             <template #overlay>
                                 <a-menu
                                     @click="({ key: menuKey }) => onContextMenuClick({ id, parentId, 'key': menuKey, 'categoryName': name }, menuKey)">
-                                    <a-menu-item key="1">新增</a-menu-item>
+                                    <a-menu-item key="1">新增下级</a-menu-item>
                                     <a-menu-item key="2">修改</a-menu-item>
                                     <a-menu-item key="3">删除</a-menu-item>
                                 </a-menu>
@@ -35,7 +38,7 @@
             </a-button> -->
                             <a-upload v-model:file-list="formData.carAnnex" :custom-request="customRequestLocal"
                                 :show-upload-list="false">
-                                <a-button>
+                                <a-button v-if="hasPerm('bizFileAdd')">
                                     <upload-outlined></upload-outlined>
                                     上传文件
                                 </a-button>
@@ -45,10 +48,10 @@
                                 </template> -->
                             </a-upload>
                             <a-upload :custom-request="customRequestLocal" directory :show-upload-list="false">
-                            <a-button>
-                                <upload-outlined></upload-outlined>
-                                上传文件夹
-                            </a-button>
+                                <a-button v-if="hasPerm('bizFilesAdd')">
+                                    <upload-outlined></upload-outlined>
+                                    上传文件夹
+                                </a-button>
                             </a-upload>
                             <xn-batch-button v-if="hasPerm('bizFileBatchDelete')" buttonName="批量删除"
                                 icon="DeleteOutlined" :selectedRowKeys="selectedRowKeys"
@@ -61,7 +64,7 @@
                         </template>
                         <template v-if="column.dataIndex === 'action'">
                             <a-space>
-                                <a :href="record.downloadPath" target="_blank">下载</a>
+                                <a :href="record.downloadPath" @click="downloadFile(record.downloadPath)" target="_blank" v-if="hasPerm('bizFileDownload')">下载</a>
                                 <a-divider type="vertical" v-if="hasPerm(['bizFileEdit', 'bizFileDelete'], 'and')" />
                                 <a-popconfirm title="确定要删除吗？" @confirm="deleteBizFile(record)">
                                     <a-button type="link" danger size="small"
@@ -86,6 +89,7 @@ import cayegoryForm from './categoryform.vue'
 import bizFileApi from '@/api/biz/bizFileApi'
 import bizFileCategoryApi from '@/api/biz/bizFileCategoryApi'
 import { DownOutlined } from '@ant-design/icons-vue';
+import tool from '@/utils/tool'
 const tableRef = ref()
 const formRef = ref()
 const categoryFormRef = ref()
@@ -94,6 +98,9 @@ const cardLoading = ref(true)
 const defaultExpandedKeys = ref([])
 const treeData = ref([])
 const treeFieldNames = { children: 'children', title: 'name', key: 'id' }
+// 获取主题色
+const color = ref('#f50')
+
 const columns = [
     // {
     //     title: '分类Id',
@@ -169,6 +176,11 @@ const loadData = (parameter) => {
     })
 }
 
+// 下载文件
+const downloadFile = (url) => {
+    // bizFileApi.downloadFile(url)
+}
+
 const getTreeData = () => {
     bizFileCategoryApi.bizFileCategoryTree().then((res) => {
         cardLoading.value = false
@@ -211,14 +223,12 @@ const treeSelect = (selectedKeys) => {
 
 const onContextMenuClick = (treeKey, menuKey) => {
     console.log(treeKey, menuKey)
-    categoryFormRef.value.onOpen(treeKey, menuKey)
-    // if (menuKey === '1') {
-    //     formRef.value.onOpen()
-    // } else if (menuKey === '2') {
-    //     formRef.value.onOpen(treeKey)
-    // } else if (menuKey === '3') {
-    //     deleteBizFile(treeKey)
-    // }
+    // categoryFormRef.value.onOpen(treeKey, menuKey)
+    if (menuKey === '3') {
+        deleteCategory(treeKey)
+    } else {
+        categoryFormRef.value.onOpen(treeKey, menuKey)
+    }
 }
 const uploadLoading = ref(false)
 const formData = ref({})
@@ -248,6 +258,18 @@ const customRequestLocal = (data) => {
 const reset = () => {
     searchFormRef.value.resetFields()
     tableRef.value.refresh(true)
+}
+
+// 删除分类
+const deleteCategory = (record) => {
+    let params =
+    {
+        id: record.id
+    }
+
+    bizFileCategoryApi.bizFileCategoryDelete(params).then(() => {
+        getTreeData()
+    })
 }
 // 删除
 const deleteBizFile = (record) => {

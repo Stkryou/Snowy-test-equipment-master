@@ -10,10 +10,11 @@
             </a-form-item>
             <a-form-item label="状态：" name="status">
                 <!-- <a-input v-model:value="formData.status" placeholder="请输入状态(0:未启用 1:启用）" allow-clear /> -->
-                <a-select v-model:value="formData.status" placeholder="请选择状态(0:未启用 1:启用)">
+                <!-- <a-select v-model:value="formData.status" placeholder="请选择状态(0:未启用 1:启用)">
                     <a-select-option :value="0">未启用</a-select-option>
                     <a-select-option :value="1">启用</a-select-option>
-                </a-select>
+                </a-select> -->
+                <a-switch v-model:checked="formData.status" />
             </a-form-item>
         </a-form>
         <template #footer>
@@ -41,6 +42,9 @@ const onOpen = (record) => {
     if (record) {
         let recordData = cloneDeep(record)
         formData.value = Object.assign({}, recordData)
+        formData.value.status = formData.value.status ? true :false;
+    }else{
+        formData.value.status = true;
     }
 }
 // 关闭抽屉
@@ -60,6 +64,7 @@ const onSubmit = () => {
     formRef.value.validate().then(() => {
         submitLoading.value = true
         const formDataParam = cloneDeep(formData.value)
+        formDataParam.status = formDataParam.status ? 1 : 0;
         bizOfficeSuppliesApi
             .bizOfficeSuppliesSubmitForm(formDataParam, formDataParam.id)
             .then(() => {

@@ -26,10 +26,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import oshi.driver.mac.net.NetStat;
 import vip.xiaonuo.auth.core.util.StpLoginUserUtil;
+import vip.xiaonuo.biz.api.BizAutoinsApi;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
-import vip.xiaonuo.equipment.modular.autoins.service.BizAutoinsService;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.entity.BizEquipmentBasicInfo;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.service.BizEquipmentBasicInfoService;
 import vip.xiaonuo.equipment.modular.equipmentclass.service.BizEquipmentClassService;
@@ -68,7 +68,7 @@ public class BizEquipmentRepairServiceImpl extends ServiceImpl<BizEquipmentRepai
     private BizEquipmentBasicInfoService bizEquipmentBasicInfoService;
 
     @Resource
-    private BizAutoinsService bizAutoinsService;
+    private BizAutoinsApi bizAutoinsApi;
 
 
     @Override
@@ -107,7 +107,7 @@ public class BizEquipmentRepairServiceImpl extends ServiceImpl<BizEquipmentRepai
     public void add(BizEquipmentRepairAddParam bizEquipmentRepairAddParam) {
         BizEquipmentRepair bizEquipmentRepair = BeanUtil.toBean(bizEquipmentRepairAddParam, BizEquipmentRepair.class);
         bizEquipmentRepair.setRepairStatus(0);
-        bizEquipmentRepair.setRepairNo(bizAutoinsService.getAutoIns("RQ"));
+        bizEquipmentRepair.setRepairNo(bizAutoinsApi.getAutoIns("RQ"));
         this.save(bizEquipmentRepair);
         if (CollUtil.isNotEmpty(bizEquipmentRepairAddParam.getEquipmentIds())){
             bizEquipmentRelationService.saveRelationBatchWithAppend(bizEquipmentRepair.getId(),bizEquipmentRepairAddParam.getEquipmentIds(), BizEquipmentRelationCategoryEnum.REPAIR_TO_EQUIPMENT.getValue());

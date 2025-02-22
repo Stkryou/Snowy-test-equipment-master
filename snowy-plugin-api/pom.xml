@@ -62,5 +62,8 @@
 
         <!-- 仓储管理系统插件api接口 -->
         <module>snowy-plugin-wms-api</module>
+
+        <!-- ERP系统插件api接口 -->
+        <module>snowy-plugin-erp-api</module>
     </modules>
 </project>

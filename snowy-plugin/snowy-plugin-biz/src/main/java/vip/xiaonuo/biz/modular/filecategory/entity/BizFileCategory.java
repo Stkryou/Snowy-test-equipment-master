@@ -16,8 +16,11 @@ import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.biz.modular.org.entity.BizOrg;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 文件分类 实体
@@ -84,4 +87,9 @@ public class BizFileCategory {
     @Schema(description = "更新用户")
     @TableField(fill = FieldFill.UPDATE)
     private String updateUser;
+
+    /** 机构列表 */
+    @Schema(description = "机构列表")
+    @TableField(exist = false)
+    private List<String> orgList;
 }

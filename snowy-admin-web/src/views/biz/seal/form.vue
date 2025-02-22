@@ -62,6 +62,8 @@ const onOpen = (record) => {
     if (record) {
         let recordData = cloneDeep(record)
         formData.value = Object.assign({}, recordData)
+    }else{
+        formData.value.sealUserStatus = true;
     }
     typeOptions.value = tool.dictList('FLW_SEAL_TYPE')
 }

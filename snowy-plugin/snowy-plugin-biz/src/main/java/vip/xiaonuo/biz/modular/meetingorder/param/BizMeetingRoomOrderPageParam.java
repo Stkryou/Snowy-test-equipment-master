@@ -62,12 +62,4 @@ public class BizMeetingRoomOrderPageParam {
     @Schema(description = "会议开始时间结束")
     private String endMeetingStartTime;
 
-    /** 会议结束时间开始 */
-    @Schema(description = "会议结束时间开始")
-    private String startMeetingEndTime;
-
-    /** 会议结束时间结束 */
-    @Schema(description = "会议结束时间结束")
-    private String endMeetingEndTime;
-
 }

@@ -12,14 +12,18 @@
  */
 package vip.xiaonuo.biz.modular.car.param;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.biz.modular.oafile.entity.BizOAFile;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 车辆信息 添加参数
@@ -65,11 +69,12 @@ public class BizCarAddParam {
 
     /** 保险过期时间时间 */
     @Schema(description = "保险过期时间时间")
+    @JsonFormat
     private Date insuranceExpireTime;
 
     /** 相关附件 */
     @Schema(description = "相关附件")
-    private String carAnnex;
+    private List<BizOAFile> carAnnex;
 
     @Schema(description = "车辆使用状态(0:闲置 1:使用中 2:维修 3:报废)")
     private Integer carUseStatus;

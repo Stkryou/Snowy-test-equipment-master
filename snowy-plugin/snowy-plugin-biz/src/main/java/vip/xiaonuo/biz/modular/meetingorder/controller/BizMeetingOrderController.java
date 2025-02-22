@@ -159,4 +159,16 @@ public class BizMeetingOrderController {
         return CommonResult.data(bizMeetingOrderService.list(bizMeetingOrderListParam));
     }
 
+    /**
+     * 获取我的会议列表
+     *
+     * @author yong
+     * @date  2025/02/21 14:41
+     */
+    @Operation(summary = "获取我的会议列表")
+    @SaCheckPermission("/biz/meetingorder/getList")
+    @GetMapping("/biz/meetingorder/getList")
+    public CommonResult<Page<BizMeetingRoomOrderVO>> getMyMeetingOrderList(BizMeetingOrderPageParam bizMeetingOrderPageParam) {
+        return CommonResult.data(bizMeetingOrderService.getMyMeetingOrderList(bizMeetingOrderPageParam));
+    }
 }

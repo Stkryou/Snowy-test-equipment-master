@@ -26,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.biz.modular.addressbook.entity.BizAddressBook;
 import vip.xiaonuo.biz.modular.oafile.entity.BizOAFile;
 import vip.xiaonuo.biz.modular.oafile.service.BizOAFileService;
+import vip.xiaonuo.biz.modular.seal.entity.BizSeal;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -120,7 +121,9 @@ public class BizCarServiceImpl extends ServiceImpl<BizCarMapper, BizCar> impleme
 
     @Override
     public BizCar detail(BizCarIdParam bizCarIdParam) {
-        return this.queryEntity(bizCarIdParam.getId());
+        BizCar bizCar = this.queryEntity(bizCarIdParam.getId());
+        bizCar.setCarAnnex(bizOAFileService.listByParentId(bizCar.getId()));
+        return bizCar;
     }
 
     @Override

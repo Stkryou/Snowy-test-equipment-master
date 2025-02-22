@@ -86,11 +86,33 @@ public class BizFileServiceImpl extends ServiceImpl<BizFileMapper, BizFile> impl
     @Override
     public Page<BizFile> page(BizFilePageParam bizFilePageParam) {
         QueryWrapper<BizFile> queryWrapper = new QueryWrapper<BizFile>().checkSqlInjection();
+        List<String> fileCategoryIdsByPermission = bizFileCategoryService.getFileCategoryIdsByPermission();
         if (ObjectUtil.isNotEmpty(bizFilePageParam.getCategoryId())){
             BizFileCategory bizFileCategory = bizFileCategoryService.queryEntity(bizFilePageParam.getCategoryId());
             if (!ObjectUtil.equal(bizFileCategory.getParentId(),0)){
+                if (CollUtil.isNotEmpty(fileCategoryIdsByPermission)){
+                    if (fileCategoryIdsByPermission.contains(bizFileCategory.getId())) {
+//                        HashSet<String> ids = bizFileCategoryService.getFileCategoryIdsById(bizFilePageParam.getCategoryId());
+                        queryWrapper.lambda().eq(BizFile::getCategoryId, bizFileCategory.getId());
+                    }
+
+                }else {
+                    return new Page<>();
+                }
                 HashSet<String> ids = bizFileCategoryService.getFileCategoryIdsById(bizFilePageParam.getCategoryId());
                 queryWrapper.lambda().in(BizFile::getCategoryId, ids);
+            }else {
+                if (CollUtil.isNotEmpty(fileCategoryIdsByPermission)){
+                    queryWrapper.lambda().in(BizFile::getCategoryId, fileCategoryIdsByPermission);
+                }else {
+                    return new Page<>();
+                }
+            }
+        }else {
+            if (CollUtil.isNotEmpty(fileCategoryIdsByPermission)){
+                queryWrapper.lambda().in(BizFile::getCategoryId, fileCategoryIdsByPermission);
+            }else {
+                return new Page<>();
             }
         }
         if(ObjectUtil.isAllNotEmpty(bizFilePageParam.getSortField(), bizFilePageParam.getSortOrder())) {

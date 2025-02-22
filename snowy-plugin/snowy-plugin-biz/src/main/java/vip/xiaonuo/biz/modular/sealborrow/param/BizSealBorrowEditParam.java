@@ -44,10 +44,6 @@ public class BizSealBorrowEditParam {
     @Schema(description = "借用人ID")
     private String borrowId;
 
-    /** 备注 */
-    @Schema(description = "备注")
-    private String remake;
-
     /** 借用时间 */
     @Schema(description = "借用时间")
     private Date borrowTime;

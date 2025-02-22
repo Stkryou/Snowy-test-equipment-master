@@ -22,5 +22,5 @@ INSERT INTO `MOBILE_RESOURCE` VALUES ('${addButtonId}', '-1', '${menuId}', '新�
 INSERT INTO `MOBILE_RESOURCE` VALUES ('${editButtonId}', '-1', '${menuId}', '编辑${functionName}', 'mobile${className}Edit', 'BUTTON', NULL, NULL, NULL, NULL,  NULL, NULL, NULL, 2, NULL, 'NOT_DELETE', NULL, NULL, NULL, NULL);
 
 INSERT INTO `MOBILE_RESOURCE` VALUES ('${deleteButtonId}', '-1', '${menuId}', '删除${functionName}', 'mobile${className}Delete', 'BUTTON', NULL, NULL, NULL, NULL,  NULL, NULL, NULL, 3, NULL, 'NOT_DELETE', NULL, NULL, NULL, NULL);
-INSERT INTO `MOBILE_RESOURCE` VALUES ('${deleteButtonId}', '-1', '${menuId}', '详情${functionName}', 'mobile${className}Detail', 'BUTTON', NULL, NULL, NULL, NULL,  NULL, NULL, NULL, 3, NULL, 'NOT_DELETE', NULL, NULL, NULL, NULL);
+INSERT INTO `MOBILE_RESOURCE` VALUES ('${detailButtonId}', '-1', '${menuId}', '详情${functionName}', 'mobile${className}Detail', 'BUTTON', NULL, NULL, NULL, NULL,  NULL, NULL, NULL, 3, NULL, 'NOT_DELETE', NULL, NULL, NULL, NULL);
 <% } %>

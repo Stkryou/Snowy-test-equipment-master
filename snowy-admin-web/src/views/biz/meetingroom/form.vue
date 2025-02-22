@@ -53,6 +53,8 @@
             let recordData = cloneDeep(record)
             formData.value = Object.assign({}, recordData);
             formData.value.mtStatus = recordData.mtStatus === 1 ? true : false;
+        }else{
+            formData.value.mtStatus = true
         }
     }
     // 关闭抽屉

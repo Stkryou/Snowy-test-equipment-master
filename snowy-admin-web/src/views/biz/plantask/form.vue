@@ -55,6 +55,7 @@
 	import { cloneDeep } from 'lodash-es'
 	import { required } from '@/utils/formRules'
 	import bizPlanTaskApi from '@/api/biz/bizPlanTaskApi'
+	import dayjs from 'dayjs'
 	// 抽屉状态
 	const open = ref(false)
 	const emit = defineEmits({ successful: null })
@@ -88,6 +89,7 @@
 		formRef.value.validate().then(() => {
 			submitLoading.value = true
 			const formDataParam = cloneDeep(formData.value)
+			formDataParam.planTime = dayjs(formDataParam.planTime).format("YYYY-MM-DD HH:mm:ss")
 			bizPlanTaskApi
 				.bizPlanTaskSubmitForm(formDataParam, formDataParam.id)
 				.then(() => {

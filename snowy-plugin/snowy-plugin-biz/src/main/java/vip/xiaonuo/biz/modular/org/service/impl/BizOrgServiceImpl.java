@@ -52,9 +52,7 @@ import vip.xiaonuo.dbs.api.DbsApi;
 import vip.xiaonuo.dbs.api.DfcApi;
 import vip.xiaonuo.sys.api.SysRoleApi;
 
-import java.util.Iterator;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -412,6 +410,19 @@ public class BizOrgServiceImpl extends ServiceImpl<BizOrgMapper, BizOrg> impleme
         return dfcApi.getList(currentDataSourceId, tableName, columnName);
     }
 
+    @Override
+    public List<BizOrg> getChildListByIdList(List<BizOrg> originDataList, List<String> ids, boolean includeSelf) {
+        List<BizOrg> resultList = CollectionUtil.newArrayList();
+        execListRecursionFindChild(originDataList, ids, resultList);
+        if(includeSelf) {
+            List<BizOrg> self = this.getByIdList(originDataList, ids);
+            if(ObjectUtil.isNotEmpty(self)) {
+                resultList.addAll(self);
+            }
+        }
+        return resultList;
+    }
+
     /* ====以下为各种递归方法==== */
 
     @Override
@@ -458,6 +469,18 @@ public class BizOrgServiceImpl extends ServiceImpl<BizOrgMapper, BizOrg> impleme
         });
     }
 
+    public void execListRecursionFindChild(List<BizOrg> originDataList, List<String> ids, List<BizOrg> resultList) {
+        for (String id : ids) {
+            originDataList.forEach(item -> {
+                if(item.getParentId().equals(id)) {
+                    resultList.add(item);
+                    execRecursionFindChild(originDataList, item.getId(), resultList);
+                }
+            });
+        }
+
+    }
+
     public void execRecursionFindParent(List<BizOrg> originDataList, String id, List<BizOrg> resultList) {
         originDataList.forEach(item -> {
             if(item.getId().equals(id)) {
@@ -474,6 +497,23 @@ public class BizOrgServiceImpl extends ServiceImpl<BizOrgMapper, BizOrg> impleme
     public BizOrg getById(List<BizOrg> originDataList, String id) {
         int index = CollStreamUtil.toList(originDataList, BizOrg::getId).indexOf(id);
         return index == -1?null:originDataList.get(index);
+    }
+
+    public List<BizOrg> getByIdList(List<BizOrg> originDataList, List<String> ids) {
+        if (originDataList == null || ids == null) {
+            return Collections.emptyList();
+        }
+        Map<String, BizOrg> orgMap = new HashMap<>();
+        for (BizOrg org : originDataList) {
+            String id = org.getId();
+            if (id != null) {
+                orgMap.put(id, org);
+            }
+        }
+        return ids.stream()
+                .filter(orgMap::containsKey)
+                .map(orgMap::get)
+                .collect(Collectors.toList());
     }
 
     @Override

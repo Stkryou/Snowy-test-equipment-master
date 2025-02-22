@@ -24,5 +24,9 @@ export default {
 	// 获取会议预约管理详情
 	bizMeetingOrderDetail(data) {
 		return request('detail', data, 'get')
+	},
+	// 获取我的会议列表
+	bizMeetingRoomGetList(data){
+		return request("getList",data,'get')
 	}
 }

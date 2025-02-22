@@ -18,8 +18,11 @@ import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.biz.modular.oafile.entity.BizOAFile;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 印章管理添加参数
@@ -59,4 +62,6 @@ public class BizSealAddParam {
     @Schema(description = "扩展信息")
     private String extJson;
 
+    @Schema(description = "印章附件")
+    private List<BizOAFile> sealFiles;
 }

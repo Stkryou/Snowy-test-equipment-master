@@ -13,11 +13,18 @@
 package vip.xiaonuo.biz.modular.meetingorder.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.biz.modular.meetingroom.entity.BizMeetingRoom;
+import vip.xiaonuo.biz.modular.user.entity.BizUser;
+import vip.xiaonuo.common.pojo.CommonEntity;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 会议预约管理实体
@@ -28,7 +35,7 @@ import java.util.Date;
 @Getter
 @Setter
 @TableName("BIZ_MEETING_ORDER")
-public class BizMeetingOrder {
+public class BizMeetingOrder extends CommonEntity {
 
     /** 主键 */
     @TableId
@@ -43,6 +50,7 @@ public class BizMeetingOrder {
 
     /** 会议室ID */
     @Schema(description = "会议室ID")
+    @Trans(type = TransType.SIMPLE, target = BizMeetingRoom.class, fields = "mtName", alias = "roomId", ref = "rootName")
     private String roomId;
 
     /** 时间段(AM:上午 PM:下午 ALL:全天) */
@@ -81,29 +89,4 @@ public class BizMeetingOrder {
     @Schema(description = "扩展信息")
     private String extJson;
 
-    /** 删除标志 */
-    @Schema(description = "删除标志")
-    @TableLogic
-    @TableField(fill = FieldFill.INSERT)
-    private String deleteFlag;
-
-    /** 创建时间 */
-    @Schema(description = "创建时间")
-    @TableField(fill = FieldFill.INSERT)
-    private Date createTime;
-
-    /** 创建用户 */
-    @Schema(description = "创建用户")
-    @TableField(fill = FieldFill.INSERT)
-    private String createUser;
-
-    /** 更新时间 */
-    @Schema(description = "更新时间")
-    @TableField(fill = FieldFill.UPDATE)
-    private Date updateTime;
-
-    /** 更新用户 */
-    @Schema(description = "更新用户")
-    @TableField(fill = FieldFill.UPDATE)
-    private String updateUser;
 }

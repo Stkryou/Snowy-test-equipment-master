@@ -33,7 +33,10 @@
             </template>
             <template #bodyCell="{ column, record }">
                 <template v-if="column.dataIndex === 'position'">
-                    {{ $TOOL.dictTypeData('PERSONNEL_POSITION', String(record.position)) }}
+                    <span v-if="record.position!==null">
+                        {{ $TOOL.dictTypeData('PERSONNEL_POSITION', String(record.position)) }}
+                    </span>
+                    
                 </template>
                 <template v-if="column.dataIndex === 'equipmentIds'">
                     <span v-for="item in record.equipmentList">{{item.equipmentName}},</span>
