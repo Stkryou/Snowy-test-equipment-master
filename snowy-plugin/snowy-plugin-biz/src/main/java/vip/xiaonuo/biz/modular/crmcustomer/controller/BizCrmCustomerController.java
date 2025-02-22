@@ -10,7 +10,7 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.biz.modular.crmcustomer.controller;
+package vip.xiaonuo.crm.modular.crmcustomer.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -23,12 +23,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
-import vip.xiaonuo.biz.modular.crmcustomer.entity.BizCrmCustomer;
-import vip.xiaonuo.biz.modular.crmcustomer.param.BizCrmCustomerAddParam;
-import vip.xiaonuo.biz.modular.crmcustomer.param.BizCrmCustomerEditParam;
-import vip.xiaonuo.biz.modular.crmcustomer.param.BizCrmCustomerIdParam;
-import vip.xiaonuo.biz.modular.crmcustomer.param.BizCrmCustomerPageParam;
-import vip.xiaonuo.biz.modular.crmcustomer.service.BizCrmCustomerService;
+import vip.xiaonuo.crm.modular.crmcustomer.entity.BizCrmCustomer;
+import vip.xiaonuo.crm.modular.crmcustomer.param.*;
+import vip.xiaonuo.crm.modular.crmcustomer.service.BizCrmCustomerService;
 
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
@@ -56,10 +53,35 @@ public class BizCrmCustomerController {
      * @date  2025/02/21 17:14
      */
     @Operation(summary = "获取客户档案分页")
-    @SaCheckPermission("/biz/crmcustomer/page")
-    @GetMapping("/biz/crmcustomer/page")
+    @SaCheckPermission("/crm/crmcustomer/page")
+    @GetMapping("/crm/crmcustomer/page")
     public CommonResult<Page<BizCrmCustomer>> page(BizCrmCustomerPageParam bizCrmCustomerPageParam) {
         return CommonResult.data(bizCrmCustomerService.page(bizCrmCustomerPageParam));
+    }
+
+    /**
+     * 获取客户档案分页
+     *
+     * @author yjy
+     * @date  2025/02/21 17:14
+     */
+    @Operation(summary = "获取私海客户档案分页")
+    @SaCheckPermission("/crm/crmcustomer/privateSeaPage")
+    @GetMapping("/crm/crmcustomer/privateSeaPage")
+    public CommonResult<Page<BizCrmCustomer>> privateSeaPage(BizCrmCustomerPageParam bizCrmCustomerPageParam) {
+        return CommonResult.data(bizCrmCustomerService.privateSeaPage(bizCrmCustomerPageParam));
+    }
+    /**
+     * 获取客户档案分页
+     *
+     * @author yjy
+     * @date  2025/02/21 17:14
+     */
+    @Operation(summary = "获取私海客户档案分页")
+    @SaCheckPermission("/crm/crmcustomer/publicSeaPage")
+    @GetMapping("/crm/crmcustomer/publicSeaPage")
+    public CommonResult<Page<BizCrmCustomer>> publicSeaPage(BizCrmCustomerPageParam bizCrmCustomerPageParam) {
+        return CommonResult.data(bizCrmCustomerService.publicSeaPage(bizCrmCustomerPageParam));
     }
 
     /**
@@ -70,8 +92,8 @@ public class BizCrmCustomerController {
      */
     @Operation(summary = "添加客户档案")
     @CommonLog("添加客户档案")
-    @SaCheckPermission("/biz/crmcustomer/add")
-    @PostMapping("/biz/crmcustomer/add")
+    @SaCheckPermission("/crm/crmcustomer/add")
+    @PostMapping("/crm/crmcustomer/add")
     public CommonResult<String> add(@RequestBody @Valid BizCrmCustomerAddParam bizCrmCustomerAddParam) {
         bizCrmCustomerService.add(bizCrmCustomerAddParam);
         return CommonResult.ok();
@@ -85,8 +107,8 @@ public class BizCrmCustomerController {
      */
     @Operation(summary = "编辑客户档案")
     @CommonLog("编辑客户档案")
-    @SaCheckPermission("/biz/crmcustomer/edit")
-    @PostMapping("/biz/crmcustomer/edit")
+    @SaCheckPermission("/crm/crmcustomer/edit")
+    @PostMapping("/crm/crmcustomer/edit")
     public CommonResult<String> edit(@RequestBody @Valid BizCrmCustomerEditParam bizCrmCustomerEditParam) {
         bizCrmCustomerService.edit(bizCrmCustomerEditParam);
         return CommonResult.ok();
@@ -100,8 +122,8 @@ public class BizCrmCustomerController {
      */
     @Operation(summary = "删除客户档案")
     @CommonLog("删除客户档案")
-    @SaCheckPermission("/biz/crmcustomer/delete")
-    @PostMapping("/biz/crmcustomer/delete")
+    @SaCheckPermission("/crm/crmcustomer/delete")
+    @PostMapping("/crm/crmcustomer/delete")
     public CommonResult<String> delete(@RequestBody @Valid @NotEmpty(message = "集合不能为空")
                                                    List<BizCrmCustomerIdParam> bizCrmCustomerIdParamList) {
         bizCrmCustomerService.delete(bizCrmCustomerIdParamList);
@@ -115,10 +137,45 @@ public class BizCrmCustomerController {
      * @date  2025/02/21 17:14
      */
     @Operation(summary = "获取客户档案详情")
-    @SaCheckPermission("/biz/crmcustomer/detail")
-    @GetMapping("/biz/crmcustomer/detail")
+    @SaCheckPermission("/crm/crmcustomer/detail")
+    @GetMapping("/crm/crmcustomer/detail")
     public CommonResult<BizCrmCustomer> detail(@Valid BizCrmCustomerIdParam bizCrmCustomerIdParam) {
         return CommonResult.data(bizCrmCustomerService.detail(bizCrmCustomerIdParam));
     }
+
+    /**
+     * 客户放入公海
+     */
+    @Operation(summary = "客户放入公海")
+    @CommonLog("客户放入公海")
+    @SaCheckPermission("/crm/crmcustomer/putIntoPublicSea")
+    @PostMapping("/crm/crmcustomer/putIntoPublicSea")
+    public CommonResult<String> putIntoPublicSea(@RequestBody @Valid @NotEmpty(message = "集合不能为空")
+                                                     List<BizCrmCustomerIdParam> bizCrmCustomerIdParamList){
+        bizCrmCustomerService.putIntoPublicSea(bizCrmCustomerIdParamList);
+        return CommonResult.ok();
+
+    }
+
+    @Operation(summary = "公海领取")
+    @CommonLog("公海领取")
+    @SaCheckPermission("/crm/crmcustomer/receivePublicSea")
+    @PostMapping("/crm/crmcustomer/receivePublicSea")
+    public CommonResult<String> receivePublicSea(@RequestBody @Valid @NotEmpty(message = "集合不能为空")
+                                                     List<BizCrmCustomerIdParam> bizCrmCustomerIdParamList){
+        bizCrmCustomerService.receivePublicSea(bizCrmCustomerIdParamList);
+        return CommonResult.ok();
+    }
+
+    @Operation(summary = "客户分配")
+    @CommonLog("客户分配")
+    @SaCheckPermission("/crm/crmcustomer/allocation")
+    @PostMapping("/crm/crmcustomer/allocation")
+    public CommonResult<String> allocation(@RequestBody @Valid @NotEmpty(message = "集合不能为空")
+                                                     List<BizCrmCustomerAllocationParam> bizCrmCustomerAllocationParams){
+        bizCrmCustomerService.allocation(bizCrmCustomerAllocationParams);
+        return CommonResult.ok();
+    }
+
 
 }

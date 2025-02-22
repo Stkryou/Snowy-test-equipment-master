@@ -10,15 +10,12 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.biz.modular.crmcustomer.service;
+package vip.xiaonuo.crm.modular.crmcustomer.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import vip.xiaonuo.biz.modular.crmcustomer.entity.BizCrmCustomer;
-import vip.xiaonuo.biz.modular.crmcustomer.param.BizCrmCustomerAddParam;
-import vip.xiaonuo.biz.modular.crmcustomer.param.BizCrmCustomerEditParam;
-import vip.xiaonuo.biz.modular.crmcustomer.param.BizCrmCustomerIdParam;
-import vip.xiaonuo.biz.modular.crmcustomer.param.BizCrmCustomerPageParam;
+import vip.xiaonuo.crm.modular.crmcustomer.entity.BizCrmCustomer;
+import vip.xiaonuo.crm.modular.crmcustomer.param.*;
 
 import java.util.List;
 
@@ -37,6 +34,21 @@ public interface BizCrmCustomerService extends IService<BizCrmCustomer> {
      * @date  2025/02/21 17:14
      */
     Page<BizCrmCustomer> page(BizCrmCustomerPageParam bizCrmCustomerPageParam);
+    /**
+     * 获取私海客户档案分页
+     *
+     * @author yjy
+     * @date  2025/02/21 17:14
+     */
+    Page<BizCrmCustomer> privateSeaPage(BizCrmCustomerPageParam bizCrmCustomerPageParam);
+
+    /**
+     * 获取公海客户档案分页
+     *
+     * @author yjy
+     * @date  2025/02/21 17:14
+     */
+    Page<BizCrmCustomer> publicSeaPage(BizCrmCustomerPageParam bizCrmCustomerPageParam);
 
     /**
      * 添加客户档案
@@ -78,4 +90,9 @@ public interface BizCrmCustomerService extends IService<BizCrmCustomer> {
      **/
     BizCrmCustomer queryEntity(String id);
 
+    void putIntoPublicSea(List<BizCrmCustomerIdParam> bizCrmCustomerIdParamList);
+
+    void receivePublicSea(List<BizCrmCustomerIdParam> bizCrmCustomerIdParamList);
+
+    void allocation(List<BizCrmCustomerAllocationParam> bizCrmCustomerAllocationParams);
 }
