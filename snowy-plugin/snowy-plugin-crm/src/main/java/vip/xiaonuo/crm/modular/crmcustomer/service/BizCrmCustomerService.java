@@ -97,4 +97,6 @@ public interface BizCrmCustomerService extends IService<BizCrmCustomer> {
     void allocation(List<BizCrmCustomerAllocationParam> bizCrmCustomerAllocationParams);
 
     List<BizCrmCustomer> list();
+
+    List<BizCrmCustomer> privateSeaList();
 }

@@ -75,9 +75,9 @@ public class CrmContractAddParam {
     @Schema(description = "合同类型")
     private String contractType;
 
-    /** 是否生成销售订单 */
-    @Schema(description = "是否生成销售订单")
-    private Boolean generateAnOrder;
+//    /** 是否生成销售订单 */
+//    @Schema(description = "是否生成销售订单")
+//    private Boolean generateAnOrder;
 
     /** 合同状态 */
     @Schema(description = "合同状态")

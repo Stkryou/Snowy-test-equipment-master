@@ -136,10 +136,6 @@ public class BizCrmCustomer extends CommonEntity {
     @Schema(description = "是否成交（0否，1是）")
     private String isItTransaction;
 
-    /** 客户所属 值为0 则为 公海 */
-    @Schema(description = " 客户所属 值为0 则为 公海 ")
-    private String customerOwnership;
-
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;

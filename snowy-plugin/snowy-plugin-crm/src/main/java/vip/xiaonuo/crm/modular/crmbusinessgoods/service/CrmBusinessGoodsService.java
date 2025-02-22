@@ -44,7 +44,7 @@ public interface CrmBusinessGoodsService extends IService<CrmBusinessGoods> {
      * @author wsx
      * @date  2025/02/22 17:13
      */
-    void add(CrmBusinessGoodsAddParam crmBusinessGoodsAddParam);
+    void add(List<CrmBusinessGoodsAddParam> crmBusinessGoodsAddParamList);
 
     /**
      * 编辑商机产品
@@ -77,5 +77,7 @@ public interface CrmBusinessGoodsService extends IService<CrmBusinessGoods> {
      * @date  2025/02/22 17:13
      **/
     CrmBusinessGoods queryEntity(String id);
+
+    List<CrmBusinessGoods> listByBusinessId(String businessId);
 
 }

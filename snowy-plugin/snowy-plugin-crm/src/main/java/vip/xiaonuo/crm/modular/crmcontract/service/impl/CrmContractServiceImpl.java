@@ -19,8 +19,10 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.biz.api.BizAutoinsApi;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -43,6 +45,8 @@ import java.util.List;
 @Service
 public class CrmContractServiceImpl extends ServiceImpl<CrmContractMapper, CrmContract> implements CrmContractService {
 
+    @Resource
+    private BizAutoinsApi bizAutoinsApi;
 
     @Override
     public Page<CrmContract> page(CrmContractPageParam crmContractPageParam) {
@@ -76,6 +80,7 @@ public class CrmContractServiceImpl extends ServiceImpl<CrmContractMapper, CrmCo
     @Override
     public void add(CrmContractAddParam crmContractAddParam) {
         CrmContract crmContract = BeanUtil.toBean(crmContractAddParam, CrmContract.class);
+        crmContract.setContractNumber(bizAutoinsApi.getAutoIns("CRMHT"));
         this.save(crmContract);
     }
 

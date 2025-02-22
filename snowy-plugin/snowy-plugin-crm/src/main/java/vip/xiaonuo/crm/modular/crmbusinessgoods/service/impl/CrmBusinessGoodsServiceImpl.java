@@ -71,9 +71,9 @@ public class CrmBusinessGoodsServiceImpl extends ServiceImpl<CrmBusinessGoodsMap
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void add(CrmBusinessGoodsAddParam crmBusinessGoodsAddParam) {
-        CrmBusinessGoods crmBusinessGoods = BeanUtil.toBean(crmBusinessGoodsAddParam, CrmBusinessGoods.class);
-        this.save(crmBusinessGoods);
+    public void add(List<CrmBusinessGoodsAddParam> crmBusinessGoodsAddParamList) {
+        List<CrmBusinessGoods> crmBusinessGoodsList = BeanUtil.copyToList(crmBusinessGoodsAddParamList, CrmBusinessGoods.class);
+        this.saveBatch(crmBusinessGoodsList);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -103,6 +103,13 @@ public class CrmBusinessGoodsServiceImpl extends ServiceImpl<CrmBusinessGoodsMap
             throw new CommonException("商机产品不存在，id值为：{}", id);
         }
         return crmBusinessGoods;
+    }
+
+    @Override
+    public List<CrmBusinessGoods> listByBusinessId(String businessId) {
+        QueryWrapper<CrmBusinessGoods> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(CrmBusinessGoods::getBussinessId, businessId);
+        return this.list(queryWrapper);
     }
 
 }

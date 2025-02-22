@@ -78,4 +78,5 @@ public interface CrmBusinessService extends IService<CrmBusiness> {
      **/
     CrmBusiness queryEntity(String id);
 
+    void createContract(CrmBusinessIdParam crmBusinessIdParam);
 }

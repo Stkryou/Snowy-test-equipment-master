@@ -14,11 +14,13 @@ package vip.xiaonuo.crm.modular.crmbusiness.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -31,8 +33,15 @@ import vip.xiaonuo.crm.modular.crmbusiness.param.CrmBusinessEditParam;
 import vip.xiaonuo.crm.modular.crmbusiness.param.CrmBusinessIdParam;
 import vip.xiaonuo.crm.modular.crmbusiness.param.CrmBusinessPageParam;
 import vip.xiaonuo.crm.modular.crmbusiness.service.CrmBusinessService;
+import vip.xiaonuo.crm.modular.crmbusinessgoods.entity.CrmBusinessGoods;
+import vip.xiaonuo.crm.modular.crmbusinessgoods.service.CrmBusinessGoodsService;
+import vip.xiaonuo.crm.modular.crmcontract.entity.CrmContract;
+import vip.xiaonuo.crm.modular.crmcontract.service.CrmContractService;
+import vip.xiaonuo.crm.modular.crmcontractgoods.entity.CrmContractGoods;
+import vip.xiaonuo.crm.modular.crmcontractgoods.service.CrmContractGoodsService;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 商机管理Service接口实现类
@@ -43,6 +52,12 @@ import java.util.List;
 @Service
 public class CrmBusinessServiceImpl extends ServiceImpl<CrmBusinessMapper, CrmBusiness> implements CrmBusinessService {
 
+    @Resource
+    private CrmContractService crmContractService;
+    @Resource
+    private CrmBusinessGoodsService crmBusinessGoodsService;
+    @Resource
+    private CrmContractGoodsService crmContractGoodsService;
 
     @Override
     public Page<CrmBusiness> page(CrmBusinessPageParam crmBusinessPageParam) {
@@ -97,6 +112,37 @@ public class CrmBusinessServiceImpl extends ServiceImpl<CrmBusinessMapper, CrmBu
             throw new CommonException("商机管理不存在，id值为：{}", id);
         }
         return crmBusiness;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void createContract(CrmBusinessIdParam crmBusinessIdParam) {
+        CrmBusiness crmBusiness = queryEntity(crmBusinessIdParam.getId());
+        CrmContract crmContract = new CrmContract();
+        crmContract.setBusinessId(crmBusiness.getId());
+        crmContract.setContractName(crmBusiness.getBusinessName());
+        crmContract.setCustomerId(crmBusiness.getCustomerId());
+        crmContractService.save(crmContract);
+        List<CrmBusinessGoods> crmBusinessGoods = crmBusinessGoodsService.listByBusinessId(crmBusiness.getId());
+        if (CollUtil.isNotEmpty(crmBusinessGoods)){
+            List<CrmContractGoods> crmContractGoodsList = crmBusinessGoods.stream().map(crmBusinessGoods1 -> {
+                CrmContractGoods crmContractGoods = new CrmContractGoods();
+                crmContractGoods.setContractId(crmContract.getId());
+                crmContractGoods.setGoodsId(crmBusinessGoods1.getGoodsId());
+                crmContractGoods.setGoodsName(crmBusinessGoods1.getGoodsName());
+                crmContractGoods.setGoodsNumber(crmBusinessGoods1.getGoodsNumber());
+                crmContractGoods.setGoodsNum(crmBusinessGoods1.getGoodsNum());
+                crmContractGoods.setSpecification(crmBusinessGoods1.getSpecification());
+                crmContractGoods.setGoodsUnit(crmBusinessGoods1.getGoodsUnit());
+                crmContractGoods.setSellPrice(crmBusinessGoods1.getSellPrice());
+                crmContractGoods.setStandardUnitPrice(crmBusinessGoods1.getStandardUnitPrice());
+                return crmContractGoods;
+            }).toList();
+            crmContractGoodsService.saveBatch(crmContractGoodsList);
+        }else {
+            throw new CommonException("商机管理不存在商品，id值为：{}", crmBusinessIdParam.getId());
+        }
+
     }
 
 }

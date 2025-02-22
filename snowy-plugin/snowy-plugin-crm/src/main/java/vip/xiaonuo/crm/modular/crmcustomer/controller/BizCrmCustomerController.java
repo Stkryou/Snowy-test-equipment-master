@@ -71,6 +71,19 @@ public class BizCrmCustomerController {
     public CommonResult<Page<BizCrmCustomer>> privateSeaPage(BizCrmCustomerPageParam bizCrmCustomerPageParam) {
         return CommonResult.data(bizCrmCustomerService.privateSeaPage(bizCrmCustomerPageParam));
     }
+
+    /**
+     * 获取私海客户档案列表
+     *
+     * @author yjy
+     * @date  2025/02/21 17:14
+     */
+    @Operation(summary = "获取私海客户档案分页")
+    @SaCheckPermission("/crm/crmcustomer/privateSeaList")
+    @GetMapping("/crm/crmcustomer/privateSeaList")
+    public CommonResult<List<BizCrmCustomer>> privateSeaList() {
+        return CommonResult.data(bizCrmCustomerService.privateSeaList());
+    }
     /**
      * 获取客户档案分页
      *
@@ -189,4 +202,8 @@ public class BizCrmCustomerController {
     public CommonResult<List<BizCrmCustomer>> list() {
         return CommonResult.data(bizCrmCustomerService.list());
     }
+
+
+
+
 }

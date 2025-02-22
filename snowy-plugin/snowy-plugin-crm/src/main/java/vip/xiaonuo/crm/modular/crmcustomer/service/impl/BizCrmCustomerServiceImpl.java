@@ -170,16 +170,17 @@ public class BizCrmCustomerServiceImpl extends ServiceImpl<BizCrmCustomerMapper,
     public void putIntoPublicSea(List<BizCrmCustomerIdParam> bizCrmCustomerIdParamList) {
         List<BizCrmCustomer> bizCrmCustomers = this.listByIds(CollStreamUtil.toList(bizCrmCustomerIdParamList, BizCrmCustomerIdParam::getId));
         for (BizCrmCustomer bizCrmCustomer : bizCrmCustomers) {
-            bizCrmCustomer.setCustomerOwnership("0");
+            bizCrmCustomer.setPersonInCharge("0");
         }
         this.updateBatchById(bizCrmCustomers);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     @Override
     public void receivePublicSea(List<BizCrmCustomerIdParam> bizCrmCustomerIdParamList) {
         List<BizCrmCustomer> bizCrmCustomers = this.listByIds(CollStreamUtil.toList(bizCrmCustomerIdParamList, BizCrmCustomerIdParam::getId));
         bizCrmCustomers.forEach(bizCrmCustomer -> {
-            bizCrmCustomer.setCustomerOwnership(StpLoginUserUtil.getLoginUser().getId());
+            bizCrmCustomer.setPersonInCharge(StpLoginUserUtil.getLoginUser().getId());
         });
         this.updateBatchById(bizCrmCustomers);
     }
@@ -189,12 +190,21 @@ public class BizCrmCustomerServiceImpl extends ServiceImpl<BizCrmCustomerMapper,
     public void allocation(List<BizCrmCustomerAllocationParam> bizCrmCustomerAllocationParams) {
         List<BizCrmCustomer> bizCrmCustomers = this.listByIds(CollStreamUtil.toList(bizCrmCustomerAllocationParams, BizCrmCustomerAllocationParam::getId));
         bizCrmCustomers.forEach(bizCrmCustomer -> {
-            bizCrmCustomer.setCustomerOwnership(bizCrmCustomerAllocationParams.get(0).getAllocationPerson());
+            bizCrmCustomer.setPersonInCharge(bizCrmCustomerAllocationParams.get(0).getAllocationPerson());
         });
         this.updateBatchById(bizCrmCustomers);
     }
 
     public List<BizCrmCustomer>  list(){
         return this.list(new QueryWrapper<BizCrmCustomer>().lambda().eq(BizCrmCustomer::getStatus,1));
+    }
+
+    @Override
+    public List<BizCrmCustomer> privateSeaList() {
+        String currentUserId = StpLoginUserUtil.getLoginUser().getId();
+        QueryWrapper<BizCrmCustomer> bizCrmCustomerQueryWrapper = new QueryWrapper<>();
+        bizCrmCustomerQueryWrapper.lambda().eq(BizCrmCustomer::getPersonInCharge,currentUserId);
+        bizCrmCustomerQueryWrapper.lambda().eq(BizCrmCustomer::getStatus,1);
+        return this.list(bizCrmCustomerQueryWrapper);
     }
 }

@@ -121,4 +121,18 @@ public class CrmBusinessController {
         return CommonResult.data(crmBusinessService.detail(crmBusinessIdParam));
     }
 
+    /**
+     * 创建合同
+     *
+     * @author wsx
+     * @date  2025/02/22 19:21
+     */
+    @Operation(summary = "创建合同")
+    @SaCheckPermission("/crm/crmbusiness/createContract")
+    @PostMapping("/crm/crmbusiness/createContract")
+    public CommonResult<String> createContract(@RequestBody @Valid CrmBusinessIdParam crmBusinessIdParam) {
+        crmBusinessService.createContract(crmBusinessIdParam);
+        return CommonResult.ok();
+    }
+
 }

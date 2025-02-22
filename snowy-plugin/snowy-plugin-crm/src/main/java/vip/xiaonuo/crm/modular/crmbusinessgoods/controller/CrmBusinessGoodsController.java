@@ -72,8 +72,8 @@ public class CrmBusinessGoodsController {
     @CommonLog("添加商机产品")
     @SaCheckPermission("/crm/crmbusinessgoods/add")
     @PostMapping("/crm/crmbusinessgoods/add")
-    public CommonResult<String> add(@RequestBody @Valid CrmBusinessGoodsAddParam crmBusinessGoodsAddParam) {
-        crmBusinessGoodsService.add(crmBusinessGoodsAddParam);
+    public CommonResult<String> add(@RequestBody @Valid List<CrmBusinessGoodsAddParam> crmBusinessGoodsAddParamList) {
+        crmBusinessGoodsService.add(crmBusinessGoodsAddParamList);
         return CommonResult.ok();
     }
 
