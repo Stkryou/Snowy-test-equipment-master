@@ -60,10 +60,6 @@ public class BizSealBorrow extends CommonEntity {
     @TableField(exist = false)
     private String borrowName;
 
-    /** 备注 */
-    @Schema(description = "备注")
-    private String remake;
-
     /** 借用时间 */
     @Schema(description = "借用时间")
     private Date borrowTime;

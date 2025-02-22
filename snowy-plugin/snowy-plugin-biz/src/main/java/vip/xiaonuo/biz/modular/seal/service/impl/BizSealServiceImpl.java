@@ -78,6 +78,12 @@ public class BizSealServiceImpl extends ServiceImpl<BizSealMapper, BizSeal> impl
     public void add(BizSealAddParam bizSealAddParam) {
         BizSeal bizSeal = BeanUtil.toBean(bizSealAddParam, BizSeal.class);
         this.save(bizSeal);
+        if (CollUtil.isNotEmpty(bizSealAddParam.getSealFiles())){
+            for (BizOAFile carAnnex : bizSealAddParam.getSealFiles()) {
+                carAnnex.setParentId(bizSeal.getId());
+            }
+            bizOAFileService.saveBatch(bizSealAddParam.getSealFiles());
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -107,7 +113,9 @@ public class BizSealServiceImpl extends ServiceImpl<BizSealMapper, BizSeal> impl
 
     @Override
     public BizSeal detail(BizSealIdParam bizSealIdParam) {
-        return this.queryEntity(bizSealIdParam.getId());
+        BizSeal bizSeal = this.queryEntity(bizSealIdParam.getId());
+        bizSeal.setSealFiles(bizOAFileService.listByParentId(bizSeal.getId()));
+        return bizSeal;
     }
 
     @Override

@@ -12,14 +12,18 @@
  */
 package vip.xiaonuo.biz.modular.meetingorder.param;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.biz.modular.oafile.entity.BizOAFile;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 会议预约管理编辑参数
@@ -71,5 +75,21 @@ public class BizMeetingOrderEditParam {
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
+
+    @Schema(description = "参会人员")
+    @TableField(exist = false)
+    private List<String> userIds;
+
+    @Schema(description = "会议材料")
+    @TableField(exist = false)
+    private List<BizOAFile> meetingFiles;
+
+    @Schema(description = "开始时间")
+    @TableField(exist = false)
+    private String startTime;
+
+    @Schema(description = "结束时间")
+    @TableField(exist = false)
+    private String endTime;
 
 }

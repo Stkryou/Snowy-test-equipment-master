@@ -25,25 +25,29 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import vip.xiaonuo.biz.modular.file.service.BizFileService;
+import vip.xiaonuo.auth.core.util.StpLoginUserUtil;
+import vip.xiaonuo.biz.modular.meetingorder.entity.BizMeetingOrder;
+import vip.xiaonuo.biz.modular.meetingorder.mapper.BizMeetingOrderMapper;
 import vip.xiaonuo.biz.modular.meetingorder.param.*;
+import vip.xiaonuo.biz.modular.meetingorder.service.BizMeetingOrderService;
 import vip.xiaonuo.biz.modular.meetingorder.vo.BizMeetingRoomOrderVO;
 import vip.xiaonuo.biz.modular.meetingroom.entity.BizMeetingRoom;
 import vip.xiaonuo.biz.modular.meetingroom.service.BizMeetingRoomService;
+import vip.xiaonuo.biz.modular.oafile.entity.BizOAFile;
 import vip.xiaonuo.biz.modular.oafile.service.BizOAFileService;
 import vip.xiaonuo.biz.modular.relation.enums.BizRelationCategoryEnum;
 import vip.xiaonuo.biz.modular.relation.service.BizRelationService;
+import vip.xiaonuo.biz.modular.user.entity.BizUser;
+import vip.xiaonuo.biz.modular.user.service.BizUserService;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
-import vip.xiaonuo.biz.modular.meetingorder.entity.BizMeetingOrder;
-import vip.xiaonuo.biz.modular.meetingorder.mapper.BizMeetingOrderMapper;
-import vip.xiaonuo.biz.modular.meetingorder.service.BizMeetingOrderService;
 import vip.xiaonuo.dev.api.DevMessageApi;
 
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 会议预约管理Service接口实现类
@@ -65,6 +69,11 @@ public class BizMeetingOrderServiceImpl extends ServiceImpl<BizMeetingOrderMappe
 
     @Resource
     private BizOAFileService bizOAFileService;
+
+    @Resource
+    private BizUserService bizUserService;
+
+
     @Override
     public Page<BizMeetingOrder> page(BizMeetingOrderPageParam bizMeetingOrderPageParam) {
         QueryWrapper<BizMeetingOrder> queryWrapper = new QueryWrapper<BizMeetingOrder>().checkSqlInjection();
@@ -74,11 +83,8 @@ public class BizMeetingOrderServiceImpl extends ServiceImpl<BizMeetingOrderMappe
         if(ObjectUtil.isNotEmpty(bizMeetingOrderPageParam.getMeetingSubject())) {
             queryWrapper.lambda().like(BizMeetingOrder::getMeetingSubject, bizMeetingOrderPageParam.getMeetingSubject());
         }
-        if(ObjectUtil.isNotEmpty(bizMeetingOrderPageParam.getStartMeetingStartTime()) && ObjectUtil.isNotEmpty(bizMeetingOrderPageParam.getEndMeetingStartTime())) {
-            queryWrapper.lambda().between(BizMeetingOrder::getMeetingStartTime, bizMeetingOrderPageParam.getStartMeetingStartTime(), bizMeetingOrderPageParam.getEndMeetingStartTime());
-        }
-        if(ObjectUtil.isNotEmpty(bizMeetingOrderPageParam.getStartMeetingEndTime()) && ObjectUtil.isNotEmpty(bizMeetingOrderPageParam.getEndMeetingEndTime())) {
-            queryWrapper.lambda().between(BizMeetingOrder::getMeetingEndTime, bizMeetingOrderPageParam.getStartMeetingEndTime(), bizMeetingOrderPageParam.getEndMeetingEndTime());
+        if(ObjectUtil.isNotEmpty(bizMeetingOrderPageParam.getStartMeetingTime()) && ObjectUtil.isNotEmpty(bizMeetingOrderPageParam.getEndMeetingTime())) {
+            queryWrapper.lambda().between(BizMeetingOrder::getMeetingStartTime, bizMeetingOrderPageParam.getStartMeetingTime(), bizMeetingOrderPageParam.getEndMeetingTime());
         }
         if(ObjectUtil.isAllNotEmpty(bizMeetingOrderPageParam.getSortField(), bizMeetingOrderPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(bizMeetingOrderPageParam.getSortOrder());
@@ -102,7 +108,12 @@ public class BizMeetingOrderServiceImpl extends ServiceImpl<BizMeetingOrderMappe
                 throw new CommonException("请选择参会人员");
             }
         }
-
+        String currentId = StpLoginUserUtil.getLoginUser().getId();
+        if (currentId == null) {
+            throw new CommonException("无法获取当前登录用户信息");
+        }
+        //添加当前用户到参会人列表
+        bizMeetingOrderAddParam.getUserIds().add(currentId);
         DateTime startTime = DateUtil.parse(bizMeetingOrderAddParam.getStartTime(), "HH:mm:ss");
         DateTime endTime = DateUtil.parse(bizMeetingOrderAddParam.getEndTime(), "HH:mm:ss");
         DateTime startDate = DateUtil.date(bizMeetingOrderAddParam.getMeetingStartTime()).setField(Calendar.HOUR_OF_DAY,startTime.getField(java.util.Calendar.HOUR_OF_DAY))
@@ -130,15 +141,54 @@ public class BizMeetingOrderServiceImpl extends ServiceImpl<BizMeetingOrderMappe
         if (CollUtil.isNotEmpty(bizMeetingOrderAddParam.getMeetingFiles())){
             bizOAFileService.saveBatch(bizMeetingOrderAddParam.getMeetingFiles());
         }
-
     }
 
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void edit(BizMeetingOrderEditParam bizMeetingOrderEditParam) {
+        BizMeetingRoom bizMeetingRoom = bizMeetingRoomService.queryEntity(bizMeetingOrderEditParam.getRoomId());
         BizMeetingOrder bizMeetingOrder = this.queryEntity(bizMeetingOrderEditParam.getId());
+        if (bizMeetingRoom.getMtStatus().equals(0)){
+            throw new CommonException("该会议室已停用，请选择其他会议室");
+        }
+        if (bizMeetingOrderEditParam.getInform().equals(1)){
+            if (CollUtil.isEmpty(bizMeetingOrderEditParam.getUserIds())){
+                throw new CommonException("请选择参会人员");
+            }
+        }
+        String currentId = StpLoginUserUtil.getLoginUser().getId();
+        if (currentId == null) {
+            throw new CommonException("无法获取当前登录用户信息");
+        }
+
+        //添加当前用户到参会人列表
+        bizMeetingOrderEditParam.getUserIds().add(currentId);
+        DateTime startTime = DateUtil.parse(bizMeetingOrderEditParam.getStartTime(), "HH:mm:ss");
+        DateTime endTime = DateUtil.parse(bizMeetingOrderEditParam.getEndTime(), "HH:mm:ss");
+        DateTime startDate = DateUtil.date(bizMeetingOrderEditParam.getMeetingStartTime()).setField(Calendar.HOUR_OF_DAY,startTime.getField(java.util.Calendar.HOUR_OF_DAY))
+                .setField(Calendar.MINUTE,startTime.getField(Calendar.MINUTE));
+        DateTime endDate = DateUtil.date(bizMeetingOrderEditParam.getMeetingStartTime()).setField(Calendar.HOUR_OF_DAY,endTime.getField(java.util.Calendar.HOUR_OF_DAY))
+                .setField(Calendar.MINUTE,endTime.getField(Calendar.MINUTE));
+        bizMeetingOrderEditParam.setMeetingStartTime(startDate);
+        bizMeetingOrderEditParam.setMeetingEndTime(endDate);
+
+        if (bizMeetingOrderEditParam.getMeetingStartTime().after(bizMeetingOrderEditParam.getMeetingEndTime())){
+            throw new CommonException("会议开始时间不能大于结束时间");
+        }
+        if (bizMeetingOrderEditParam.getMeetingStartTime().before(new Date())){
+            throw new CommonException("会议开始时间不能小于当前时间");
+        }
+        isOrder(bizMeetingOrderEditParam.getRoomId(),bizMeetingOrderEditParam.getMeetingStartTime(),bizMeetingOrderEditParam.getMeetingEndTime());
         BeanUtil.copyProperties(bizMeetingOrderEditParam, bizMeetingOrder);
         this.updateById(bizMeetingOrder);
+
+        bizRelationService.saveRelationBatchWithClear(bizMeetingOrder.getId(),bizMeetingOrderEditParam.getUserIds(), BizRelationCategoryEnum.BIZ_MEETING_ORDER_USER.getValue());
+        if (bizMeetingOrderEditParam.getInform().equals(1)){
+            devMessageApi.sendMessageWithContent(bizMeetingOrderEditParam.getUserIds(),bizMeetingOrderEditParam.getMeetingSubject(),bizMeetingOrderEditParam.getInformContent());
+        }
+        if (CollUtil.isNotEmpty(bizMeetingOrderEditParam.getMeetingFiles())){
+            bizOAFileService.saveBatch(bizMeetingOrderEditParam.getMeetingFiles());
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -205,6 +255,43 @@ public class BizMeetingOrderServiceImpl extends ServiceImpl<BizMeetingOrderMappe
         return this.list(queryWrapper);
     }
 
+    @Override
+    public Page<BizMeetingRoomOrderVO> getMyMeetingOrderList(BizMeetingOrderPageParam bizMeetingOrderPageParam) {
+        Page<BizMeetingRoomOrderVO> result = new Page<>();
+        String currentId = StpLoginUserUtil.getLoginUser().getId();
+        if (currentId == null) {
+            throw new CommonException("无法获取当前登录用户信息");
+        }
+        List<BizUser> userList = bizUserService.list();
+        QueryWrapper<BizMeetingOrder> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().between(BizMeetingOrder::getMeetingStartTime, bizMeetingOrderPageParam.getStartMeetingTime(), bizMeetingOrderPageParam.getEndMeetingTime());
+        if(ObjectUtil.equal(bizMeetingOrderPageParam.getType(),1)) queryWrapper.and(i -> i.apply("EXISTS (SELECT 1 FROM BIZ_MEETING_PARTICIPANTS P WHERE P.USER_ID = " + currentId +")"));
+        if(ObjectUtil.isAllNotEmpty(bizMeetingOrderPageParam.getSortField(), bizMeetingOrderPageParam.getSortOrder())) {
+            CommonSortOrderEnum.validate(bizMeetingOrderPageParam.getSortOrder());
+            queryWrapper.orderBy(true, bizMeetingOrderPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
+                    StrUtil.toUnderlineCase(bizMeetingOrderPageParam.getSortField()));
+        } else {
+            queryWrapper.lambda().orderByAsc(BizMeetingOrder::getId);
+        }
+        Page<BizMeetingOrder> page = this.page(CommonPageRequest.defaultPage(),queryWrapper);
+        if(CollUtil.isEmpty(page.getRecords())) return result;
+        List<BizMeetingRoomOrderVO> bizMeetingRoomOrderVOS = BeanUtil.copyToList(page.getRecords(), BizMeetingRoomOrderVO.class);
+        bizMeetingRoomOrderVOS.stream().forEach(x->{
+            List<String> participantsList = bizRelationService.getRelationTargetIdListByObjectIdAndCategory(x.getId(),BizRelationCategoryEnum.BIZ_MEETING_ORDER_USER.getValue());
+            List<BizOAFile> bizOAFiles = bizOAFileService.listByParentId(x.getId());
+            String name = userList.stream().filter(y -> ObjectUtil.contains(participantsList, y.getId())).map(BizUser::getName).collect(Collectors.joining(","));
+            x.setParticipants(name);
+            x.setUserIds(participantsList);
+            x.setMeetingFiles(bizOAFiles);
+        });
+        result.setRecords(bizMeetingRoomOrderVOS);
+        result.setTotal(page.getTotal());
+        result.setSize(page.getSize());
+        result.setCurrent(page.getCurrent());
+        result.setPages(page.getPages());
+        return result;
+    }
+
     /**
      * 查询会议室是否预约
      */
@@ -217,8 +304,7 @@ public class BizMeetingOrderServiceImpl extends ServiceImpl<BizMeetingOrderMappe
                 .and(i -> i.le(BizMeetingOrder::getMeetingStartTime,startTime)
                         .ge(BizMeetingOrder::getMeetingEndTime,endTime));
         if (this.count(bizMeetingOrderQueryWrapper) > 0) {
-            throw new CommonException("此会议室已被预约，请选择其他时间");
+            throw new CommonException("本会议室此时间段已存在预定会议，不可预定");
         }
     }
-
 }

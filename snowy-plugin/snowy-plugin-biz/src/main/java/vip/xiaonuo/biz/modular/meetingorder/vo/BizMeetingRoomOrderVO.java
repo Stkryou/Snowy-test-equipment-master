@@ -12,14 +12,19 @@
  */
 package vip.xiaonuo.biz.modular.meetingorder.vo;
 
-import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableLogic;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
+import com.fhs.core.trans.vo.TransPojo;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
-import vip.xiaonuo.common.pojo.CommonEntity;
+import vip.xiaonuo.biz.modular.meetingroom.entity.BizMeetingRoom;
+import vip.xiaonuo.biz.modular.oafile.entity.BizOAFile;
+
+import java.util.Date;
+import java.util.List;
 
 /**
  * 会议室管理实体
@@ -29,46 +34,77 @@ import vip.xiaonuo.common.pojo.CommonEntity;
  **/
 @Getter
 @Setter
-public class BizMeetingRoomOrderVO extends CommonEntity {
+public class BizMeetingRoomOrderVO implements TransPojo {
 
     /** 主键 */
-    @TableId
-    @Schema(description = "会议室主键")
+    @Schema(description = "主键", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotBlank(message = "id不能为空")
     private String id;
 
-    /** 租户id */
-    @Schema(description = "租户id")
-    private String tenantId;
-
-    /** 会议室名称 */
-    @Schema(description = "会议室名称")
-    private String mtName;
-
-    /** 会议室容纳人数 */
-    @Schema(description = "会议室容纳人数")
-    private Integer mtPeoplenum;
-
+    /** 会议室ID */
+    @Schema(description = "会议室ID")
+    @Trans(type = TransType.SIMPLE, target = BizMeetingRoom.class, fields = "mtName", alias = "roomId", ref = "rootName")
+    private String roomId;
 
     /** 时间段(AM:上午 PM:下午 ALL:全天) */
     @Schema(description = "时间段(AM:上午 PM:下午 ALL:全天)")
     private String timePeriod;
 
-    /** 会议室状态(0;未启用 1:启用) */
-    @Schema(description = "会议室状态(0;未启用 1:启用)")
-    private Integer mtStatus;
+    /** 会议主题 */
+    @Schema(description = "会议主题")
+    private String meetingSubject;
 
-    /** 排序 */
-    @Schema(description = "排序")
-    private Integer mtOrderby;
+    /** 会议内容 */
+    @Schema(description = "会议内容")
+    private String meetingContent;
+
+    /** 会议开始时间 */
+    @Schema(description = "会议开始时间")
+    private Date meetingStartTime;
+
+    /** 会议结束时间 */
+    @Schema(description = "会议结束时间")
+    private Date meetingEndTime;
+
+    /** 是否进行通知(0:不通知 1:通知) */
+    @Schema(description = "是否进行通知(0:不通知 1:通知)")
+    private Integer inform;
+
+    /** 通知内容 */
+    @Schema(description = "通知内容")
+    private String informContent;
 
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
 
-    /** 删除标志 */
-    @Schema(description = "删除标志")
-    @TableLogic
-    @TableField(fill = FieldFill.INSERT)
-    private String deleteFlag;
+    @Schema(description = "参会人员")
+    private List<String> userIds;
 
+    @Schema(description = "会议材料")
+    private List<BizOAFile> meetingFiles;
+
+
+    @Schema(description = "议预约状态(0:撤销 1:正常）")
+    private Integer meetingOrderStatus;
+
+    @Schema(description = "会议号")
+    private String meetingNo;
+
+
+    /** 会议室名称 */
+    @Schema(description = "会议室名称")
+    private String rootName;
+
+    /** 创建人id */
+    @Schema(description = "创建人id")
+    @Trans(type = TransType.RPC, targetClassName = "vip.xiaonuo.sys.modular.user.entity.SysUser", fields = "name", alias = "createUser", ref = "createUserName")
+    private String createUser;
+
+    /** 创建人 */
+    @Schema(description = "创建人")
+    private String createUserName;
+
+    @Schema(description = "参会人员")
+    private String participants;
 }

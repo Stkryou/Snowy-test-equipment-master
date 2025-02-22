@@ -20,6 +20,8 @@ import org.apache.ibatis.annotations.Param;
 import vip.xiaonuo.biz.modular.meetingorder.entity.BizMeetingOrder;
 import vip.xiaonuo.biz.modular.meetingorder.vo.BizMeetingRoomOrderVO;
 
+import java.util.List;
+
 /**
  * 会议预约管理Mapper接口
  *

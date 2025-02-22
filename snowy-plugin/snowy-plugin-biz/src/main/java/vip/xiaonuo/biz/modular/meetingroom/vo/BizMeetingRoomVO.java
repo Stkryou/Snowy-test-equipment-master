@@ -54,9 +54,11 @@ public class BizMeetingRoomVO {
     @Getter
     @Setter
     public static class OrderList {
+    @Schema(description = "会议号id")
+    private String id;
+
     @Schema(description = "会议号")
     private String meetingNo;
-
 
     /** 时间段(AM:上午 PM:下午 ALL:全天) */
     @Schema(description = "时间段(AM:上午 PM:下午 ALL:全天)")
@@ -77,5 +79,9 @@ public class BizMeetingRoomVO {
     /** 会议结束时间 */
     @Schema(description = "会议结束时间")
     private Date meetingEndTime;
+
+    @Schema(description = "参会人员")
+    private String participants;
+
     }
 }

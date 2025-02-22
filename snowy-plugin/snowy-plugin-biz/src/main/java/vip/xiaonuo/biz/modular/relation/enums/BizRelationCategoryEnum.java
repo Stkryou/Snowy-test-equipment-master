@@ -28,7 +28,11 @@ public enum BizRelationCategoryEnum {
     /** 会议参会用户 */
     BIZ_MEETING_ORDER_USER("BIZ_MEETING_ORDER_USER"),
     /** 文件分类用户权限 */
-    BIZ_FILE_CATEGORY_USER("BIZ_FILE_CATEGORY_USER");
+    BIZ_FILE_CATEGORY_USER("BIZ_FILE_CATEGORY_USER"),
+    /** 工单附件 */
+    BIZ_ORDER_CATEGORY_CUSTOMER("BIZ_ORDER_CATEGORY_CUSTOMER"),
+    /** 合同附件 */
+    BIZ_CONTRACT_CATEGORY_CUSTOMER("BIZ_CONTRACT_CATEGORY_CUSTOMER");
 
     private final String value;
 
