@@ -90,10 +90,15 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
         // 转换并保存
         BizFileCategory bizFileCategory = BeanUtil.toBean(bizFileCategoryAddParam, BizFileCategory.class);
         this.save(bizFileCategory);
+        //用户集合
+        Set<String> userIds = new HashSet<>();
         //添加自身id
         String id = StpLoginUserUtil.getLoginUser().getId();
-        bizFileCategoryAddParam.getUserIds().add(id);
-        bizRelationService.saveRelationBatchWithAppend(bizFileCategory.getId(), bizFileCategoryAddParam.getUserIds(), BizRelationCategoryEnum.BIZ_FILE_CATEGORY_USER.getValue());
+        userIds.add(id);
+        if (CollUtil.isNotEmpty(bizFileCategoryAddParam.getOrgIds())){
+            userIds.addAll(bizFileCategoryAddParam.getOrgIds());
+        }
+        bizRelationService.saveRelationBatchWithAppend(bizFileCategory.getId(), userIds.stream().toList(), BizRelationCategoryEnum.BIZ_FILE_CATEGORY_USER.getValue());
     }
 
     @Transactional(rollbackFor = Exception.class)
