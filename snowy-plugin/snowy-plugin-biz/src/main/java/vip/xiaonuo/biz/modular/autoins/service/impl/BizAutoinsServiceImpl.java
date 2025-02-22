@@ -96,6 +96,12 @@ public class BizAutoinsServiceImpl extends ServiceImpl<BizAutoinsMapper, BizAuto
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public String getAutoIns(String insName){
+        return this.getAutoIns(insName,true);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public String getAutoIns(String insName,Boolean needDate){
         return this.getBaseMapper().getAutoIns(insName,needDate);
     }

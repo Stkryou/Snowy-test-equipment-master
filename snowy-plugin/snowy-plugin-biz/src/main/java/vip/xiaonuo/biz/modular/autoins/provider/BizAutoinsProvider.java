@@ -20,6 +20,11 @@ public class BizAutoinsProvider implements BizAutoinsApi {
     BizAutoinsService bizAutoinsService;
 
     @Override
+    public String getAutoIns(String insName) {
+        return bizAutoinsService.getAutoIns(insName);
+    }
+
+    @Override
     public String getAutoIns(String insName, Boolean needDate) {
         return bizAutoinsService.getAutoIns(insName,needDate);
     }

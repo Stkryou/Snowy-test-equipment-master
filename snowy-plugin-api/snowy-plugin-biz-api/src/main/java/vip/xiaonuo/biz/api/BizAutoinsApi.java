@@ -14,5 +14,9 @@ public interface BizAutoinsApi {
     /**
      * 获取新的流水号
      */
+    String getAutoIns(String insName);
+    /**
+     * 获取新的流水号
+     */
     String getAutoIns(String insName,Boolean needDate);
 }
