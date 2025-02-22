@@ -48,8 +48,10 @@ public class CrmBusinessGoodsServiceImpl extends ServiceImpl<CrmBusinessGoodsMap
     @Override
     public Page<CrmBusinessGoods> page(CrmBusinessGoodsPageParam crmBusinessGoodsPageParam) {
         QueryWrapper<CrmBusinessGoods> queryWrapper = new QueryWrapper<CrmBusinessGoods>().checkSqlInjection();
-        if(ObjectUtil.isNotEmpty(crmBusinessGoodsPageParam.getBussinessId())) {
-            queryWrapper.lambda().eq(CrmBusinessGoods::getBussinessId, crmBusinessGoodsPageParam.getBussinessId());
+        if(ObjectUtil.isNotEmpty(crmBusinessGoodsPageParam.getBusinessId())) {
+            queryWrapper.lambda().eq(CrmBusinessGoods::getBusinessId, crmBusinessGoodsPageParam.getBusinessId());
+        }else {
+            return new Page<>();
         }
         if(ObjectUtil.isAllNotEmpty(crmBusinessGoodsPageParam.getSortField(), crmBusinessGoodsPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(crmBusinessGoodsPageParam.getSortOrder());
@@ -108,7 +110,7 @@ public class CrmBusinessGoodsServiceImpl extends ServiceImpl<CrmBusinessGoodsMap
     @Override
     public List<CrmBusinessGoods> listByBusinessId(String businessId) {
         QueryWrapper<CrmBusinessGoods> queryWrapper = new QueryWrapper<>();
-        queryWrapper.lambda().eq(CrmBusinessGoods::getBussinessId, businessId);
+        queryWrapper.lambda().eq(CrmBusinessGoods::getBusinessId, businessId);
         return this.list(queryWrapper);
     }
 

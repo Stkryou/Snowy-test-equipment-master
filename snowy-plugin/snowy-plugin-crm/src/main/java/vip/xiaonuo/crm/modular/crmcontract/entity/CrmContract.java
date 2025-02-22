@@ -13,9 +13,13 @@
 package vip.xiaonuo.crm.modular.crmcontract.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.crm.modular.crmcustomer.entity.BizCrmCustomer;
+
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -49,7 +53,13 @@ public class CrmContract {
 
     /** 客户ID */
     @Schema(description = "客户ID")
+    @Trans(type = TransType.SIMPLE, target = BizCrmCustomer.class, fields = "customerName", alias = "customerId", ref = "customerName")
     private String customerId;
+
+    /** 客户名称 */
+    @Schema(description = "客户名称")
+    @TableField(exist = false)
+    private String customerName;
 
     /** 总金额 */
     @Schema(description = "总金额")

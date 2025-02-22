@@ -12,12 +12,16 @@
  */
 package vip.xiaonuo.crm.modular.crmcontract.param;
 
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.crm.modular.crmcustomer.entity.BizCrmCustomer;
+
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -46,6 +50,10 @@ public class CrmContractAddParam {
     /** 客户ID */
     @Schema(description = "客户ID")
     private String customerId;
+
+    /** 客户名称 */
+    @Schema(description = "客户名称")
+    private String customerName;
 
     /** 总金额 */
     @Schema(description = "总金额")

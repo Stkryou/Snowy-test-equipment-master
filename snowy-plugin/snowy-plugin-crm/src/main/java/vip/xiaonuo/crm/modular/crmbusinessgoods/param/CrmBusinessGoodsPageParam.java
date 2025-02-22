@@ -50,6 +50,6 @@ public class CrmBusinessGoodsPageParam {
 
     /** 商机Id */
     @Schema(description = "商机Id")
-    private String bussinessId;
+    private String businessId;
 
 }
