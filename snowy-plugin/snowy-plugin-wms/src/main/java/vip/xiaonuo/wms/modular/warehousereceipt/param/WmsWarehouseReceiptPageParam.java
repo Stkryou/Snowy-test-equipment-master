@@ -70,6 +70,6 @@ public class WmsWarehouseReceiptPageParam {
 
     /** 是否审核 */
     @Schema(description = "是否审核 0：未审核  1：已审核")
-    private Boolean ifAduit;
+    private Boolean ifAudit;
 
 }

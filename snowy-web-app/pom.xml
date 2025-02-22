@@ -86,7 +86,7 @@
         <!-- erp功能插件 -->
         <dependency>
             <groupId>vip.xiaonuo</groupId>
-            <artifactId>snowy-plugin-erp</artifactId>
+            <artifactId>snowy-plugin-srm</artifactId>
         </dependency>
 
         <!--设备管理系统插件 -->
@@ -109,7 +109,7 @@
         <!--仓储管理系统插件 -->
         <dependency>
             <groupId>vip.xiaonuo</groupId>
-            <artifactId>snowy-plugin-erp</artifactId>
+            <artifactId>snowy-plugin-srm</artifactId>
         </dependency>
 
         <!-- C端功能插件 -->

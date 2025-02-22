@@ -72,4 +72,8 @@ public class WmsOutwardReceipt extends CommonEntity {
     /** 折扣率 */
     @Schema(description = "折扣率")
     private BigDecimal rate;
+
+    /** 是否审核 */
+    @Schema(description = "是否审核 0：未审核  1：已审核")
+    private Boolean ifAudit;
 }

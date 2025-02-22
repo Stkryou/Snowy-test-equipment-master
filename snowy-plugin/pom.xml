@@ -63,7 +63,7 @@
         <!-- 仓库管理系统插件 -->
         <module>snowy-plugin-wms</module>
 
-        <!-- erp管理系统插件 -->
-        <module>snowy-plugin-erp</module>
+        <!-- srm管理系统插件 -->
+        <module>snowy-plugin-srm</module>
     </modules>
 </project>

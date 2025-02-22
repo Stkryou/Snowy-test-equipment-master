@@ -83,7 +83,7 @@
 
             <dependency>
                 <groupId>vip.xiaonuo</groupId>
-                <artifactId>snowy-plugin-erp-api</artifactId>
+                <artifactId>snowy-plugin-srm-api</artifactId>
                 <version>${snowy.version}</version>
             </dependency>
 
@@ -199,10 +199,10 @@
                 <version>${snowy.version}</version>
             </dependency>
 
-            <!-- snowy-plugin-erp -->
+            <!-- snowy-plugin-srm -->
             <dependency>
                 <groupId>vip.xiaonuo</groupId>
-                <artifactId>snowy-plugin-erp</artifactId>
+                <artifactId>snowy-plugin-srm</artifactId>
                 <version>${snowy.version}</version>
             </dependency>
 

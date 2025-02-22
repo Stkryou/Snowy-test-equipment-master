@@ -35,6 +35,10 @@ import vip.xiaonuo.wms.modular.outwardreceipt.param.WmsOutwardReceiptPageParam;
 import vip.xiaonuo.wms.modular.outwardreceipt.service.WmsOutwardReceiptService;
 import vip.xiaonuo.wms.modular.outwardreceiptdetail.entity.OutwardReceiptDetail;
 import vip.xiaonuo.wms.modular.outwardreceiptdetail.service.OutwardReceiptDetailService;
+import vip.xiaonuo.wms.modular.smaterial.entity.WmsMaterial;
+import vip.xiaonuo.wms.modular.smaterial.service.WmsMaterialService;
+import vip.xiaonuo.wms.modular.stockremain.entity.StockRemain;
+import vip.xiaonuo.wms.modular.stockremain.service.StockRemainService;
 import vip.xiaonuo.wms.modular.warehousereceiptdetail.entity.WarehouseReceiptDetail;
 
 import java.util.List;
@@ -54,6 +58,10 @@ public class WmsOutwardReceiptServiceImpl extends ServiceImpl<WmsOutwardReceiptM
 
     @Resource
     OutwardReceiptDetailService outwardReceiptDetailService;
+    @Resource
+    StockRemainService stockRemainService;
+    @Resource
+    WmsMaterialService wmsMaterialService;
 
     @Override
     public Page<WmsOutwardReceipt> page(WmsOutwardReceiptPageParam wmsOutwardReceiptPageParam) {
@@ -129,4 +137,16 @@ public class WmsOutwardReceiptServiceImpl extends ServiceImpl<WmsOutwardReceiptM
         return wmsOutwardReceipt;
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void audit(String id) {
+        WmsOutwardReceipt wmsOutwardReceipt = this.queryEntity(id);
+        if(wmsOutwardReceipt.getIfAudit()) throw new CommonException("出库单已审核，不允许重复审核");
+        List<OutwardReceiptDetail> listByBillId = outwardReceiptDetailService.getListByBillId(id);
+        listByBillId.forEach(x->{
+            WmsMaterial wmsMaterial = wmsMaterialService.queryEntity(x.getMaterialId());
+            if (!stockRemainService.updateStockRemain(x.getMaterialId(),x.getQty())) throw new CommonException("物料【"+wmsMaterial.getMaterialName()+"】库存不足【"+x.getQty()+"】");
+        });
+        wmsOutwardReceipt.setIfAudit(true);
+    }
 }

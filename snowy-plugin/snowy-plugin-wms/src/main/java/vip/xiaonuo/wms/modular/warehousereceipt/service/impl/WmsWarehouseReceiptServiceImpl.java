@@ -13,6 +13,7 @@
 package vip.xiaonuo.wms.modular.warehousereceipt.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -26,6 +27,8 @@ import vip.xiaonuo.biz.api.BizAutoinsApi;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.wms.modular.stockremain.entity.StockRemain;
+import vip.xiaonuo.wms.modular.stockremain.service.StockRemainService;
 import vip.xiaonuo.wms.modular.warehousereceipt.entity.WmsWarehouseReceipt;
 import vip.xiaonuo.wms.modular.warehousereceipt.mapper.WmsWarehouseReceiptMapper;
 import vip.xiaonuo.wms.modular.warehousereceipt.param.WmsWarehouseReceiptAddParam;
@@ -54,6 +57,9 @@ public class WmsWarehouseReceiptServiceImpl extends ServiceImpl<WmsWarehouseRece
     @Resource
     BizAutoinsApi bizAutoinsApi;
 
+    @Resource
+    StockRemainService stockRemainService;
+
     @Override
     public Page<WmsWarehouseReceipt> page(WmsWarehouseReceiptPageParam wmsWarehouseReceiptPageParam) {
         QueryWrapper<WmsWarehouseReceipt> queryWrapper = new QueryWrapper<WmsWarehouseReceipt>().checkSqlInjection();
@@ -70,8 +76,8 @@ public class WmsWarehouseReceiptServiceImpl extends ServiceImpl<WmsWarehouseRece
             queryWrapper.lambda().eq(WmsWarehouseReceipt::getBillType, wmsWarehouseReceiptPageParam.getBillType());
         }
 
-        if(ObjectUtil.isNotEmpty(wmsWarehouseReceiptPageParam.getIfAduit())) {
-            queryWrapper.lambda().eq(WmsWarehouseReceipt::getIfAduit, wmsWarehouseReceiptPageParam.getIfAduit());
+        if(ObjectUtil.isNotEmpty(wmsWarehouseReceiptPageParam.getIfAudit())) {
+            queryWrapper.lambda().eq(WmsWarehouseReceipt::getIfAudit, wmsWarehouseReceiptPageParam.getIfAudit());
         }
 
         if(ObjectUtil.isAllNotEmpty(wmsWarehouseReceiptPageParam.getSortField(), wmsWarehouseReceiptPageParam.getSortOrder())) {
@@ -136,6 +142,22 @@ public class WmsWarehouseReceiptServiceImpl extends ServiceImpl<WmsWarehouseRece
 
     @Override
     public void audit(List<String> ids) {
-
+        ids.forEach(x->{
+            WmsWarehouseReceipt wmsWarehouseReceipt = this.queryEntity(x);
+            List<WarehouseReceiptDetail> details = warehouseReceiptDetailService.getListByBillId(x);
+            List<StockRemain> stockRemainList = details.stream().map(y -> {
+                StockRemain stockRemain = new StockRemain();
+                stockRemain.setBillId(y.getBillId());
+                stockRemain.setPrice(y.getPrice());
+                stockRemain.setQty(y.getQty());
+                stockRemain.setStrInDate(y.getCreateTime());
+                stockRemain.setMaterialId(y.getMaterialId());
+                stockRemain.setSupplierId(wmsWarehouseReceipt.getSupplierId());
+                return stockRemain;
+            }).collect(Collectors.toList());
+            stockRemainService.saveBatch(stockRemainList);
+            wmsWarehouseReceipt.setIfAudit(true);
+            this.updateById(wmsWarehouseReceipt);
+        });
     }
 }

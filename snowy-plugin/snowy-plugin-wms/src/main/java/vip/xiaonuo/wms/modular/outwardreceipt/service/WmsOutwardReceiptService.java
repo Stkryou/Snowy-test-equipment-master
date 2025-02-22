@@ -78,4 +78,11 @@ public interface WmsOutwardReceiptService extends IService<WmsOutwardReceipt> {
      **/
     WmsOutwardReceipt queryEntity(String id);
 
+    /**
+     * 出库单审核
+     *
+     * @author qf
+     * @date  2025/02/22 09:35
+     **/
+    void audit(String id);
 }

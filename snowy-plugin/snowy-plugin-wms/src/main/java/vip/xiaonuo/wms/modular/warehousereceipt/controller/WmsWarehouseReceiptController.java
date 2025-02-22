@@ -13,6 +13,8 @@
 package vip.xiaonuo.wms.modular.warehousereceipt.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -130,8 +132,8 @@ public class WmsWarehouseReceiptController {
     @Operation(summary = "入库单审核")
     @SaCheckPermission("/wms/warehousereceipt/audit")
     @GetMapping("/wms/warehousereceipt/audit")
-    public CommonResult<String> audit(List<String> ids) {
-        wmsWarehouseReceiptService.audit(ids);
+    public CommonResult<String> audit(String ids) {
+        wmsWarehouseReceiptService.audit(StrUtil.split(ids,","));
         return CommonResult.ok();
     }
 }

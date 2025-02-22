@@ -121,4 +121,17 @@ public class WmsOutwardReceiptController {
         return CommonResult.data(wmsOutwardReceiptService.detail(wmsOutwardReceiptIdParam));
     }
 
+    /**
+     * 出库单审核
+     *
+     * @author qf
+     * @date  2025/02/22 09:33
+     */
+    @Operation(summary = "出库单审核")
+    @SaCheckPermission("/wms/outwardreceipt/audit")
+    @GetMapping("/wms/outwardreceipt/audit")
+    public CommonResult<String> audit(String id) {
+        wmsOutwardReceiptService.audit(id);
+        return CommonResult.ok();
+    }
 }

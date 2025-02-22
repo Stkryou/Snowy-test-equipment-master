@@ -66,4 +66,8 @@ public class WmsOutwardReceiptAddParam {
     @Schema(description = "明细")
     private List<OutwardReceiptDetailAddParam> details;
 
+    /** 是否审核 */
+    @Schema(description = "是否审核 0：未审核  1：已审核")
+    private Boolean ifAudit;
+
 }
