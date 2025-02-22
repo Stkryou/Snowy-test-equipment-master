@@ -15,6 +15,7 @@ package vip.xiaonuo.crm.modular.crmbusiness.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -23,6 +24,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.biz.api.BizAutoinsApi;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -40,6 +42,8 @@ import vip.xiaonuo.crm.modular.crmcontract.service.CrmContractService;
 import vip.xiaonuo.crm.modular.crmcontractgoods.entity.CrmContractGoods;
 import vip.xiaonuo.crm.modular.crmcontractgoods.service.CrmContractGoodsService;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -58,6 +62,9 @@ public class CrmBusinessServiceImpl extends ServiceImpl<CrmBusinessMapper, CrmBu
     private CrmBusinessGoodsService crmBusinessGoodsService;
     @Resource
     private CrmContractGoodsService crmContractGoodsService;
+
+    @Resource
+    private BizAutoinsApi bizAutoinsApi;
 
     @Override
     public Page<CrmBusiness> page(CrmBusinessPageParam crmBusinessPageParam) {
@@ -122,7 +129,9 @@ public class CrmBusinessServiceImpl extends ServiceImpl<CrmBusinessMapper, CrmBu
         crmContract.setBusinessId(crmBusiness.getId());
         crmContract.setContractName(crmBusiness.getBusinessName());
         crmContract.setCustomerId(crmBusiness.getCustomerId());
-        crmContractService.save(crmContract);
+        crmContract.setId(IdUtil.getSnowflakeNextIdStr());
+        crmContract.setContractNumber(bizAutoinsApi.getAutoIns("CRMHT"));
+        BigDecimal totalAmount = new BigDecimal(BigInteger.ZERO);
         List<CrmBusinessGoods> crmBusinessGoods = crmBusinessGoodsService.listByBusinessId(crmBusiness.getId());
         if (CollUtil.isNotEmpty(crmBusinessGoods)){
             List<CrmContractGoods> crmContractGoodsList = crmBusinessGoods.stream().map(crmBusinessGoods1 -> {
@@ -138,6 +147,13 @@ public class CrmBusinessServiceImpl extends ServiceImpl<CrmBusinessMapper, CrmBu
                 crmContractGoods.setStandardUnitPrice(crmBusinessGoods1.getStandardUnitPrice());
                 return crmContractGoods;
             }).toList();
+            for (CrmContractGoods crmContractGoods : crmContractGoodsList) {
+                if (ObjectUtil.isNotEmpty(crmContractGoods.getSellPrice()) && ObjectUtil.isNotEmpty(crmContractGoods.getGoodsNum())){
+                    totalAmount = totalAmount.add(crmContractGoods.getSellPrice().multiply(new BigDecimal(crmContractGoods.getGoodsNum())));
+                }
+            }
+            crmContract.setTotalAmount(totalAmount);
+            crmContractService.save(crmContract);
             crmContractGoodsService.saveBatch(crmContractGoodsList);
         }else {
             throw new CommonException("商机管理不存在商品，id值为：{}", crmBusinessIdParam.getId());

@@ -33,7 +33,7 @@ public class CrmBusinessGoodsAddParam {
 
     /** 商机Id */
     @Schema(description = "商机Id")
-    private String bussinessId;
+    private String businessId;
 
     /** 产品名称 */
     @Schema(description = "产品名称")
