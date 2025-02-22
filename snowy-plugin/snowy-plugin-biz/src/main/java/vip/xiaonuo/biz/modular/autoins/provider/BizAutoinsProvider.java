@@ -3,7 +3,6 @@ package vip.xiaonuo.biz.modular.autoins.provider;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import vip.xiaonuo.biz.api.BizAutoinsApi;
-import vip.xiaonuo.biz.api.BizOrgApi;
 import vip.xiaonuo.biz.modular.autoins.service.BizAutoinsService;
 
 /**

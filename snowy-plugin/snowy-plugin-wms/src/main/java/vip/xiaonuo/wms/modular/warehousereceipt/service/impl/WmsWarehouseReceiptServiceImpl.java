@@ -22,6 +22,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.biz.api.BizAutoinsApi;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -49,6 +50,9 @@ public class WmsWarehouseReceiptServiceImpl extends ServiceImpl<WmsWarehouseRece
 
     @Resource
     WarehouseReceiptDetailService warehouseReceiptDetailService;
+
+    @Resource
+    BizAutoinsApi bizAutoinsApi;
 
     @Override
     public Page<WmsWarehouseReceipt> page(WmsWarehouseReceiptPageParam wmsWarehouseReceiptPageParam) {
@@ -79,9 +83,14 @@ public class WmsWarehouseReceiptServiceImpl extends ServiceImpl<WmsWarehouseRece
     @Override
     public void add(WmsWarehouseReceiptAddParam wmsWarehouseReceiptAddParam) {
         WmsWarehouseReceipt wmsWarehouseReceipt = BeanUtil.toBean(wmsWarehouseReceiptAddParam, WmsWarehouseReceipt.class);
+        String billId = bizAutoinsApi.getAutoIns("RK");
+        wmsWarehouseReceipt.setBillId(billId);
         this.save(wmsWarehouseReceipt);
         if(wmsWarehouseReceiptAddParam.getDetails().stream().filter(x->ObjectUtil.isNotNull(x.getMaterialId())).collect(Collectors.toList()).size() == 0) throw new CommonException("无有效的明细数据!");
         List<WarehouseReceiptDetail> warehouseReceiptDetails = BeanUtil.copyToList(wmsWarehouseReceiptAddParam.getDetails(), WarehouseReceiptDetail.class);
+        warehouseReceiptDetails.stream().forEach(x->{
+            x.setBillId(wmsWarehouseReceipt.getId());
+        });
         warehouseReceiptDetailService.saveBatch(warehouseReceiptDetails);
     }
 
