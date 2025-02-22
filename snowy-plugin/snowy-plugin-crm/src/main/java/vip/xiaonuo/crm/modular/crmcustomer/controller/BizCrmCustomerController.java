@@ -77,7 +77,7 @@ public class BizCrmCustomerController {
      * @author yjy
      * @date  2025/02/21 17:14
      */
-    @Operation(summary = "获取私海客户档案分页")
+    @Operation(summary = "获取公海客户档案分页")
     @SaCheckPermission("/crm/crmcustomer/publicSeaPage")
     @GetMapping("/crm/crmcustomer/publicSeaPage")
     public CommonResult<Page<BizCrmCustomer>> publicSeaPage(BizCrmCustomerPageParam bizCrmCustomerPageParam) {

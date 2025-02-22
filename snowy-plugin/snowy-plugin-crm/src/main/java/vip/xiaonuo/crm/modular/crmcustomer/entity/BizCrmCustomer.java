@@ -13,6 +13,8 @@
 package vip.xiaonuo.crm.modular.crmcustomer.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -123,7 +125,12 @@ public class BizCrmCustomer extends CommonEntity {
 
     /** 负责人 */
     @Schema(description = "负责人")
+    @Trans(type = TransType.RPC, targetClassName = "vip.xiaonuo.sys.modular.user.entity.SysUser", fields = "name", alias = "personInCharge", ref = "personInChargeName")
     private String personInCharge;
+
+    @Schema(description = "负责人名称")
+    @TableField(exist = false)
+    private String personInChargeName;
 
     /** 是否成交（0否，1是） */
     @Schema(description = "是否成交（0否，1是）")
