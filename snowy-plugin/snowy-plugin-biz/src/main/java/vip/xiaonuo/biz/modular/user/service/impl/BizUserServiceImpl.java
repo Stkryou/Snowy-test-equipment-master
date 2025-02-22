@@ -769,4 +769,15 @@ public class BizUserServiceImpl extends ServiceImpl<BizUserMapper, BizUser> impl
         }
         return userAndNameMap;
     }
+
+    @Override
+    public Set<String> getUserListByOrgList(List<String> orgList) {
+        if (ObjectUtil.isNotEmpty(orgList)) {
+            LambdaQueryWrapper<BizUser> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+            lambdaQueryWrapper.select(BizUser::getId);
+            lambdaQueryWrapper.in(BizUser::getOrgId, orgList);
+            return CollStreamUtil.toSet(this.list(lambdaQueryWrapper), BizUser::getId);
+        }
+        return new HashSet<>();
+    }
 }

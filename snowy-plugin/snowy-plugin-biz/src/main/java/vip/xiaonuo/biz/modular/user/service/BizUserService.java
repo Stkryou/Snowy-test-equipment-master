@@ -26,6 +26,7 @@ import vip.xiaonuo.biz.modular.user.result.BizUserRoleResult;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 人员Service接口
@@ -196,4 +197,9 @@ public interface BizUserService extends IService<BizUser> {
      * @date 2024/12/31 13：23
      */
     Map<String,Object> getUserIdAndName();
+
+    /**
+     * 通过组织列表获取人员列表
+     */
+    Set<String> getUserListByOrgList(List<String> orgList);
 }

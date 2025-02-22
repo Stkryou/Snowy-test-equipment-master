@@ -135,6 +135,14 @@ public interface BizOrgService extends IService<BizOrg> {
     BizOrg getById(List<BizOrg> originDataList, String id);
 
     /**
+     * 根据ids获取数据
+     *
+     * @author wsx
+     * @date 2022/8/15 14:55
+     **/
+    List<BizOrg> getByIdList(List<BizOrg> originDataList, List<String> ids);
+
+    /**
      * 根据id获取父数据
      *
      * @author xuyuxiang
@@ -181,4 +189,14 @@ public interface BizOrgService extends IService<BizOrg> {
      * @date 2022/8/5 3：23
      */
     List<JSONObject> dynamicFieldConfigList(String columnName);
+
+    /**
+     * 根据idList获取所有的子数据列表
+     *
+     * @author xuyuxiang
+     * @date 2022/8/15 14:55
+     **/
+    List<BizOrg> getChildListByIdList(List<BizOrg> originDataList, List<String> ids, boolean includeSelf);
+
+
 }
