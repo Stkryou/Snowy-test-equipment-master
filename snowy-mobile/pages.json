@@ -451,29 +451,261 @@
         }
       ]
     },
-	{
-	    "root": "pages/biz/worklog",
-	    "pages": [{
-	        "path": "index",
-	        "style": {
-	            "navigationBarTitleText": "工作日志管理",
-	            "enablePullDownRefresh": false,
-	            //#ifdef H5
-	            "navigationStyle": "custom"
-	            //#endif
-	        }
-	    },{
-	        "path": "form",
-	        "style": {
-	            "navigationBarTitleText": "工作日志管理",
-	            "enablePullDownRefresh": false,
-	            //#ifdef H5
-	            "navigationStyle": "custom"
-	            //#endif
-	        }
-	    }]
-	}
-
+    {
+      "root": "pages/biz/addressbook",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "外部通讯录",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        },
+        {
+          "path": "form",
+          "style": {
+            "navigationBarTitleText": "外部通讯录",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "外部通讯录",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/biz/car",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "车辆信息",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        },
+        {
+          "path": "form",
+          "style": {
+            "navigationBarTitleText": "车辆信息",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "车辆信息",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/biz/registrationcar",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "用车登记",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        },
+        {
+          "path": "form",
+          "style": {
+            "navigationBarTitleText": "用车登记",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "用车登记",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        },
+        {
+          "path": "returncar",
+          "style": {
+            "navigationBarTitleText": "还车登记",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/biz/sealborrow",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "印章借用",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        },
+        {
+          "path": "form",
+          "style": {
+            "navigationBarTitleText": "印章借用",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "印章借用",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        },
+        {
+          "path": "returnseal",
+          "style": {
+            "navigationBarTitleText": "印章归还",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/biz/seal",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "印章管理",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        },
+        {
+          "path": "form",
+          "style": {
+            "navigationBarTitleText": "印章管理",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "印章管理",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/biz/worklog",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "工作日志",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "工作日志详情",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/biz/plantask",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "计划任务",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        },
+        {
+          "path": "form",
+          "style": {
+            "navigationBarTitleText": "计划任务",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "计划任务详情",
+            "enablePullDownRefresh": false,
+            //#ifdef H5
+            "navigationStyle": "custom"
+            //#endif
+          }
+        }
+      ]
+    }
   ],
   "tabBar": {
     "color": "#000000",

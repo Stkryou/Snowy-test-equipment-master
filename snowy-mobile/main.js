@@ -4,6 +4,7 @@ import { createSSRApp } from 'vue'
 import store from './store'
 import XEUtils from '@/plugins/xe-utils'
 import snowy from '@/plugins/snowy'
+// import "@/static/icon/snowy/custom/iconfont.js"
 //解决控制台 touchstart 事件警告
 import 'default-passive-events'
 export function createApp() {
