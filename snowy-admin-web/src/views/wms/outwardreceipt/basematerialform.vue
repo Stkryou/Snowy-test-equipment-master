@@ -208,7 +208,7 @@ const onSubmit = () => {
     if (materialData.value == undefined || materialData.value.length == 0) {
         return message.error("请选择物料");
     }
-    materialData.value.forEach((item) => item.materialId = item.materialId)
+    materialData.value.forEach((item) => { item.materialId = item.materialId; item.stockRemainId = item.id })
     emit("successful", materialData.value);
     onClose();
     materialData.value = []
