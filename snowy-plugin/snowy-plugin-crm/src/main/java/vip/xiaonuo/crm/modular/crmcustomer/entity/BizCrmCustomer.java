@@ -13,9 +13,13 @@
 package vip.xiaonuo.crm.modular.crmcustomer.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.common.pojo.CommonEntity;
+
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -28,7 +32,7 @@ import java.util.Date;
 @Getter
 @Setter
 @TableName("BIZ_CRM_CUSTOMER")
-public class BizCrmCustomer {
+public class BizCrmCustomer extends CommonEntity {
 
     /** 主键 */
     @TableId
@@ -121,7 +125,12 @@ public class BizCrmCustomer {
 
     /** 负责人 */
     @Schema(description = "负责人")
+    @Trans(type = TransType.RPC, targetClassName = "vip.xiaonuo.sys.modular.user.entity.SysUser", fields = "name", alias = "personInCharge", ref = "personInChargeName")
     private String personInCharge;
+
+    @Schema(description = "负责人名称")
+    @TableField(exist = false)
+    private String personInChargeName;
 
     /** 是否成交（0否，1是） */
     @Schema(description = "是否成交（0否，1是）")
@@ -141,23 +150,4 @@ public class BizCrmCustomer {
     @TableField(fill = FieldFill.INSERT)
     private String deleteFlag;
 
-    /** 创建时间 */
-    @Schema(description = "创建时间")
-    @TableField(fill = FieldFill.INSERT)
-    private Date createTime;
-
-    /** 创建用户 */
-    @Schema(description = "创建用户")
-    @TableField(fill = FieldFill.INSERT)
-    private String createUser;
-
-    /** 更新时间 */
-    @Schema(description = "更新时间")
-    @TableField(fill = FieldFill.UPDATE)
-    private Date updateTime;
-
-    /** 更新用户 */
-    @Schema(description = "更新用户")
-    @TableField(fill = FieldFill.UPDATE)
-    private String updateUser;
 }

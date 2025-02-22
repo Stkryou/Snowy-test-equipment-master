@@ -69,7 +69,7 @@ public class BizCrmCustomerServiceImpl extends ServiceImpl<BizCrmCustomerMapper,
     public Page<BizCrmCustomer> privateSeaPage(BizCrmCustomerPageParam bizCrmCustomerPageParam) {
         QueryWrapper<BizCrmCustomer> queryWrapper = new QueryWrapper<BizCrmCustomer>().checkSqlInjection();
         SaBaseLoginUser loginUser = StpLoginUserUtil.getLoginUser();
-        queryWrapper.lambda().eq(BizCrmCustomer::getCustomerOwnership, loginUser.getId());
+        queryWrapper.lambda().eq(BizCrmCustomer::getPersonInCharge, loginUser.getId());
         if(ObjectUtil.isNotEmpty(bizCrmCustomerPageParam.getCustomerType())) {
             queryWrapper.lambda().like(BizCrmCustomer::getCustomerType, bizCrmCustomerPageParam.getCustomerType());
         }
@@ -92,7 +92,7 @@ public class BizCrmCustomerServiceImpl extends ServiceImpl<BizCrmCustomerMapper,
     @Override
     public Page<BizCrmCustomer> publicSeaPage(BizCrmCustomerPageParam bizCrmCustomerPageParam) {
         QueryWrapper<BizCrmCustomer> queryWrapper = new QueryWrapper<BizCrmCustomer>().checkSqlInjection();
-        queryWrapper.lambda().eq(BizCrmCustomer::getCustomerOwnership, "0");
+        queryWrapper.lambda().eq(BizCrmCustomer::getPersonInCharge, "0");
         if(ObjectUtil.isNotEmpty(bizCrmCustomerPageParam.getCustomerType())) {
             queryWrapper.lambda().like(BizCrmCustomer::getCustomerType, bizCrmCustomerPageParam.getCustomerType());
         }
@@ -119,10 +119,10 @@ public class BizCrmCustomerServiceImpl extends ServiceImpl<BizCrmCustomerMapper,
         if (ObjectUtil.isEmpty(bizCrmCustomerAddParam.getCustomerSeaType())){
             throw new CommonException("客户区域类型不能为空");
         }
-        if (bizCrmCustomerAddParam.getCustomerSeaType().equals(1)){
-            bizCrmCustomer.setCustomerOwnership("0");
+        if (bizCrmCustomerAddParam.getCustomerSeaType().equals(0)){
+            bizCrmCustomer.setPersonInCharge(StpLoginUserUtil.getLoginUser().getId());
         }else {
-            bizCrmCustomer.setCustomerOwnership(StpLoginUserUtil.getLoginUser().getId());
+            bizCrmCustomer.setPersonInCharge("0");
         }
         this.save(bizCrmCustomer);
     }
