@@ -747,6 +747,8 @@ public class GenBasicServiceImpl extends ServiceImpl<GenBasicMapper, GenBasic> i
         bindingJsonObject.set("editButtonId", IdWorker.getIdStr());
         // 删除按钮ID
         bindingJsonObject.set("deleteButtonId", IdWorker.getIdStr());
+        // 详情按钮ID
+        bindingJsonObject.set("detailButtonId", IdWorker.getIdStr());
         // 批量删除按钮ID
         bindingJsonObject.set("batchDeleteButtonId", IdWorker.getIdStr());
         // 作者

@@ -25,7 +25,8 @@
                            {{ item.${configList[i].fieldNameCamelCase} }}
                            </uv-col>   
                            </uv-row>                     
-                        
+                             <% } %>
+                          <% } %>
                            <uv-line dashed></uv-line>                        
                      
                           
@@ -51,8 +52,7 @@
                                 </template>
                               
                             </view>
-                                <% } %>
-                          <% } %>
+                           
                           
                         </view>
                     </view>
