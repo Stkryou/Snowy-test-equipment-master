@@ -10,15 +10,15 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.biz.modular.clue.service;
+package vip.xiaonuo.crm.modular.clue.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import vip.xiaonuo.biz.modular.clue.entity.BizClue;
-import vip.xiaonuo.biz.modular.clue.param.BizClueAddParam;
-import vip.xiaonuo.biz.modular.clue.param.BizClueEditParam;
-import vip.xiaonuo.biz.modular.clue.param.BizClueIdParam;
-import vip.xiaonuo.biz.modular.clue.param.BizCluePageParam;
+import vip.xiaonuo.crm.modular.clue.entity.BizClue;
+import vip.xiaonuo.crm.modular.clue.param.BizClueAddParam;
+import vip.xiaonuo.crm.modular.clue.param.BizClueEditParam;
+import vip.xiaonuo.crm.modular.clue.param.BizClueIdParam;
+import vip.xiaonuo.crm.modular.clue.param.BizCluePageParam;
 
 import java.util.List;
 
@@ -78,4 +78,5 @@ public interface BizClueService extends IService<BizClue> {
      **/
     BizClue queryEntity(String id);
 
+    void convertCustomer(BizClueIdParam bizClueIdParam);
 }

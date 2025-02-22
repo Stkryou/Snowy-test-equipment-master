@@ -10,27 +10,33 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.biz.modular.clue.service.impl;
+package vip.xiaonuo.crm.modular.clue.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
-import vip.xiaonuo.biz.modular.clue.entity.BizClue;
-import vip.xiaonuo.biz.modular.clue.mapper.BizClueMapper;
-import vip.xiaonuo.biz.modular.clue.param.BizClueAddParam;
-import vip.xiaonuo.biz.modular.clue.param.BizClueEditParam;
-import vip.xiaonuo.biz.modular.clue.param.BizClueIdParam;
-import vip.xiaonuo.biz.modular.clue.param.BizCluePageParam;
-import vip.xiaonuo.biz.modular.clue.service.BizClueService;
+import vip.xiaonuo.crm.modular.clue.entity.BizClue;
+import vip.xiaonuo.crm.modular.clue.mapper.BizClueMapper;
+import vip.xiaonuo.crm.modular.clue.param.BizClueAddParam;
+import vip.xiaonuo.crm.modular.clue.param.BizClueEditParam;
+import vip.xiaonuo.crm.modular.clue.param.BizClueIdParam;
+import vip.xiaonuo.crm.modular.clue.param.BizCluePageParam;
+import vip.xiaonuo.crm.modular.clue.service.BizClueService;
+import vip.xiaonuo.crm.modular.cluerecord.entity.BizCrmClueRecord;
+import vip.xiaonuo.crm.modular.cluerecord.service.BizCrmClueRecordService;
+import vip.xiaonuo.crm.modular.crmcustomer.param.BizCrmCustomerAddParam;
+import vip.xiaonuo.crm.modular.crmcustomer.service.BizCrmCustomerService;
 
 import java.util.List;
 
@@ -42,6 +48,12 @@ import java.util.List;
  **/
 @Service
 public class BizClueServiceImpl extends ServiceImpl<BizClueMapper, BizClue> implements BizClueService {
+
+    @Resource
+    private BizCrmClueRecordService bizCrmClueRecordService;
+
+    @Resource
+    private BizCrmCustomerService bizCrmCustomerService;
 
 
     @Override
@@ -84,7 +96,12 @@ public class BizClueServiceImpl extends ServiceImpl<BizClueMapper, BizClue> impl
 
     @Override
     public BizClue detail(BizClueIdParam bizClueIdParam) {
-        return this.queryEntity(bizClueIdParam.getId());
+        BizClue bizClue = this.queryEntity(bizClueIdParam.getId());
+        List<BizCrmClueRecord> bizCrmClueRecordList = bizCrmClueRecordService.getListByClueId(bizClue.getId());
+        if (CollUtil.isNotEmpty(bizCrmClueRecordList)){
+            bizClue.setBizCrmClueRecordList(bizCrmClueRecordList);
+        }
+        return bizClue;
     }
 
     @Override
@@ -94,6 +111,24 @@ public class BizClueServiceImpl extends ServiceImpl<BizClueMapper, BizClue> impl
             throw new CommonException("客户线索管理不存在，id值为：{}", id);
         }
         return bizClue;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void convertCustomer(BizClueIdParam bizClueIdParam) {
+        BizClue bizClue = queryEntity(bizClueIdParam.getId());
+        if (bizClue.getConverted().equals(1)){
+            throw new CommonException("该线索已转换客户，请勿重复转换");
+        }
+        bizClue.setConverted(1);
+        this.updateById(bizClue);
+        BizCrmCustomerAddParam bizCrmCustomerAddParam = new BizCrmCustomerAddParam();
+        bizCrmCustomerAddParam.setCustomerName(bizClue.getClueName());
+        bizCrmCustomerAddParam.setContacts1(bizClue.getContract());
+        bizCrmCustomerAddParam.setPhone1(bizClue.getPhone());
+        bizCrmCustomerAddParam.setAddress(bizClue.getAddress());
+        bizCrmCustomerAddParam.setPersonInCharge(bizClue.getPersonInCharge());
+        bizCrmCustomerService.add(bizCrmCustomerAddParam);
     }
 
 }
