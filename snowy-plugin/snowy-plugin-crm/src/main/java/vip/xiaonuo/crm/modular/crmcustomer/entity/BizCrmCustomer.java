@@ -10,7 +10,7 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.biz.modular.crmcustomer.entity;
+package vip.xiaonuo.crm.modular.crmcustomer.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -126,6 +126,10 @@ public class BizCrmCustomer {
     /** 是否成交（0否，1是） */
     @Schema(description = "是否成交（0否，1是）")
     private String isItTransaction;
+
+    /** 客户所属 值为0 则为 公海 */
+    @Schema(description = " 客户所属 值为0 则为 公海 ")
+    private String customerOwnership;
 
     /** 扩展信息 */
     @Schema(description = "扩展信息")
