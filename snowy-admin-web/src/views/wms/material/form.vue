@@ -8,19 +8,24 @@
             <a-form-item label="物料名称：" name="materialName">
                 <a-input v-model:value="formData.materialName" placeholder="请输入物料名称" allow-clear />
             </a-form-item>
-            <a-form-item label="物料条码：" name="materialBarCode" v-if="formData.id">
-                <a-input v-model:value="formData.materialBarCode" placeholder="请输入物料条码" allow-clear />
-            </a-form-item>
-            <a-form-item label="服务范围：" name="serviceArea">
-                <a-select v-model:value="formData.serviceArea" placeholder="请选择服务范围" :options="serviceAreaOptions" />
-            </a-form-item>
             <a-form-item label="物料类别：" name="materialType">
                 <a-select v-model:value="formData.materialType" placeholder="请选择物料类别" :options="materialTypeOptions" />
             </a-form-item>
 
+            <!-- <a-form-item label="物料条码：" name="materialBarCode" v-if="formData.id">
+                <a-input v-model:value="formData.materialBarCode" placeholder="请输入物料条码" allow-clear />
+            </a-form-item> -->
+            <a-form-item label="规格型号：" name="materialSpecification">
+                <a-input v-model:value="formData.materialSpecification" placeholder="请输入规格型号" allow-clear />
+            </a-form-item>
             <a-form-item label="物料单位：" name="materialUnit">
                 <a-select v-model:value="formData.materialUnit" placeholder="请选择物料单位" :options="materialUnitOptions" />
             </a-form-item>
+            <a-form-item label="服务范围：" name="serviceArea">
+                <a-select v-model:value="formData.serviceArea" placeholder="请选择服务范围" :options="serviceAreaOptions" />
+            </a-form-item>
+
+
             <a-form-item label="供应商级别：" name="supplierLevel">
                 <a-select v-model:value="formData.supplierLevel" placeholder="请选择供应商级别"
                     :options="supplierLevelOptions" />
@@ -29,19 +34,17 @@
                 <a-select v-model:value="formData.enterpriseProperty" placeholder="请选择企业性质"
                     :options="enterprisePropertyOptions" />
             </a-form-item>
-            <a-form-item label="规格型号：" name="materialSpecification">
-                <a-input v-model:value="formData.materialSpecification" placeholder="请输入规格型号" allow-clear />
-            </a-form-item>
-            <a-form-item label="最近进价：" name="latestPurchasePrice">
+
+            <!-- <a-form-item label="最近进价：" name="latestPurchasePrice">
                 <a-input-number style="width: 100%;" :min="0" :precision="2"
                     v-model:value="formData.latestPurchasePrice" placeholder="请输入最近进价" allow-clear />
             </a-form-item>
             <a-form-item label="最近出价：" name="latestBid">
                 <a-input-number style="width: 100%;" :min="0" :precision="2" v-model:value="formData.latestBid"
                     placeholder="请输入最近出价" allow-clear />
-            </a-form-item>
+            </a-form-item> -->
             <a-form-item label="备注：" name="note">
-                <a-input v-model:value="formData.note" placeholder="请输入备注" allow-clear />
+                <a-textarea v-model:value="formData.note" placeholder="请输入备注" allow-clear row="4" />
             </a-form-item>
             <!-- <a-form-item label="扩展信息：" name="extJson">
                 <a-input v-model:value="formData.extJson" placeholder="请输入扩展信息" allow-clear />
@@ -96,7 +99,7 @@ const onClose = () => {
 const formRules = {
     // materialCode: [{ required: true, message: '物料编码不能为空' }],
     materialName: [{ required: true, message: '物料名称不能为空' }],
-    // materialBarCode: [{ required: true, message: '物料编码不能为空' }],
+    materialType: [{ required: true, message: '物料类型不能为空' }],
     supplierLevel: [{ required: true, message: '供应商级别不能为空' }],
     enterpriseProperty: [{ required: true, message: '企业性质不能为空' }],
 }

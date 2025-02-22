@@ -8,22 +8,23 @@
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
+                    <a-form-item label="物料名称" name="materialName">
+                        <a-input v-model:value="searchFormState.materialName" placeholder="请输入物料名称" />
+                    </a-form-item>
+                </a-col>
+                <a-col :span="6">
                     <a-form-item label="服务范围" name="serviceArea">
                         <a-select v-model:value="searchFormState.serviceArea" placeholder="请选择服务范围"
                             :options="serviceAreaOptions" />
                     </a-form-item>
                 </a-col>
-                <a-col :span="6">
+                <a-col :span="6" v-show="advanced">
                     <a-form-item label="物料类别" name="materialType">
                         <a-select v-model:value="searchFormState.materialType" placeholder="请选择物料类别"
                             :options="materialTypeOptions" />
                     </a-form-item>
                 </a-col>
-                <a-col :span="6" v-show="advanced">
-                    <a-form-item label="物料名称" name="materialName">
-                        <a-input v-model:value="searchFormState.materialName" placeholder="请输入物料名称" />
-                    </a-form-item>
-                </a-col>
+
                 <a-col :span="6" v-show="advanced">
                     <a-form-item label="物料条码" name="materialBarCode">
                         <a-input v-model:value="searchFormState.materialBarCode" placeholder="请输入物料条码" />
@@ -107,52 +108,72 @@ const toggleAdvanced = () => {
 }
 const columns = [
     {
-        title: '物料编码',
-        dataIndex: 'materialCode'
+        title: '序号',
+        dataIndex: 'index',
+        customRender: ({ index }) => index + 1,
+        align: 'center'
     },
     {
-        title: '服务范围',
-        dataIndex: 'serviceArea'
+        title: '物料编码',
+        dataIndex: 'materialCode',
+        align: 'center'
     },
+
     {
         title: '物料类别',
-        dataIndex: 'materialType'
+        dataIndex: 'materialType',
+        align: 'center'
     },
     {
         title: '物料名称',
-        dataIndex: 'materialName'
+        dataIndex: 'materialName',
+        align: 'center'
     },
-    {
-        title: '物料条码',
-        dataIndex: 'materialBarCode'
-    },
+    // {
+    //     title: '物料条码',
+    //     dataIndex: 'materialBarCode',
+    //     align: 'center'
+    // },
     {
         title: '物料单位',
-        dataIndex: 'materialUnit'
-    },
-    {
-        title: '供应商级别',
-        dataIndex: 'supplierLevel'
-    },
-    {
-        title: '企业性质',
-        dataIndex: 'enterpriseProperty'
+        dataIndex: 'materialUnit',
+        align: 'center'
     },
     {
         title: '规格型号',
-        dataIndex: 'materialSpecification'
+        dataIndex: 'materialSpecification',
+        align: 'center'
     },
     {
+        title: '供应商级别',
+        dataIndex: 'supplierLevel',
+        align: 'center'
+    },
+    {
+        title: '服务范围',
+        dataIndex: 'serviceArea',
+        align: 'center'
+    },
+    {
+        title: '企业性质',
+        dataIndex: 'enterpriseProperty',
+        align: 'center'
+    },
+
+    {
         title: '最近进价',
-        dataIndex: 'latestPurchasePrice'
+        dataIndex: 'latestPurchasePrice',
+        align: 'center'
     },
     {
         title: '最近出价',
-        dataIndex: 'latestBid'
+        dataIndex: 'latestBid',
+        align: 'center'
     },
     {
         title: '备注',
-        dataIndex: 'note'
+        dataIndex: 'note',
+        align: 'center'
     },
     // {
     //     title: '扩展信息',

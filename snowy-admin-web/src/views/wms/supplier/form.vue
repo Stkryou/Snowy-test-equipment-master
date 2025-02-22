@@ -27,7 +27,7 @@
                 </a-select>
             </a-form-item>
             <a-form-item label="备注：" name="note">
-                <a-input v-model:value="formData.note" placeholder="请输入备注" allow-clear />
+                <a-textarea v-model:value="formData.note" placeholder="请输入备注" allow-clear :row="4" />
             </a-form-item>
 
         </a-form>

@@ -24,5 +24,9 @@ export default {
 	// 获取仓库管理-供应商详情
 	wmsSupplierDetail(data) {
 		return request('detail', data, 'get')
+	},
+	// 获取供应商列表
+	wmsSupplierList(data) {
+		return request('list', data, 'get')
 	}
 }

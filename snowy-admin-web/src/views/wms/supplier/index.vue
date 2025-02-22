@@ -86,36 +86,50 @@ const toggleAdvanced = () => {
 }
 const columns = [
     {
+        title: '序号',
+        dataIndex: 'index',
+        customRender: ({ index }) => index + 1,
+        align: 'center'
+    },
+    {
         title: '供应商编码',
-        dataIndex: 'supplierCode'
+        dataIndex: 'supplierCode',
+        align: 'center'
     },
     {
         title: '供应商名称',
-        dataIndex: 'supplierName'
+        dataIndex: 'supplierName',
+        align: 'center'
     },
     {
         title: '手机号码',
-        dataIndex: 'supplierSmartphone'
+        dataIndex: 'supplierSmartphone',
+        align: 'center'
     },
     {
         title: '联系人',
-        dataIndex: 'supplierContact'
+        dataIndex: 'supplierContact',
+        align: 'center'
     },
     {
         title: '统一社会信用代码',
-        dataIndex: 'supplierUsci'
+        dataIndex: 'supplierUsci',
+        align: 'center'
     },
     {
         title: '联系地址',
-        dataIndex: 'supplierAddress'
+        dataIndex: 'supplierAddress',
+        align: 'center'
     },
     {
         title: '启用标志:',
-        dataIndex: 'enabled'
+        dataIndex: 'enabled',
+        align: 'center'
     },
     {
         title: '备注',
-        dataIndex: 'note'
+        dataIndex: 'note',
+        align: 'center'
     },
     // {
     //     title: '扩展信息',
