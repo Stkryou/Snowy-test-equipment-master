@@ -13,6 +13,7 @@
 package vip.xiaonuo.equipment.modular.autoins.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Param;
 import vip.xiaonuo.equipment.modular.autoins.entity.BizAutoins;
 
 /**
@@ -22,5 +23,5 @@ import vip.xiaonuo.equipment.modular.autoins.entity.BizAutoins;
  * @date  2024/12/30 14:55
  **/
 public interface BizAutoinsMapper extends BaseMapper<BizAutoins> {
-    String getAutoIns(String insName);
+    String getAutoIns(@Param("insName") String insName, @Param("needDate") Boolean needDate);
 }
