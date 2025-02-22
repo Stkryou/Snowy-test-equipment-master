@@ -61,6 +61,7 @@ import { cloneDeep } from 'lodash-es'
 import { required } from '@/utils/formRules'
 import bizEquipmentPatrolInspectionPointApi from '@/api/biz/bizEquipmentPatrolInspectionPointApi'
 import FormPatrol from './formPatrol.vue'
+import  {message} from 'ant-design-vue'
 // 抽屉状态
 const open = ref(false)
 const emit = defineEmits({ successful: null })
@@ -141,15 +142,17 @@ const onSubmit = () => {
         submitLoading.value = true
         const formDataParam = cloneDeep(formData.value)
         formDataParam.pointStatus = formDataParam.pointStatus ? 1 : 0
-        formDataParam.pointDetailAddParamList.forEach((item) => {
-            item.isMustInspection = item.isMustInspection ? 1 : 0
-            delete item.operation
-        })
-        // formDataParam.pointDetailAddParamList = arr;
+
+        // formDataParam.pointDetailAddParamList = arr;   
         console.log(formDataParam)
-        if (formDataParam.pointDetailAddParamList && formDataParam.pointDetailAddParamList.length == 0) {
+        if (!formDataParam.pointDetailAddParamList) {
             message.error('请至少选择一项巡检项目')
+            submitLoading.value = false
         } else {
+            formDataParam.pointDetailAddParamList.forEach((item) => {
+                item.isMustInspection = item.isMustInspection ? 1 : 0
+                delete item.operation
+            })
             bizEquipmentPatrolInspectionPointApi
                 .bizEquipmentPatrolInspectionPointSubmitForm(formDataParam, formDataParam.id)
                 .then(() => {

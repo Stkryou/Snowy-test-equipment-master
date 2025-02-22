@@ -26,7 +26,8 @@
                     />
                 </a-space>
             </template>
-            <template #bodyCell="{ column, record }">
+            <template #bodyCell="{ column, record,index }">
+                <template v-if="column.dataIndex === 'code'">{{index+1}}</template>
                 <template v-if="column.dataIndex === 'sex'">
                     {{ record.sex === 0? '男' : '女' }}
                 </template>
@@ -53,6 +54,12 @@
     const formRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
     const columns = [
+        {
+            title:'序号',
+            dataIndex:'code',
+            align:'center',
+            width:'60px'
+        },
         {
             title: '名称',
             dataIndex: 'name'

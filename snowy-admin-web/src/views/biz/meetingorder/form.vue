@@ -18,12 +18,17 @@
                 <a-input v-model:value="formData.meetingSubject" placeholder="请输入会议主题" allow-clear />
             </a-form-item>
             <a-form-item label="会议时间：" name="meetingStartTime">
-                <a-date-picker v-model:value="formData.meetingStartTime" placeholder="请选择会议开始时间" />
-                <a-time-picker v-model:value="formData.meetingStartTime" value-format="HH:mm:ss" show-time
+                <a-date-picker v-model:value="formData.meetingStartTime" disabled placeholder="请选择会议开始时间" />
+                <a-time-picker v-model:value="formData.startTime" value-format="HH:mm:ss" show-time
                     placeholder="请选择会议结束时间" />
-                <a-time-picker v-model:value="formData.meetingEndTime" value-format="HH:mm:ss" show-time
+                <a-time-picker v-model:value="formData.endTime" value-format="HH:mm:ss" show-time
                     placeholder="请选择会议结束时间" />
                 <!-- <a-time-picker v-model:value="formData.meetingStartTime" value-format="HH:mm:ss" show-time placeholder="请选择会议开始时间" style="width: 100%" /> -->
+            </a-form-item>
+            <a-form-item label="会议人：" name="userIds">
+                <a-select v-model:value="formData.userIds" placeholder="请选择会议人" mode="multiple">
+                    <a-select-option v-for="item in userList" :key="item.id" :value="item.id">{{ item.name }}</a-select-option>
+                </a-select>
             </a-form-item>
             <a-form-item label="会议内容：" name="meetingContent">
                 <a-textarea v-model:value="formData.meetingContent" placeholder="请输入会议内容" allow-clear />
@@ -36,8 +41,8 @@
             <a-form-item label="通知内容：" name="informContent">
                 <a-textarea v-model:value="formData.informContent" placeholder="请输入通知内容" allow-clear />
             </a-form-item>
-            <a-form-item label="会议材料：" name="informContent">
-                <a-upload v-model:file-list="formData.informContent" :custom-request="customRequestLocal"
+            <a-form-item label="会议材料：" name="meetingFiles">
+                <a-upload v-model:file-list="formData.meetingFiles" :custom-request="customRequestLocal"
                     :show-upload-list="{ showDownloadIcon: true, showRemoveIcon: true }">
                     <a-button>
                         <upload-outlined></upload-outlined>
@@ -62,6 +67,9 @@ import { cloneDeep } from 'lodash-es'
 import { required } from '@/utils/formRules'
 import bizMeetingOrderApi from '@/api/biz/bizMeetingOrderApi'
 import fileApi from '@/api/dev/fileApi'
+import dayjs from 'dayjs'
+import {message} from 'ant-design-vue'
+import bizUserApi from '@/api/biz/bizUserApi'
 // 抽屉状态
 const open = ref(false)
 const emit = defineEmits({ successful: null })
@@ -71,11 +79,16 @@ const formData = ref({})
 const submitLoading = ref(false)
 const uploadLoading = ref(false)
 // 打开抽屉
-const onOpen = (record) => {
+const onOpen = (record,type) => {
     open.value = true
     if (record) {
         let recordData = cloneDeep(record)
         formData.value = Object.assign({}, recordData)
+        console.log(formData.value,type)
+        console.log(formData.value[type])
+        formData.value.meetingStartTime = dayjs(formData.value[type].date)
+        formData.value.roomId = recordData.Id
+        getUserList()
     }
 }
 // 关闭抽屉
@@ -109,11 +122,30 @@ const customRequestLocal = (data) => {
         })
 }
 
+// 获取用户列表
+const userList = ref([])
+const getUserList = () => {
+    bizUserApi.userSelector().then((res) => {
+        console.log(res)
+        userList.value = res.records;
+    })
+}
+
+
+
 // 验证并提交数据
 const onSubmit = () => {
     formRef.value.validate().then(() => {
         submitLoading.value = true
         const formDataParam = cloneDeep(formData.value)
+        formDataParam.inform = formDataParam.inform ? 1 : 0;
+        formDataParam.meetingStartTime = dayjs(formDataParam.meetingStartTime).format('YYYY-MM-DD HH:mm:ss')
+        let arr = formDataParam.meetingFiles || []
+        formDataParam.meetingFiles = []
+        arr.forEach(item => {   
+            formDataParam.meetingFiles.push({name:item.name,url:item.response})
+        })
+        formDataParam.meetingOrderStatus = 1;
         bizMeetingOrderApi
             .bizMeetingOrderSubmitForm(formDataParam, formDataParam.id)
             .then(() => {

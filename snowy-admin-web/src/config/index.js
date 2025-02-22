@@ -49,10 +49,10 @@ const DEFAULT_CONFIG = {
 	SNOWY_BREADCRUMB_OPEN: false,
 
 	// 顶栏是否应用主题色
-	SNOWY_TOP_HEADER_THEME_COLOR_OPEN: false,
+	SNOWY_TOP_HEADER_THEME_COLOR_OPEN: true,
 
 	// 顶栏主题色通栏
-	SNOWY_TOP_HEADER_THEME_COLOR_SPREAD: false,
+	SNOWY_TOP_HEADER_THEME_COLOR_SPREAD: true,
 
 	// 侧边菜单是否排他展开
 	SNOWY_SIDE_UNIQUE_OPEN: true,
@@ -73,7 +73,7 @@ const DEFAULT_CONFIG = {
 	COLOR: '#1677FF',
 
 	// 默认整体主题
-	SNOWY_THEME: 'dark',
+	SNOWY_THEME: 'light',
 
 	// 整体表单风格
 	SNOWY_FORM_STYLE: 'drawer',

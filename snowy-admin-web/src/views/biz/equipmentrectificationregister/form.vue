@@ -8,14 +8,18 @@
     >
         <a-form ref="formRef" :model="formData" :rules="formRules" layout="vertical">
             <a-form-item label="点检结果：" name="equipmentResultId">
-                <a-input v-model:value="formData.equipmentResultId" placeholder="请输入点检结果" allow-clear />
+                <a-textarea v-model:value="formData.equipmentResultId" placeholder="请输入点检结果" allow-clear />
             </a-form-item>
-            <a-form-item label="整改状态(0:待整改 1;已整改 )：" name="rectificationStatus">
-                <a-input v-model:value="formData.rectificationStatus" placeholder="请输入整改状态(0:待整改 1;已整改 )" allow-clear />
+            <a-form-item label="整改状态：" name="rectificationStatus">
+                <a-radio-group v-model:value="formData.rectificationStatus">
+                    <a-radio :value="0">待整改</a-radio>
+                    <a-radio :value="1">已整改</a-radio>
+                </a-radio-group>
+                <!-- <a-input v-model:value="formData.rectificationStatus" placeholder="请输入整改状态(0:待整改 1;已整改 )" allow-clear /> -->
             </a-form-item>
-            <a-form-item label="扩展信息：" name="extJson">
+            <!-- <a-form-item label="扩展信息：" name="extJson">
                 <a-input v-model:value="formData.extJson" placeholder="请输入扩展信息" allow-clear />
-            </a-form-item>
+            </a-form-item> -->
         </a-form>
         <template #footer>
             <a-button style="margin-right: 8px" @click="onClose">关闭</a-button>
@@ -52,6 +56,8 @@
     }
     // 默认要校验的
     const formRules = {
+        equipmentResultId:[{required:true,message:'请输入点检结果',trigger:'blur,trigger'}],
+        rectificationStatus:[{required:true,message:'请选择整改状态',trigger:'blur,trigger'}]
     }
     // 验证并提交数据
     const onSubmit = () => {

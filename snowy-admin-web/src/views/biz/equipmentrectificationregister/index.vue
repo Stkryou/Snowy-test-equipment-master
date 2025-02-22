@@ -25,7 +25,12 @@
                     />
                 </a-space>
             </template>
-            <template #bodyCell="{ column, record }">
+            <template #bodyCell="{ column, record ,index}">
+                <template v-if="column.dataIndex==='code'">{{index+1}}</template>
+                <template v-if="column.dataIndex==='rectificationStatus'">
+                    <a-tag v-if="record.rectificationStatus==0" color="#f50">待整改</a-tag>
+                    <a-tag v-if="record.rectificationStatus==1" color="#87d068">已整改</a-tag>
+                </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('bizEquipmentRectificationRegisterEdit')">编辑</a>
@@ -50,16 +55,20 @@
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
     const columns = [
         {
+            title:'序号',
+            dataIndex:'code',
+            align:'center',
+            width:'60px'
+        },
+        {
             title: '点检结果',
-            dataIndex: 'equipmentResultId'
+            dataIndex: 'equipmentResultId',
+            align:'center'
         },
         {
-            title: '整改状态(0:待整改 1;已整改 )',
-            dataIndex: 'rectificationStatus'
-        },
-        {
-            title: '扩展信息',
-            dataIndex: 'extJson'
+            title: '整改状态',
+            dataIndex: 'rectificationStatus',
+            align:'center'
         },
     ]
     // 操作栏通过权限判断是否显示

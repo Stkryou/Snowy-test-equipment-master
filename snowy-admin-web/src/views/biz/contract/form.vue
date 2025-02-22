@@ -144,6 +144,9 @@ const onOpen = (record) => {
         formData.value.signTime = recordData.signTime ? dayjs(recordData.signTime) : ''
         formData.value.contractStartTime = recordData.contractStartTime ? dayjs(recordData.contractStartTime) : ''
         formData.value.contractEndTime = recordData.contractEndTime ? dayjs(recordData.contractEndTime) : ''
+        formData.value.expirationReminder = formData.value.expirationReminder ? true :false;
+    }else{
+        formData.value.expirationReminder = true
     }
 }
 // 关闭抽屉

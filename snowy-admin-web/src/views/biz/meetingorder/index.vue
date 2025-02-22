@@ -11,21 +11,51 @@
                 <a-button style="margin: 0 8px" @click="reset">重置</a-button>
             </a-col>
         </a-row>
-        <!-- <a-table ref="tableRef" :columns="columns" :data-source="workData" bordered>
+        <a-table ref="tableRef" :columns="columns" :data-source="workData" bordered>
             <template #bodyCell="{ column, record }">
                 <template
                     v-if="['week1', 'week2', 'week3', 'week4', 'week5', 'week6', 'week7'].includes(column.dataIndex)">
-                    <a-button type="primary" @click="formRef.onOpen(record)">预约</a-button>
+                    
+                    <!-- {{ record[column.dataIndex] }} -->
+                    <template v-if="record[column.dataIndex] && record[column.dataIndex].am">
+                        <!-- {{ record[column.dataIndex].am }} -->
+                        <template v-for="(item,index) in record[column.dataIndex].am" :key="index">
+                            
+                            <!-- 【上午】{{ item.meetingSubject }} 会议时间:{{ item.meetingStartTime }} -->
+                             <div>{{item.meetingSubject}}</div>
+                             <div>{{ dayjs(item.meetingStartTime).format("HH:mm:ss") }} - {{dayjs(item.meetingEndTime).format("HH:mm:ss")}}</div>
+                             <div>{{ item.participants }}</div>
+                        </template>
+                    </template><br/>
+                    <template v-if="record[column.dataIndex] && record[column.dataIndex].pm">
+                        <template v-for="(item,index) in record[column.dataIndex].pm" :key="index">
+                            
+                            <!-- 【下午】{{ item.meetingSubject }} 会议时间:{{ item.meetingStartTime }} -->
+                            <div>{{item.meetingSubject}}</div>
+                             <div>{{ dayjs(item.meetingStartTime).format("HH:mm:ss") }} - {{dayjs(item.meetingEndTime).format("HH:mm:ss")}}</div>
+                             <div>{{ item.participants }}</div>
+                        </template>
+                    </template><br/>
+                    <template v-if="record[column.dataIndex] && record[column.dataIndex].all">
+                        <template v-for="(item,index) in record[column.dataIndex].all" :key="index">
+                            <!-- 【全天】{{ item.meetingSubject }} 会议时间:{{ item.meetingStartTime }} -->
+                             <div>{{item.meetingSubject}}</div>
+                             <div>{{ dayjs(item.meetingStartTime).format("HH:mm:ss") }} - {{dayjs(item.meetingEndTime).format("HH:mm:ss")}}</div>
+                             <div>{{ item.participants }}</div>
+                        </template>
+                    </template><br/>
+                    <a-button type="primary" v-if="record[column.dataIndex].can_reser" @click="formRef.onOpen(record, column.dataIndex)">预约</a-button>
                 </template>
-</template>
-</a-table> -->
-        <a-table :columns="columns1" :data-source="data1" bordered>
+
+            </template>
+        </a-table>
+        <!-- <a-table :columns="columns1" :data-source="data1" bordered>
             <template slot="name" slot-scope="text">
                 <a>{{ text }}</a>
             </template>
-        </a-table>
+        </a-table> -->
     </a-card>
-    <Form ref="formRef" @successful="tableRef.refresh(true)" />
+    <Form ref="formRef" @successful="getWorkData()" />
 </template>
 
 <script setup name="meetingorder">
@@ -147,6 +177,7 @@ const prevWeek = () => {
         align: 'center'
     }]
     formatData();
+    getWorkData();
 }
 
 const nextWeek = () => {
@@ -160,6 +191,7 @@ const nextWeek = () => {
         dataIndex: 'mtName',
     }]
     formatData();
+    getWorkData();
 }
 
 // 重置
@@ -190,8 +222,11 @@ const spanMethod = ({ row, column, rowIndex, columnIndex }) => {
 }
 
 const getWorkData = () => {
-    bizMeetingRoomApi.bizMeetingRoomList().then((data) => {
-        console.log(data, 'data')
+    const params = {
+        orderStartTime: searchFormState.value.weekRange[0] || "",
+        orderEndTime: searchFormState.value.weekRange[1] || "",
+    }
+    bizMeetingRoomApi.bizMeetingRoomList(params).then((data) => {
         workData.value = data;
     })
 }
@@ -204,21 +239,22 @@ const formatData = () => {
         const date = dayjs(searchFormState.value.weekRange[0]).add(i, 'days');
         const time = date.format('YYYY-MM-DD');
 
-        // 获取星期几
+        // 获取星期几 
         const week = date.day();
+        console.log(week, 'week')
 
         switch (week) {
             case 0:
                 columns.value.push({
                     title: time + '（星期日）',
-                    dataIndex: 'week' + (week + 1),
+                    dataIndex: 'week7',
                     align: 'center',
                 });
                 break;
             case 1:
                 columns.value.push({
                     title: time + '（星期一）',
-                    dataIndex: 'week' + (week + 1),
+                    dataIndex: 'week' + week,
                     align: 'center',
                 })
 
@@ -226,7 +262,7 @@ const formatData = () => {
             case 2:
                 columns.value.push({
                     title: time + '（星期二）',
-                    dataIndex: 'week' + (week + 1),
+                    dataIndex: 'week' + (week),
                     align: 'center',
                 })
 
@@ -234,14 +270,14 @@ const formatData = () => {
             case 3:
                 columns.value.push({
                     title: time + '（星期三）',
-                    dataIndex: 'week' + (week + 1),
+                    dataIndex: 'week' + (week),
                     align: 'center',
                 })
                 break;
             case 4:
                 columns.value.push({
                     title: time + '（星期四）',
-                    dataIndex: 'week' + (week + 1),
+                    dataIndex: 'week' + (week),
                     align: 'center',
                 })
 
@@ -249,7 +285,7 @@ const formatData = () => {
             case 5:
                 columns.value.push({
                     title: time + '（星期五）',
-                    dataIndex: 'week' + (week + 1),
+                    dataIndex: 'week' + (week),
                     align: 'center',
                 })
 
@@ -257,7 +293,7 @@ const formatData = () => {
             case 6:
                 columns.value.push({
                     title: time + '（星期六）',
-                    dataIndex: 'week' + (week + 1),
+                    dataIndex: 'week' + (week),
                     align: 'center',
                 })
 
@@ -278,72 +314,72 @@ onMounted(() => {
 
 })
 
-const renderContent = (value,row,index)=>{
+const renderContent = (value, row, index) => {
     const obj = {
-        children:value,
-        attrs:{}
+        children: value,
+        attrs: {}
     }
-    if(index===5){
-        obj.attrs.colspan=0;
+    if (index === 5) {
+        obj.attrs.colspan = 0;
     }
     return obj;
 }
 const data1 = [
     {
-        key:'1',
-        name:'基础',
-        age:'类型1',
-        tel:'0571-2200000',
-        phone:'13811111111',
-        address:'北京市海淀区西二旗',
+        key: '1',
+        name: '基础',
+        age: '类型1',
+        tel: '0571-2200000',
+        phone: '13811111111',
+        address: '北京市海淀区西二旗',
     },
     {
-        key:'2',
-        name:'高级',
-        age:'类型2',
-        tel:'0571-2200000',
-        phone:'13811111111',
-        address:'北京市海淀区西二旗',
+        key: '2',
+        name: '高级',
+        age: '类型2',
+        tel: '0571-2200000',
+        phone: '13811111111',
+        address: '北京市海淀区西二旗',
     },
     {
-        key:'3',
-        name:'专业',
-        age:'类型3',
-        tel:'0571-2200000',
-        phone:'13811111111',
-        address:'北京市海淀区西二旗',
+        key: '3',
+        name: '专业',
+        age: '类型3',
+        tel: '0571-2200000',
+        phone: '13811111111',
+        address: '北京市海淀区西二旗',
     },
     {
-        key:'4',
-        name:'VIP',
-        age:'类型4',
-        tel:'0571-2200000',
-        phone:'13811111111',
-        address:'北京市海淀区西二旗',
+        key: '4',
+        name: 'VIP',
+        age: '类型4',
+        tel: '0571-2200000',
+        phone: '13811111111',
+        address: '北京市海淀区西二旗',
     },
     {
-        key:'5',
-        name:'会议室1',
-        age:'类型5',
-        tel:'0571-2200000',
-        phone:'13811111111',
-        address:'北京市海淀区西二旗',
+        key: '5',
+        name: '会议室1',
+        age: '类型5',
+        tel: '0571-2200000',
+        phone: '13811111111',
+        address: '北京市海淀区西二旗',
     },
     {
-        key:'6',
-        name:'会议室2',
-        age:'类型6',
-        tel:'0571-2200000',
-        phone:'13811111111',
-        address:'北京市海淀区西二旗',
+        key: '6',
+        name: '会议室2',
+        age: '类型6',
+        tel: '0571-2200000',
+        phone: '13811111111',
+        address: '北京市海淀区西二旗',
     },
     {
-        key:'7',
-        name:'会议室3',
-        age:'类型7',
-        tel:'0571-2200000',
-        phone:'13811111111',
-        address:'北京市海淀区西二旗',
+        key: '7',
+        name: '会议室3',
+        age: '类型7',
+        tel: '0571-2200000',
+        phone: '13811111111',
+        address: '北京市海淀区西二旗',
     }
 ]
 const columns1 = [
@@ -351,31 +387,39 @@ const columns1 = [
         title: '会议室名称',
         dataIndex: 'name',
         align: 'center',
-        render:renderContent
+        customRender: renderContent
     },
     {
         title: '会议室类型',
         dataIndex: 'age',
         align: 'center',
-        render:renderContent
+        customRender: ({ text }) => {
+            return {
+                children: text,
+                attrs: {
+                    rowSpan: record.skuCodeRowSpan
+                }
+            }
+        }
     },
     {
         title: '联系电话',
         dataIndex: 'tel',
         align: 'center',
-        render:renderContent
+        customRender: renderContent
     },
     {
         title: '联系手机',
         dataIndex: 'phone',
         align: 'center',
-        render:renderContent
+        customRender: renderContent
     },
     {
         title: '地址',
         dataIndex: 'address',
         align: 'center',
-        render:renderContent
+        customRender: renderContent
     }
 ]
+
 </script>

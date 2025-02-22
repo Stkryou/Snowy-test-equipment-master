@@ -101,7 +101,6 @@ const onClose = () => {
 const formRules = {
     account: [required('请选择人员账号')],
     staffName: [required('请输入人员姓名')],
-    equipmentInfoId: [required('请选择设备')],
 
 }
 // 验证并提交数据
@@ -112,6 +111,7 @@ const onSubmit = () => {
         if (formDataParam.position === 0 || formDataParam.position) {
             formDataParam.position = Number(formDataParam.position)
         }
+        formDataParam.staffPhone = formDataParam.staffPhone ? formDataParam.staffPhone.trim() : ''
 
         bizEquipmentStaffApi
             .bizEquipmentStaffSubmitForm(formDataParam, formDataParam.id)

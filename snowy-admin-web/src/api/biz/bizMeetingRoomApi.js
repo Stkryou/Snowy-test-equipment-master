@@ -27,6 +27,6 @@ export default {
 	},
 	// 获取会议室列表
 	bizMeetingRoomList(data) {
-		return request('list', data, 'get')
+		return request('queryRoomList', data, 'get')
 	}
 }

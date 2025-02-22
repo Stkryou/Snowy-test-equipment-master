@@ -1,8 +1,10 @@
 <template>
     <xn-form-container title="保养" :width="800" v-model:open="open" :destroy-on-close="true" @close="onClose">
         <div class="text-right form-title">
-            <a-button type="primary" @click="save">保存</a-button>
-            <a-button @click="addrow">添加一行</a-button>
+            <a-space>
+                <a-button type="primary" @click="save">保存</a-button>
+                <a-button @click="addrow">添加一行</a-button>
+            </a-space>
         </div>
         <a-table :columns="columns" :dataSource="formData.bizEquipmentResultDetailList">
             <template #bodyCell="{ column, record, index }">
@@ -18,15 +20,15 @@
                     <a-textarea v-model:value="record[column.dataIndex]" :autosize="{ minRows: 1, maxRows: 5 }" />
                 </template>
                 <template v-if="column.dataIndex === 'resultPhotoList'">
-                        <a-upload v-if="!record.resultPhotoList" list-type="picture-card"
-                            :custom-request="e => customRequest(e, record.id)" :show-upload-list="false">
-                            
-                            上传附件
-                        </a-upload>
-                        <span v-else>
-                            <a-image :width="70" :src="record.resultPhotoList" /><br />
-                            <a @click="uploadImg(record.id)">重新上传</a>
-                        </span>
+                    <a-upload v-if="!record.resultPhotoList" list-type="picture-card"
+                        :custom-request="e => customRequest(e, record.id)" :show-upload-list="false">
+
+                        上传附件
+                    </a-upload>
+                    <span v-else>
+                        <a-image :width="70" :src="record.resultPhotoList" /><br />
+                        <a @click="uploadImg(record.id)">重新上传</a>
+                    </span>
                 </template>
             </template>
         </a-table>
@@ -70,8 +72,8 @@ const columns = [
         align: 'center',
     },
     {
-        title:'保养文件',
-        dataIndex:'resultPhotoList',
+        title: '保养文件',
+        dataIndex: 'resultPhotoList',
         align: 'center',
     }
 ]
@@ -101,12 +103,13 @@ const formRules = {
 
 // 添加一行
 const addrow = () => {
+    formData.value.bizEquipmentResultDetailList = formData.value.bizEquipmentResultDetailList || [];
     formData.value.bizEquipmentResultDetailList.push({
         pointDetailName: '',
         pointDetailResult: 1,
         pointDetailValue: '',
-        id:'',
-        resultId:formData.value.bizEquipmentResultDetailList[0].resultId
+        id: '',
+        resultId: formData.value.bizEquipmentResultDetailList[0].resultId
     })
 }
 // 上传loading
@@ -182,6 +185,7 @@ defineExpose({
     text-align: right;
 
 }
+
 :deep(.ant-upload) {
     width: 80px !important;
     height: 80px !important;
