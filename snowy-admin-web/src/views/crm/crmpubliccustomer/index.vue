@@ -4,7 +4,12 @@
             <a-row :gutter="24">
                 <a-col :span="6">
                     <a-form-item label="客户类型" name="customerType">
-                        <a-input v-model:value="searchFormState.customerType" placeholder="请输入客户类型" />
+                        <!-- <a-input v-model:value="searchFormState.customerType" placeholder="请输入客户类型" /> -->
+                        <a-select v-model:value="searchFormState.customerType" placeholder="请选择客户类型">
+                            <a-select-option :value="1">企业</a-select-option>
+                            <a-select-option :value="2">个人</a-select-option>
+                            <a-select-option :value="3">其他</a-select-option>
+                        </a-select>
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
@@ -40,7 +45,14 @@
                         <template #icon><plus-outlined /></template>
                         新增
                     </a-button>
-                    
+                    <a-button type="primary" @click="receiveCustomer" v-if="hasPerm('bizCrmCustomeReceive')" style="background-color: #d9534f">
+                        <template #icon><BookOutlined /></template>
+                        领取
+                    </a-button>
+                    <a-button type="primary" @click="assignCustomer" v-if="hasPerm('allocation')" style="background-color: #d9534f">
+                        <template #icon><DeploymentUnitOutlined /></template>
+                        分配
+                    </a-button>
                     <xn-batch-button
                         v-if="hasPerm('bizCrmCustomerBatchDelete_')"
                         buttonName="批量删除"
@@ -77,16 +89,20 @@
         </s-table>
     </a-card>
     <Form ref="formRef" @successful="tableRef.refresh(true)" />
+    <userForm ref="userFormRef" @successful="tableRef.refresh(true)" />
 </template>
 
 <script setup name="crmcustomer">
     import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
     import bizCrmCustomerApi from '@/api/crm/bizCrmCustomerApi'
+    import {message} from 'ant-design-vue'
+    import userForm from './userform.vue'
     const searchFormState = ref({})
     const searchFormRef = ref()
     const tableRef = ref()
     const formRef = ref()
+    const userFormRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
     const columns = [
         {
@@ -284,5 +300,38 @@
         bizCrmCustomerApi.bizCrmCustomerDelete(params).then(() => {
             tableRef.value.clearRefreshSelected()
         })
+    }
+    // 公海领取
+    const receiveCustomer = () => {
+        if(selectedRowKeys.value.length === 0){
+            message.error('请选择要领取的客户')
+        }else{
+            const params = []
+            selectedRowKeys.value.forEach(item => {
+                params.push({
+                    id: item
+                })
+            })
+            bizCrmCustomerApi.crmCustomerPublicSeaReceive(params).then(() => {
+                message.success('领取成功')
+                tableRef.value.refresh(true)
+            })
+        }
+    }
+
+    // 分配
+    const assignCustomer = () => {
+        if(selectedRowKeys.value.length === 0){
+            message.error('请选择要分配的客户')
+        }else{
+            const params = []
+            selectedRowKeys.value.forEach(item => {
+                params.push({
+                    id: item
+                })
+            })
+            userFormRef.value.onOpen(params)
+            
+        }
     }
 </script>

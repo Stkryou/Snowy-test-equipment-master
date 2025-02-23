@@ -110,10 +110,20 @@
                 <template v-if="['contract'].includes(column.dataIndex)">
                     <a-input v-model:value="record[column.dataIndex]" placeholder="请输入" allow-clear />
                 </template>
+                <template v-if="['followTime','nextContactTime'].includes(column.dataIndex)">
+                    <!-- <a-input v-model:value="record[column.dataIndex]" placeholder="请输入" allow-clear /> -->
+                     <a-date-picker v-model:value="record[column.dataIndex]" value-format="YYYY-MM-DD HH:mm:ss"
+                        placeholder="请选择" style="width: 100%" />
+                </template>
+                <!-- <template v-if="['nextContactTime'].includes(column.dataIndex)">
+                    <a-input v-model:value="record[column.dataIndex]" placeholder="请输入" allow-clear />
+                </template> -->
+                <template v-if="['followContent'].includes(column.dataIndex)">
+                    <a-textarea v-model:value="record[column.dataIndex]" placeholder="请输入" allow-clear />
+                </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
-                        <a @click="formRef.onOpen(record)">编辑</a>
-                        <a-divider type="vertical" />
+                        <a-button type="link" size="small" @click="saveBizCrmClueRecord(record)">保存</a-button>
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteBizCrmClueRecord(record)">
                             <a-button type="link" danger size="small">删除</a-button>
                         </a-popconfirm>
@@ -162,16 +172,13 @@ const columns = [
         title: '跟进记录',
         dataIndex: 'followContent'
     },
-]
-// 操作栏通过权限判断是否显示
-if (hasPerm(['bizCrmClueRecordEdit', 'bizCrmClueRecordDelete'])) {
-    columns.push({
+    {
         title: '操作',
         dataIndex: 'action',
         align: 'center',
-        width: '150px'
-    })
-}
+    }
+]
+
 const selectedRowKeys = ref([])
 // 列表选择配置
 const options = {
@@ -216,13 +223,13 @@ const deleteBizCrmClueRecord = (record) => {
         }
     ]
     bizCrmClueRecordApi.bizCrmClueRecordDelete(params).then(() => {
-        tableRef.value.refresh(true)
+        loadData();
     })
 }
 // 批量删除
 const deleteBatchBizCrmClueRecord = (params) => {
     bizCrmClueRecordApi.bizCrmClueRecordDelete(params).then(() => {
-        tableRef.value.clearRefreshSelected()
+        loadData();
     })
 }
 // 获取线索来源字典
@@ -271,6 +278,19 @@ const onSubmit = () => {
             .finally(() => {
                 submitLoading.value = false
             })
+    })
+}
+
+// 保存当前商机
+const saveBizCrmClueRecord = (record) => {
+    console.log(record)
+    const params = {
+        clueId: formData.value.id,
+        ...record
+    }
+    bizCrmClueRecordApi.bizCrmClueRecordSubmitForm(params,record.id).then((res) => {
+        console.log(res,'--1-1-1-')
+        loadData();
     })
 }
 // 抛出函数

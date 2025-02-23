@@ -35,6 +35,18 @@ export default {
 	},
 	//客户列表
 	crmCustomerList(data) {
-		return request('list', data, 'get')
+		return request('privateSeaList', data, 'get')
+	},
+	// 公海领取
+	crmCustomerPublicSeaReceive(data){
+		return request("receivePublicSea", data)
+	},
+	// 放入公海
+	crmCustomerPublicSeaPut(data){
+		return request("putIntoPublicSea", data)
+	},
+	// 客户分配
+	crmCustomerAssign(data){
+		return request("allocation", data)
 	}
 }

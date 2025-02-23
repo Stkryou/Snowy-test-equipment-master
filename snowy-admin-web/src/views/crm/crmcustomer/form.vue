@@ -214,6 +214,7 @@ const onClose = () => {
 const formRules = {
     customerType: [{ required: true, message: '请选择客户类型', trigger: 'blur' }],
     customerName: [{ required: true, message: '请输入客户名称', trigger: 'blur' }],
+    phone:[{ required: true, message: '请输入联系电话', trigger: 'blur' }]
 }
 // 验证并提交数据
 const onSubmit = () => {

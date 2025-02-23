@@ -40,7 +40,10 @@
                         <template #icon><plus-outlined /></template>
                         新增
                     </a-button>
-                    
+                    <a-button type="primary" @click="PutInTheRecycleBin" v-if="hasPerm('putInSea')" style="background-color: #f5a623">
+                        <template #icon><BookOutlined /></template>
+                        放入公海
+                    </a-button>
                     <xn-batch-button
                         v-if="hasPerm('bizCrmCustomerBatchDelete')"
                         buttonName="批量删除"
@@ -67,7 +70,8 @@
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('bizCrmCustomerEdit')">编辑</a>
-                        <a-divider type="vertical" v-if="hasPerm(['bizCrmCustomerEdit', 'bizCrmCustomerDelete'], 'and')" />
+                        <!-- <a-divider type="vertical" v-if="hasPerm(['bizCrmCustomerEdit', 'bizCrmCustomerDelete'], 'and')" /> -->
+                        <a @click="businessformRef.onOpen(record)" v-if="hasPerm('createBusiness')">商机</a>
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteBizCrmCustomer(record)">
                             <a-button type="link" danger size="small" v-if="hasPerm('bizCrmCustomerDelete')">删除</a-button>
                         </a-popconfirm>
@@ -77,16 +81,20 @@
         </s-table>
     </a-card>
     <Form ref="formRef" @successful="tableRef.refresh(true)" />
+    <businessform ref="businessformRef" @successful="tableRef.refresh(true)" />
 </template>
 
 <script setup name="crmcustomer">
     import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
     import bizCrmCustomerApi from '@/api/crm/bizCrmCustomerApi'
+    import businessform from './businessform.vue'
+    import {message} from "ant-design-vue"
     const searchFormState = ref({})
     const searchFormRef = ref()
     const tableRef = ref()
     const formRef = ref()
+    const businessformRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
     const columns = [
         {
@@ -284,5 +292,22 @@
         bizCrmCustomerApi.bizCrmCustomerDelete(params).then(() => {
             tableRef.value.clearRefreshSelected()
         })
+    }
+
+    const PutInTheRecycleBin = ()=>{
+        if(selectedRowKeys.value.length === 0){
+            message.warning('请选择要放入公海的客户')
+        }else{
+            let params = []
+            selectedRowKeys.value.forEach(item => {
+                params.push({
+                    id: item
+                })
+            })
+            bizCrmCustomerApi.crmCustomerPublicSeaPut(params).then(() => {
+                tableRef.value.refresh(true)
+                message.success('放入公海成功')
+            })
+        }
     }
 </script>

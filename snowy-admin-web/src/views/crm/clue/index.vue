@@ -30,7 +30,7 @@
                         <template #icon><plus-outlined /></template>
                         新增
                     </a-button>
-                    <a-button type="primary" style="background-color:#695ACA">
+                    <a-button type="primary" style="background-color:#695ACA" @click="convertCustomer">
                         <template #icon><SendOutlined /></template>
                         转换为客户
                     </a-button>
@@ -61,7 +61,7 @@
                 </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
-                        <a @click="formRef.onOpen(record)" v-if="hasPerm('bizClueEdit')">编辑</a>
+                        <a @click="formRef.onOpen(record)" v-if="hasPerm('bizClueEdit')">修改</a>
                         <a-divider type="vertical" v-if="hasPerm(['bizClueEdit', 'bizClueDelete'], 'and')" />
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteBizClue(record)">
                             <a-button type="link" danger size="small" v-if="hasPerm('bizClueDelete')">删除</a-button>
@@ -204,6 +204,19 @@
     const deleteBatchBizClue = (params) => {
         bizClueApi.bizClueDelete(params).then(() => {
             tableRef.value.clearRefreshSelected()
+        })
+    }
+    // 转化客户
+    const convertCustomer = () => {
+        const params = []
+        selectedRowKeys.value.forEach(item => {
+            params.push({
+                id: item
+            })
+        })
+
+        bizClueApi.bizClueConvertCustomer(params).then(() => {
+            tableRef.value.refresh(true)
         })
     }
 </script>

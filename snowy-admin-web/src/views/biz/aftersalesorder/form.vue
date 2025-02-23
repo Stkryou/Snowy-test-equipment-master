@@ -97,6 +97,7 @@ import bizUserApi from '@/api/biz/bizUserApi'
 import fileApi from '@/api/dev/fileApi'
 import dayjs from 'dayjs'
 import bizAfterSalesCustomersApi from '@/api/biz/bizAfterSalesCustomersApi'
+import bizCrmCustomerApi from '@/api/crm/bizCrmCustomerApi'
 // bizAfterSalesCustomersList
 // 抽屉状态
 const open = ref(false)
@@ -187,7 +188,11 @@ const getUserList = () => {
 // 获取客户列表
 
 const getCustomersList = () => {
-    bizAfterSalesCustomersApi.bizAfterSalesCustomersList().then((res) => {
+    // bizAfterSalesCustomersApi.bizAfterSalesCustomersList().then((res) => {
+    //     customersList.value = res;
+    // })
+    bizCrmCustomerApi.crmCustomerList().then(res=>{
+        console.log(res,'res')
         customersList.value = res;
     })
 }

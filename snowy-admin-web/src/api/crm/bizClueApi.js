@@ -25,5 +25,8 @@ export default {
 	bizClueDetail(data) {
 		return request('detail', data, 'get')
 	},
-	
+	// 转化客户
+	bizClueConvertCustomer(data){
+		return request('convertCustomer', data)
+	}
 }
