@@ -42,7 +42,7 @@ public class SupplierCertification extends CommonEntity {
 
     /** 供应商Id */
     @Schema(description = "供应商Id")
-    @Trans(type = TransType.SIMPLE,target = SrmSupplier.class,fields = {"supplierName", "supplierNumber,supplierAbbreviation"})
+    @Trans(type = TransType.SIMPLE,target = SrmSupplier.class,fields = {"supplierName", "supplierNumber","supplierAbbreviation"})
     private String supplierId;
 
     /** 资质名称 */

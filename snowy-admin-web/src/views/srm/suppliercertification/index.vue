@@ -57,8 +57,9 @@
 <script setup name="suppliercertification">
 import { cloneDeep } from 'lodash-es'
 import Form from './form.vue'
-import wmsSupplierApi from '@/api/wms/wmsSupplierApi'
+import srmSupplierApi from '@/api/srm/srmSupplierApi'
 import supplierCertificationApi from '@/api/srm/supplierCertificationApi'
+import dayjs from 'dayjs'
 const supplierList = ref([])
 const searchFormState = ref({})
 const searchFormRef = ref()
@@ -70,6 +71,11 @@ const columns = [
         title: '序号',
         dataIndex: 'index',
         customRender: ({ index }) => index + 1,
+        align: 'center'
+    },
+    {
+        title: '供应商编码',
+        dataIndex: 'supplierNumber',
         align: 'center'
     },
     {
@@ -85,12 +91,18 @@ const columns = [
     {
         title: '有效期起始',
         dataIndex: 'certificationStartTime',
-        align: 'center'
+        align: 'center',
+        customRender: ({ text, record, index }) => {
+            return dayjs(text).format('YYYY-MM-DD');
+        }
     },
     {
         title: '截止时间',
         dataIndex: 'certificationEndTime',
-        align: 'center'
+        align: 'center',
+        customRender: ({ text, record, index }) => {
+            return dayjs(text).format('YYYY-MM-DD');
+        }
     },
     {
         title: '证件URL',
@@ -134,7 +146,7 @@ const loadData = (parameter) => {
     })
 }
 const getSupplierList = () => {
-    wmsSupplierApi.wmsSupplierList().then((res) => {
+    srmSupplierApi.srmSupplierList().then((res) => {
         supplierList.value = res
     })
 }
