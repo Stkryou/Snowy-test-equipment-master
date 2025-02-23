@@ -70,7 +70,7 @@
     <Form ref="formRef" @successful="tableRef.refresh(true)" />
 </template>
 
-<script setup name="supplier">
+<script setup name="wmsSupplier">
 import { cloneDeep } from 'lodash-es'
 import Form from './form.vue'
 import wmsSupplierApi from '@/api/wms/wmsSupplierApi'

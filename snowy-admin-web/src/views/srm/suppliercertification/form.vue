@@ -29,7 +29,7 @@
         </a-col>
         <a-col :span="12">
             <a-form-item label="有效期范围：" name="certificationTime">
-                <a-range-picker v-model:value="formData.certificationTime" :value-format="dataFormat" show-time placeholder="请选择有效期范围" style="width: 100%" />
+                <a-range-picker v-model:value="formData.certificationTime" :value-format="dataFormat"  placeholder="请选择有效期范围" style="width: 100%" />
                 
                 <!-- <a-date-picker v-model:value="formData.certificationStartTime" value-format="YYYY-MM-DD HH:mm:ss" show-time placeholder="请选择有效期起始" style="width: 100%" /> -->
             </a-form-item>
