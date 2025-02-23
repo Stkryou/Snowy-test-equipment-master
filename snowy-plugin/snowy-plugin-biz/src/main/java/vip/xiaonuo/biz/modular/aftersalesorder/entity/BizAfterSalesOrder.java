@@ -46,7 +46,7 @@ public class BizAfterSalesOrder extends CommonEntity {
 
     /** 客户id */
     @Schema(description = "客户id")
-    @Trans(type = TransType.SIMPLE, target = BizAfterSalesCustomers.class, fields = "customerName", alias = "customerName", ref = "customerName")
+    @Trans(type = TransType.RPC, targetClassName = "vip.xiaonuo.crm.modular.crmcustomer.entity.BizCrmCustomer", fields = "customerName", alias = "customerId", ref = "customerName")
     private String customerId;
 
     /** 合同标题 */
