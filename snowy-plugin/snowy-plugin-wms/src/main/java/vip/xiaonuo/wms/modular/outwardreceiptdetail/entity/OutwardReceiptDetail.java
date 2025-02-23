@@ -20,6 +20,7 @@ import lombok.Getter;
 import lombok.Setter;
 import vip.xiaonuo.common.pojo.CommonEntity;
 import vip.xiaonuo.wms.modular.smaterial.entity.WmsMaterial;
+import vip.xiaonuo.wms.modular.stockremain.entity.StockRemain;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -68,5 +69,6 @@ public class OutwardReceiptDetail extends CommonEntity {
 
     /** 库存Id */
     @Schema(description = "库存Id")
+    @Trans(type = TransType.SIMPLE,target = StockRemain.class,fields = {"strInDate"})
     private String stockRemainId;
 }
