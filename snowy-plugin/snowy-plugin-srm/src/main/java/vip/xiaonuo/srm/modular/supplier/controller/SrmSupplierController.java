@@ -121,4 +121,16 @@ public class SrmSupplierController {
         return CommonResult.data(srmSupplierService.detail(srmSupplierIdParam));
     }
 
+    /**
+     * 获取供应商信息列表
+     *
+     * @author qf
+     * @date  2025/02/23 11:40
+     */
+    @Operation(summary = "获取供应商信息分页")
+    @SaCheckPermission("/srm/supplier/list")
+    @GetMapping("/srm/supplier/list")
+    public CommonResult<List<SrmSupplier>> page() {
+        return CommonResult.data(srmSupplierService.list());
+    }
 }

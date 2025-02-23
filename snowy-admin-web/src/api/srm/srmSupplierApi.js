@@ -24,5 +24,9 @@ export default {
 	// 获取供应商信息详情
 	srmSupplierDetail(data) {
 		return request('detail', data, 'get')
+	},
+	// 获取供应商信息列表
+	srmSupplierList(data) {
+		return request('list', data, 'get')
 	}
 }
