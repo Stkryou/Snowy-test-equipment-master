@@ -4,7 +4,8 @@
         <a-form ref="formRef" :model="formData" :rules="formRules" layout="layout">
 
             <a-row :gutter="24">
-                <a-col :span="6"> <a-form-item label="出库单据：" name="billId">
+                <a-col :span="6">
+                    <a-form-item label="出库单据：" name="billId">
                         <a-input v-model:value="formData.billId" placeholder="系统自动生成单据" allow-clear readonly />
                     </a-form-item>
                 </a-col>
@@ -156,6 +157,17 @@ const columns = [
         align: 'center'
     },
     {
+        title: '入库日期',
+        dataIndex: 'strInDate',
+        align: 'center', customRender: ({ text, record }) => {
+            if (text) {
+                let newDate = dayjs(text).format('YYYY-MM-DD HH:mm:ss')
+                return newDate
+            }
+        }
+
+    },
+    {
         title: '数量',
         dataIndex: 'qty',
         align: 'center'
@@ -239,12 +251,12 @@ const onSubmit = () => {
             return message.error("物料、物料单价、物料数量不能为空")
         }
         const data = cloneDeep(dataSource.value).map((item) => {
-            let { materialId, qty, price, billId } = item
+            let { materialId, qty, price, billId, stockRemainId } = item
             let obj = {
                 materialId: materialId,
                 qty,
                 price,
-                billId
+                billId, stockRemainId
 
             }
             return obj
@@ -303,7 +315,7 @@ const getBaseMaterial = (val) => {
     let arr = []
     // 过滤数组重复数据
     val.forEach(item => {
-        if (!dataSource.value.some(i => i.materialCode === item.materialCode)) {
+        if (!dataSource.value.some(i => i.stockRemainId === item.stockRemainId)) {
             arr.push(item)
         }
     })

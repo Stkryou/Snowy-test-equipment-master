@@ -72,6 +72,7 @@
 import tool from '@/utils/tool'
 import { cloneDeep } from 'lodash-es'
 import wmsOutwardReceiptApi from '@/api/wms/wmsOutwardReceiptApi'
+import  dayjs from 'dayjs'
 
 const dataSource = ref([])
 // 抽屉状态
@@ -99,6 +100,15 @@ const columns = [
     {
         title: '规格型号',
         dataIndex: 'materialSpecification'
+    },
+    {
+        title: '入库日期',
+        dataIndex: 'strInDate',
+        align: 'center',
+        customRender: ({ text, record }) => {
+          let  newDate = dayjs(text).format('YYYY-MM-DD HH:mm:ss')
+            return newDate
+        }
     },
     {
         title: '单位',

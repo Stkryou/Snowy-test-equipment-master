@@ -28,14 +28,14 @@
         <s-table ref="tableRef" :columns="columns" :data="loadData" :alert="options.alert.show" bordered
             :row-key="(record) => record.id" :tool-config="toolConfig" :row-selection="options.rowSelection">
             <template #operator class="table-operator">
-                <a-space>
+                <!-- <a-space>
                     <a-button type="primary" @click="formRef.onOpen()" v-if="hasPerm('stockRemainAdd')">
                         <template #icon><plus-outlined /></template>
                         新增
                     </a-button>
                     <xn-batch-button v-if="hasPerm('stockRemainBatchDelete')" buttonName="批量删除" icon="DeleteOutlined"
                         :selectedRowKeys="selectedRowKeys" @batchCallBack="deleteBatchStockRemain" />
-                </a-space>
+                </a-space> -->
             </template>
             <template #bodyCell="{ column, record }">
                 <template v-if="column.dataIndex === 'materialUnit'">

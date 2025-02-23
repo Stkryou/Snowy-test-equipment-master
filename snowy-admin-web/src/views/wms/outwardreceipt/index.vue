@@ -207,8 +207,8 @@ const wmsWarehouseReceiptOutput = (record) => {
 
 // 批量删除
 const deleteBatchWmsOutwardReceipt = (params) => {
-    const ids = params.map((item) => item.id).join(",")
-    wmsOutwardReceiptApi.wmsOutwardReceiptDelete(ids).then(() => {
+    // const ids = params.map((item) => item.id).join(",")
+    wmsOutwardReceiptApi.wmsOutwardReceiptDelete(params).then(() => {
         tableRef.value.clearRefreshSelected()
     })
 }
