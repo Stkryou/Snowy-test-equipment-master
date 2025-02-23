@@ -114,14 +114,11 @@ const submitLoading = ref(false)
 const customerList = ref([])
 // 获取客户列表
 const getCustomerList = () => {
-    bizCrmCustomerApi.crmBusinessList().then(res => {
+    bizCrmCustomerApi.crmCustomerList().then(res => {
         customerList.value = res
     })
 }
 
-onMounted(() => {
-    getCustomerList()
-})
 // 打开抽屉
 const onOpen = (record) => {
     open.value = true
@@ -129,6 +126,7 @@ const onOpen = (record) => {
         let recordData = cloneDeep(record)
         formData.value = Object.assign({}, recordData)
     }
+    getCustomerList()
 }
 // 关闭抽屉
 const onClose = () => {

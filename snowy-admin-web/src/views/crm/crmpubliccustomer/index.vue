@@ -49,7 +49,7 @@
                         <template #icon><BookOutlined /></template>
                         领取
                     </a-button>
-                    <a-button type="primary" @click="assignCustomer" v-if="hasPerm('allocation')" style="background-color: #d9534f">
+                    <a-button type="primary" @click="assignCustomer" v-if="hasPerm('allocation')" style="background-color: #695ACA">
                         <template #icon><DeploymentUnitOutlined /></template>
                         分配
                     </a-button>
