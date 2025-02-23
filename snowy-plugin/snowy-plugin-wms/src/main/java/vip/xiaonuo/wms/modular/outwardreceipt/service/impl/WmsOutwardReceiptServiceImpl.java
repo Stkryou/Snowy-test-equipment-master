@@ -143,10 +143,15 @@ public class WmsOutwardReceiptServiceImpl extends ServiceImpl<WmsOutwardReceiptM
         WmsOutwardReceipt wmsOutwardReceipt = this.queryEntity(id);
         if(wmsOutwardReceipt.getIfAudit()) throw new CommonException("出库单已审核，不允许重复审核");
         List<OutwardReceiptDetail> listByBillId = outwardReceiptDetailService.getListByBillId(id);
-        listByBillId.forEach(x->{
+        listByBillId.stream().forEach(x->{
             WmsMaterial wmsMaterial = wmsMaterialService.queryEntity(x.getMaterialId());
-            if (!stockRemainService.updateStockRemain(x.getMaterialId(),x.getQty())) throw new CommonException("物料【"+wmsMaterial.getMaterialName()+"】库存不足【"+x.getQty()+"】");
+            if(!stockRemainService.updateStockRemainById(x.getStockRemainId(),x.getQty())) throw new CommonException("物料【"+wmsMaterial.getMaterialName()+"】库存不足【"+x.getQty()+"】");
         });
+
+//        listByBillId.forEach(x->{
+//            WmsMaterial wmsMaterial = wmsMaterialService.queryEntity(x.getMaterialId());
+//            if (!stockRemainService.updateStockRemain(x.getMaterialId(),x.getQty())) throw new CommonException("物料【"+wmsMaterial.getMaterialName()+"】库存不足【"+x.getQty()+"】");
+//        });
         wmsOutwardReceipt.setIfAudit(true);
     }
 }

@@ -132,4 +132,17 @@ public class StockRemainServiceImpl extends ServiceImpl<StockRemainMapper, Stock
         }
         return true;
     }
+
+    @Override
+    public Boolean updateStockRemainById(String stockRemainId, Integer qty) {
+        StockRemain stockRemain = this.queryEntity(stockRemainId);
+        if(stockRemain == null || stockRemain.getQty() < qty) return false;
+        stockRemain.setQty(stockRemain.getQty() - qty);
+        if(stockRemain.getQty() == 0){
+            this.removeById(stockRemain.getId());
+            return true;
+        }
+        this.updateById(stockRemain);
+        return true;
+    }
 }

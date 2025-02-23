@@ -56,4 +56,8 @@ public class OutwardReceiptDetailEditParam {
     @Schema(description = "扩展信息")
     private String extJson;
 
+    /** 库存Id */
+    @Schema(description = "库存Id")
+    private String stockRemainId;
+
 }

@@ -86,4 +86,6 @@ public interface StockRemainService extends IService<StockRemain> {
      **/
     Boolean updateStockRemain(String materialId,Integer qty);
 
+    Boolean updateStockRemainById(String stockRemainId,Integer qty);
+
 }
