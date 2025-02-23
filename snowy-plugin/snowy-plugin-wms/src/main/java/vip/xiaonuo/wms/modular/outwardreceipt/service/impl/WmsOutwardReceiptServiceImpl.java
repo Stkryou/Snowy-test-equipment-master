@@ -153,5 +153,7 @@ public class WmsOutwardReceiptServiceImpl extends ServiceImpl<WmsOutwardReceiptM
 //            if (!stockRemainService.updateStockRemain(x.getMaterialId(),x.getQty())) throw new CommonException("物料【"+wmsMaterial.getMaterialName()+"】库存不足【"+x.getQty()+"】");
 //        });
         wmsOutwardReceipt.setIfAudit(true);
+        this.saveOrUpdate(wmsOutwardReceipt);
+
     }
 }
