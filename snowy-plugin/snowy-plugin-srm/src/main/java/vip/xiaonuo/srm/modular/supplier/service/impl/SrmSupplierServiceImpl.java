@@ -19,8 +19,10 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.biz.api.BizAutoinsApi;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -43,7 +45,8 @@ import java.util.List;
 @Service
 public class SrmSupplierServiceImpl extends ServiceImpl<SrmSupplierMapper, SrmSupplier> implements SrmSupplierService {
 
-
+    @Resource
+    BizAutoinsApi bizAutoinsApi;
     @Override
     public Page<SrmSupplier> page(SrmSupplierPageParam srmSupplierPageParam) {
         QueryWrapper<SrmSupplier> queryWrapper = new QueryWrapper<SrmSupplier>().checkSqlInjection();
@@ -79,6 +82,7 @@ public class SrmSupplierServiceImpl extends ServiceImpl<SrmSupplierMapper, SrmSu
     @Override
     public void add(SrmSupplierAddParam srmSupplierAddParam) {
         SrmSupplier srmSupplier = BeanUtil.toBean(srmSupplierAddParam, SrmSupplier.class);
+        srmSupplier.setSupplierNumber(bizAutoinsApi.getAutoIns("SU",false));
         this.save(srmSupplier);
     }
 
