@@ -54,7 +54,6 @@
                 </a-space>
             </template>
             <template #bodyCell="{ column, record ,index}">
-                <template v-if="column.dataIndex === 'code'">{{index+1}}</template>
                 <template v-if="column.dataIndex ==='status'">
                     <a-tag :color="record.status === 1? 'green' :'red'">{{ record.status === 1 ? '正常' : '停用' }}</a-tag>
                 </template>
@@ -65,7 +64,7 @@
                     <span>{{ record.customerType === 1 ? '企业' : record.customerType === 2 ? '个人' : '其他' }}</span>
                 </template>
                 <template v-if="column.dataIndex === 'logo'">
-                    <a-image v-if="record.logo" :src="record.logo" width="50" height="50" />
+                    <a-image v-if="record.logo" :src="record.logo" :width="50" />
                 </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
@@ -103,6 +102,7 @@
             width:80,
             fixed: 'left',
             align:'center',
+            customRender: ({ index }) => index + 1,
         },
         {
             title: '客户类型',

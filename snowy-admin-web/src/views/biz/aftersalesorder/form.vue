@@ -130,7 +130,8 @@ const formRules = {
     contractTitle: [{ required: true, message: '请输入合同标题', trigger: ['blur', 'change'] }],
     contractMoney: [{ required: true, message: '请输入合同金额', trigger: ['blur', 'change'] }],
     productModel: [{ required: true, message: '请输入产品型号', trigger: ['blur', 'change'] }],
-    internalManager: [{ required: true, message: '请输入内部负责人', trigger: ['blur', 'change'] }]
+    internalManager: [{ required: true, message: '请输入内部负责人', trigger: ['blur', 'change'] }],
+    contractCode: [{ required: true, message: '请输入合同编号', trigger: ['blur', 'change'] }],
 }
 // 验证并提交数据
 const onSubmit = () => {

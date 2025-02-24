@@ -4,12 +4,12 @@
         <a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal">
             <a-row :gutter="24">
                 <a-col :span="8">
-                    <a-form-item label="报修人：" name="repairPersionId" :labelCol="{ style: { width: '80px' } }">
+                    <a-form-item label="报修人：" name="repairPersonId" :labelCol="{ style: { width: '80px' } }">
                         <!-- <a-input v-model:value="formData.repairPersionId" placeholder="请输入报修人" allow-clear /> -->
-                        <a-select v-model:value="formData.repairPersionId" placeholder="请选择报修人员"  show-search
+                        <a-select v-model:value="formData.repairPersonId" placeholder="请选择报修人员" show-search
                             optionFilterProp="label">
-                            <a-select-option v-for="item in userInfoList" :value="item.id"
-                                :label="item.name">{{ item.name }}</a-select-option>
+                            <a-select-option v-for="item in userInfoList" :value="item.id" :label="item.name">{{
+                                item.name }}</a-select-option>
 
 
                         </a-select>
@@ -19,21 +19,23 @@
                 <a-col :span="8">
                     <a-form-item label="维修类型：" name="repairType" :labelCol="{ style: { width: '80px' } }">
                         <!-- <a-input v-model:value="formData.repairType" placeholder="请输入维修类型" allow-clear /> -->
-                        <a-select v-model:value="formData.repairType">
-                            <!-- <a-select-option value="打回">打回</a-select-option>
-                            <a-select-option value="自修">自修</a-select-option>
-                            <a-select-option value="委外维修">委外维修</a-select-option> -->
+                        <!-- <a-select v-model:value="formData.repairType">
                             <a-select-option v-for="(item, index) in repairTypeDict" :value="item.value"
                                 :label="item.label">{{ item.label }}</a-select-option>
-                        </a-select>
+                            
+                        </a-select> -->
+                        <a-select v-model:value="formData.repairType" placeholder="请选择维修类型" :options="repairTypeDict"
+                            show-search />
                     </a-form-item>
                 </a-col>
                 <a-col :span="8">
                     <a-form-item label="维修优先级：" name="repairPriority" :labelCol="{ style: { width: '80px' } }">
-                        <a-select v-model:value="formData.repairPriority">
-                            <a-select-option v-for="(item, index) in priorityDict" :value="item.value"
-                                :label="item.label">{{ item.label }}</a-select-option>
-                        </a-select>
+                        <!-- <a-select v-model:value="formData.repairPriority">
+                            <a-select-option v-for="(item, index) in priorityDict":value="item.value"
+                            :label="item.label">{{ item.label }}</a-select-option>
+                        </a-select> -->
+                        <a-select v-model:value="formData.repairPriority" placeholder="请选择维修优先级" :options="priorityDict"
+                            show-search />
                         <!-- <a-input v-model:value="formData.repairpriority" placeholder="请输入维修优先级" allow-clear /> -->
                     </a-form-item>
                 </a-col>
@@ -41,14 +43,14 @@
             <a-row :gutter="24">
                 <a-col :span="8">
                     <a-form-item label="状态：" name="repairStatus" :labelCol="{ style: { width: '80px' } }">
-                        <a-select v-model:value="formData.repairStatus">
-                            <!-- <a-select-option value="0">待维修</a-select-option>
-                            <a-select-option value="1">维修中</a-select-option>
-                            <a-select-option value="2">已验收</a-select-option>
-                            <a-select-option value="3">暂停</a-select-option> -->
+                        <!-- <a-select v-model:value="formData.repairStatus">
+
                             <a-select-option v-for="(item, index) in repairStatusDict" :value="item.value"
                                 :label="item.label">{{ item.label }}</a-select-option>
-                        </a-select>
+                                
+                        </a-select> -->
+                        <a-select v-model:value="formData.repairStatus" placeholder="请选择维修状态"
+                            :options="repairStatusDict" show-search />
                     </a-form-item>
                 </a-col>
                 <a-col :span="8">
@@ -59,7 +61,7 @@
                 <a-col :span="8">
                     <a-form-item label="约定时间：" name="appointeTime" :labelCol="{ style: { width: '80px' } }">
                         <a-date-picker v-model:value="formData.appointeTime" value-format="YYYY-MM-DD HH:mm:ss"
-                            show-time placeholder="请选择约定时间" style="width: 100%" />
+                             placeholder="请选择约定时间" style="width: 100%" />
                     </a-form-item>
                 </a-col>
             </a-row>
@@ -137,13 +139,10 @@ const previewVisible = ref(false)
 const previewImage = ref('')
 const previewTitle = ref('')
 const userInfoList = ref([])
-// 获取优先级字典
-// const priorityDict = tool.dictList("WORK_ORDER_PRIORITY")
-const priorityDict = tool.dictList("WORK_ORDER_PRIORITY")
-// 维修类型
-const repairTypeDict = tool.dictList("REPAIR_TYPE")
-// 维修状态
-const repairStatusDict = tool.dictList("REPAIR_STATUS")
+const priorityDict = ref([])
+const repairTypeDict = ref([])
+const repairStatusDict = ref([])
+
 // 表单数据
 const formData = ref({})
 const submitLoading = ref(false)
@@ -190,7 +189,6 @@ const onSuccessful = (res, arr) => {
     let newArr = arrData.filter((item, index) => {
         return arrData.findIndex(i => i.id === item.id) === index
     })
-    console.log(newArr, '111')
     data.value = newArr
 
 }
@@ -199,16 +197,27 @@ const getUsers = () => {
         userInfoList.value = res.records
     })
 }
+
 // 打开抽屉
 const onOpen = (record) => {
     open.value = true
-
+    // 获取优先级字典
+    priorityDict.value = tool.dictList("WORK_ORDER_PRIORITY")
+    // 维修类型
+    repairTypeDict.value = tool.dictList("REPAIR_TYPE")
+    // 维修状态
+    repairStatusDict.value = tool.dictList("REPAIR_STATUS")
     getUsers()
     if (record) {
         let recordData = cloneDeep(record)
         formData.value = Object.assign({}, recordData)
         formData.value.appointeTime = recordData.appointeTime ? dayjs(recordData.appointeTime) : ''
+        data.value = formData.value.equipmentInfos;
+        formData.value.repairPriority = formData.value.repairPriority.toString();
+        formData.value.repairStatus = formData.value.repairStatus.toString();
+
     }
+
 }
 // 关闭抽屉
 const onClose = () => {
@@ -218,11 +227,11 @@ const onClose = () => {
 }
 // 默认要校验的
 const formRules = {
-    repairPersionId:[{ required: true, message: '请选择报修人', trigger: 'change' }],
-    repairType:[{ required: true, message: '请选择维修类型', trigger: 'change' }],
-    phoneNumber:[{ required: true, message: '请输入手机号', trigger: 'change' }],
-    appointeTime:[{ required: true, message: '请选择约定时间', trigger: 'change' }],
-    breakDownDescription:[{ required: true, message: '请输入问题描述', trigger: 'change' }],
+    repairPersonId: [{ required: true, message: '请选择报修人', trigger: 'change' }],
+    repairType: [{ required: true, message: '请选择维修类型', trigger: 'change' }],
+    phoneNumber: [{ required: true, message: '请输入手机号', trigger: 'change' }],
+    appointeTime: [{ required: true, message: '请选择约定时间', trigger: 'change' }],
+    breakDownDescription: [{ required: true, message: '请输入问题描述', trigger: 'change' }],
 }
 
 // 上传loading

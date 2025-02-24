@@ -62,7 +62,7 @@
                         </a-col>
                         <a-col :span="8" v-if="!formData.id">
                             <a-form-item label="使用年限：" name="usefulLife">
-                                <a-input v-model:value="formData.usefulLife" placeholder="请输入使用年限" allow-clear />
+                                <a-input v-model:value="formData.usefulLife" placeholder="请输入使用年限" suffix="年" allow-clear />
                             </a-form-item>
                         </a-col>
                     </a-row>
@@ -70,7 +70,7 @@
                         <a-col :span="8">
                             <a-form-item label="出厂时间：" name="outFactoryTime">
                                 <a-date-picker v-model:value="formData.outFactoryTime"
-                                    value-format="YYYY-MM-DD HH:mm:ss" show-time placeholder="请选择出厂时间"
+                                    value-format="YYYY-MM-DD HH:mm:ss" placeholder="请选择出厂时间"
                                     style="width: 100%" />
                             </a-form-item>
                         </a-col>
@@ -83,7 +83,7 @@
                         <a-col :span="8">
                             <a-form-item label="购买时间：" name="buyTime">
                                 <a-date-picker v-model:value="formData.buyTime" value-format="YYYY-MM-DD HH:mm:ss"
-                                    show-time placeholder="请选择购买时间" style="width: 100%" />
+                                     placeholder="请选择购买时间" style="width: 100%" />
                             </a-form-item>
                         </a-col>
 
@@ -92,7 +92,7 @@
                         <a-col :span="8">
                             <a-form-item label="启用时间：" name="enableTime">
                                 <a-date-picker v-model:value="formData.enableTime" value-format="YYYY-MM-DD HH:mm:ss"
-                                    show-time placeholder="请选择启用时间" style="width: 100%" />
+                                     placeholder="请选择启用时间" style="width: 100%" />
                             </a-form-item>
                         </a-col>
                     </a-row>
@@ -106,12 +106,12 @@
                             </a-form-item>
                         </a-col>
                         <a-col :span="8"><a-form-item label="使用年限：" name="usefulLife">
-                                <a-input v-model:value="formData.usefulLife" placeholder="请输入使用年限" allow-clear />
+                                <a-input v-model:value="formData.usefulLife" placeholder="请输入使用年限"  suffix="年" allow-clear />
                             </a-form-item></a-col>
                         <a-col :span="8">
                             <a-form-item label="出厂时间：" name="outFactoryTime">
                                 <a-date-picker v-model:value="formData.outFactoryTime"
-                                    value-format="YYYY-MM-DD HH:mm:ss" show-time placeholder="请选择出厂时间"
+                                    value-format="YYYY-MM-DD HH:mm:ss"  placeholder="请选择出厂时间"
                                     style="width: 100%" />
                             </a-form-item>
                         </a-col>
@@ -127,13 +127,13 @@
                         <a-col :span="8">
                             <a-form-item label="购买时间：" name="buyTime">
                                 <a-date-picker v-model:value="formData.buyTime" value-format="YYYY-MM-DD HH:mm:ss"
-                                    show-time placeholder="请选择购买时间" style="width: 100%" />
+                                     placeholder="请选择购买时间" style="width: 100%" />
                             </a-form-item>
                         </a-col>
                         <a-col :span="8">
                             <a-form-item label="启用时间：" name="enableTime">
                                 <a-date-picker v-model:value="formData.enableTime" value-format="YYYY-MM-DD HH:mm:ss"
-                                    show-time placeholder="请选择启用时间" style="width: 100%" />
+                                     placeholder="请选择启用时间" style="width: 100%" />
                             </a-form-item>
                         </a-col>
                     </a-row>

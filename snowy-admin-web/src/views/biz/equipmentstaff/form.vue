@@ -72,12 +72,14 @@ const onOpen = async (record) => {
     getEquipmentList()
     open.value = true
     if (record) {
-        let recordData = await getEquipmentStaffDetail(record.id)
-        // let recordData = cloneDeep(record)
+        // let recordData = await getEquipmentStaffDetail(record.id)
+        let recordData = cloneDeep(record)
         formData.value = Object.assign({}, recordData)
         if (recordData.position || recordData.position === 0) {
             formData.value.position = recordData.position.toString()
         }
+        formData.value.equipmentInfoIds = recordData.equipmentIds
+        console.log(recordData)
     }
 }
 const getEquipmentList = () => {

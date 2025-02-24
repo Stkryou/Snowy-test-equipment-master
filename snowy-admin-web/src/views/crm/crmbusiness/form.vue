@@ -6,7 +6,6 @@
             <a-row :gutter="24">
                 <a-col :span="10">
                     <a-form-item label="客户名称：" name="customerId">
-                        <!-- <a-input v-model:value="formData.customerName" placeholder="请输入客户名称" allow-clear /> -->
                         <a-select v-model:value="formData.customerId" placeholder="请选择客户">
                             <a-select-option v-for="item in customerList" :key="item.id"
                                 :value="item.id">{{ item.customerName }}</a-select-option>
@@ -23,8 +22,6 @@
             <a-row :gutter="24">
                 <a-col :span="10">
                     <a-form-item label="商机状态：" name="businessStatus">
-                        <!-- <a-input v-model:value="formData.businessStatus"
-                            placeholder="请输入商机状态(0：需求确认 1:方案确认 2:价格确认  3:赢单 4:输单)" allow-clear /> -->
                         <a-select v-model:value="formData.businessStatus" placeholder="请选择商机状态">
                             <a-select-option :value="0">需求确认</a-select-option>
                             <a-select-option :value="1">方案确认</a-select-option>
@@ -65,7 +62,6 @@
                         <a-input v-model:value="record[column.dataIndex]" placeholder="请输入" allow-clear />
                     </template>
                     <template v-if="['followUpTime', 'nextContactTime'].includes(column.dataIndex)">
-                        <!-- <a-input v-model:value="record[column.dataIndex]" placeholder="请输入" allow-clear /> -->
                         <a-date-picker v-model:value="record[column.dataIndex]" value-format="YYYY-MM-DD HH:mm:ss"
                             placeholder="请选择" style="width: 100%" />
                     </template>

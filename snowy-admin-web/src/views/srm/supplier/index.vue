@@ -68,7 +68,7 @@
                     {{ $TOOL.dictTypeData('SERVICE_AREA', record.serviceScope) }}
                 </template>
                 <template v-if="column.dataIndex === 'creditRating'">
-                    {{ $TOOL.dictTypeData('CREDIT_LEVEL', record.creditRating) }}
+                    {{ $TOOL.dictTypeData('CREDIT_LEVEL', record.creditRating )}}
                 </template>
                 
                 <template v-if="column.dataIndex === 'contactSex'">

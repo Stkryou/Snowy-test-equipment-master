@@ -65,6 +65,7 @@
     import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
     import bizEquipmentBasicInfoApi from '@/api/biz/bizEquipmentBasicInfoApi'
+    import dayjs from 'dayjs'
     const searchFormState = ref({})
     const searchFormRef = ref()
     const tableRef = ref()
@@ -135,14 +136,20 @@
             title: '购买时间',
             dataIndex: 'buyTime',
             align: 'center',
+            customRender: ({text}) => {
+                return text ? dayjs(text).format('YYYY-MM-DD') : ''
+            }
         },
         {
             title: '启用时间',
             dataIndex: 'enableTime',
             align: 'center',
+            customRender: ({text}) => {
+                return text ? dayjs(text).format('YYYY-MM-DD') : ''
+            }
         },
         {
-            title: '使用年限',
+            title: '使用年限(年)',
             dataIndex: 'usefulLife',
             align: 'center',
         },

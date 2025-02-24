@@ -63,7 +63,6 @@
                 </a-space>
             </template>
             <template #bodyCell="{ column, record,index }">
-                <template v-if="column.dataIndex === 'code'">{{index+1}}</template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('crmContractEdit')">编辑</a>
@@ -98,7 +97,8 @@
             title:'序号',
             dataIndex:'code',
             align:'center',
-            width:'60px'
+            width:'60px',
+            customRender: ({ index }) => index + 1,
         },
         {
             title: '合同名称',

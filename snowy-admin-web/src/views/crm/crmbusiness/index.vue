@@ -50,7 +50,6 @@
                     <a-tag v-if="record.businessStatus === 3" color="red">赢单</a-tag>
                     <a-tag v-if="record.businessStatus === 4" color="volcano">输单</a-tag>
                 </template>
-                <template v-if="column.dataIndex === 'code'">{{ index + 1 }}</template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('crmBusinessEdit')">编辑</a>
@@ -84,7 +83,8 @@ const columns = [
         title: '序号',
         dataIndex: 'code',
         align: 'center',
-        width: '60px'
+        width: '60px',
+        customRender: ({ index }) => index + 1,
     },
     {
         title: '客户名称',

@@ -47,7 +47,7 @@
                     <a-form-item label="LOGO：" name="logo">
                         <a-upload v-model:file-list="formData.logo" list-type="picture-card"
                             :custom-request="customRequestLocal" :show-upload-list="false">
-                            <img v-if="imageUrl" :src="imageUrl" alt="LOGO" />
+                            <img v-if="imageUrl" :src="imageUrl" alt="LOGO" style="width:50px;" />
                             <div v-else>
                                 <loading-outlined v-if="uploadLoading"></loading-outlined>
                                 <plus-outlined v-else></plus-outlined>

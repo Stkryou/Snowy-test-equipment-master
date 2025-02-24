@@ -18,15 +18,19 @@
                 </template>
                 <template v-if="column.dataIndex === 'code'">{{ index + 1 }}</template>
                 <template v-if="column.dataIndex === 'taskStatus'">
-                    <span v-if="record.taskStatus === 0">待开始</span>
+                    <!-- <span v-if="record.taskStatus === 0">待开始</span>
                     <span v-if="record.taskStatus === 1">进行中</span>
                     <span v-if="record.taskStatus === 2">完成</span>
-                    <span v-if="record.taskStatus === 3">作废</span>
+                    <span v-if="record.taskStatus === 3">作废</span> -->
+                    <a-tag color="#f50" v-if="record.taskStatus == '0'">待开始</a-tag>
+                    <a-tag color="#2db7f5" v-if="record.taskStatus == '1'">进行中</a-tag>
+                    <a-tag color="#87d068" v-if="record.taskStatus == '2'">完成</a-tag>
+                    <a-tag color="#108ee9" v-if="record.taskStatus == '3'">作废</a-tag>
                 </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
-                        <a href="javascript:;" @click="changeTaskStatus(record, 1)">执行保养</a>
-                        <a href="javascript:;" @click="changeTaskStatus(record, 2)">完成</a>
+                        <a href="javascript:;" v-if="record.taskStatus == '0'" @click="changeTaskStatus(record, 1)">执行保养</a>
+                        <a href="javascript:;" v-if="record.taskStatus == '1'" @click="changeTaskStatus(record, 2)">完成</a>
                         <a href="javascript:;" @click="changeTaskStatus(record, 3)">作废</a>
                         <!-- <a-divider type="vertical" v-if="hasPerm(['bizEquipmentInspectionTaskEdit', 'bizEquipmentInspectionTaskDelete'], 'and')" />
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteBizEquipmentInspectionTask(record)">

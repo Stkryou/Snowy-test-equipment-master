@@ -44,7 +44,6 @@
                 </a-space>
             </template>
             <template #bodyCell="{ column, record ,index}">
-                <template v-if="column.dataIndex === 'code'">{{index+1}}</template>
                 <template v-if="column.dataIndex === 'converted'">
                     <!-- {{ record.converted ? '是' : '否' }} -->
                       <a-tag v-if="record.converted == 0" color="red">否</a-tag>
@@ -89,7 +88,8 @@
             dataIndex:'code',
             width: 60,
             fixed: 'left',
-            align: 'center'
+            align: 'center',
+            customRender: ({ index }) => index + 1,
         },
         {
             title: '已转换',

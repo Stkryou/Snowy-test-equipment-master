@@ -99,13 +99,14 @@ tool.dictTypeData = (dictValue, value) => {
 		return '无此字典'
 	}
 	const children = tree.children
-	const dict = children.find((item) => item.dictValue === value)
+	const dict = children.find((item) => item.dictValue == value)
 	return dict ? dict.dictLabel : '无此字典项'
 }
 
 // 获取某个code下字典的列表，多用于字典下拉框
 tool.dictTypeList = (dictValue) => {
 	const dictTypeTree = tool.dictDataAll()
+	console.log(dictTypeTree,'tree')
 	if (!dictTypeTree) {
 		return []
 	}
@@ -122,11 +123,13 @@ tool.dictList = (dictValue) => {
 	if (!dictTypeTree) {
 		return []
 	}
-	const tree = dictTypeTree.find((item) => item.dictValue === dictValue)
+	
+	const tree = dictTypeTree.find((item) => item.dictValue == dictValue)
+	console.log(dictValue)
 	if (tree) {
 		return tree.children.map((item) => {
 			return {
-				value: item['dictValue'],
+				value: item['dictValue'].toString(),
 				label: item['name']
 			}
 		})

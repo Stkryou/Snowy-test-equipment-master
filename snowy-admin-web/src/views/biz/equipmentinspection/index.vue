@@ -54,9 +54,7 @@
                     <a-tag v-if="record.scheduleType === 1">点检</a-tag>
                     <a-tag v-if="record.scheduleType === 2">保养</a-tag>
                 </template>
-                <template v-if="column.dataIndex === 'scheduleDeadline'">
-                    {{ record.scheduleDeadline ? record.scheduleDeadline : '永久' }}
-                </template>
+                
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('bizEquipmentInspectionEdit')">编辑</a>
@@ -76,6 +74,7 @@
     import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
     import bizEquipmentInspectionScheduleApi from '@/api/biz/bizEquipmentInspectionScheduleApi'
+    import dayjs from 'dayjs'
     const searchFormState = ref({})
     const searchFormRef = ref()
     const tableRef = ref()
@@ -106,7 +105,10 @@
         {
             title: '计划截止时间',
             dataIndex: 'scheduleDeadline',
-            align:'center'
+            align:'center',
+            customRender: ({text}) => {
+                return text ? dayjs(text).format('YYYY-MM-DD') : ''
+            }
         },
         {
             title: '执行周期（天）',

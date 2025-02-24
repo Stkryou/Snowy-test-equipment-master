@@ -63,7 +63,6 @@
                 </a-space>
             </template>
             <template #bodyCell="{ column, record ,index}">
-                <template v-if="column.dataIndex === 'code'">{{index+1}}</template>
                 <template v-if="column.dataIndex ==='status'">
                     <a-tag :color="record.status === 1? 'green' :'red'">{{ record.status === 1 ? '正常' : '停用' }}</a-tag>
                 </template>
@@ -111,6 +110,7 @@
             width:80,
             fixed: 'left',
             align:'center',
+            customRender: ({ index }) => index + 1,
         },
         {
             title: '客户类型',

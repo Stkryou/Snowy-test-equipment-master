@@ -68,7 +68,7 @@
                                 </a-menu>
                             </template>
 </a-dropdown> -->
-                        <a href="javascript:;" @click="changeTaskStatus(record, 1)">执行巡检</a>
+                        <a href="javascript:;" v-if="record.taskStatus == '0'" @click="changeTaskStatus(record, 1)">执行巡检</a>
                         <a href="javascript:;" @click="changeTaskStatus(record, 2)">完成</a>
                         <a href="javascript:;" @click="changeTaskStatus(record, 3)">作废</a>
                         <!-- <a-popconfirm title="确定要删除吗？" @confirm="deleteBizEquipmentInspectionTask(record)">

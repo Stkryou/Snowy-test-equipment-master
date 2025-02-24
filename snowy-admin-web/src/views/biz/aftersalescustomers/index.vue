@@ -4,7 +4,12 @@
             <a-row :gutter="24">
                 <a-col :span="6">
                     <a-form-item label="客户类型" name="customerType">
-                        <a-input v-model:value="searchFormState.customerType" placeholder="请输入客户类型" />
+                        <!-- <a-input v-model:value="searchFormState.customerType" placeholder="请输入客户类型" /> -->
+                        <a-select v-model:value="searchFormState.customerType" placeholder="请选择客户类型">
+                            <a-select-option :value="1">企业</a-select-option>
+                            <a-select-option :value="2">个人</a-select-option>
+                            <a-select-option :value="3">其他</a-select-option>
+                        </a-select>
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
@@ -61,7 +66,7 @@
                     <span>{{ record.customerType === 1 ? '企业' : record.customerType === 2 ? '个人' : '其他' }}</span>
                 </template>
                 <template v-if="column.dataIndex === 'logo'">
-                    <a-image v-if="record.logo" :src="record.logo" width="50" height="50" />
+                    <a-image v-if="record.logo" :src="record.logo" :width="50" :height="50" />
                 </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>

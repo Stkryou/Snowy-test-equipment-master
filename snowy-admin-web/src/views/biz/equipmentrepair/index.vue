@@ -39,6 +39,9 @@
                     <span v-if="record.repairPriority === 3">三级</span>
                     <!-- <span>{{ $TOOL.dictTypeData('WORK_ORDER_PRIORITY', record.priority) }}</span> -->
                 </template>
+                <template v-if="column.dataIndex === 'repairType'">
+                       {{ $TOOL.dictTypeData('REPAIR_TYPE', record.repairType) }}
+                </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('bizEquipmentRepairEdit')">编辑</a>
@@ -70,31 +73,38 @@
         },
         {
             title: '状态',
-            dataIndex: 'repairStatus'
+            dataIndex: 'repairStatus',
+            align: 'center',
         },
         {
             title: '维修优先级',
-            dataIndex: 'repairPriority'
+            dataIndex: 'repairPriority',
+            align: 'center',
         },
         {
             title: '报修人',
-            dataIndex: 'repairPersionId'
+            dataIndex: 'repairPersonName',
+            align: 'center',
         },
         {
             title: '手机号',
-            dataIndex: 'phoneNumber'
+            dataIndex: 'phoneNumber',
+            align: 'center',
         },
         {
             title: '约定时间',
-            dataIndex: 'appointeTime'
+            dataIndex: 'appointeTime',
+            align: 'center',
         },
         {
             title: '维修类型',
-            dataIndex: 'repairType'
+            dataIndex: 'repairType',
+            align: 'center',
         },
         {
             title: '问题描述',
-            dataIndex: 'breakDownDescription'
+            dataIndex: 'breakDownDescription',
+            align: 'center',
         },
     ]
     // 操作栏通过权限判断是否显示

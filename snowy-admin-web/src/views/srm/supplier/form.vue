@@ -197,6 +197,7 @@
         if (record) {
             let recordData = cloneDeep(record)
             formData.value = Object.assign({}, recordData)
+            formData.value.creditRating = formData.value.creditRating.toString();
         }
         firmNatureOptions.value = tool.dictList('ENTERPRISE_PROPERTY')
         serviceScopeOptions.value = tool.dictList('SERVICE_AREA')

@@ -39,7 +39,7 @@
                     
                 </template>
                 <template v-if="column.dataIndex === 'equipmentIds'">
-                    <span v-for="item in record.equipmentList">{{item.equipmentName}},</span>
+                    <span v-for="(item,index) in record.equipmentList">{{item.equipmentName}}<span v-if="index!== record.equipmentList.length-1">,</span></span>
                 </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
