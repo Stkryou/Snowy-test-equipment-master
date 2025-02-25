@@ -25,11 +25,11 @@
                     </a-form-item>
                 </a-col>
 
-                <a-col :span="6" v-show="advanced">
+                <!-- <a-col :span="6" v-show="advanced">
                     <a-form-item label="物料条码" name="materialBarCode">
                         <a-input v-model:value="searchFormState.materialBarCode" placeholder="请输入物料条码" />
                     </a-form-item>
-                </a-col>
+                </a-col> -->
                 <a-col :span="6" v-show="advanced">
                     <a-form-item label="企业性质" name="enterpriseProperty">
                         <a-select v-model:value="searchFormState.enterpriseProperty" placeholder="请选择企业性质"

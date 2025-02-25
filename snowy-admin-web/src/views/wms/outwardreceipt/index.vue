@@ -98,6 +98,7 @@ import wmsSupplierApi from '@/api/wms/wmsSupplierApi'
 import wmsOutwardReceiptApi from '@/api/wms/wmsOutwardReceiptApi'
 import formDetail from "./formdetail.vue"
 const searchFormState = ref({})
+const billTypeOptions = tool.dictList('BILL_TYPE')
 const searchFormRef = ref()
 const tableRef = ref()
 const formRef = ref()
