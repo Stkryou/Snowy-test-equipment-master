@@ -19,11 +19,14 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.equipment.modular.equipmentbasicinfo.entity.BizEquipmentBasicInfo;
+import vip.xiaonuo.equipment.modular.equipmentbasicinfo.service.BizEquipmentBasicInfoService;
 import vip.xiaonuo.equipment.modular.equipmentcategory.entity.BizEquipmentCategory;
 import vip.xiaonuo.equipment.modular.equipmentcategory.mapper.BizEquipmentCategoryMapper;
 import vip.xiaonuo.equipment.modular.equipmentcategory.param.BizEquipmentCategoryAddParam;
@@ -43,6 +46,8 @@ import java.util.List;
 @Service
 public class BizEquipmentCategoryServiceImpl extends ServiceImpl<BizEquipmentCategoryMapper, BizEquipmentCategory> implements BizEquipmentCategoryService {
 
+    @Resource
+    private BizEquipmentBasicInfoService bizEquipmentBasicInfoService;
 
     @Override
     public Page<BizEquipmentCategory> page(BizEquipmentCategoryPageParam equipmentEquipmentCategoryPageParam) {
@@ -75,6 +80,7 @@ public class BizEquipmentCategoryServiceImpl extends ServiceImpl<BizEquipmentCat
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void delete(List<BizEquipmentCategoryIdParam> equipmentEquipmentCategoryIdParamList) {
+        checkDelete(equipmentEquipmentCategoryIdParamList);
         // 执行删除
         this.removeByIds(CollStreamUtil.toList(equipmentEquipmentCategoryIdParamList, BizEquipmentCategoryIdParam::getId));
     }
@@ -93,4 +99,11 @@ public class BizEquipmentCategoryServiceImpl extends ServiceImpl<BizEquipmentCat
         return equipmentEquipmentCategory;
     }
 
+    void checkDelete(List<BizEquipmentCategoryIdParam> equipmentEquipmentCategoryIdParamList){
+        QueryWrapper<BizEquipmentBasicInfo> bizEquipmentBasicInfoQueryWrapper = new QueryWrapper<>();
+        bizEquipmentBasicInfoQueryWrapper.lambda().in(BizEquipmentBasicInfo::getEquipmentCategoryId, CollStreamUtil.toList(equipmentEquipmentCategoryIdParamList, BizEquipmentCategoryIdParam::getId));
+        if(bizEquipmentBasicInfoService.count(bizEquipmentBasicInfoQueryWrapper) > 0){
+            throw new CommonException("设备分类下存在设备，请先删除设备");
+        }
+    }
 }
