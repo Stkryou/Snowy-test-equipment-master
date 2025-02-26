@@ -97,8 +97,8 @@ import bizCrmCustomerApi from "@/api/crm/bizCrmCustomerApi"
 import wmsSupplierApi from '@/api/wms/wmsSupplierApi'
 import wmsOutwardReceiptApi from '@/api/wms/wmsOutwardReceiptApi'
 import formDetail from "./formdetail.vue"
+import tool from '@/utils/tool'
 const searchFormState = ref({})
-const billTypeOptions = tool.dictList('BILL_TYPE')
 const searchFormRef = ref()
 const tableRef = ref()
 const formRef = ref()
@@ -109,6 +109,7 @@ const advanced = ref(false)
 const toggleAdvanced = () => {
     advanced.value = !advanced.value
 }
+const billTypeOptions = tool.dictList('BILL_TYPE')
 const customerList = ref([])
 const columns = [
     {

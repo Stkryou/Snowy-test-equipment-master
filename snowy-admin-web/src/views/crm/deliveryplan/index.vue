@@ -3,6 +3,13 @@
         <a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
             <a-row :gutter="24">
                 <a-col :span="6">
+
+                    <a-form-item label="合同编号" name="contractNumber">
+                        <a-input v-model:value="searchFormState.contractNumber" placeholder="请输入合同编号" />
+                    </a-form-item>
+                </a-col>
+                <a-col :span="6">
+
                     <a-form-item label="合同名称" name="contractName">
                         <a-input v-model:value="searchFormState.contractName" placeholder="请输入合同名称" />
                     </a-form-item>
@@ -12,7 +19,7 @@
                         <a-input v-model:value="searchFormState.deliveryParty" placeholder="请输入交货方/" />
                     </a-form-item>
                 </a-col>
-                <a-col :span="6">
+                <a-col :span="6" v-show="advanced">
                     <a-form-item label="收货方" name="receivingParty">
                         <a-input v-model:value="searchFormState.receivingParty" placeholder="请输入收货方" />
                     </a-form-item>
@@ -23,8 +30,8 @@
                     </a-form-item>
                 </a-col>
                 <a-col :span="6" v-show="advanced">
-                    <a-form-item label="交货状态" name="paymentStatus">
-                        <a-select v-model:value="searchFormState.paymentStatus" placeholder="请选择收款状态"
+                    <a-form-item label="交货状态" name="deliveryStatus">
+                        <a-select v-model:value="searchFormState.deliveryStatus" placeholder="请选择收款状态"
                             :options="deliveryStatusList"></a-select>
                     </a-form-item>
                 </a-col>
@@ -102,6 +109,12 @@ const columns = [
             return index + 1
         },
     },
+
+    {
+        title: '合同编号',
+        dataIndex: 'contractNumber',
+        align: 'center',
+    },
     {
         title: '合同名称',
         dataIndex: 'contractName',
@@ -166,14 +179,7 @@ const columns = [
         title: '备注',
         dataIndex: 'notes'
     },
-    {
-        title: '附件路径',
-        dataIndex: 'attachment'
-    },
-    // {
-    //     title: '扩展信息',
-    //     dataIndex: 'extJson'
-    // },
+
 ]
 // 操作栏通过权限判断是否显示
 if (hasPerm(['bizDeliveryPlanEdit', 'bizDeliveryPlanDelete'])) {
@@ -227,5 +233,8 @@ const deleteBatchBizDeliveryPlan = (params) => {
     bizDeliveryPlanApi.bizDeliveryPlanDelete(params).then(() => {
         tableRef.value.clearRefreshSelected()
     })
+}
+const getUserInfo = (value, option) => {
+    console.log('value, option', value, option)
 }
 </script>

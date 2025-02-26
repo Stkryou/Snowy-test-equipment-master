@@ -99,7 +99,8 @@
 
 <script setup name="warehousereceipt">
 import tool from '@/utils/tool'
-import wmsSupplierApi from '@/api/wms/wmsSupplierApi'
+// import wmsSupplierApi from '@/api/wms/wmsSupplierApi'
+import srmSupplierApi from '@/api/srm/srmSupplierApi'
 import { cloneDeep } from 'lodash-es'
 import Form from './form.vue'
 import formDetail from "./formdetail.vue"
@@ -180,7 +181,7 @@ const options = {
     }
 }
 const getSupplierList = () => {
-    wmsSupplierApi.wmsSupplierList().then((res) => {
+    srmSupplierApi.srmSupplierList().then((res) => {
         supplierList.value = res
     })
 }

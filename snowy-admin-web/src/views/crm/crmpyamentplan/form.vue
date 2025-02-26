@@ -6,7 +6,8 @@
             <a-row :gutter="24">
                 <a-col :span="12">
                     <a-form-item label="合同：" name="contractName">
-                        <a-input v-model:value="formData.contractName" placeholder="请选择合同" readonly>
+                        <a-input v-model:value="formData.contractName" placeholder="请选择合同" readonly
+                            :disabled="formData.id">
                             <template #suffix>
                                 <a-tooltip title="点击查看客户">
                                     <SearchOutlined style="color: rgba(0, 0, 0, 0.45)"
@@ -47,22 +48,19 @@
 
                 <a-col :span="12">
                     <a-form-item label="附件：" name="attachment">
-                        <!-- <a-upload v-model:file-list="formData.attachment" :custom-request="customRequestLocal"
+                        <a-upload v-model:file-list="formData.attachment" :custom-request="customRequestLocal"
                             :show-upload-list="{ showDownloadIcon: true, showRemoveIcon: true }">
                             <a-button>
                                 <upload-outlined></upload-outlined>
                                 选择文件
-                            </a-button>
-                          <template #downloadIcon>下载</template> -->
-                        <!-- <template #removeIcon>
-                            <DeleteOutlined @click="handleClick" />
-                        </template>
-                        </a-upload> -->
-                        <xn-upload v-model:value="formData.attachment" uploadMode="file" />
+                            </a-button><span>（不超过500M）</span>
+                            <template #downloadIcon>download</template>
+                            <template #removeIcon>
+                                <DeleteOutlined @click="handleClick" />
+                            </template>
+                        </a-upload>
                     </a-form-item>
-                    <!-- <a-form-item label="附件路径：" name="attachment">
-                        <a-input v-model:value="formData.attachment" placeholder="请输入附件路径" allow-clear />
-                    </a-form-item> -->
+
                 </a-col>
                 <a-col :span="24">
                     <a-form-item label="备注：" name="notes">
@@ -133,6 +131,11 @@ const onSubmit = () => {
     formRef.value.validate().then(() => {
         submitLoading.value = true
         const formDataParam = cloneDeep(formData.value)
+        let arr = formDataParam.attachment || []
+        formDataParam.attachment = []
+        arr.forEach(item => {
+            formDataParam.attachment.push({ name: item.name, url: item.response })
+        })
         bizCrmPyamentPlanApi
             .bizCrmPyamentPlanSubmitForm(formDataParam, formDataParam.id)
             .then(() => {

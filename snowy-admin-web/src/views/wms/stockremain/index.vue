@@ -31,11 +31,11 @@
                 <!-- <a-space>
                     <a-button type="primary" @click="formRef.onOpen()" v-if="hasPerm('stockRemainAdd')">
                         <template #icon><plus-outlined /></template>
-                        新增
-                    </a-button>
-                    <xn-batch-button v-if="hasPerm('stockRemainBatchDelete')" buttonName="批量删除" icon="DeleteOutlined"
-                        :selectedRowKeys="selectedRowKeys" @batchCallBack="deleteBatchStockRemain" />
-                </a-space> -->
+新增
+</a-button>
+<xn-batch-button v-if="hasPerm('stockRemainBatchDelete')" buttonName="批量删除" icon="DeleteOutlined"
+    :selectedRowKeys="selectedRowKeys" @batchCallBack="deleteBatchStockRemain" />
+</a-space> -->
             </template>
             <template #bodyCell="{ column, record }">
                 <template v-if="column.dataIndex === 'materialUnit'">
@@ -59,7 +59,7 @@
 <script setup name="stockremain">
 import { cloneDeep } from 'lodash-es'
 import Form from './form.vue'
-import wmsSupplierApi from '@/api/wms/wmsSupplierApi'
+import srmSupplierApi from '@/api/srm/srmSupplierApi'
 import stockRemainApi from '@/api/wms/stockRemainApi'
 const searchFormState = ref({})
 const searchFormRef = ref()
@@ -96,7 +96,7 @@ const columns = [
     },
     {
         title: '供应商编码',
-        dataIndex: 'supplierCode',
+        dataIndex: 'supplierNumber',
         align: 'center'
     },
     {
@@ -155,7 +155,7 @@ const options = {
     }
 }
 const getSupplierList = () => {
-    wmsSupplierApi.wmsSupplierList().then((res) => {
+    srmSupplierApi.srmSupplierList().then((res) => {
         supplierList.value = res
     })
 }

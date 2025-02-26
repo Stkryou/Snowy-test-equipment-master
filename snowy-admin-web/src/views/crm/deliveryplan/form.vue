@@ -1,12 +1,13 @@
 <template>
-    <xn-form-container :title="formData.id ? '编辑交货计划' : '增加交货计划'" :width="700" v-model:open="open"
+    <xn-form-container :title="formData.id ? '编辑交货计划' : '增加交货计划'" :width="900" v-model:open="open"
         :destroy-on-close="true" @close="onClose">
         <a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal"
             :labelCol="{ style: { width: '120px' } }">
             <a-row :gutter="24">
                 <a-col :span="12">
                     <a-form-item label="合同：" name="contractName">
-                        <a-input v-model:value="formData.contractName" placeholder="请选择合同" readonly>
+                        <a-input v-model:value="formData.contractName" placeholder="请选择合同" readonly
+                            :disabled="formData.id">
                             <template #suffix>
                                 <a-tooltip title="点击查看客户">
                                     <SearchOutlined style="color: rgba(0, 0, 0, 0.45)"
@@ -24,8 +25,8 @@
                 </a-col>
                 <a-col :span="12">
                     <a-form-item label="交货日期：" name="deliveryDate">
-                        <a-date-picker v-model:value="formData.deliveryDate" value-format="YYYY-MM-DD HH:mm:ss"
-                            show-time placeholder="请选择交货日期" style="width: 100%" />
+                        <a-date-picker v-model:value="formData.deliveryDate" value-format="YYYY-MM-DD"
+                            placeholder="请选择交货日期" style="width: 100%" />
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
@@ -45,7 +46,8 @@
                 </a-col>
                 <a-col :span="12">
                     <a-form-item label="产品数量：" name="productQuantity">
-                        <a-input v-model:value="formData.productQuantity" placeholder="请输入产品数量" allow-clear />
+                        <a-input-number v-model:value="formData.productQuantity" placeholder="请输入产品数量" allow-clear
+                            :min="0" :precision="0" style="width: 100%" />
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
@@ -55,7 +57,7 @@
                 </a-col>
                 <a-col :span="12">
                     <a-form-item label="交货状态：" name="deliveryStatus">
-                        <a-select v-model:value="formData.paymentStatus" placeholder="请选择收款状态"
+                        <a-select v-model:value="formData.deliveryStatus" placeholder="请选择收款状态"
                             :options="deliveryStatusList"></a-select>
                     </a-form-item>
                 </a-col>
@@ -75,8 +77,18 @@
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
-                    <a-form-item label="附件路径：" name="attachment">
-                        <a-input v-model:value="formData.attachment" placeholder="请输入附件路径" allow-clear />
+                    <a-form-item label="附件：" name="attachment">
+                        <a-upload v-model:file-list="formData.attachment" :custom-request="customRequestLocal"
+                            :show-upload-list="{ showDownloadIcon: true, showRemoveIcon: true }">
+                            <a-button>
+                                <upload-outlined></upload-outlined>
+                                选择文件
+                            </a-button><span>（不超过500M）</span>
+                            <template #downloadIcon>download</template>
+                            <template #removeIcon>
+                                <DeleteOutlined @click="handleClick" />
+                            </template>
+                        </a-upload>
                     </a-form-item>
                 </a-col>
                 <a-col :span="24">
@@ -104,6 +116,8 @@ import { required } from '@/utils/formRules'
 import contractForm from './contractform.vue'
 import bizDeliveryPlanApi from '@/api/crm/bizDeliveryPlanApi'
 import tool from "@/utils/tool"
+import fileApi from '@/api/dev/fileApi'
+import dayjs from 'dayjs'
 // 抽屉状态
 const open = ref(false)
 const emit = defineEmits({ successful: null })
@@ -143,6 +157,15 @@ const onSubmit = () => {
     formRef.value.validate().then(() => {
         submitLoading.value = true
         const formDataParam = cloneDeep(formData.value)
+        let arr = formDataParam.attachment || []
+        formDataParam.attachment = []
+        arr.forEach(item => {
+            formDataParam.attachment.push({ name: item.name, url: item.response })
+        })
+        if (formDataParam.deliveryDate) {
+            formDataParam.deliveryDate = dayjs(formDataParam.deliveryDate).format('YYYY-MM-DD HH:mm:ss')
+        }
+
         bizDeliveryPlanApi
             .bizDeliveryPlanSubmitForm(formDataParam, formDataParam.id)
             .then(() => {
@@ -164,6 +187,25 @@ const getContractData = (val) => {
         formRef.value.clearValidate("contractName")
 
     }
+}
+const uploadLoading = ref(false)
+// 上传本地文件
+const customRequestLocal = (data) => {
+
+    uploadLoading.value = true
+    const fileData = new FormData()
+    fileData.append('file', data.file)
+    fileApi
+        .fileUploadDynamicReturnUrl(fileData)
+        .then((res) => {
+            data.onSuccess(res, data.file)
+
+        }).catch((err) => {
+            data.onError(err, err, data.file)
+        })
+        .finally(() => {
+            uploadLoading.value = false
+        })
 }
 // 抛出函数
 defineExpose({

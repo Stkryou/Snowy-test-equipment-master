@@ -7,6 +7,7 @@
                         <a-input v-model:value="searchFormState.contractNumber" placeholder="请输入合同编号" />
                     </a-form-item>
                 </a-col>
+
                 <a-col :span="6">
                     <a-form-item label="合同名称" name="contractName">
                         <a-input v-model:value="searchFormState.contractName" placeholder="请输入合同名称" />
@@ -47,7 +48,7 @@
                             <a-button type="link" danger size="small"
                                 v-if="hasPerm('bizCrmPyamentPlanDelete')">删除</a-button>
                         </a-popconfirm>
-                        <a :href="record.attachment" target="_blank" v-if="record.attachment">下载</a>
+
                     </a-space>
                 </template>
             </template>
@@ -74,6 +75,12 @@ const columns = [
         customRender: ({ index }) => {
             return index + 1
         },
+    },
+
+    {
+        title: '合同编号',
+        dataIndex: 'contractNumber',
+        align: 'center',
     },
     {
         title: '合同名称',
