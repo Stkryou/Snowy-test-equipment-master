@@ -78,5 +78,5 @@ public interface BizClueService extends IService<BizClue> {
      **/
     BizClue queryEntity(String id);
 
-    void convertCustomer(BizClueIdParam bizClueIdParam);
+    void convertCustomer(List<BizClueIdParam> bizClueIdParam);
 }

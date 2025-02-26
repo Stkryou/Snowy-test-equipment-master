@@ -93,6 +93,8 @@ public class BizContractServiceImpl extends ServiceImpl<BizContractMapper, BizCo
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void add(BizContractAddParam bizContractAddParam) {
+        if(bizContractAddParam.getContractStartTime().compareTo(bizContractAddParam.getContractEndTime()) >0) throw new CommonException("合同生效日期不允许晚于合同结束日期!");
+        if(bizContractAddParam.getContractStartTime().compareTo(bizContractAddParam.getSignTime()) < 0) throw new CommonException("合同生效日期不允许早于合同签订日期!");
         BizContract bizContract = BeanUtil.toBean(bizContractAddParam, BizContract.class);
         this.save(bizContract);
         if (CollUtil.isNotEmpty(bizContractAddParam.getContractUrl())){
@@ -108,6 +110,8 @@ public class BizContractServiceImpl extends ServiceImpl<BizContractMapper, BizCo
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void edit(BizContractEditParam bizContractEditParam) {
+        if(bizContractEditParam.getContractStartTime().compareTo(bizContractEditParam.getContractEndTime()) >0) throw new CommonException("合同生效日期不允许晚于合同结束日期!");
+        if(bizContractEditParam.getContractStartTime().compareTo(bizContractEditParam.getSignTime()) < 0) throw new CommonException("合同生效日期不允许早于合同签订日期!");
         BizContract bizContract = this.queryEntity(bizContractEditParam.getId());
         BeanUtil.copyProperties(bizContractEditParam, bizContract);
         this.updateById(bizContract);

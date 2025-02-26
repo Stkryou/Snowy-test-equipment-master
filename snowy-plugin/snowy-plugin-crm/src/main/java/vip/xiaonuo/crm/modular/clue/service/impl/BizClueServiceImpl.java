@@ -35,9 +35,11 @@ import vip.xiaonuo.crm.modular.clue.param.BizCluePageParam;
 import vip.xiaonuo.crm.modular.clue.service.BizClueService;
 import vip.xiaonuo.crm.modular.cluerecord.entity.BizCrmClueRecord;
 import vip.xiaonuo.crm.modular.cluerecord.service.BizCrmClueRecordService;
+import vip.xiaonuo.crm.modular.crmcustomer.entity.BizCrmCustomer;
 import vip.xiaonuo.crm.modular.crmcustomer.param.BizCrmCustomerAddParam;
 import vip.xiaonuo.crm.modular.crmcustomer.service.BizCrmCustomerService;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -115,20 +117,22 @@ public class BizClueServiceImpl extends ServiceImpl<BizClueMapper, BizClue> impl
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void convertCustomer(BizClueIdParam bizClueIdParam) {
-        BizClue bizClue = queryEntity(bizClueIdParam.getId());
-        if (bizClue.getConverted().equals(1)){
-            throw new CommonException("该线索已转换客户，请勿重复转换");
+    public void convertCustomer(List<BizClueIdParam> bizClueIdParam) {
+        List<BizCrmCustomer> list = new ArrayList<>();
+        for (BizClueIdParam clue : bizClueIdParam) {
+            BizClue bizClue = queryEntity(clue.getId());
+            if (bizClue.getConverted().equals(1)) continue;
+            bizClue.setConverted(1);
+            this.updateById(bizClue);
+            BizCrmCustomer bizCrmCustomer = new BizCrmCustomer();
+            bizCrmCustomer.setCustomerName(bizClue.getClueName());
+            bizCrmCustomer.setContacts1(bizClue.getContract());
+            bizCrmCustomer.setPhone1(bizClue.getPhone());
+            bizCrmCustomer.setAddress(bizClue.getAddress());
+            bizCrmCustomer.setPersonInCharge(bizClue.getPersonInCharge());
+            list.add(bizCrmCustomer);
         }
-        bizClue.setConverted(1);
-        this.updateById(bizClue);
-        BizCrmCustomerAddParam bizCrmCustomerAddParam = new BizCrmCustomerAddParam();
-        bizCrmCustomerAddParam.setCustomerName(bizClue.getClueName());
-        bizCrmCustomerAddParam.setContacts1(bizClue.getContract());
-        bizCrmCustomerAddParam.setPhone1(bizClue.getPhone());
-        bizCrmCustomerAddParam.setAddress(bizClue.getAddress());
-        bizCrmCustomerAddParam.setPersonInCharge(bizClue.getPersonInCharge());
-        bizCrmCustomerService.add(bizCrmCustomerAddParam);
+        if(CollUtil.isNotEmpty(list)) bizCrmCustomerService.saveBatch(list);
     }
 
 }

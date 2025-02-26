@@ -13,7 +13,6 @@
 package vip.xiaonuo.biz.modular.filecategory.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.tree.Tree;
 import cn.hutool.core.lang.tree.TreeNode;
@@ -27,16 +26,6 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.auth.core.util.StpLoginUserUtil;
-import vip.xiaonuo.biz.modular.org.entity.BizOrg;
-import vip.xiaonuo.biz.modular.org.service.BizOrgService;
-import vip.xiaonuo.biz.modular.relation.entity.BizRelation;
-import vip.xiaonuo.biz.modular.relation.enums.BizRelationCategoryEnum;
-import vip.xiaonuo.biz.modular.relation.service.BizRelationService;
-import vip.xiaonuo.biz.modular.user.entity.BizUser;
-import vip.xiaonuo.biz.modular.user.service.BizUserService;
-import vip.xiaonuo.common.enums.CommonSortOrderEnum;
-import vip.xiaonuo.common.exception.CommonException;
-import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.biz.modular.filecategory.entity.BizFileCategory;
 import vip.xiaonuo.biz.modular.filecategory.mapper.BizFileCategoryMapper;
 import vip.xiaonuo.biz.modular.filecategory.param.BizFileCategoryAddParam;
@@ -44,6 +33,15 @@ import vip.xiaonuo.biz.modular.filecategory.param.BizFileCategoryEditParam;
 import vip.xiaonuo.biz.modular.filecategory.param.BizFileCategoryIdParam;
 import vip.xiaonuo.biz.modular.filecategory.param.BizFileCategoryPageParam;
 import vip.xiaonuo.biz.modular.filecategory.service.BizFileCategoryService;
+import vip.xiaonuo.biz.modular.org.entity.BizOrg;
+import vip.xiaonuo.biz.modular.org.service.BizOrgService;
+import vip.xiaonuo.biz.modular.relation.enums.BizRelationCategoryEnum;
+import vip.xiaonuo.biz.modular.relation.service.BizRelationService;
+import vip.xiaonuo.biz.modular.user.entity.BizUser;
+import vip.xiaonuo.biz.modular.user.service.BizUserService;
+import vip.xiaonuo.common.enums.CommonSortOrderEnum;
+import vip.xiaonuo.common.exception.CommonException;
+import vip.xiaonuo.common.page.CommonPageRequest;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -198,8 +196,26 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
         }
         List<BizFileCategory> bizDocumentCategoryList = this.listByIds(categoryIds);
         List<TreeNode<String>> treeNodeList = bizDocumentCategoryList.stream().map(bizFileCategory ->
-                new TreeNode<>(bizFileCategory.getId(), bizFileCategory.getParentId(), bizFileCategory.getCategoryName(),bizFileCategory.getSort())).collect(Collectors.toList());
-        return TreeUtil.build(treeNodeList, "0");
+                    new TreeNode<>(bizFileCategory.getId(), bizFileCategory.getParentId(), bizFileCategory.getCategoryName(),bizFileCategory.getSort())).collect(Collectors.toList());
+        List<Tree<String>> root = TreeUtil.build(treeNodeList, "0");
+        this.addLevelNumber(root,"");
+        return root;
+    }
+
+    // 递归设置层级序号
+    private void addLevelNumber(List<Tree<String>> treeList, String parentNumber){
+        if (CollUtil.isEmpty(treeList)) {
+            return;
+        }
+        for (int i = 0; i < treeList.size(); i++) {
+            Tree<String> node = treeList.get(i);
+            String currentNumber = parentNumber.isEmpty() ? String.valueOf(i + 1)
+                    : parentNumber + "." + (i + 1);
+            // 更新节点名称，加入层级序号
+            node.setName(currentNumber + " " + node.getName());
+            // 递归处理子节点
+            addLevelNumber(node.getChildren(), currentNumber);
+        }
     }
 
     @Override

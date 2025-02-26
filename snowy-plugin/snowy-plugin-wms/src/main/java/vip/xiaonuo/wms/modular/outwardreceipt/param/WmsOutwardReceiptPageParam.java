@@ -62,10 +62,10 @@ public class WmsOutwardReceiptPageParam {
 
     /** 单据日期开始 */
     @Schema(description = "单据日期开始")
-    private String startBillDate;
+    private Date startBillDate;
 
     /** 单据日期结束 */
     @Schema(description = "单据日期结束")
-    private String endBillDate;
+    private Date endBillDate;
 
 }

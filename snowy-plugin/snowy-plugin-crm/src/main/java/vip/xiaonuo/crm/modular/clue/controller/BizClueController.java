@@ -129,7 +129,7 @@ public class BizClueController {
     @CommonLog("转化客户")
     @SaCheckPermission("/crm/clue/convertCustomer")
     @PostMapping("/crm/clue/convertCustomer")
-    public CommonResult<String> convertCustomer(@RequestBody @Valid BizClueIdParam bizClueIdParam) {
+    public CommonResult<String> convertCustomer(@RequestBody @Valid List<BizClueIdParam> bizClueIdParam) {
         bizClueService.convertCustomer(bizClueIdParam);
         return CommonResult.ok();
     }

@@ -1,0 +1,99 @@
+/*
+ * Copyright [2022] [https://www.xiaonuo.vip]
+ *
+ * Snowy采用APACHE LICENSE 2.0开源协议，您在使用过程中，需要注意以下几点：
+ *
+ * 1.请不要删除和修改根目录下的LICENSE文件。
+ * 2.请不要删除和修改Snowy源码头部的版权声明。
+ * 3.本项目代码可免费商业使用，商业使用请保留源码和相关描述文件的项目出处，作者声明等。
+ * 4.分发源码时候，请注明软件出处 https://www.xiaonuo.vip
+ * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
+ * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
+ */
+package vip.xiaonuo.biz.modular.deliveryplan.service.impl;
+
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.common.enums.CommonSortOrderEnum;
+import vip.xiaonuo.common.exception.CommonException;
+import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.biz.modular.deliveryplan.entity.BizDeliveryPlan;
+import vip.xiaonuo.biz.modular.deliveryplan.mapper.BizDeliveryPlanMapper;
+import vip.xiaonuo.biz.modular.deliveryplan.param.BizDeliveryPlanAddParam;
+import vip.xiaonuo.biz.modular.deliveryplan.param.BizDeliveryPlanEditParam;
+import vip.xiaonuo.biz.modular.deliveryplan.param.BizDeliveryPlanIdParam;
+import vip.xiaonuo.biz.modular.deliveryplan.param.BizDeliveryPlanPageParam;
+import vip.xiaonuo.biz.modular.deliveryplan.service.BizDeliveryPlanService;
+
+import java.util.List;
+
+/**
+ * 交货计划Service接口实现类
+ *
+ * @author yjy
+ * @date  2025/02/26 11:10
+ **/
+@Service
+public class BizDeliveryPlanServiceImpl extends ServiceImpl<BizDeliveryPlanMapper, BizDeliveryPlan> implements BizDeliveryPlanService {
+
+
+    @Override
+    public Page<BizDeliveryPlan> page(BizDeliveryPlanPageParam bizDeliveryPlanPageParam) {
+        QueryWrapper<BizDeliveryPlan> queryWrapper = new QueryWrapper<BizDeliveryPlan>().checkSqlInjection();
+        if(ObjectUtil.isNotEmpty(bizDeliveryPlanPageParam.getContractId())) {
+            queryWrapper.lambda().like(BizDeliveryPlan::getContractId, bizDeliveryPlanPageParam.getContractId());
+        }
+        if(ObjectUtil.isAllNotEmpty(bizDeliveryPlanPageParam.getSortField(), bizDeliveryPlanPageParam.getSortOrder())) {
+            CommonSortOrderEnum.validate(bizDeliveryPlanPageParam.getSortOrder());
+            queryWrapper.orderBy(true, bizDeliveryPlanPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
+                    StrUtil.toUnderlineCase(bizDeliveryPlanPageParam.getSortField()));
+        } else {
+            queryWrapper.lambda().orderByAsc(BizDeliveryPlan::getId);
+        }
+        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void add(BizDeliveryPlanAddParam bizDeliveryPlanAddParam) {
+        BizDeliveryPlan bizDeliveryPlan = BeanUtil.toBean(bizDeliveryPlanAddParam, BizDeliveryPlan.class);
+        this.save(bizDeliveryPlan);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void edit(BizDeliveryPlanEditParam bizDeliveryPlanEditParam) {
+        BizDeliveryPlan bizDeliveryPlan = this.queryEntity(bizDeliveryPlanEditParam.getId());
+        BeanUtil.copyProperties(bizDeliveryPlanEditParam, bizDeliveryPlan);
+        this.updateById(bizDeliveryPlan);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void delete(List<BizDeliveryPlanIdParam> bizDeliveryPlanIdParamList) {
+        // 执行删除
+        this.removeByIds(CollStreamUtil.toList(bizDeliveryPlanIdParamList, BizDeliveryPlanIdParam::getId));
+    }
+
+    @Override
+    public BizDeliveryPlan detail(BizDeliveryPlanIdParam bizDeliveryPlanIdParam) {
+        return this.queryEntity(bizDeliveryPlanIdParam.getId());
+    }
+
+    @Override
+    public BizDeliveryPlan queryEntity(String id) {
+        BizDeliveryPlan bizDeliveryPlan = this.getById(id);
+        if(ObjectUtil.isEmpty(bizDeliveryPlan)) {
+            throw new CommonException("交货计划不存在，id值为：{}", id);
+        }
+        return bizDeliveryPlan;
+    }
+
+}
