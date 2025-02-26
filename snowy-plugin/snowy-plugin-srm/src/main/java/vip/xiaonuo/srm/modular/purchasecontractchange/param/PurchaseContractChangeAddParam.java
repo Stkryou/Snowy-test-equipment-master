@@ -12,14 +12,18 @@
  */
 package vip.xiaonuo.srm.modular.purchasecontractchange.param;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.srm.modular.oafile.entity.BizOAFile;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 采购合同变更管理表添加参数
@@ -71,12 +75,14 @@ public class PurchaseContractChangeAddParam {
     @Schema(description = "备注（多行文本框）")
     private String notes;
 
-    /** 相关附件 */
-    @Schema(description = "相关附件")
-    private String attachment;
 
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
+
+
+    /** 相关附件 */
+    @Schema(description = "相关附件")
+    private List<BizOAFile> attachment;
 
 }

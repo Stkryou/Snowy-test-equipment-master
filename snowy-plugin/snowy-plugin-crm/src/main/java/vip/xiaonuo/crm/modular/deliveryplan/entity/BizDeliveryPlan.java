@@ -13,9 +13,13 @@
 package vip.xiaonuo.crm.modular.deliveryplan.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.common.pojo.CommonEntity;
+import vip.xiaonuo.crm.modular.crmcontract.entity.CrmContract;
 import vip.xiaonuo.crm.modular.oafile.entity.BizOAFile;
 
 import java.math.BigDecimal;
@@ -31,7 +35,7 @@ import java.util.List;
 @Getter
 @Setter
 @TableName("BIZ_DELIVERY_PLAN")
-public class BizDeliveryPlan {
+public class BizDeliveryPlan extends CommonEntity {
 
     /** 主键 */
     @TableId
@@ -44,7 +48,9 @@ public class BizDeliveryPlan {
 
     /** 合同ID */
     @Schema(description = "合同ID")
+    @Trans(type = TransType.SIMPLE, target = CrmContract.class, fields = {"contractNumber", "contractName"})
     private String contractId;
+
 
     /** 合同价（单位元） */
     @Schema(description = "合同价（单位元）")
@@ -96,35 +102,11 @@ public class BizDeliveryPlan {
 
     /** 附件路径 */
     @Schema(description = "附件路径")
+    @TableField(exist = false)
     private List<BizOAFile> attachment;
 
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
 
-    /** 删除标志 */
-    @Schema(description = "删除标志")
-    @TableLogic
-    @TableField(fill = FieldFill.INSERT)
-    private String deleteFlag;
-
-    /** 创建时间 */
-    @Schema(description = "创建时间")
-    @TableField(fill = FieldFill.INSERT)
-    private Date createTime;
-
-    /** 创建用户 */
-    @Schema(description = "创建用户")
-    @TableField(fill = FieldFill.INSERT)
-    private String createUser;
-
-    /** 更新时间 */
-    @Schema(description = "更新时间")
-    @TableField(fill = FieldFill.UPDATE)
-    private Date updateTime;
-
-    /** 更新用户 */
-    @Schema(description = "更新用户")
-    @TableField(fill = FieldFill.UPDATE)
-    private String updateUser;
 }

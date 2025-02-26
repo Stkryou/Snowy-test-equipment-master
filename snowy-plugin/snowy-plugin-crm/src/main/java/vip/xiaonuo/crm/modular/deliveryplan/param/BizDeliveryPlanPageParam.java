@@ -59,10 +59,19 @@ public class BizDeliveryPlanPageParam {
     @Schema(description = "交付方")
     private String deliveryParty;
 
-
-
     /** 收货方 */
     @Schema(description = "收货方")
     private String receivingParty;
+
+    /** 产品名称 */
+    @Schema(description = "产品名称")
+    private String productName;
+
+    /** 交货状态 */
+    @Schema(description = "交货状态")
+    private String deliveryStatus;
+
+    @Schema(description = "合同编号")
+    private String contractNumber;
 
 }

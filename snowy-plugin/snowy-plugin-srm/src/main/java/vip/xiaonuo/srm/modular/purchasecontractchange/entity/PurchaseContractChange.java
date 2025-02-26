@@ -21,8 +21,11 @@ import lombok.Setter;
 import vip.xiaonuo.common.pojo.CommonEntity;
 import vip.xiaonuo.srm.modular.purchasecontract.entity.PurchaseContract;
 
+import vip.xiaonuo.srm.modular.oafile.entity.BizOAFile;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 采购合同变更管理表实体
@@ -87,7 +90,8 @@ public class PurchaseContractChange extends CommonEntity {
 
     /** 相关附件 */
     @Schema(description = "相关附件")
-    private String attachment;
+    @TableField(exist = false)
+    private List<BizOAFile> attachment;
 
     /** 扩展信息 */
     @Schema(description = "扩展信息")
