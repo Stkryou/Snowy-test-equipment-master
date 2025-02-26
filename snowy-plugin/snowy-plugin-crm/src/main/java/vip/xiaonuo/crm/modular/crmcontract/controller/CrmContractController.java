@@ -121,4 +121,16 @@ public class CrmContractController {
         return CommonResult.data(crmContractService.detail(crmContractIdParam));
     }
 
+    /**
+     * 获取CRM合同管理列表
+     *
+     * @author wsx
+     * @date  2025/02/22 19:26
+     */
+    @Operation(summary = "获取CRM合同管理列表")
+    @SaCheckPermission("/crm/crmcontract/list")
+    @GetMapping("/crm/crmcontract/list")
+    public CommonResult<List<CrmContract>> list(CrmContractPageParam crmContractPageParam) {
+        return CommonResult.data(crmContractService.list(crmContractPageParam));
+    }
 }

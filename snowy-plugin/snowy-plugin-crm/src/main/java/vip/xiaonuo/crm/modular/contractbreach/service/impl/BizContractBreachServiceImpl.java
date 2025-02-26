@@ -10,20 +10,20 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.biz.modular.contractbreach.service.impl;
+package vip.xiaonuo.crm.modular.contractbreach.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import vip.xiaonuo.common.enums.CommonSortOrderEnum;
-import vip.xiaonuo.common.exception.CommonException;
-import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.biz.modular.contractbreach.entity.BizContractBreach;
 import vip.xiaonuo.biz.modular.contractbreach.mapper.BizContractBreachMapper;
 import vip.xiaonuo.biz.modular.contractbreach.param.BizContractBreachAddParam;
@@ -31,6 +31,12 @@ import vip.xiaonuo.biz.modular.contractbreach.param.BizContractBreachEditParam;
 import vip.xiaonuo.biz.modular.contractbreach.param.BizContractBreachIdParam;
 import vip.xiaonuo.biz.modular.contractbreach.param.BizContractBreachPageParam;
 import vip.xiaonuo.biz.modular.contractbreach.service.BizContractBreachService;
+import vip.xiaonuo.common.enums.CommonSortOrderEnum;
+import vip.xiaonuo.common.exception.CommonException;
+import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.crm.modular.crmrelation.service.CrmRelationService;
+import vip.xiaonuo.crm.modular.oafile.entity.BizOAFile;
+import vip.xiaonuo.crm.modular.oafile.service.CrmOAFileService;
 
 import java.util.List;
 
@@ -43,6 +49,11 @@ import java.util.List;
 @Service
 public class BizContractBreachServiceImpl extends ServiceImpl<BizContractBreachMapper, BizContractBreach> implements BizContractBreachService {
 
+    @Resource
+    CrmRelationService crmRelationService;
+
+    @Resource
+    CrmOAFileService crmOAFileService;
 
     @Override
     public Page<BizContractBreach> page(BizContractBreachPageParam bizContractBreachPageParam) {
@@ -57,14 +68,25 @@ public class BizContractBreachServiceImpl extends ServiceImpl<BizContractBreachM
         } else {
             queryWrapper.lambda().orderByAsc(BizContractBreach::getId);
         }
+        Page<BizContractBreach> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        page.getRecords().stream().forEach(x->{
+            x.setAttchment(crmOAFileService.listByParentId(x.getId()));
+        });
+
         return this.page(CommonPageRequest.defaultPage(), queryWrapper);
     }
 
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void add(BizContractBreachAddParam bizContractBreachAddParam) {
+        String idStr = IdWorker.getIdStr();
         BizContractBreach bizContractBreach = BeanUtil.toBean(bizContractBreachAddParam, BizContractBreach.class);
+        bizContractBreach.setId(idStr);
         this.save(bizContractBreach);
+        for (BizOAFile oaFile : bizContractBreachAddParam.getAttchment()) {
+            oaFile.setParentId(idStr);
+        }
+        crmOAFileService.saveBatch(bizContractBreachAddParam.getAttchment());
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -73,6 +95,14 @@ public class BizContractBreachServiceImpl extends ServiceImpl<BizContractBreachM
         BizContractBreach bizContractBreach = this.queryEntity(bizContractBreachEditParam.getId());
         BeanUtil.copyProperties(bizContractBreachEditParam, bizContractBreach);
         this.updateById(bizContractBreach);
+        if (CollUtil.isNotEmpty(bizContractBreachEditParam.getAttchment())){
+            crmOAFileService.removeByParentId(bizContractBreach.getId());
+            for (BizOAFile oaFile : bizContractBreachEditParam.getAttchment()) {
+                oaFile.setParentId(bizContractBreach.getId());
+                oaFile.setId(null);
+            }
+            crmOAFileService.saveBatch(bizContractBreachEditParam.getAttchment());
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
