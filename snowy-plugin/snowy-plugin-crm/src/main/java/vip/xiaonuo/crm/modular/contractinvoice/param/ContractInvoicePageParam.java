@@ -52,4 +52,12 @@ public class ContractInvoicePageParam {
     @Schema(description = "合同id")
     private String contractId;
 
+    /** 合同名称 */
+    @Schema(description = "合同名称")
+    private String contractName;
+
+    /** 开票方名称 */
+    @Schema(description = "开票方名称")
+    private String issuerName;
+
 }

@@ -688,8 +688,29 @@ public class GenBasicServiceImpl extends ServiceImpl<GenBasicMapper, GenBasic> i
     @Override
     public String insertDb(GenBasicIdParam genBasicIdParam) {
         GenBasic genBasic = this.queryEntity(genBasicIdParam.getId());
+        JSONObject bindingJsonObject = this.getBindingJsonObject(genBasic);
+        try {
+            // SQL基础路径
+            String genSqlBasicPath = "sql";
+            // SQL
+            GroupTemplate groupTemplateSql = new GroupTemplate(new ClasspathResourceLoader("sqlend"),
+                    Configuration.defaultConfiguration());
+            List<GenBasicPreviewResult.GenBasicCodeResult> genBasicCodeSqlResultList = CollectionUtil.newArrayList();
+            GEN_SQL_FILE_LIST.forEach(fileJsonObject -> {
+                String fileTemplateName = fileJsonObject.getStr("name");
+                GenBasicPreviewResult.GenBasicCodeResult genBasicCodeSqlResult = new GenBasicPreviewResult.GenBasicCodeResult();
+                Template templateSql = groupTemplateSql.getTemplate(fileTemplateName);
+                templateSql.binding(bindingJsonObject);
+                String resultName = StrUtil.removeSuffix(fileTemplateName, ".btl");
+                genBasicCodeSqlResult.setCodeFileContent(templateSql.render());
+
+            });
+        } catch (Exception e) {
+            log.error(">>> 代码生成异常：", e);
+            throw new CommonException("代码生成异常");
+        }
         return "";
-    }
+}
 
     /**
      * 根据代码生成基础获取构造的参数

@@ -13,9 +13,14 @@
 package vip.xiaonuo.srm.modular.purchasecontractchange.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.common.pojo.CommonEntity;
+import vip.xiaonuo.srm.modular.purchasecontract.entity.PurchaseContract;
+
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -28,7 +33,7 @@ import java.util.Date;
 @Getter
 @Setter
 @TableName("BIZ_PURCHASE_CONTRACT_CHANGE")
-public class PurchaseContractChange {
+public class PurchaseContractChange extends CommonEntity {
 
     /** 主键 */
     @TableId
@@ -41,6 +46,7 @@ public class PurchaseContractChange {
 
     /** 关联合同ID */
     @Schema(description = "关联合同ID")
+    @Trans(type = TransType.SIMPLE, target = PurchaseContract.class, fields = {"contractNo", "contractName"})
     private String contractId;
 
     /** 变更标题（必填） */
@@ -86,30 +92,4 @@ public class PurchaseContractChange {
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
-
-    /** 删除标志 */
-    @Schema(description = "删除标志")
-    @TableLogic
-    @TableField(fill = FieldFill.INSERT)
-    private String deleteFlag;
-
-    /** 创建时间 */
-    @Schema(description = "创建时间")
-    @TableField(fill = FieldFill.INSERT)
-    private Date createTime;
-
-    /** 创建用户 */
-    @Schema(description = "创建用户")
-    @TableField(fill = FieldFill.INSERT)
-    private String createUser;
-
-    /** 更新时间 */
-    @Schema(description = "更新时间")
-    @TableField(fill = FieldFill.UPDATE)
-    private Date updateTime;
-
-    /** 更新用户 */
-    @Schema(description = "更新用户")
-    @TableField(fill = FieldFill.UPDATE)
-    private String updateUser;
 }

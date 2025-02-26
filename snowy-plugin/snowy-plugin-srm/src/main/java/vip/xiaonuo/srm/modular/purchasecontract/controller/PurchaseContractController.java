@@ -121,4 +121,17 @@ public class PurchaseContractController {
         return CommonResult.data(purchaseContractService.detail(purchaseContractIdParam));
     }
 
+    /**
+     * 获取采购合同管理表列表
+     *
+     * @author wsx
+     * @date  2025/02/26 16:24
+     */
+    @Operation(summary = "获取采购合同管理表列表")
+    @SaCheckPermission("/srm/purchasecontract/list")
+    @GetMapping("/srm/purchasecontract/list")
+    public CommonResult<List<PurchaseContract>> list(PurchaseContractPageParam purchaseContractPageParam) {
+        return CommonResult.data(purchaseContractService.list(purchaseContractPageParam));
+    }
+
 }

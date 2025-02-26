@@ -23,6 +23,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.biz.api.BizAutoinsApi;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -49,6 +50,9 @@ public class PurchaseContractServiceImpl extends ServiceImpl<PurchaseContractMap
 
     @Resource
     private SrmOAFileService srmOAFileService;
+
+    @Resource
+    private BizAutoinsApi bizAutoinsApi;
 
     @Override
     public Page<PurchaseContract> page(PurchaseContractPageParam purchaseContractPageParam) {
@@ -80,6 +84,7 @@ public class PurchaseContractServiceImpl extends ServiceImpl<PurchaseContractMap
     @Override
     public void add(PurchaseContractAddParam purchaseContractAddParam) {
         PurchaseContract purchaseContract = BeanUtil.toBean(purchaseContractAddParam, PurchaseContract.class);
+        purchaseContract.setContractNo(bizAutoinsApi.getAutoIns("HT",true));
         this.save(purchaseContract);
         if (ObjectUtil.isNotEmpty(purchaseContractAddParam.getAttachment())){
             for (BizOAFile bizOAFile : purchaseContractAddParam.getAttachment()) {
@@ -127,4 +132,22 @@ public class PurchaseContractServiceImpl extends ServiceImpl<PurchaseContractMap
         return purchaseContract;
     }
 
+    @Override
+    public List<PurchaseContract> list(PurchaseContractPageParam purchaseContractPageParam){
+        QueryWrapper<PurchaseContract> queryWrapper = new QueryWrapper<PurchaseContract>().checkSqlInjection();
+        if(ObjectUtil.isNotEmpty(purchaseContractPageParam.getContractName())) {
+            queryWrapper.lambda().like(PurchaseContract::getContractName, purchaseContractPageParam.getContractName());
+        }
+        if(ObjectUtil.isNotEmpty(purchaseContractPageParam.getContractNo())) {
+            queryWrapper.lambda().like(PurchaseContract::getContractNo, purchaseContractPageParam.getContractNo());
+        }
+        if(ObjectUtil.isAllNotEmpty(purchaseContractPageParam.getSortField(), purchaseContractPageParam.getSortOrder())) {
+            CommonSortOrderEnum.validate(purchaseContractPageParam.getSortOrder());
+            queryWrapper.orderBy(true, purchaseContractPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
+                    StrUtil.toUnderlineCase(purchaseContractPageParam.getSortField()));
+        } else {
+            queryWrapper.lambda().orderByAsc(PurchaseContract::getId);
+        }
+        return this.list(queryWrapper);
+    }
 }
