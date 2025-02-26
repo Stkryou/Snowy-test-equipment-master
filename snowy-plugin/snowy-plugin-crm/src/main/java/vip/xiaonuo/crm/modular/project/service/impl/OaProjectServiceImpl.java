@@ -30,6 +30,8 @@ import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.crm.modular.crmrelation.enums.CRMRelationCategoryEnum;
 import vip.xiaonuo.crm.modular.crmrelation.service.CrmRelationService;
+import vip.xiaonuo.crm.modular.oafile.entity.BizOAFile;
+import vip.xiaonuo.crm.modular.oafile.service.CrmOAFileService;
 import vip.xiaonuo.crm.modular.project.entity.OaProject;
 import vip.xiaonuo.crm.modular.project.mapper.OaProjectMapper;
 import vip.xiaonuo.crm.modular.project.param.OaProjectAddParam;
@@ -55,6 +57,9 @@ public class OaProjectServiceImpl extends ServiceImpl<OaProjectMapper, OaProject
     @Resource
     BizAutoinsApi bizAutoinsApi;
 
+    @Resource
+    CrmOAFileService crmOAFileService;
+
     @Override
     public Page<OaProject> page(OaProjectPageParam oaProjectPageParam) {
         QueryWrapper<OaProject> queryWrapper = new QueryWrapper<OaProject>().checkSqlInjection();
@@ -79,7 +84,7 @@ public class OaProjectServiceImpl extends ServiceImpl<OaProjectMapper, OaProject
         }
         Page<OaProject> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
         page.getRecords().stream().forEach(x->{
-            x.setAttchment(crmRelationService.getRelationTargetIdListByObjectIdAndCategory(x.getId(),CRMRelationCategoryEnum.BIZ_PROJECT_ATTCHMENT.getValue()));
+            x.setAttchment(crmOAFileService.listByParentId(x.getId()));
             x.setMembers(crmRelationService.getRelationTargetIdListByObjectIdAndCategory(x.getId(),CRMRelationCategoryEnum.BIZ_PROJECT_MEMBERS.getValue()));
         });
         return page;
@@ -93,9 +98,10 @@ public class OaProjectServiceImpl extends ServiceImpl<OaProjectMapper, OaProject
         oaProject.setId(idStr);
         oaProject.setProjectCode(bizAutoinsApi.getAutoIns("PO",true));
         this.save(oaProject);
-        if(CollUtil.isNotEmpty(oaProjectAddParam.getAttchment())){
-            crmRelationService.saveRelationBatchWithAppend(idStr,oaProjectAddParam.getAttchment(), CRMRelationCategoryEnum.BIZ_PROJECT_ATTCHMENT.getValue());
+        for (BizOAFile oaFile : oaProjectAddParam.getAttchment()) {
+            oaFile.setParentId(idStr);
         }
+        crmOAFileService.saveBatch(oaProjectAddParam.getAttchment());
         if(CollUtil.isNotEmpty(oaProjectAddParam.getMembers())){
             crmRelationService.saveRelationBatchWithAppend(idStr,oaProjectAddParam.getMembers(), CRMRelationCategoryEnum.BIZ_PROJECT_MEMBERS.getValue());
         }
@@ -107,8 +113,13 @@ public class OaProjectServiceImpl extends ServiceImpl<OaProjectMapper, OaProject
         OaProject oaProject = this.queryEntity(oaProjectEditParam.getId());
         BeanUtil.copyProperties(oaProjectEditParam, oaProject);
         this.updateById(oaProject);
-        if(CollUtil.isNotEmpty(oaProjectEditParam.getAttchment())){
-            crmRelationService.saveRelationBatchWithClear(oaProject.getId(),oaProjectEditParam.getAttchment(), CRMRelationCategoryEnum.BIZ_PROJECT_ATTCHMENT.getValue());
+        if (CollUtil.isNotEmpty(oaProjectEditParam.getAttchment())){
+            crmOAFileService.removeByParentId(oaProject.getId());
+            for (BizOAFile oaFile : oaProjectEditParam.getAttchment()) {
+                oaFile.setParentId(oaProject.getId());
+                oaFile.setId(null);
+            }
+            crmOAFileService.saveBatch(oaProjectEditParam.getAttchment());
         }
         if(CollUtil.isNotEmpty(oaProjectEditParam.getMembers())){
             crmRelationService.saveRelationBatchWithClear(oaProject.getId(),oaProjectEditParam.getMembers(), CRMRelationCategoryEnum.BIZ_PROJECT_MEMBERS.getValue());
@@ -135,5 +146,4 @@ public class OaProjectServiceImpl extends ServiceImpl<OaProjectMapper, OaProject
         }
         return oaProject;
     }
-
 }
