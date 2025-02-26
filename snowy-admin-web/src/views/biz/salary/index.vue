@@ -150,10 +150,13 @@ const options = {
 }
 const loadData = (parameter) => {
     const searchFormParam = cloneDeep(searchFormState.value)
-    // if (searchFormState.salaryDate) {
-    //     searchFormState.startTime = dayjs(searchFormState.salaryDate[0]).format('YYYY-MM-DD :HH:mm:ss')
-    //     searchFormState.endTime = dayjs(searchFormState.salaryDate[1]).format('YYYY-MM-DD :HH:mm:ss')
-    // }
+    if (searchFormParam.salaryDate) {
+        searchFormParam.startTime =searchFormParam.salaryDate[0]
+        searchFormParam.endTime =  searchFormParam.salaryDate[1]
+        // searchFormParam.startTime =dayjs(searchFormParam.salaryDate[0]).format('YYYY-MM-DD HH:mm:ss')
+        // searchFormParam.endTime =  dayjs(searchFormParam.salaryDate[1]).format('YYYY-MM-DD HH:mm:ss')
+        delete searchFormParam.salaryDate
+    }
 
     return bizSalaryApi.bizSalaryPage(Object.assign(parameter, searchFormParam)).then((data) => {
         return data
