@@ -12,14 +12,18 @@
  */
 package vip.xiaonuo.crm.modular.crmpyamentplan.param;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.crm.modular.oafile.entity.BizOAFile;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 收款计划编辑参数
@@ -60,12 +64,14 @@ public class BizCrmPyamentPlanEditParam {
     @Schema(description = "备注")
     private String notes;
 
-    /** 附件路径 */
-    @Schema(description = "附件路径")
-    private String attachment;
 
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
+
+    /** 附件路径 */
+    @Schema(description = "附件路径")
+    @TableField(exist = false)
+    private List<BizOAFile> attachment;
 
 }

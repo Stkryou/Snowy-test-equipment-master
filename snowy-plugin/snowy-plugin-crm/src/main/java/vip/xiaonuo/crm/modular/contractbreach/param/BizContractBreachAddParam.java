@@ -10,8 +10,9 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.biz.modular.contractbreach.param;
+package vip.xiaonuo.crm.modular.contractbreach.param;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -81,5 +82,6 @@ public class BizContractBreachAddParam {
 
     /** 附件 */
     @Schema(description = "附件")
+    @TableField(exist = false)
     private List<BizOAFile> attchment;
 }

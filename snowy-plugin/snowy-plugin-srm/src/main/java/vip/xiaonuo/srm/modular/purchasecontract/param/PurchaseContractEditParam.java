@@ -12,14 +12,18 @@
  */
 package vip.xiaonuo.srm.modular.purchasecontract.param;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.srm.modular.oafile.entity.BizOAFile;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 采购合同管理表编辑参数
@@ -88,9 +92,6 @@ public class PurchaseContractEditParam {
     @Schema(description = "合同状态（字典项）")
     private String status;
 
-    /** 合同附件 */
-    @Schema(description = "合同附件")
-    private String attachment;
 
     /** 合同主要内容（多行文本框） */
     @Schema(description = "合同主要内容（多行文本框）")
@@ -99,5 +100,10 @@ public class PurchaseContractEditParam {
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
+
+    /** 合同附件 */
+    @Schema(description = "合同附件")
+    @TableField(exist = false)
+    private List<BizOAFile> attachment;
 
 }

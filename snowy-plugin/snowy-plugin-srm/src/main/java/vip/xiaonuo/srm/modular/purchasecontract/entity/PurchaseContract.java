@@ -16,8 +16,11 @@ import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.srm.modular.oafile.entity.BizOAFile;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 采购合同管理表实体
@@ -93,7 +96,8 @@ public class PurchaseContract {
 
     /** 合同附件 */
     @Schema(description = "合同附件")
-    private String attachment;
+    @TableField(exist = false)
+    private List<BizOAFile> attachment;
 
     /** 合同主要内容（多行文本框） */
     @Schema(description = "合同主要内容（多行文本框）")

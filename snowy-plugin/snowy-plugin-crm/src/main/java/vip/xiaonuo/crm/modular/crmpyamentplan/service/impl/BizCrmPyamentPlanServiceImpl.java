@@ -35,6 +35,8 @@ import vip.xiaonuo.crm.modular.crmpyamentplan.param.BizCrmPyamentPlanEditParam;
 import vip.xiaonuo.crm.modular.crmpyamentplan.param.BizCrmPyamentPlanIdParam;
 import vip.xiaonuo.crm.modular.crmpyamentplan.param.BizCrmPyamentPlanPageParam;
 import vip.xiaonuo.crm.modular.crmpyamentplan.service.BizCrmPyamentPlanService;
+import vip.xiaonuo.crm.modular.oafile.entity.BizOAFile;
+import vip.xiaonuo.crm.modular.oafile.service.CrmOAFileService;
 
 import java.util.List;
 
@@ -49,6 +51,9 @@ public class BizCrmPyamentPlanServiceImpl extends ServiceImpl<BizCrmPyamentPlanM
 
     @Resource
     private CrmContractService crmContractService;
+
+    @Resource
+    private CrmOAFileService crmOAFileService;
 
     @Override
     public Page<BizCrmPyamentPlan> page(BizCrmPyamentPlanPageParam bizCrmPyamentPlanPageParam) {
@@ -77,6 +82,13 @@ public class BizCrmPyamentPlanServiceImpl extends ServiceImpl<BizCrmPyamentPlanM
                 queryWrapper.lambda().in(BizCrmPyamentPlan::getContractId, CollUtil.getFieldValues(contractList, "id", String.class));
             }
         }
+        Page<BizCrmPyamentPlan> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        page.getRecords().forEach(item->{
+            List<BizOAFile> bizOAFiles = crmOAFileService.listByParentId(item.getId());
+            if (CollUtil.isNotEmpty(bizOAFiles)){
+                item.setAttachment(bizOAFiles);
+            }
+        });
         return this.page(CommonPageRequest.defaultPage(), queryWrapper);
     }
 
@@ -85,6 +97,13 @@ public class BizCrmPyamentPlanServiceImpl extends ServiceImpl<BizCrmPyamentPlanM
     public void add(BizCrmPyamentPlanAddParam bizCrmPyamentPlanAddParam) {
         BizCrmPyamentPlan bizCrmPyamentPlan = BeanUtil.toBean(bizCrmPyamentPlanAddParam, BizCrmPyamentPlan.class);
         this.save(bizCrmPyamentPlan);
+        if (CollUtil.isNotEmpty(bizCrmPyamentPlanAddParam.getAttachment())){
+            for (BizOAFile bizOAFile : bizCrmPyamentPlanAddParam.getAttachment()) {
+                bizOAFile.setParentId(bizCrmPyamentPlan.getId());
+                bizOAFile.setId(null);
+            }
+            crmOAFileService.saveBatch(bizCrmPyamentPlanAddParam.getAttachment());
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -93,6 +112,14 @@ public class BizCrmPyamentPlanServiceImpl extends ServiceImpl<BizCrmPyamentPlanM
         BizCrmPyamentPlan bizCrmPyamentPlan = this.queryEntity(bizCrmPyamentPlanEditParam.getId());
         BeanUtil.copyProperties(bizCrmPyamentPlanEditParam, bizCrmPyamentPlan);
         this.updateById(bizCrmPyamentPlan);
+        if (CollUtil.isNotEmpty(bizCrmPyamentPlanEditParam.getAttachment())){
+            crmOAFileService.removeByParentId(bizCrmPyamentPlan.getId());
+            for (BizOAFile bizOAFile : bizCrmPyamentPlanEditParam.getAttachment()) {
+                bizOAFile.setParentId(bizCrmPyamentPlan.getId());
+                bizOAFile.setId(null);
+            }
+            crmOAFileService.saveBatch(bizCrmPyamentPlanEditParam.getAttachment());
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)

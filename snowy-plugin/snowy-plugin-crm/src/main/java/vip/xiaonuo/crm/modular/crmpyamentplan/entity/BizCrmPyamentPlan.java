@@ -20,9 +20,11 @@ import lombok.Getter;
 import lombok.Setter;
 import vip.xiaonuo.common.pojo.CommonEntity;
 import vip.xiaonuo.crm.modular.crmcontract.entity.CrmContract;
+import vip.xiaonuo.crm.modular.oafile.entity.BizOAFile;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 收款计划实体
@@ -75,7 +77,8 @@ public class BizCrmPyamentPlan extends CommonEntity {
 
     /** 附件路径 */
     @Schema(description = "附件路径")
-    private String attachment;
+    @TableField(exist = false)
+    private List<BizOAFile> attachment;
 
     /** 扩展信息 */
     @Schema(description = "扩展信息")

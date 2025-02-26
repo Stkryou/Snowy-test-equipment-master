@@ -16,8 +16,11 @@ import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.crm.modular.oafile.entity.BizOAFile;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 交货计划实体
@@ -93,7 +96,7 @@ public class BizDeliveryPlan {
 
     /** 附件路径 */
     @Schema(description = "附件路径")
-    private String attachment;
+    private List<BizOAFile> attachment;
 
     /** 扩展信息 */
     @Schema(description = "扩展信息")

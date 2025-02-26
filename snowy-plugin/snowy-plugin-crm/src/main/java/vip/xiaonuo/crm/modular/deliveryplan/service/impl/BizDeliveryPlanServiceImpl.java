@@ -14,11 +14,13 @@ package vip.xiaonuo.crm.modular.deliveryplan.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -31,6 +33,8 @@ import vip.xiaonuo.crm.modular.deliveryplan.param.BizDeliveryPlanEditParam;
 import vip.xiaonuo.crm.modular.deliveryplan.param.BizDeliveryPlanIdParam;
 import vip.xiaonuo.crm.modular.deliveryplan.param.BizDeliveryPlanPageParam;
 import vip.xiaonuo.crm.modular.deliveryplan.service.BizDeliveryPlanService;
+import vip.xiaonuo.crm.modular.oafile.entity.BizOAFile;
+import vip.xiaonuo.crm.modular.oafile.service.CrmOAFileService;
 
 import java.util.List;
 
@@ -43,6 +47,8 @@ import java.util.List;
 @Service
 public class BizDeliveryPlanServiceImpl extends ServiceImpl<BizDeliveryPlanMapper, BizDeliveryPlan> implements BizDeliveryPlanService {
 
+    @Resource
+    private CrmOAFileService crmOAFileService;
 
     @Override
     public Page<BizDeliveryPlan> page(BizDeliveryPlanPageParam bizDeliveryPlanPageParam) {
@@ -57,7 +63,14 @@ public class BizDeliveryPlanServiceImpl extends ServiceImpl<BizDeliveryPlanMappe
         } else {
             queryWrapper.lambda().orderByAsc(BizDeliveryPlan::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<BizDeliveryPlan> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        for (BizDeliveryPlan bizDeliveryPlan : page.getRecords()) {
+            List<BizOAFile> attachment = crmOAFileService.listByParentId(bizDeliveryPlan.getId());
+            if (CollUtil.isNotEmpty(attachment)){
+                bizDeliveryPlan.setAttachment(attachment);
+            }
+        }
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -65,6 +78,11 @@ public class BizDeliveryPlanServiceImpl extends ServiceImpl<BizDeliveryPlanMappe
     public void add(BizDeliveryPlanAddParam bizDeliveryPlanAddParam) {
         BizDeliveryPlan bizDeliveryPlan = BeanUtil.toBean(bizDeliveryPlanAddParam, BizDeliveryPlan.class);
         this.save(bizDeliveryPlan);
+
+        for (BizOAFile oaFile : bizDeliveryPlanAddParam.getAttachment()) {
+            oaFile.setParentId(bizDeliveryPlan.getId());
+        }
+        crmOAFileService.saveBatch(bizDeliveryPlanAddParam.getAttachment());
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -73,6 +91,14 @@ public class BizDeliveryPlanServiceImpl extends ServiceImpl<BizDeliveryPlanMappe
         BizDeliveryPlan bizDeliveryPlan = this.queryEntity(bizDeliveryPlanEditParam.getId());
         BeanUtil.copyProperties(bizDeliveryPlanEditParam, bizDeliveryPlan);
         this.updateById(bizDeliveryPlan);
+        if (CollUtil.isNotEmpty(bizDeliveryPlanEditParam.getAttachment())){
+            crmOAFileService.removeByParentId(bizDeliveryPlan.getId());
+            for (BizOAFile oaFile : bizDeliveryPlanEditParam.getAttachment()) {
+                oaFile.setParentId(bizDeliveryPlan.getId());
+                oaFile.setId(null);
+            }
+            crmOAFileService.saveBatch(bizDeliveryPlanEditParam.getAttachment());
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)

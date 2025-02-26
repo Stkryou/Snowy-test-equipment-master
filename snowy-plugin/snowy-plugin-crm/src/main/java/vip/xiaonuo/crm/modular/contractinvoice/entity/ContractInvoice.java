@@ -16,8 +16,11 @@ import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.crm.modular.oafile.entity.BizOAFile;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 合同发票实体
@@ -119,5 +122,6 @@ public class ContractInvoice {
 
     /** 附件路径 */
     @Schema(description = "附件路径")
-    private String attachment;
+    @TableField(exist = false)
+    private List<BizOAFile> attachment;
 }
