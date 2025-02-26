@@ -269,5 +269,19 @@ public class GenBasicController {
     public CommonResult<List<Tree<String>>> menuTreeSelector(@Valid GenBasicSelectorMenuParam genBasicSelectorMenuParam) {
         return CommonResult.data(genBasicService.menuTreeSelector(genBasicSelectorMenuParam));
     }
+
+    /**
+     * 执行SQL
+     *
+     * @author xuyuxiang
+     * @date 2022/6/21 15:44
+     **/
+    @ApiOperationSupport(order = 17)
+    @Operation(summary = "执行SQL")
+    @CommonLog("执行SQL")
+    @GetMapping(value = "/gen/basic/insertDb")
+    public CommonResult<String> insertDb(@Valid GenBasicIdParam genBasicIdParam) {
+        return CommonResult.data(genBasicService.insertDb(genBasicIdParam));
+    }
 }
 

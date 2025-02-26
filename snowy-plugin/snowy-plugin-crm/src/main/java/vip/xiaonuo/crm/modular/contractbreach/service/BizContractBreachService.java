@@ -10,15 +10,15 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.biz.modular.contractbreach.service;
+package vip.xiaonuo.crm.modular.contractbreach.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import vip.xiaonuo.biz.modular.contractbreach.entity.BizContractBreach;
-import vip.xiaonuo.biz.modular.contractbreach.param.BizContractBreachAddParam;
-import vip.xiaonuo.biz.modular.contractbreach.param.BizContractBreachEditParam;
-import vip.xiaonuo.biz.modular.contractbreach.param.BizContractBreachIdParam;
-import vip.xiaonuo.biz.modular.contractbreach.param.BizContractBreachPageParam;
+import vip.xiaonuo.crm.modular.contractbreach.entity.BizContractBreach;
+import vip.xiaonuo.crm.modular.contractbreach.param.BizContractBreachAddParam;
+import vip.xiaonuo.crm.modular.contractbreach.param.BizContractBreachEditParam;
+import vip.xiaonuo.crm.modular.contractbreach.param.BizContractBreachIdParam;
+import vip.xiaonuo.crm.modular.contractbreach.param.BizContractBreachPageParam;
 
 import java.util.List;
 

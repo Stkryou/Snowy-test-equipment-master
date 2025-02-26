@@ -166,4 +166,12 @@ public interface GenBasicService extends IService<GenBasic> {
      * @date 2024/9/6 01:24
      **/
     List<Tree<String>> menuTreeSelector(GenBasicSelectorMenuParam genBasicSelectorMenuParam);
+
+    /**
+     * 执行SQL,生成菜单数据
+     *
+     * @author yong
+     * @date 2025/02/26 17:39
+     **/
+    String  insertDb(GenBasicIdParam genBasicIdParam);
 }

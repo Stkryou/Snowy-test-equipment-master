@@ -685,6 +685,12 @@ public class GenBasicServiceImpl extends ServiceImpl<GenBasicMapper, GenBasic> i
         return sysMenuApi.menuTreeSelector(genBasicSelectorMenuParam.getModule());
     }
 
+    @Override
+    public String insertDb(GenBasicIdParam genBasicIdParam) {
+        GenBasic genBasic = this.queryEntity(genBasicIdParam.getId());
+        return "";
+    }
+
     /**
      * 根据代码生成基础获取构造的参数
      *

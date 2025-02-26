@@ -24,13 +24,13 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import vip.xiaonuo.biz.modular.contractbreach.entity.BizContractBreach;
-import vip.xiaonuo.biz.modular.contractbreach.mapper.BizContractBreachMapper;
-import vip.xiaonuo.biz.modular.contractbreach.param.BizContractBreachAddParam;
-import vip.xiaonuo.biz.modular.contractbreach.param.BizContractBreachEditParam;
-import vip.xiaonuo.biz.modular.contractbreach.param.BizContractBreachIdParam;
-import vip.xiaonuo.biz.modular.contractbreach.param.BizContractBreachPageParam;
-import vip.xiaonuo.biz.modular.contractbreach.service.BizContractBreachService;
+import vip.xiaonuo.crm.modular.contractbreach.entity.BizContractBreach;
+import vip.xiaonuo.crm.modular.contractbreach.mapper.BizContractBreachMapper;
+import vip.xiaonuo.crm.modular.contractbreach.param.BizContractBreachAddParam;
+import vip.xiaonuo.crm.modular.contractbreach.param.BizContractBreachEditParam;
+import vip.xiaonuo.crm.modular.contractbreach.param.BizContractBreachIdParam;
+import vip.xiaonuo.crm.modular.contractbreach.param.BizContractBreachPageParam;
+import vip.xiaonuo.crm.modular.contractbreach.service.BizContractBreachService;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -73,7 +73,7 @@ public class BizContractBreachServiceImpl extends ServiceImpl<BizContractBreachM
             x.setAttchment(crmOAFileService.listByParentId(x.getId()));
         });
 
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
