@@ -1,6 +1,6 @@
 import { baseRequest } from '@/utils/request'
 
-const request = (url, ...arg) => baseRequest(`/dev/dfc/` + url, ...arg)
+const request = (url, ...arg) => baseRequest(`/dbs/dfc/` + url, ...arg)
 
 /**
  * 动态字段配置Api接口管理器
