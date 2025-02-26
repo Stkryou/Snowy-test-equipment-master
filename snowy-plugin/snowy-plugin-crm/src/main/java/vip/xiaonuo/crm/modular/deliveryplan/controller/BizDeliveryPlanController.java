@@ -23,12 +23,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
-import vip.xiaonuo.biz.modular.deliveryplan.entity.BizDeliveryPlan;
-import vip.xiaonuo.biz.modular.deliveryplan.param.BizDeliveryPlanAddParam;
-import vip.xiaonuo.biz.modular.deliveryplan.param.BizDeliveryPlanEditParam;
-import vip.xiaonuo.biz.modular.deliveryplan.param.BizDeliveryPlanIdParam;
-import vip.xiaonuo.biz.modular.deliveryplan.param.BizDeliveryPlanPageParam;
-import vip.xiaonuo.biz.modular.deliveryplan.service.BizDeliveryPlanService;
+import vip.xiaonuo.crm.modular.deliveryplan.entity.BizDeliveryPlan;
+import vip.xiaonuo.crm.modular.deliveryplan.param.BizDeliveryPlanAddParam;
+import vip.xiaonuo.crm.modular.deliveryplan.param.BizDeliveryPlanEditParam;
+import vip.xiaonuo.crm.modular.deliveryplan.param.BizDeliveryPlanIdParam;
+import vip.xiaonuo.crm.modular.deliveryplan.param.BizDeliveryPlanPageParam;
+import vip.xiaonuo.crm.modular.deliveryplan.service.BizDeliveryPlanService;
 
 import jakarta.annotation.Resource;
 import javax.validation.Valid;

@@ -18,8 +18,11 @@ import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.crm.modular.oafile.entity.BizOAFile;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 合同违约添加参数
@@ -71,12 +74,12 @@ public class BizContractBreachAddParam {
     @Schema(description = "备注")
     private String notes;
 
-    /** 附件路径 */
-    @Schema(description = "附件路径")
-    private String attachment;
 
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
 
+    /** 附件 */
+    @Schema(description = "附件")
+    private List<BizOAFile> attchment;
 }

@@ -38,7 +38,13 @@ public enum CRMRelationCategoryEnum {
     BIZ_PROJECT_ATTCHMENT("BIZ_PROJECT_ATTCHMENT"),
 
     /** 项目成员 */
-    BIZ_PROJECT_MEMBERS("BIZ_PROJECT_MEMBERS");
+    BIZ_PROJECT_MEMBERS("BIZ_PROJECT_MEMBERS"),
+
+    /** 合同违约 */
+    BIZ_CONTRACT_BREACH("BIZ_CONTRACT_BREACH"),
+
+    /** 采购合同发票 */
+    BIZ_PURCHASE_CONTRACT_INVOICE("BIZ_PURCHASE_CONTRACT_INVOICE");
 
     private final String value;
 

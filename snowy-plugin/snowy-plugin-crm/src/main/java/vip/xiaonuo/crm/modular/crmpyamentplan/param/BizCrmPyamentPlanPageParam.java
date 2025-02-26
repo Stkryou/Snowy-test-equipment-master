@@ -10,7 +10,7 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.biz.modular.crmpyamentplan.param;
+package vip.xiaonuo.crm.modular.crmpyamentplan.param;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
@@ -48,8 +48,20 @@ public class BizCrmPyamentPlanPageParam {
     @Schema(description = "关键词")
     private String searchKey;
 
+    /** 收款方式 */
+    @Schema(description = "收款方式")
+    private String paymentMethod;
+
+    /** 收款状态 */
+    @Schema(description = "收款状态")
+    private String paymentStatus;
+
     /** 合同ID */
     @Schema(description = "合同ID")
     private String contractId;
+
+    /** 用户名称 */
+    @Schema(description = "用户名称")
+    private String contractName;
 
 }

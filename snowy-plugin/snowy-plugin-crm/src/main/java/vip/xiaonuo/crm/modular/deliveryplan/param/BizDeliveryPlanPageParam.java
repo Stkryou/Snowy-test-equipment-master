@@ -10,7 +10,7 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.biz.modular.deliveryplan.param;
+package vip.xiaonuo.crm.modular.deliveryplan.param;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
@@ -51,5 +51,18 @@ public class BizDeliveryPlanPageParam {
     /** 合同ID */
     @Schema(description = "合同ID")
     private String contractId;
+
+    /** 合同名称 */
+    @Schema(description = "合同名称")
+    private String contractName;
+
+    @Schema(description = "交付方")
+    private String deliveryParty;
+
+
+
+    /** 收货方 */
+    @Schema(description = "收货方")
+    private String receivingParty;
 
 }

@@ -113,4 +113,30 @@ public class CrmContractServiceImpl extends ServiceImpl<CrmContractMapper, CrmCo
         return crmContract;
     }
 
+    public List<CrmContract> list(CrmContractPageParam crmContractPageParam){
+        QueryWrapper<CrmContract> queryWrapper = new QueryWrapper<CrmContract>().checkSqlInjection();
+        if(ObjectUtil.isNotEmpty(crmContractPageParam.getContractName())) {
+            queryWrapper.lambda().like(CrmContract::getContractName, crmContractPageParam.getContractName());
+        }
+        if(ObjectUtil.isNotEmpty(crmContractPageParam.getContractNumber())) {
+            queryWrapper.lambda().like(CrmContract::getContractNumber, crmContractPageParam.getContractNumber());
+        }
+        if(ObjectUtil.isNotEmpty(crmContractPageParam.getStartSigningTime()) && ObjectUtil.isNotEmpty(crmContractPageParam.getEndSigningTime())) {
+            queryWrapper.lambda().between(CrmContract::getSigningTime, crmContractPageParam.getStartSigningTime(), crmContractPageParam.getEndSigningTime());
+        }
+        if(ObjectUtil.isNotEmpty(crmContractPageParam.getStartStartTime()) && ObjectUtil.isNotEmpty(crmContractPageParam.getEndStartTime())) {
+            queryWrapper.lambda().between(CrmContract::getStartTime, crmContractPageParam.getStartStartTime(), crmContractPageParam.getEndStartTime());
+        }
+        if(ObjectUtil.isNotEmpty(crmContractPageParam.getStartEndTime()) && ObjectUtil.isNotEmpty(crmContractPageParam.getEndEndTime())) {
+            queryWrapper.lambda().between(CrmContract::getEndTime, crmContractPageParam.getStartEndTime(), crmContractPageParam.getEndEndTime());
+        }
+        if(ObjectUtil.isAllNotEmpty(crmContractPageParam.getSortField(), crmContractPageParam.getSortOrder())) {
+            CommonSortOrderEnum.validate(crmContractPageParam.getSortOrder());
+            queryWrapper.orderBy(true, crmContractPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
+                    StrUtil.toUnderlineCase(crmContractPageParam.getSortField()));
+        } else {
+            queryWrapper.lambda().orderByAsc(CrmContract::getId);
+        }
+        return this.list(queryWrapper);
+    }
 }

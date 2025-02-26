@@ -10,15 +10,15 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.biz.modular.deliveryplan.service;
+package vip.xiaonuo.crm.modular.deliveryplan.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import vip.xiaonuo.biz.modular.deliveryplan.entity.BizDeliveryPlan;
-import vip.xiaonuo.biz.modular.deliveryplan.param.BizDeliveryPlanAddParam;
-import vip.xiaonuo.biz.modular.deliveryplan.param.BizDeliveryPlanEditParam;
-import vip.xiaonuo.biz.modular.deliveryplan.param.BizDeliveryPlanIdParam;
-import vip.xiaonuo.biz.modular.deliveryplan.param.BizDeliveryPlanPageParam;
+import vip.xiaonuo.crm.modular.deliveryplan.entity.BizDeliveryPlan;
+import vip.xiaonuo.crm.modular.deliveryplan.param.BizDeliveryPlanAddParam;
+import vip.xiaonuo.crm.modular.deliveryplan.param.BizDeliveryPlanEditParam;
+import vip.xiaonuo.crm.modular.deliveryplan.param.BizDeliveryPlanIdParam;
+import vip.xiaonuo.crm.modular.deliveryplan.param.BizDeliveryPlanPageParam;
 
 import java.util.List;
 

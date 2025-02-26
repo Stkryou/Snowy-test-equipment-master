@@ -78,4 +78,12 @@ public interface CrmContractService extends IService<CrmContract> {
      **/
     CrmContract queryEntity(String id);
 
+    /**
+     * 获取CRM合同管理列表
+     *
+     * @author wsx
+     * @date  2025/02/22 19:26
+     **/
+    List<CrmContract> list(CrmContractPageParam crmContractPageParam);
+
 }
