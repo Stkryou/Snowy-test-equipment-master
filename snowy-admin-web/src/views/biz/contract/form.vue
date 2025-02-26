@@ -42,7 +42,7 @@
                 </a-col>
                 <a-col :span="12">
                     <a-form-item label="签订时间：" name="signTime">
-                        <a-date-picker v-model:value="formData.signTime" value-format="YYYY-MM-DD HH:mm:ss" show-time
+                        <a-date-picker v-model:value="formData.signTime" value-format="YYYY-MM-DD HH:mm:ss"
                             placeholder="请选择签订时间" style="width: 100%" />
                     </a-form-item>
                 </a-col>
@@ -51,13 +51,13 @@
                 <a-col :span="12">
                     <a-form-item label="合同生效时间：" name="contractStartTime">
                         <a-date-picker v-model:value="formData.contractStartTime" value-format="YYYY-MM-DD HH:mm:ss"
-                            show-time placeholder="请选择合同生效时间" style="width: 100%" />
+                             placeholder="请选择合同生效时间" style="width: 100%" />
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
                     <a-form-item label="合同结束时间：" name="contractEndTime">
                         <a-date-picker v-model:value="formData.contractEndTime" value-format="YYYY-MM-DD HH:mm:ss"
-                            show-time placeholder="请选择合同结束时间" style="width: 100%" />
+                             placeholder="请选择合同结束时间" style="width: 100%" />
                     </a-form-item>
                 </a-col>
             </a-row>

@@ -66,7 +66,9 @@
                     {{ $TOOL.dictTypeData('CONTRACT_TYPE', record.contractType) }}
                 </template>
                 <template v-if="column.dataIndex === 'expirationReminder'">
-                    {{ record.expirationReminder ? '开启' : '关闭' }}
+                    <!-- {{ record.expirationReminder ? '开启' : '关闭' }} -->
+                    <a-tag v-if="record.expirationReminder" color="green">开启</a-tag>
+                    <a-tag v-else color="red">关闭</a-tag>
                 </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
@@ -88,6 +90,7 @@ import { cloneDeep } from 'lodash-es'
 import Form from './form.vue'
 import bizContractApi from '@/api/biz/bizContractApi'
 import tool from '@/utils/tool'
+import dayjs from 'dayjs'
 const tableRef = ref()
 const formRef = ref()
 const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
@@ -115,22 +118,32 @@ const columns = [
     {
         title: '合同类型',
         dataIndex: 'contractType',
-        align: 'center'
+        align: 'center',
+        
     },
     {
         title: '签订时间',
         dataIndex: 'signTime',
-        align: 'center'
+        align: 'center',
+        customRender: ({text}) => {
+            return dayjs(text).format('YYYY-MM-DD')
+        }
     },
     {
         title: '合同生效时间',
         dataIndex: 'contractStartTime',
-        align: 'center'
+        align: 'center',
+        customRender: ({text}) => {
+            return dayjs(text).format('YYYY-MM-DD')
+        }
     },
     {
         title: '合同结束时间',
         dataIndex: 'contractEndTime',
-        align: 'center'
+        align: 'center',
+        customRender: ({text}) => {
+            return dayjs(text).format('YYYY-MM-DD')
+        }
     },
     {
         title: '到期是否提醒',

@@ -62,7 +62,7 @@
                         </a-col>
                         <a-col :span="8" v-if="!formData.id">
                             <a-form-item label="使用年限：" name="usefulLife">
-                                <a-input v-model:value="formData.usefulLife" placeholder="请输入使用年限" suffix="年" allow-clear />
+                                <a-input-number v-model:value="formData.usefulLife" placeholder="请输入使用年限" addon-after="年"/>
                             </a-form-item>
                         </a-col>
                     </a-row>
@@ -106,7 +106,7 @@
                             </a-form-item>
                         </a-col>
                         <a-col :span="8"><a-form-item label="使用年限：" name="usefulLife">
-                                <a-input v-model:value="formData.usefulLife" placeholder="请输入使用年限"  suffix="年" allow-clear />
+                                <a-input-number v-model:value="formData.usefulLife" placeholder="请输入使用年限"  addon-after="年" />
                             </a-form-item></a-col>
                         <a-col :span="8">
                             <a-form-item label="出厂时间：" name="outFactoryTime">
