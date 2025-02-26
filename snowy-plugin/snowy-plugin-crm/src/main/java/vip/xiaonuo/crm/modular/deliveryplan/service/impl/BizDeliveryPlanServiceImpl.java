@@ -17,6 +17,7 @@ import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -26,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.crm.modular.crmcontract.entity.CrmContract;
+import vip.xiaonuo.crm.modular.crmcontract.service.CrmContractService;
 import vip.xiaonuo.crm.modular.deliveryplan.entity.BizDeliveryPlan;
 import vip.xiaonuo.crm.modular.deliveryplan.mapper.BizDeliveryPlanMapper;
 import vip.xiaonuo.crm.modular.deliveryplan.param.BizDeliveryPlanAddParam;
@@ -50,6 +53,9 @@ public class BizDeliveryPlanServiceImpl extends ServiceImpl<BizDeliveryPlanMappe
     @Resource
     private CrmOAFileService crmOAFileService;
 
+    @Resource
+    private CrmContractService crmContractService;
+
     @Override
     public Page<BizDeliveryPlan> page(BizDeliveryPlanPageParam bizDeliveryPlanPageParam) {
         QueryWrapper<BizDeliveryPlan> queryWrapper = new QueryWrapper<BizDeliveryPlan>().checkSqlInjection();
@@ -62,6 +68,33 @@ public class BizDeliveryPlanServiceImpl extends ServiceImpl<BizDeliveryPlanMappe
                     StrUtil.toUnderlineCase(bizDeliveryPlanPageParam.getSortField()));
         } else {
             queryWrapper.lambda().orderByAsc(BizDeliveryPlan::getId);
+        }
+        if (ObjectUtil.isNotEmpty(bizDeliveryPlanPageParam.getContractId())){
+            queryWrapper.lambda().eq(BizDeliveryPlan::getContractId, bizDeliveryPlanPageParam.getContractId());
+        }
+        if (ObjectUtil.isNotEmpty(bizDeliveryPlanPageParam.getDeliveryParty())){
+            queryWrapper.lambda().eq(BizDeliveryPlan::getDeliveryParty, bizDeliveryPlanPageParam.getDeliveryParty());
+        }
+        if (ObjectUtil.isNotEmpty(bizDeliveryPlanPageParam.getProductName())){
+            queryWrapper.lambda().like(BizDeliveryPlan::getProductName, bizDeliveryPlanPageParam.getProductName());
+        }
+        if (ObjectUtil.isNotEmpty(bizDeliveryPlanPageParam.getDeliveryStatus())){
+            queryWrapper.lambda().eq(BizDeliveryPlan::getDeliveryStatus, bizDeliveryPlanPageParam.getDeliveryStatus());
+        }
+        if (ObjectUtil.isNotEmpty(bizDeliveryPlanPageParam.getContractName())|| ObjectUtil.isNotEmpty(bizDeliveryPlanPageParam.getContractNumber())){
+            QueryWrapper<CrmContract> crmContractQueryWrapper = new QueryWrapper<>();
+            if (ObjectUtil.isNotEmpty(bizDeliveryPlanPageParam.getContractName())){
+                crmContractQueryWrapper.lambda().like(CrmContract::getContractName, bizDeliveryPlanPageParam.getContractName());
+            }
+            if (ObjectUtil.isNotEmpty(bizDeliveryPlanPageParam.getContractNumber())){
+                crmContractQueryWrapper.lambda().like(CrmContract::getContractNumber, bizDeliveryPlanPageParam.getContractNumber());
+            }
+            List<CrmContract> list = crmContractService.list(crmContractQueryWrapper);
+            if (CollUtil.isNotEmpty(list)){
+                queryWrapper.lambda().in(BizDeliveryPlan::getContractId, CollUtil.getFieldValues(list, "id", String.class));
+            }else {
+                return new Page<>();
+            }
         }
         Page<BizDeliveryPlan> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
         for (BizDeliveryPlan bizDeliveryPlan : page.getRecords()) {

@@ -14,13 +14,17 @@ package vip.xiaonuo.biz.modular.salary.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.biz.modular.user.entity.BizUser;
+import vip.xiaonuo.biz.modular.user.service.BizUserService;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -43,6 +47,8 @@ import java.util.List;
 @Service
 public class BizSalaryServiceImpl extends ServiceImpl<BizSalaryMapper, BizSalary> implements BizSalaryService {
 
+    @Resource
+    private BizUserService bizUserService;
 
     @Override
     public Page<BizSalary> page(BizSalaryPageParam bizSalaryPageParam) {
@@ -56,6 +62,17 @@ public class BizSalaryServiceImpl extends ServiceImpl<BizSalaryMapper, BizSalary
                     StrUtil.toUnderlineCase(bizSalaryPageParam.getSortField()));
         } else {
             queryWrapper.lambda().orderByAsc(BizSalary::getId);
+        }
+        if (ObjectUtil.isNotEmpty(bizSalaryPageParam.getStartTime()) && ObjectUtil.isNotEmpty(bizSalaryPageParam.getEndTime())){
+            queryWrapper.lambda().between(BizSalary::getPaymentDate, bizSalaryPageParam.getStartTime(), bizSalaryPageParam.getEndTime());
+        }
+        if (ObjectUtil.isNotEmpty(bizSalaryPageParam.getUserName())){
+            List<BizUser> userList = bizUserService.list(new QueryWrapper<BizUser>().lambda().like(BizUser::getName, bizSalaryPageParam.getUserName()));
+            if (CollUtil.isNotEmpty(userList)){
+                queryWrapper.lambda().in(BizSalary::getUserId, CollUtil.getFieldValues(userList, "id", String.class));
+            }else {
+                return new Page<>();
+            }
         }
         return this.page(CommonPageRequest.defaultPage(), queryWrapper);
     }

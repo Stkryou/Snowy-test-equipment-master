@@ -80,6 +80,8 @@ public class BizCrmPyamentPlanServiceImpl extends ServiceImpl<BizCrmPyamentPlanM
             List<CrmContract> contractList = crmContractService.list(bizUserQueryWrapper);
             if (CollUtil.isNotEmpty(contractList)){
                 queryWrapper.lambda().in(BizCrmPyamentPlan::getContractId, CollUtil.getFieldValues(contractList, "id", String.class));
+            }else {
+                return new Page<>();
             }
         }
         Page<BizCrmPyamentPlan> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
@@ -89,7 +91,7 @@ public class BizCrmPyamentPlanServiceImpl extends ServiceImpl<BizCrmPyamentPlanM
                 item.setAttachment(bizOAFiles);
             }
         });
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
