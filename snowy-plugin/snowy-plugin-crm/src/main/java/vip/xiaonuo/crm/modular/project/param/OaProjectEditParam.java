@@ -18,6 +18,8 @@ import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.crm.modular.oafile.entity.BizOAFile;
+
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
@@ -75,7 +77,7 @@ public class OaProjectEditParam {
 
     /** 附件 */
     @Schema(description = "附件")
-    private List<String> attchment;
+    private List<BizOAFile> attchment;
 
     /** 项目成员 */
     @Schema(description = "项目成员")

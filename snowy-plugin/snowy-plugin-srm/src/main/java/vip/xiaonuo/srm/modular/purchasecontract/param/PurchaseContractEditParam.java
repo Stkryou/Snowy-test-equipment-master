@@ -12,14 +12,18 @@
  */
 package vip.xiaonuo.srm.modular.purchasecontract.param;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.srm.modular.oafile.entity.BizOAFile;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 采购合同管理表编辑参数
@@ -53,8 +57,8 @@ public class PurchaseContractEditParam {
     private BigDecimal taxRate;
 
     /** 收支方向（收入类/支出类/其他） */
-    @Schema(description = "收支方向（收入类/支出类/其他）")
-    private String direction;
+    @Schema(description = "收支方向（收入类/支出类/其他） 0：收入类  1：支出类 2：其他")
+    private Integer direction;
 
     /** 责任人（选人控件） */
     @Schema(description = "责任人（选人控件）")
@@ -88,9 +92,6 @@ public class PurchaseContractEditParam {
     @Schema(description = "合同状态（字典项）")
     private String status;
 
-    /** 合同附件 */
-    @Schema(description = "合同附件")
-    private String attachment;
 
     /** 合同主要内容（多行文本框） */
     @Schema(description = "合同主要内容（多行文本框）")
@@ -99,5 +100,10 @@ public class PurchaseContractEditParam {
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
+
+    /** 合同附件 */
+    @Schema(description = "合同附件")
+    @TableField(exist = false)
+    private List<BizOAFile> attachment;
 
 }

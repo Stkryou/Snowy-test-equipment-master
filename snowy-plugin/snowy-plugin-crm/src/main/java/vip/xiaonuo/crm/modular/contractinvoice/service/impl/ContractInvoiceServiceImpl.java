@@ -14,16 +14,19 @@ package vip.xiaonuo.crm.modular.contractinvoice.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.crm.modular.contractbreach.entity.BizContractBreach;
 import vip.xiaonuo.crm.modular.contractinvoice.entity.ContractInvoice;
 import vip.xiaonuo.crm.modular.contractinvoice.mapper.ContractInvoiceMapper;
 import vip.xiaonuo.crm.modular.contractinvoice.param.ContractInvoiceAddParam;
@@ -31,6 +34,8 @@ import vip.xiaonuo.crm.modular.contractinvoice.param.ContractInvoiceEditParam;
 import vip.xiaonuo.crm.modular.contractinvoice.param.ContractInvoiceIdParam;
 import vip.xiaonuo.crm.modular.contractinvoice.param.ContractInvoicePageParam;
 import vip.xiaonuo.crm.modular.contractinvoice.service.ContractInvoiceService;
+import vip.xiaonuo.crm.modular.oafile.entity.BizOAFile;
+import vip.xiaonuo.crm.modular.oafile.service.CrmOAFileService;
 
 import java.util.List;
 
@@ -43,10 +48,21 @@ import java.util.List;
 @Service
 public class ContractInvoiceServiceImpl extends ServiceImpl<ContractInvoiceMapper, ContractInvoice> implements ContractInvoiceService {
 
+    @Resource
+    private CrmOAFileService crmOAFileService;
 
     @Override
     public Page<ContractInvoice> page(ContractInvoicePageParam contractInvoicePageParam) {
         QueryWrapper<ContractInvoice> queryWrapper = new QueryWrapper<ContractInvoice>().checkSqlInjection();
+        if(ObjectUtil.isNotEmpty(contractInvoicePageParam.getIssuerName())){
+            queryWrapper.lambda().like(ContractInvoice::getIssuerName, contractInvoicePageParam.getIssuerName());
+        }
+
+        if(ObjectUtil.isNotEmpty(contractInvoicePageParam.getContractName())){
+            queryWrapper.and(i -> i.apply("EXISTS (SELECT 1 FROM BIZ_CRM_CONTRACT C WHERE C.ID = BIZ_CONTRACT_INVOICE.CONTRACT_ID AND C.CONTRACT_NAME LIKE '%" + contractInvoicePageParam.getContractName() + "%')"));
+        }
+
+
         if(ObjectUtil.isAllNotEmpty(contractInvoicePageParam.getSortField(), contractInvoicePageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(contractInvoicePageParam.getSortOrder());
             queryWrapper.orderBy(true, contractInvoicePageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
@@ -54,7 +70,11 @@ public class ContractInvoiceServiceImpl extends ServiceImpl<ContractInvoiceMappe
         } else {
             queryWrapper.lambda().orderByAsc(ContractInvoice::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<ContractInvoice> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        page.getRecords().stream().forEach(x->{
+            x.setAttachment(crmOAFileService.listByParentId(x.getId()));
+        });
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -62,6 +82,13 @@ public class ContractInvoiceServiceImpl extends ServiceImpl<ContractInvoiceMappe
     public void add(ContractInvoiceAddParam contractInvoiceAddParam) {
         ContractInvoice contractInvoice = BeanUtil.toBean(contractInvoiceAddParam, ContractInvoice.class);
         this.save(contractInvoice);
+        if (ObjectUtil.isNotEmpty(contractInvoiceAddParam.getAttachment())){
+            for (BizOAFile bizOAFile : contractInvoiceAddParam.getAttachment()) {
+                bizOAFile.setParentId(contractInvoice.getId());
+                bizOAFile.setId(null);
+            }
+            crmOAFileService.saveBatch(contractInvoiceAddParam.getAttachment());
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -70,6 +97,14 @@ public class ContractInvoiceServiceImpl extends ServiceImpl<ContractInvoiceMappe
         ContractInvoice contractInvoice = this.queryEntity(contractInvoiceEditParam.getId());
         BeanUtil.copyProperties(contractInvoiceEditParam, contractInvoice);
         this.updateById(contractInvoice);
+        if (CollUtil.isNotEmpty(contractInvoiceEditParam.getAttachment())){
+            crmOAFileService.removeByParentId(contractInvoice.getId());
+            for (BizOAFile oaFile : contractInvoiceEditParam.getAttachment()) {
+                oaFile.setParentId(contractInvoice.getId());
+                oaFile.setId(null);
+            }
+            crmOAFileService.saveBatch(contractInvoiceEditParam.getAttachment());
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)

@@ -13,11 +13,17 @@
 package vip.xiaonuo.srm.modular.purchasecontract.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.common.pojo.CommonEntity;
+import vip.xiaonuo.srm.modular.oafile.entity.BizOAFile;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 采购合同管理表实体
@@ -28,7 +34,7 @@ import java.util.Date;
 @Getter
 @Setter
 @TableName("BIZ_PURCHASE_CONTRACT")
-public class PurchaseContract {
+public class PurchaseContract extends CommonEntity {
 
     /** 主键 */
     @TableId
@@ -56,12 +62,18 @@ public class PurchaseContract {
     private BigDecimal taxRate;
 
     /** 收支方向（收入类/支出类/其他） */
-    @Schema(description = "收支方向（收入类/支出类/其他）")
-    private String direction;
+    @Schema(description = "收支方向（收入类/支出类/其他） 0：收入类  1：支出类 2：其他")
+    private Integer direction;
 
     /** 责任人（选人控件） */
     @Schema(description = "责任人（选人控件）")
+    @Trans(type = TransType.RPC, targetClassName = "vip.xiaonuo.sys.modular.user.entity.SysUser", fields = "name", alias = "createUser", ref = "responsibleUserName")
     private String responsibleUser;
+
+    /** 责任人姓名 */
+    @Schema(description = "责任人姓名")
+    @TableField(exist = false)
+    private String responsibleUserName;
 
     /** 结算方式（字典项） */
     @Schema(description = "结算方式（字典项）")
@@ -93,7 +105,8 @@ public class PurchaseContract {
 
     /** 合同附件 */
     @Schema(description = "合同附件")
-    private String attachment;
+    @TableField(exist = false)
+    private List<BizOAFile> attachment;
 
     /** 合同主要内容（多行文本框） */
     @Schema(description = "合同主要内容（多行文本框）")
@@ -102,30 +115,5 @@ public class PurchaseContract {
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
-
-    /** 删除标志 */
-    @Schema(description = "删除标志")
-    @TableLogic
-    @TableField(fill = FieldFill.INSERT)
-    private String deleteFlag;
-
-    /** 创建时间 */
-    @Schema(description = "创建时间")
-    @TableField(fill = FieldFill.INSERT)
-    private Date createTime;
-
-    /** 创建用户 */
-    @Schema(description = "创建用户")
-    @TableField(fill = FieldFill.INSERT)
-    private String createUser;
-
-    /** 更新时间 */
-    @Schema(description = "更新时间")
-    @TableField(fill = FieldFill.UPDATE)
-    private Date updateTime;
-
-    /** 更新用户 */
-    @Schema(description = "更新用户")
-    @TableField(fill = FieldFill.UPDATE)
-    private String updateUser;
 }
+

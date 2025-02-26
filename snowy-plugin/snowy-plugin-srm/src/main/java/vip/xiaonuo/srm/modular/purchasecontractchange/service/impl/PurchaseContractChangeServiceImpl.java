@@ -14,16 +14,20 @@ package vip.xiaonuo.srm.modular.purchasecontractchange.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.srm.modular.oafile.entity.BizOAFile;
+import vip.xiaonuo.srm.modular.oafile.service.SrmOAFileService;
 import vip.xiaonuo.srm.modular.purchasecontractchange.entity.PurchaseContractChange;
 import vip.xiaonuo.srm.modular.purchasecontractchange.mapper.PurchaseContractChangeMapper;
 import vip.xiaonuo.srm.modular.purchasecontractchange.param.PurchaseContractChangeAddParam;
@@ -44,6 +48,8 @@ import java.util.List;
 public class PurchaseContractChangeServiceImpl extends ServiceImpl<PurchaseContractChangeMapper, PurchaseContractChange> implements PurchaseContractChangeService {
 
 
+    @Resource
+    private SrmOAFileService srmOAFileService;
     @Override
     public Page<PurchaseContractChange> page(PurchaseContractChangePageParam purchaseContractChangePageParam) {
         QueryWrapper<PurchaseContractChange> queryWrapper = new QueryWrapper<PurchaseContractChange>().checkSqlInjection();
@@ -57,7 +63,14 @@ public class PurchaseContractChangeServiceImpl extends ServiceImpl<PurchaseContr
         } else {
             queryWrapper.lambda().orderByAsc(PurchaseContractChange::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<PurchaseContractChange> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        for (PurchaseContractChange purchaseContractChange : page.getRecords()) {
+            List<BizOAFile> bizOAFileList = srmOAFileService.listByParentId(purchaseContractChange.getId());
+            if (CollUtil.isNotEmpty(bizOAFileList)){
+                purchaseContractChange.setAttachment(bizOAFileList);
+            }
+        }
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -65,6 +78,12 @@ public class PurchaseContractChangeServiceImpl extends ServiceImpl<PurchaseContr
     public void add(PurchaseContractChangeAddParam purchaseContractChangeAddParam) {
         PurchaseContractChange purchaseContractChange = BeanUtil.toBean(purchaseContractChangeAddParam, PurchaseContractChange.class);
         this.save(purchaseContractChange);
+        if(ObjectUtil.isNotEmpty(purchaseContractChangeAddParam.getAttachment())) {
+            for (BizOAFile bizOAFile : purchaseContractChangeAddParam.getAttachment()) {
+                bizOAFile.setParentId(purchaseContractChange.getId());
+            }
+            srmOAFileService.saveBatch(purchaseContractChangeAddParam.getAttachment());
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -73,6 +92,14 @@ public class PurchaseContractChangeServiceImpl extends ServiceImpl<PurchaseContr
         PurchaseContractChange purchaseContractChange = this.queryEntity(purchaseContractChangeEditParam.getId());
         BeanUtil.copyProperties(purchaseContractChangeEditParam, purchaseContractChange);
         this.updateById(purchaseContractChange);
+        if (CollUtil.isNotEmpty(purchaseContractChangeEditParam.getAttachment())) {
+            srmOAFileService.removeByParentId(purchaseContractChange.getId());
+            for (BizOAFile bizOAFile : purchaseContractChangeEditParam.getAttachment()) {
+                bizOAFile.setParentId(purchaseContractChange.getId());
+                bizOAFile.setId(null);
+            }
+            srmOAFileService.saveBatch(purchaseContractChangeEditParam.getAttachment());
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)

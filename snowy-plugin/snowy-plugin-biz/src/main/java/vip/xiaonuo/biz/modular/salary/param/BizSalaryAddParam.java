@@ -35,6 +35,10 @@ public class BizSalaryAddParam {
     @Schema(description = "用户ID")
     private String userId;
 
+    /** 手机号 */
+    @Schema(description = "手机号")
+    private String phone;
+
     /** 基本工资 */
     @Schema(description = "基本工资")
     private BigDecimal baseSalary;

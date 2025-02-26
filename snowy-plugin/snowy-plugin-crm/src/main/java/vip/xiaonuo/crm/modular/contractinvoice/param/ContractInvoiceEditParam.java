@@ -18,8 +18,11 @@ import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.crm.modular.oafile.entity.BizOAFile;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 合同发票编辑参数
@@ -90,6 +93,6 @@ public class ContractInvoiceEditParam {
 
     /** 附件路径 */
     @Schema(description = "附件路径")
-    private String attachment;
+    private List<BizOAFile> attachment;
 
 }

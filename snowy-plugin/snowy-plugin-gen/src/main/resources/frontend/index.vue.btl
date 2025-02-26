@@ -180,6 +180,7 @@
     <% if(!configList[i].needTableId && configList[i].whetherTable && configList[i].fieldNameCamelCase != 'tenantId') { %>
         {
             title: '${configList[i].fieldRemark}',
+            align:'center',
             dataIndex: '${configList[i].fieldNameCamelCase}'<% if(configList[i].whetherRetract) { %>,<% } %>
             <% if(configList[i].whetherRetract) { %>
             ellipsis: true

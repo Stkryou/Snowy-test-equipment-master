@@ -78,4 +78,12 @@ public interface SrmSupplierService extends IService<SrmSupplier> {
      **/
     SrmSupplier queryEntity(String id);
 
+    /**
+     * 获取供应商信息列表
+     *
+     * @author qf
+     * @date  2025/02/23 11:40
+     **/
+    List<SrmSupplier> list(SrmSupplierPageParam srmSupplierPageParam);
+
 }

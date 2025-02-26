@@ -19,6 +19,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import vip.xiaonuo.common.pojo.CommonEntity;
+import vip.xiaonuo.crm.modular.oafile.entity.BizOAFile;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -89,7 +90,7 @@ public class OaProject extends CommonEntity {
     /** 附件 */
     @Schema(description = "附件")
     @TableField(exist = false)
-    private List<String> attchment;
+    private List<BizOAFile> attchment;
 
     /** 项目成员 */
     @Schema(description = "项目成员")

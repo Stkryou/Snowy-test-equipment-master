@@ -130,7 +130,7 @@ public class SrmSupplierController {
     @Operation(summary = "获取供应商信息分页")
     @SaCheckPermission("/srm/supplier/list")
     @GetMapping("/srm/supplier/list")
-    public CommonResult<List<SrmSupplier>> page() {
-        return CommonResult.data(srmSupplierService.list());
+    public CommonResult<List<SrmSupplier>> list(SrmSupplierPageParam srmSupplierPageParam) {
+        return CommonResult.data(srmSupplierService.list(srmSupplierPageParam));
     }
 }

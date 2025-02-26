@@ -45,6 +45,10 @@ public class BizSalary extends CommonEntity {
     @Trans(type = TransType.SIMPLE, target = BizUser.class, fields = "name", alias = "userId", ref = "userName")
     private String userId;
 
+    /** 手机号 */
+    @Schema(description = "手机号")
+    private String phone;
+
     /** 租户id */
     @Schema(description = "租户id")
     private String tenantId;

@@ -47,7 +47,8 @@ public class StockRemain extends CommonEntity {
 
     /** 供应商id */
     @Schema(description = "供应商id")
-    @Trans(type = TransType.SIMPLE,target = WmsSupplier.class,fields = {"supplierCode", "supplierName"})
+    //@Trans(type = TransType.SIMPLE,target = WmsSupplier.class,fields = {"supplierCode", "supplierName"})
+    @Trans(type = TransType.RPC, targetClassName = "vip.xiaonuo.srm.modular.supplier.entity.SrmSupplier", fields = {"supplierNumber", "supplierName"})
     private String supplierId;
 
     /** 物料id */
