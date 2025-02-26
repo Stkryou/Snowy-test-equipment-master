@@ -4,7 +4,12 @@
             <a-row :gutter="24">
                 <a-col :span="6">
                     <a-form-item label="客户类型" name="customerType">
-                        <a-input v-model:value="searchFormState.customerType" placeholder="请输入客户类型" />
+                        <!-- <a-input v-model:value="searchFormState.customerType" placeholder="请输入客户类型" /> -->
+                        <a-select v-model:value="searchFormState.customerType" placeholder="请选择客户类型">
+                            <a-select-option :value="1">企业</a-select-option>
+                            <a-select-option :value="2">个人</a-select-option>
+                            <a-select-option :value="3">其他</a-select-option>
+                        </a-select>
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">

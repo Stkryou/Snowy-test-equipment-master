@@ -106,7 +106,8 @@ export default {
 		"/pages/flw/task/copyTask/task-detail",
 		"/pages/flw/process/index",
 		"/pages/flw/process/detail-process",
-		"/pages/biz/notice/index"
+		"/pages/biz/notice/index",
+		"/pages/biz/notice/detail"
 		
 	],
 	LISENSE_CODE: "Mzk4MDUxMzcyQHFxLmNvbS3lm5vlt53lpKnln7rkupHogZTkv6Hmga/mioDmnK/mnInpmZDlhazlj7gtU25vd3ktTW9iaWxl5LyB5Lia54mILeenu+WKqOerry3liY3nq68tMjAyNDEwMTExMDMxMzA3MjctM2NhOGEzNzFiYzQzYTVhNDllNDVkOWZhZmFjYWQxOWFmZWQ1ZDIyYWExMDQ2NWJjMmYzN2JjNTM4NzZhNzA0NmNlZjA3NDM5NjhkZjFiYjIxMDJhNjFiMmUwYzMzYTlkZDc0NzcwZTEzMzJjNTA3ZmM2MTBkN2E1NTQ4ODk1Y2M="

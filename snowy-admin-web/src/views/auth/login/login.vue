@@ -131,8 +131,8 @@
 	const loading = ref(false)
 
 	const ruleForm = reactive({
-		account: '',
-		password: '',
+		account: 'superAdmin',
+		password: 'Tjyl@365',
 		validCode: '',
 		validCodeReqNo: '',
 		autologin: false

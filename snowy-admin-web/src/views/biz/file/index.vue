@@ -111,6 +111,11 @@ const columns = [
         dataIndex: 'name'
     },
     {
+        title:'文件分类',
+        dataIndex: 'categoryName'
+        
+    },
+    {
         title: '文件后缀',
         dataIndex: 'suffix'
     },
