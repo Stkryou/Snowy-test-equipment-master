@@ -14,16 +14,20 @@ package vip.xiaonuo.crm.modular.crmpyamentplan.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.crm.modular.crmcontract.entity.CrmContract;
+import vip.xiaonuo.crm.modular.crmcontract.service.CrmContractService;
 import vip.xiaonuo.crm.modular.crmpyamentplan.entity.BizCrmPyamentPlan;
 import vip.xiaonuo.crm.modular.crmpyamentplan.mapper.BizCrmPyamentPlanMapper;
 import vip.xiaonuo.crm.modular.crmpyamentplan.param.BizCrmPyamentPlanAddParam;
@@ -43,6 +47,8 @@ import java.util.List;
 @Service
 public class BizCrmPyamentPlanServiceImpl extends ServiceImpl<BizCrmPyamentPlanMapper, BizCrmPyamentPlan> implements BizCrmPyamentPlanService {
 
+    @Resource
+    private CrmContractService crmContractService;
 
     @Override
     public Page<BizCrmPyamentPlan> page(BizCrmPyamentPlanPageParam bizCrmPyamentPlanPageParam) {
@@ -50,12 +56,26 @@ public class BizCrmPyamentPlanServiceImpl extends ServiceImpl<BizCrmPyamentPlanM
         if(ObjectUtil.isNotEmpty(bizCrmPyamentPlanPageParam.getContractId())) {
             queryWrapper.lambda().like(BizCrmPyamentPlan::getContractId, bizCrmPyamentPlanPageParam.getContractId());
         }
+        if (ObjectUtil.isNotEmpty(bizCrmPyamentPlanPageParam.getPaymentMethod())){
+            queryWrapper.lambda().eq(BizCrmPyamentPlan::getPaymentMethod, bizCrmPyamentPlanPageParam.getPaymentMethod());
+        }
+        if (ObjectUtil.isNotEmpty(bizCrmPyamentPlanPageParam.getPaymentStatus())){
+            queryWrapper.lambda().eq(BizCrmPyamentPlan::getPaymentStatus, bizCrmPyamentPlanPageParam.getPaymentStatus());
+        }
         if(ObjectUtil.isAllNotEmpty(bizCrmPyamentPlanPageParam.getSortField(), bizCrmPyamentPlanPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(bizCrmPyamentPlanPageParam.getSortOrder());
             queryWrapper.orderBy(true, bizCrmPyamentPlanPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
                     StrUtil.toUnderlineCase(bizCrmPyamentPlanPageParam.getSortField()));
         } else {
             queryWrapper.lambda().orderByAsc(BizCrmPyamentPlan::getId);
+        }
+        if (ObjectUtil.isNotEmpty(bizCrmPyamentPlanPageParam.getContractName())){
+            QueryWrapper<CrmContract> bizUserQueryWrapper = new QueryWrapper<>();
+            bizUserQueryWrapper.lambda().like(CrmContract::getContractName, bizCrmPyamentPlanPageParam.getContractName());
+            List<CrmContract> contractList = crmContractService.list(bizUserQueryWrapper);
+            if (CollUtil.isNotEmpty(contractList)){
+                queryWrapper.lambda().in(BizCrmPyamentPlan::getContractId, CollUtil.getFieldValues(contractList, "id", String.class));
+            }
         }
         return this.page(CommonPageRequest.defaultPage(), queryWrapper);
     }

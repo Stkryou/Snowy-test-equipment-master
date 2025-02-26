@@ -48,8 +48,20 @@ public class BizCrmPyamentPlanPageParam {
     @Schema(description = "关键词")
     private String searchKey;
 
+    /** 收款方式 */
+    @Schema(description = "收款方式")
+    private String paymentMethod;
+
+    /** 收款状态 */
+    @Schema(description = "收款状态")
+    private String paymentStatus;
+
     /** 合同ID */
     @Schema(description = "合同ID")
     private String contractId;
+
+    /** 用户名称 */
+    @Schema(description = "用户名称")
+    private String contractName;
 
 }

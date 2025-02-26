@@ -52,4 +52,17 @@ public class BizDeliveryPlanPageParam {
     @Schema(description = "合同ID")
     private String contractId;
 
+    /** 合同名称 */
+    @Schema(description = "合同名称")
+    private String contractName;
+
+    @Schema(description = "交付方")
+    private String deliveryParty;
+
+
+
+    /** 收货方 */
+    @Schema(description = "收货方")
+    private String receivingParty;
+
 }
