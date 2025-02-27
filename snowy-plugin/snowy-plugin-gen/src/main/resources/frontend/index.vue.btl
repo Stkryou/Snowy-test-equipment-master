@@ -155,9 +155,8 @@
         }
     }
     %>
-    <% if(iptTool > 0) { %>
+ 
     import tool from '@/utils/tool'
-    <% } %>
     import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
     import ${classNameFirstLower}Api from '@/api/${moduleName}/${classNameFirstLower}Api'
@@ -179,9 +178,9 @@
     <% for(var i = 0; i < configList.~size; i++) { %>
     <% if(!configList[i].needTableId && configList[i].whetherTable && configList[i].fieldNameCamelCase != 'tenantId') { %>
         {
-            title: '${configList[i].fieldRemark}',
-            align:'center',
-            dataIndex: '${configList[i].fieldNameCamelCase}'<% if(configList[i].whetherRetract) { %>,<% } %>
+            title: '${configList[i].fieldRemark}',            
+            dataIndex: '${configList[i].fieldNameCamelCase}',
+            align:'center'<% if(configList[i].whetherRetract) { %>,<% } %>
             <% if(configList[i].whetherRetract) { %>
             ellipsis: true
             <% } %>
@@ -217,6 +216,9 @@
     const loadData = (parameter) => {
         <% if (searchCount > 0) { %>
         const searchFormParam = cloneDeep(searchFormState.value)
+         if (searchFormParam) {
+        tool.trim(searchFormParam)
+       }
         <% for(var i = 0; i < configList.~size; i++) { %>
         <% if(!configList[i].needTableId && configList[i].needPage) { %>
         <% if (configList[i].effectType == 'datepicker') {%>
