@@ -99,7 +99,7 @@ import { required } from '@/utils/formRules'
 import bizEquipmentInspectionScheduleApi from '@/api/biz/bizEquipmentInspectionScheduleApi'
 import bizEquipmentClassApi from '@/api/biz/bizEquipmentClassApi'
 import FormPatrol from './formPatrol.vue'
-import {message} from 'ant-design-vue'
+import { message } from 'ant-design-vue'
 import dayjs from 'dayjs'
 // import  {formatDate} from '@/utils/format'
 // 抽屉状态
@@ -120,7 +120,7 @@ const onOpen = (record) => {
         formData.value.status = recordData.status === 1 ? true : false
         data.value = formData.value.pointList || [];
         formData.value.scheduleDeadline = recordData.scheduleDeadline ? dayjs(recordData.scheduleDeadline) : ''
-        console.log(formData.value.scheduleDeadline,'sss')
+        console.log(formData.value.scheduleDeadline, 'sss')
     }
     getEquipmentClassList()
 }
@@ -143,7 +143,7 @@ const equipmentClassList = ref([])
 // 获取班组列表
 const getEquipmentClassList = () => {
     let data = {
-        classType:'0,1'
+        classType: '0,1'
     }
     bizEquipmentClassApi.bizEquipmentClassList(data).then(res => {
         console.log(res)
@@ -192,6 +192,7 @@ const onSubmit = () => {
         submitLoading.value = true
         const formDataParam = cloneDeep(formData.value)
         formDataParam.status = formDataParam.status ? 1 : 0
+
         formDataParam.scheduleDeadline = dayjs(formDataParam.scheduleDeadline).format('YYYY-MM-DD HH:ss:mm')
         console.log(formDataParam)
         if (data.value.length) {

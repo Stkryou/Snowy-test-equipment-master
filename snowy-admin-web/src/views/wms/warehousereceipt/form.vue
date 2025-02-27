@@ -289,6 +289,7 @@ const onSubmit = () => {
 }
 //获取供应商信息
 const getSupplier = (val) => {
+    console.log("val", val)
     formData.value.supplierId = val.id;
     formData.value.supplierName = val.supplierName;
     if (formData.value.supplierName) {

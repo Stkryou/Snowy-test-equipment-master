@@ -26,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.crm.modular.contractbreach.entity.BizContractBreach;
 import vip.xiaonuo.crm.modular.contractinvoice.entity.ContractInvoice;
 import vip.xiaonuo.crm.modular.contractinvoice.mapper.ContractInvoiceMapper;
 import vip.xiaonuo.crm.modular.contractinvoice.param.ContractInvoiceAddParam;
@@ -53,6 +54,15 @@ public class ContractInvoiceServiceImpl extends ServiceImpl<ContractInvoiceMappe
     @Override
     public Page<ContractInvoice> page(ContractInvoicePageParam contractInvoicePageParam) {
         QueryWrapper<ContractInvoice> queryWrapper = new QueryWrapper<ContractInvoice>().checkSqlInjection();
+        if(ObjectUtil.isNotEmpty(contractInvoicePageParam.getIssuerName())){
+            queryWrapper.lambda().like(ContractInvoice::getIssuerName, contractInvoicePageParam.getIssuerName());
+        }
+
+        if(ObjectUtil.isNotEmpty(contractInvoicePageParam.getContractName())){
+            queryWrapper.and(i -> i.apply("EXISTS (SELECT 1 FROM BIZ_CRM_CONTRACT C WHERE C.ID = BIZ_CONTRACT_INVOICE.CONTRACT_ID AND C.CONTRACT_NAME LIKE '%" + contractInvoicePageParam.getContractName() + "%')"));
+        }
+
+
         if(ObjectUtil.isAllNotEmpty(contractInvoicePageParam.getSortField(), contractInvoicePageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(contractInvoicePageParam.getSortOrder());
             queryWrapper.orderBy(true, contractInvoicePageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
@@ -60,7 +70,11 @@ public class ContractInvoiceServiceImpl extends ServiceImpl<ContractInvoiceMappe
         } else {
             queryWrapper.lambda().orderByAsc(ContractInvoice::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<ContractInvoice> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        page.getRecords().stream().forEach(x->{
+            x.setAttachment(crmOAFileService.listByParentId(x.getId()));
+        });
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)

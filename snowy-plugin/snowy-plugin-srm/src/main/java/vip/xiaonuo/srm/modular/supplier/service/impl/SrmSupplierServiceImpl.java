@@ -114,4 +114,35 @@ public class SrmSupplierServiceImpl extends ServiceImpl<SrmSupplierMapper, SrmSu
         }
         return srmSupplier;
     }
+
+    @Override
+    public List<SrmSupplier> list(SrmSupplierPageParam srmSupplierPageParam){
+        QueryWrapper<SrmSupplier> queryWrapper = new QueryWrapper<SrmSupplier>().checkSqlInjection();
+        if(ObjectUtil.isNotEmpty(srmSupplierPageParam.getSupplierName())) {
+            queryWrapper.lambda().like(SrmSupplier::getSupplierName, srmSupplierPageParam.getSupplierName());
+        }
+        if(ObjectUtil.isNotEmpty(srmSupplierPageParam.getOrgCode())) {
+            queryWrapper.lambda().like(SrmSupplier::getOrgCode, srmSupplierPageParam.getOrgCode());
+        }
+        if(ObjectUtil.isNotEmpty(srmSupplierPageParam.getSupplierNumber())) {
+            queryWrapper.lambda().like(SrmSupplier::getSupplierNumber, srmSupplierPageParam.getSupplierNumber());
+        }
+        if(ObjectUtil.isNotEmpty(srmSupplierPageParam.getSupplierAbbreviation())) {
+            queryWrapper.lambda().like(SrmSupplier::getSupplierAbbreviation, srmSupplierPageParam.getSupplierAbbreviation());
+        }
+        if(ObjectUtil.isNotEmpty(srmSupplierPageParam.getLegalPersion())) {
+            queryWrapper.lambda().like(SrmSupplier::getLegalPersion, srmSupplierPageParam.getLegalPersion());
+        }
+        if(ObjectUtil.isNotEmpty(srmSupplierPageParam.getLegalPersionIdCard())) {
+            queryWrapper.lambda().like(SrmSupplier::getLegalPersionIdCard, srmSupplierPageParam.getLegalPersionIdCard());
+        }
+        if(ObjectUtil.isAllNotEmpty(srmSupplierPageParam.getSortField(), srmSupplierPageParam.getSortOrder())) {
+            CommonSortOrderEnum.validate(srmSupplierPageParam.getSortOrder());
+            queryWrapper.orderBy(true, srmSupplierPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
+                    StrUtil.toUnderlineCase(srmSupplierPageParam.getSortField()));
+        } else {
+            queryWrapper.lambda().orderByAsc(SrmSupplier::getId);
+        }
+        return this.list(queryWrapper);
+    }
 }

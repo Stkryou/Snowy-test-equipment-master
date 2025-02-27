@@ -52,8 +52,8 @@ public class PurchaseContractAddParam {
     private BigDecimal taxRate;
 
     /** 收支方向（收入类/支出类/其他） */
-    @Schema(description = "收支方向（收入类/支出类/其他）")
-    private String direction;
+    @Schema(description = "收支方向（收入类/支出类/其他） 0：收入类  1：支出类 2：其他")
+    private Integer direction;
 
     /** 责任人（选人控件） */
     @Schema(description = "责任人（选人控件）")

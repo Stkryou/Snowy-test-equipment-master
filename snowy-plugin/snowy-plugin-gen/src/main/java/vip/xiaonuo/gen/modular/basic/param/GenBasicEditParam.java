@@ -135,4 +135,8 @@ public class GenBasicEditParam {
     @Schema(description = "使用动态字段")
     @NotNull(message = "dfcWhether不能为空")
     private String dfcWhether;
+
+    /** 是否执行SQL */
+    @Schema(description = "是否执行SQL")
+    private Boolean ifExecuteSql;
 }

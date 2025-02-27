@@ -80,7 +80,7 @@ const columns = [
         align: 'center',
     },
     {
-        title: '总金额',
+        title: '总金额(元)',
         dataIndex: 'totalAmount',
         align: 'center',
     },

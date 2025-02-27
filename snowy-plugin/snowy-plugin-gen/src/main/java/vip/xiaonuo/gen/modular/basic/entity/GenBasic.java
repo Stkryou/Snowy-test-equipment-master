@@ -119,4 +119,8 @@ public class GenBasic extends CommonEntity {
     /** 使用动态字段 */
     @Schema(description = "使用动态字段")
     private String dfcWhether;
+
+    /** 是否执行SQL */
+    @Schema(description = "是否执行SQL")
+    private Boolean ifExecuteSql;
 }

@@ -78,4 +78,12 @@ public interface PurchaseContractService extends IService<PurchaseContract> {
      **/
     PurchaseContract queryEntity(String id);
 
+    /**
+     * 获取采购合同管理表列表
+     *
+     * @author wsx
+     * @date  2025/02/26 16:24
+     */
+    List<PurchaseContract> list(PurchaseContractPageParam purchaseContractPageParam);
+
 }

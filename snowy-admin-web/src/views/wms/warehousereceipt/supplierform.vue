@@ -4,8 +4,8 @@
         <a-form ref="formRef" :model="formData" layout="layout">
             <a-row :gutter="24">
                 <a-col :span="6">
-                    <a-form-item label="供应商编码" name="supplierCode">
-                        <a-input v-model:value="formData.supplierCode" placeholder="请输入供应商编码" />
+                    <a-form-item label="供应商编码" name="supplierNumber">
+                        <a-input v-model:value="formData.supplierNumber" placeholder="请输入供应商编码" />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
@@ -45,7 +45,8 @@
 import tool from "@/utils/tool";
 import { cloneDeep } from 'lodash-es'
 import { message } from 'ant-design-vue'
-import wmsSupplierApi from '@/api/wms/wmsSupplierApi'
+// import wmsSupplierApi from '@/api/wms/wmsSupplierApi'
+import srmSupplierApi from '@/api/srm/srmSupplierApi'
 const formRef = ref()
 // 抽屉状态
 const visible = ref(false)
@@ -63,37 +64,34 @@ const columns = [
         customRender: ({ index }) => index + 1,
         align: 'center'
     },
+
     {
-        title: '供应商编码',
-        dataIndex: 'supplierCode',
-        align: 'center'
+        title: '供应商编号',
+        dataIndex: 'supplierNumber',
+        align: 'center',
+        fixed: 'left'
     },
     {
         title: '供应商名称',
         dataIndex: 'supplierName',
+        align: 'center',
+        fixed: 'left'
+    },
+    {
+        title: '组织机构代码',
+        dataIndex: 'orgCode',
         align: 'center'
     },
     {
-        title: '手机号码',
-        dataIndex: 'supplierSmartphone',
+        title: '联系人名称',
+        dataIndex: 'contactName',
         align: 'center'
     },
     {
-        title: '联系人',
-        dataIndex: 'supplierContact',
+        title: '联系人手机号',
+        dataIndex: 'contactPhone',
         align: 'center'
     },
-    {
-        title: '统一社会信用代码',
-        dataIndex: 'supplierUsci',
-        align: 'center'
-    },
-    {
-        title: '联系地址',
-        dataIndex: 'supplierAddress',
-        align: 'center'
-    },
-
 ]
 
 
@@ -136,7 +134,7 @@ const reset = () => {
 const loadData = (parameter) => {
     const searchFormParam = cloneDeep(formData.value)
     searchFormParam.enabled = true
-    return wmsSupplierApi.wmsSupplierPage(Object.assign(parameter, searchFormParam)).then((data) => {
+    return srmSupplierApi.srmSupplierPage(Object.assign(parameter, searchFormParam)).then((data) => {
         let { records } = data;
         console.log("records", records, supplierId.value)
         if (records && supplierId.value) {

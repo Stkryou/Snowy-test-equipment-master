@@ -14,7 +14,9 @@ package vip.xiaonuo.gen.modular.basic.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
@@ -686,10 +688,42 @@ public class GenBasicServiceImpl extends ServiceImpl<GenBasicMapper, GenBasic> i
     }
 
     @Override
-    public String insertDb(GenBasicIdParam genBasicIdParam) {
+    public void insertDb(GenBasicIdParam genBasicIdParam) {
         GenBasic genBasic = this.queryEntity(genBasicIdParam.getId());
-        return "";
-    }
+        JSONObject bindingJsonObject = this.getBindingJsonObject(genBasic);
+        Connection connection = null;
+        Statement statement = null;
+        try {
+            // SQL
+            GroupTemplate groupTemplateSql = new GroupTemplate(new ClasspathResourceLoader("sqlend"),
+                    Configuration.defaultConfiguration());
+            JSONObject jsonObject = GEN_SQL_FILE_LIST.get(0);
+            String fileTemplateName = jsonObject.getStr("name");
+            Template templateSql = groupTemplateSql.getTemplate(fileTemplateName);
+            templateSql.binding(bindingJsonObject);
+            List<String> list = StrUtil.split(templateSql.render().replaceAll("\r\n",""), ";");
+            list.remove(list.size() - 1);
+            connection = dbsApi.getCurrentDataSource().getConnection();
+            connection.setAutoCommit(false);
+            statement = connection.createStatement();
+            for (String str : list) {
+                statement.executeUpdate(str);
+            }
+            connection.commit();
+            genBasic.setIfExecuteSql(true);
+            this.updateById(genBasic);
+        } catch (Exception e) {
+            log.error(">>> 执行SQL异常：", e);
+            throw new CommonException("执行SQL异常");
+        }finally {
+            try{
+                if(ObjectUtil.isNotNull(statement)) statement.close();
+                if(ObjectUtil.isNotNull(connection)) connection.close();
+            }catch (Exception e){
+                e.printStackTrace();
+            }
+        }
+}
 
     /**
      * 根据代码生成基础获取构造的参数
