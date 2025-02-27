@@ -49,7 +49,7 @@ public class PurchaseContractChange extends CommonEntity {
 
     /** 关联合同ID */
     @Schema(description = "关联合同ID")
-    @Trans(type = TransType.SIMPLE, target = PurchaseContract.class, fields = {"contractNo", "contractName"})
+    @Trans(type = TransType.SIMPLE, target = PurchaseContract.class, fields = {"contractNo", "contractName","amount"})
     private String contractId;
 
     /** 变更标题（必填） */
@@ -70,6 +70,7 @@ public class PurchaseContractChange extends CommonEntity {
 
     /** 批准人（选人控件） */
     @Schema(description = "批准人（选人控件）")
+    @Trans(type = TransType.RPC, targetClassName = "vip.xiaonuo.sys.modular.user.entity.SysUser", fields = "name", alias = "approver", ref = "approverName")
     private String approver;
 
     /** 变更依据（多行文本框） */
@@ -96,4 +97,8 @@ public class PurchaseContractChange extends CommonEntity {
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
+
+    @Schema(description = "批准人姓名")
+    @TableField(exist = false)
+    private String approverName;
 }

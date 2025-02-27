@@ -52,4 +52,8 @@ public class PurchaseContractChangePageParam {
     @Schema(description = "关联合同ID")
     private String contractId;
 
+    /** 关联合同名称 */
+    @Schema(description = "关联合同名称")
+    private String contractName;
+
 }

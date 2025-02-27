@@ -56,6 +56,10 @@ public class PurchaseContractChangeServiceImpl extends ServiceImpl<PurchaseContr
         if(ObjectUtil.isNotEmpty(purchaseContractChangePageParam.getContractId())) {
             queryWrapper.lambda().eq(PurchaseContractChange::getContractId, purchaseContractChangePageParam.getContractId());
         }
+
+        if(ObjectUtil.isNotEmpty(purchaseContractChangePageParam.getContractName())) {
+            queryWrapper.and(i -> i.apply("EXISTS (SELECT 1 FROM BIZ_PURCHASE_CONTRACT C WHERE C.ID = BIZ_PURCHASE_CONTRACT_CHANGE.CONTRACT_ID AND C.CONTRACT_NAME LIKE '%" + purchaseContractChangePageParam.getContractName() + "%')"));
+        }
         if(ObjectUtil.isAllNotEmpty(purchaseContractChangePageParam.getSortField(), purchaseContractChangePageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(purchaseContractChangePageParam.getSortOrder());
             queryWrapper.orderBy(true, purchaseContractChangePageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),

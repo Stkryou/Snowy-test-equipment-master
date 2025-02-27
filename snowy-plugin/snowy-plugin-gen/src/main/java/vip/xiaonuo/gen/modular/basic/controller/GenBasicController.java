@@ -281,7 +281,8 @@ public class GenBasicController {
     @CommonLog("执行SQL")
     @GetMapping(value = "/gen/basic/insertDb")
     public CommonResult<String> insertDb(@Valid GenBasicIdParam genBasicIdParam) {
-        return CommonResult.data(genBasicService.insertDb(genBasicIdParam));
+        genBasicService.insertDb(genBasicIdParam);
+        return CommonResult.ok("执行完成");
     }
 }
 

@@ -173,5 +173,5 @@ public interface GenBasicService extends IService<GenBasic> {
      * @author yong
      * @date 2025/02/26 17:39
      **/
-    String  insertDb(GenBasicIdParam genBasicIdParam);
+    void  insertDb(GenBasicIdParam genBasicIdParam);
 }
