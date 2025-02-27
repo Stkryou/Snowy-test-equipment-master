@@ -15,6 +15,7 @@ package vip.xiaonuo.equipment.modular.report.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -47,9 +48,8 @@ import vip.xiaonuo.equipment.modular.equipmentstaff.service.BizEquipmentStaffSer
 import vip.xiaonuo.equipment.modular.report.service.BizEquipmentReportService;
 import vip.xiaonuo.equipment.modular.report.vo.HomePageVO;
 
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 设备人员信息Service接口实现类
@@ -79,28 +79,62 @@ public class BizEquipmentReportServiceImpl implements BizEquipmentReportService 
         homePageVO.setEquipmentNum(bizEquipmentBasicInfoService.count());
         homePageVO.setPointCheckNum(pointCheckNum);
         homePageVO.setRepairNum(bizEquipmentRepairService.count(new QueryWrapper<BizEquipmentRepair>().lambda().eq(BizEquipmentRepair::getRepairStatus, 0)));
-        homePageVO.setWorkOrderNum(bizEquipmentRepairService.count(new QueryWrapper<BizEquipmentRepair>().lambda().ne(BizEquipmentRepair::getRepairStatus, 2).or().ne(BizEquipmentRepair::getRepairStatus, 3)));
-        homePageVO.setRepairReportNum(bizEquipmentRepairService.count(new QueryWrapper<BizEquipmentRepair>().lambda().eq(BizEquipmentRepair::getRepairStatus, 0).or().eq(BizEquipmentRepair::getRepairStatus, 1)));
+        homePageVO.setWorkOrderNum(bizEquipmentRepairService.count(new QueryWrapper<BizEquipmentRepair>().lambda().in(BizEquipmentRepair::getRepairStatus, 0,1,3)));
+        homePageVO.setRepairReportNum(bizEquipmentRepairService.count(new QueryWrapper<BizEquipmentRepair>().lambda().in(BizEquipmentRepair::getRepairStatus, 0,1)));
         homePageVO.setRepairingNum(bizEquipmentRepairService.count(new QueryWrapper<BizEquipmentRepair>().lambda().eq(BizEquipmentRepair::getRepairStatus, 1)));
         homePageVO.setRepairFinishedNum(bizEquipmentRepairService.count(new QueryWrapper<BizEquipmentRepair>().lambda().eq(BizEquipmentRepair::getRepairStatus, 2).gt(BizEquipmentRepair::getEndTime, DateUtil.beginOfDay(new Date()))));
 
-//        homePageVO.setRepairHour(bizEquipmentRepairService.getRepairHour());
+        homePageVO.setRepairHour(getRepairHour());
         homePageVO.setOverTimeTaskList(bizEquipmentInspectionTaskService.list(new QueryWrapper<BizEquipmentInspectionTask>().lambda().eq(BizEquipmentInspectionTask::getTaskStatus, 4).orderByDesc(BizEquipmentInspectionTask::getId)));
-//        homePageVO.setFaultRank(bizEquipmentRepairService.getFaultRank());
+        homePageVO.setFaultRank(getFaultRank());
         homePageVO.setRepairRecordList(getRepairRecordList());
         return homePageVO;
     }
 //
 //
     private List<HashMap<String,Object>> getRepairHour(){
-//        bizEquipmentRelationService
-        return null;
+        List<BizEquipmentRepair> bizEquipmentRepairs = bizEquipmentRepairService.list();
+        ArrayList<HashMap<String, Object>> result = new ArrayList<>();
+        if (CollUtil.isNotEmpty(bizEquipmentRepairs)){
+            for (BizEquipmentRepair bizEquipmentRepair : bizEquipmentRepairs) {
+                if (ObjectUtil.isNotNull(bizEquipmentRepair.getStartTime()) && ObjectUtil.isNotNull(bizEquipmentRepair.getEndTime())){
+                    HashMap<String,Object> hashMap = new HashMap<>();
+                    hashMap.put("name",bizEquipmentRepair.getRepairNo());
+                    hashMap.put("value",DateUtil.between(bizEquipmentRepair.getStartTime(),bizEquipmentRepair.getEndTime(), DateUnit.HOUR));
+                    result.add(hashMap);
+                }
+            }
+        }
+        if (CollUtil.isNotEmpty(result)){
+            return CollUtil.newArrayList();
+        }
+        return result;
     }
     //故障排行
     private List<HashMap<String,Object>> getFaultRank(){
-        QueryWrapper<BizEquipmentRepair> bizEquipmentRepairQueryWrapper = new QueryWrapper<>();
-//        bizEquipmentRelationService.getRelationBy
-        return null;
+        QueryWrapper<BizEquipmentRelation> bizEquipmentRelationQueryWrapper = new QueryWrapper<>();
+        bizEquipmentRelationQueryWrapper.lambda().eq(BizEquipmentRelation::getCategory,BizEquipmentRelationCategoryEnum.REPAIR_TO_EQUIPMENT.getValue());
+        List<BizEquipmentRelation> bizEquipmentRelationList = bizEquipmentRelationService.list(bizEquipmentRelationQueryWrapper);
+        if (CollUtil.isEmpty(bizEquipmentRelationList)){
+            return new ArrayList<>();
+        }
+        Map<String, List<BizEquipmentRelation>> collect = bizEquipmentRelationList.stream().collect(Collectors.groupingBy(BizEquipmentRelation::getTargetId));
+        List<BizEquipmentBasicInfo> bizEquipmentBasicInfos = bizEquipmentBasicInfoService.list();
+        HashMap<String, String> equipmentInfoMap = new HashMap<>();
+        if (CollUtil.isNotEmpty(bizEquipmentBasicInfos)){
+            for (BizEquipmentBasicInfo bizEquipmentBasicInfo : bizEquipmentBasicInfos) {
+                equipmentInfoMap.put(bizEquipmentBasicInfo.getId(),bizEquipmentBasicInfo.getEquipmentName());
+            }
+        }
+        ArrayList<HashMap<String, Object>> results = new ArrayList<>();
+        for (Map.Entry<String, List<BizEquipmentRelation>> entry : collect.entrySet()) {
+            List<BizEquipmentRelation> value = entry.getValue();
+            HashMap<String, Object> hashMap = new HashMap<>();
+            hashMap.put("name",equipmentInfoMap.get(entry.getKey()));
+            hashMap.put("value",value.size());
+            results.add(hashMap);
+        }
+        return results;
     }
 
     /**
