@@ -30,7 +30,7 @@ public class HomePageVO {
     private Long repairFinishedNum;
 
     @Schema(description = "维修工时")
-    private List<HashMap<String,Object>> repairHour;
+    private HashMap<String,Object> repairHour;
 
     @Schema(description = "故障排行")
     private List<HashMap<String,Object>> faultRank;

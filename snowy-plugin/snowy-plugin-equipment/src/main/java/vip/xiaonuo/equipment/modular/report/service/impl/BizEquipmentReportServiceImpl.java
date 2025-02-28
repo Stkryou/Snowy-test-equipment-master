@@ -92,22 +92,21 @@ public class BizEquipmentReportServiceImpl implements BizEquipmentReportService 
     }
 //
 //
-    private List<HashMap<String,Object>> getRepairHour(){
+    private HashMap<String,Object> getRepairHour(){
         List<BizEquipmentRepair> bizEquipmentRepairs = bizEquipmentRepairService.list();
-        ArrayList<HashMap<String, Object>> result = new ArrayList<>();
+        HashMap<String, Object> result = new HashMap<>();
+        ArrayList<String> nameList = new ArrayList<>();
+        ArrayList<Object> valueList = new ArrayList<>();
         if (CollUtil.isNotEmpty(bizEquipmentRepairs)){
             for (BizEquipmentRepair bizEquipmentRepair : bizEquipmentRepairs) {
                 if (ObjectUtil.isNotNull(bizEquipmentRepair.getStartTime()) && ObjectUtil.isNotNull(bizEquipmentRepair.getEndTime())){
-                    HashMap<String,Object> hashMap = new HashMap<>();
-                    hashMap.put("name",bizEquipmentRepair.getRepairNo());
-                    hashMap.put("value",DateUtil.between(bizEquipmentRepair.getStartTime(),bizEquipmentRepair.getEndTime(), DateUnit.HOUR));
-                    result.add(hashMap);
+                    nameList.add(bizEquipmentRepair.getRepairNo());
+                    valueList.add(DateUtil.between(bizEquipmentRepair.getStartTime(),bizEquipmentRepair.getEndTime(), DateUnit.HOUR));
                 }
             }
         }
-        if (CollUtil.isNotEmpty(result)){
-            return CollUtil.newArrayList();
-        }
+        result.put("name",nameList);
+        result.put("value",valueList);
         return result;
     }
     //故障排行
@@ -143,7 +142,7 @@ public class BizEquipmentReportServiceImpl implements BizEquipmentReportService 
     private List<BizEquipmentRepair> getRepairRecordList(){
         QueryWrapper<BizEquipmentRepair> bizEquipmentRepairQueryWrapper = new QueryWrapper<>();
         bizEquipmentRepairQueryWrapper.lambda().orderByDesc(BizEquipmentRepair::getId);
-        bizEquipmentRepairQueryWrapper.last("limit 10");
+        bizEquipmentRepairQueryWrapper.last("limit 5");
         return bizEquipmentRepairService.list(bizEquipmentRepairQueryWrapper);
     }
 }
