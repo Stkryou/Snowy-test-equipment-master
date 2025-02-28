@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.entity.BizEquipmentBasicInfo;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.service.BizEquipmentBasicInfoService;
+import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.entity.BizEquipmentInspectionSchedule;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.entity.BizEquipmentInspectionTask;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.service.BizEquipmentInspectionTaskService;
 import vip.xiaonuo.equipment.modular.equipmentrelation.entity.BizEquipmentRelation;
@@ -72,12 +73,12 @@ public class BizEquipmentReportServiceImpl implements BizEquipmentReportService 
     @Resource
     BizEquipmentRelationService bizEquipmentRelationService;
 
+
     @Override
     public HomePageVO homePage() {
-        long pointCheckNum = bizEquipmentInspectionTaskService.count(new QueryWrapper<BizEquipmentInspectionTask>().lambda().eq(BizEquipmentInspectionTask::getTaskType, 1));
         HomePageVO homePageVO = new HomePageVO();
         homePageVO.setEquipmentNum(bizEquipmentBasicInfoService.count());
-        homePageVO.setPointCheckNum(pointCheckNum);
+        homePageVO.setPointCheckNum(getPointCheckNum());
         homePageVO.setRepairNum(bizEquipmentRepairService.count(new QueryWrapper<BizEquipmentRepair>().lambda().eq(BizEquipmentRepair::getRepairStatus, 0)));
         homePageVO.setWorkOrderNum(bizEquipmentRepairService.count(new QueryWrapper<BizEquipmentRepair>().lambda().in(BizEquipmentRepair::getRepairStatus, 0,1,3)));
         homePageVO.setRepairReportNum(bizEquipmentRepairService.count(new QueryWrapper<BizEquipmentRepair>().lambda().in(BizEquipmentRepair::getRepairStatus, 0,1)));
@@ -100,8 +101,13 @@ public class BizEquipmentReportServiceImpl implements BizEquipmentReportService 
         if (CollUtil.isNotEmpty(bizEquipmentRepairs)){
             for (BizEquipmentRepair bizEquipmentRepair : bizEquipmentRepairs) {
                 if (ObjectUtil.isNotNull(bizEquipmentRepair.getStartTime()) && ObjectUtil.isNotNull(bizEquipmentRepair.getEndTime())){
+                    long between = DateUtil.between(bizEquipmentRepair.getStartTime(), bizEquipmentRepair.getEndTime(), DateUnit.HOUR);
                     nameList.add(bizEquipmentRepair.getRepairNo());
-                    valueList.add(DateUtil.between(bizEquipmentRepair.getStartTime(),bizEquipmentRepair.getEndTime(), DateUnit.HOUR));
+                    if (between > 0){
+                        valueList.add(between);
+                    }else {
+                        valueList.add(1);
+                    }
                 }
             }
         }
@@ -144,5 +150,12 @@ public class BizEquipmentReportServiceImpl implements BizEquipmentReportService 
         bizEquipmentRepairQueryWrapper.lambda().orderByDesc(BizEquipmentRepair::getId);
         bizEquipmentRepairQueryWrapper.last("limit 5");
         return bizEquipmentRepairService.list(bizEquipmentRepairQueryWrapper);
+    }
+
+    private Long getPointCheckNum(){
+        QueryWrapper<BizEquipmentInspectionTask> bizEquipmentInspectionTaskQueryWrapper = new QueryWrapper<>();
+        bizEquipmentInspectionTaskQueryWrapper.lambda().eq(BizEquipmentInspectionTask::getTaskStatus,0);
+        bizEquipmentInspectionTaskQueryWrapper.lambda().eq(BizEquipmentInspectionTask::getTaskType,1);
+        return bizEquipmentInspectionTaskService.count(bizEquipmentInspectionTaskQueryWrapper);
     }
 }

@@ -141,38 +141,69 @@ public class BizEquipmentRepairServiceImpl extends ServiceImpl<BizEquipmentRepai
     @Override
     public void edit(BizEquipmentRepairEditParam bizEquipmentRepairEditParam) {
         BizEquipmentRepair bizEquipmentRepair = this.queryEntity(bizEquipmentRepairEditParam.getId());
+        Integer initRepairStatus = bizEquipmentRepair.getRepairStatus();
         BeanUtil.copyProperties(bizEquipmentRepairEditParam, bizEquipmentRepair);
-        this.updateById(bizEquipmentRepair);
-        if (CollUtil.isNotEmpty(bizEquipmentRepairEditParam.getEquipmentIds())){
-            bizEquipmentRelationService.saveRelationBatchWithClear(bizEquipmentRepair.getId(),bizEquipmentRepairEditParam.getEquipmentIds(), BizEquipmentRelationCategoryEnum.REPAIR_TO_EQUIPMENT.getValue());
-        }else {
-            throw new CommonException("请选择设备");
-        }
-        if (CollUtil.isNotEmpty(bizEquipmentRepairEditParam.getEquipmentFileAddParamList())){
-            List<String> equipmentFileAddParamList = bizEquipmentRepairEditParam.getEquipmentFileAddParamList();
-            QueryWrapper<BizEquipmentFile> bizEquipmentFileQueryWrapper = new QueryWrapper<>();
-            bizEquipmentFileQueryWrapper.lambda().eq(BizEquipmentFile::getParentId,bizEquipmentRepair.getId());
-            bizEquipmentFileService.remove(bizEquipmentFileQueryWrapper);
-            List<BizEquipmentFile> bizEquipmentFiles = equipmentFileAddParamList.stream().map(equipmentFileAddParam -> {
-                BizEquipmentFile bizEquipmentFile = BeanUtil.toBean(equipmentFileAddParam, BizEquipmentFile.class);
-                bizEquipmentFile.setFileTitle("设备维修现场图片");
-                try {
-                    String[] split = equipmentFileAddParam.split(Pattern.quote(StrUtil.DOT), 2);
-                    if (ObjectUtil.isNotEmpty(split[1])){
-                        bizEquipmentFile.setFileSuffix(split[1]);
+        if (ObjectUtil.isNotEmpty(bizEquipmentRepairEditParam.getRepairStatus()) && !ObjectUtil.equal(bizEquipmentRepairEditParam.getRepairStatus(), initRepairStatus)) {
+            if (ObjectUtil.equal(initRepairStatus, 2)) {
+                throw new CommonException("设备维修已验收，不能修改状态");
+            }
+            switch (bizEquipmentRepairEditParam.getRepairStatus()) {
+                case 0 -> throw new CommonException("任务状态不能为待开始");
+                case 1 -> {
+                    if (!ObjectUtil.equal(initRepairStatus, 0)) {
+                        throw new CommonException("当前任务状态不为待开始,不能开始");
                     }
-                }finally {
-                    bizEquipmentFile.setFileSuffix("Undefined");
+                    bizEquipmentRepair.setRepairStatus(1);
+                    bizEquipmentRepair.setStartTime(DateUtil.date());
                 }
-                bizEquipmentFile.setFileType(1);
-                bizEquipmentFile.setFileUrl(equipmentFileAddParam);
-                bizEquipmentFile.setParentId(bizEquipmentRepair.getId());
-                return bizEquipmentFile;
-            }).toList();
-            bizEquipmentFileService.saveBatch(bizEquipmentFiles);
+                case 2 -> {
+                    if (!ObjectUtil.equal(initRepairStatus, 1)) {
+                        throw new CommonException("当前任务状态不为维修中,不能验收");
+                    }
+                    bizEquipmentRepair.setRepairStatus(2);
+                    bizEquipmentRepair.setEndTime(DateUtil.date());
+//                    bizEquipmentRepair.setRepairResult(bizEquipmentRepairEditParam.getRepairResult());
+                    bizEquipmentRepair.setRepairUserId(StpLoginUserUtil.getLoginUser().getId());
+                }
+                case 3 -> {
+                    if (!ObjectUtil.equal(initRepairStatus, 2)) {
+                        throw new CommonException("当前任务状态不为维修中,不能暂停");
+                    }
+                    bizEquipmentRepair.setRepairStatus(3);
+                }
+                default -> throw new CommonException("状态值错误");
+            }
+            this.updateById(bizEquipmentRepair);
+            if (CollUtil.isNotEmpty(bizEquipmentRepairEditParam.getEquipmentIds())) {
+                bizEquipmentRelationService.saveRelationBatchWithClear(bizEquipmentRepair.getId(), bizEquipmentRepairEditParam.getEquipmentIds(), BizEquipmentRelationCategoryEnum.REPAIR_TO_EQUIPMENT.getValue());
+            } else {
+                throw new CommonException("请选择设备");
+            }
+            if (CollUtil.isNotEmpty(bizEquipmentRepairEditParam.getEquipmentFileAddParamList())) {
+                List<String> equipmentFileAddParamList = bizEquipmentRepairEditParam.getEquipmentFileAddParamList();
+                QueryWrapper<BizEquipmentFile> bizEquipmentFileQueryWrapper = new QueryWrapper<>();
+                bizEquipmentFileQueryWrapper.lambda().eq(BizEquipmentFile::getParentId, bizEquipmentRepair.getId());
+                bizEquipmentFileService.remove(bizEquipmentFileQueryWrapper);
+                List<BizEquipmentFile> bizEquipmentFiles = equipmentFileAddParamList.stream().map(equipmentFileAddParam -> {
+                    BizEquipmentFile bizEquipmentFile = BeanUtil.toBean(equipmentFileAddParam, BizEquipmentFile.class);
+                    bizEquipmentFile.setFileTitle("设备维修现场图片");
+                    try {
+                        String[] split = equipmentFileAddParam.split(Pattern.quote(StrUtil.DOT), 2);
+                        if (ObjectUtil.isNotEmpty(split[1])) {
+                            bizEquipmentFile.setFileSuffix(split[1]);
+                        }
+                    } finally {
+                        bizEquipmentFile.setFileSuffix("Undefined");
+                    }
+                    bizEquipmentFile.setFileType(1);
+                    bizEquipmentFile.setFileUrl(equipmentFileAddParam);
+                    bizEquipmentFile.setParentId(bizEquipmentRepair.getId());
+                    return bizEquipmentFile;
+                }).toList();
+                bizEquipmentFileService.saveBatch(bizEquipmentFiles);
+            }
         }
     }
-
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void delete(List<BizEquipmentRepairIdParam> bizEquipmentRepairIdParamList) {
