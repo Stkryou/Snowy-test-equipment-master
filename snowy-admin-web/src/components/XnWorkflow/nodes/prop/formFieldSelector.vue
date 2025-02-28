@@ -25,7 +25,7 @@
 </template>
 
 <script setup name="formUserSelector">
-	import core from '../../core/index.js'
+	import workFlowUtils from '@/components/XnWorkflow/core/index'
 	import { isEmpty } from 'lodash-es'
 	import { message } from 'ant-design-vue'
 	const visible = ref(false)
@@ -55,7 +55,7 @@
 	})
 	const openModal = (data = '', type, title) => {
 		selectorType.value = type
-		const codefieldList = core.getListField(props.formFieldList)
+		const codefieldList = workFlowUtils.getListField(props.formFieldList)
 		if (isEmpty(codefieldList)) {
 			console.error('不受支持的使用')
 			return

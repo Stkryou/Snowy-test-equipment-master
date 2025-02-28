@@ -44,7 +44,7 @@
 <script setup name="callActivity">
 	import { isEmpty } from 'lodash-es'
 	import AddNodes from './cAddNode.vue'
-	import FlwChart from '../index.vue'
+	import FlwChart from './../index.vue'
 	const childNode = ref({})
 	const subProcessChildNode = ref({})
 	const chartOpen = ref(false)

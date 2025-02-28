@@ -28,7 +28,7 @@
 <script setup name="cIntermediateCatchEvent">
 	import { cloneDeep, isEmpty } from 'lodash-es'
 	import AddNodes from './cAddNode.vue'
-	import config from '../../nodes/config/config.js'
+	import config from '@/components/XnWorkflow/nodes/config/config'
 	const childNode = ref({})
 	const form = ref({})
 	const timeWaitUnitList = cloneDeep(config.intermediateCatchEventConfig.timeWaitUnitList)

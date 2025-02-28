@@ -25,7 +25,6 @@
 					<label v-if="!isEditTitle" @click="editTitle"
 						>{{ form.title }}<edit-outlined class="node-wrap-drawer-title-edit"
 					/></label>
-					<span v-if="!isEditTitle"> <a-divider type="vertical" /> 节点ID：{{ form.id }} </span>
 					<a-input
 						v-if="isEditTitle"
 						ref="nodeTitleRef"
@@ -103,10 +102,7 @@
 	import dayjs from 'dayjs'
 	import PropListenerInfo from './prop/propListenerInfo.vue'
 	import tool from '@/utils/tool'
-	import config from './config/config.js'
-	import AddNode from './addNode.vue'
-	import XnFormContainer from '@/components/XnFormContainer/index.vue'
-
+	import config from '@/components/XnWorkflow/nodes/config/config'
 	const activeKey = ref('1')
 	const childNode = ref({})
 	const drawer = ref(false)
