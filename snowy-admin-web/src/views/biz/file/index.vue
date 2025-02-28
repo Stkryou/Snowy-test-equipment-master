@@ -8,7 +8,7 @@
                         <a-dropdown :trigger="['contextmenu']">
                             <!-- {{ parentId }} -->
                             <a-tooltip placement="top" title="左键选中分类，右键可新增下级分类或修改本分类名称" :color="color">
-                                <span>{{ levelNumber }}{{ name }}</span>
+                                <span>{{ levelNumber }}&nbsp;&nbsp;{{ name }}</span>
                             </a-tooltip>
                             <template #overlay>
                                 <a-menu
