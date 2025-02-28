@@ -3,8 +3,8 @@
         <a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
             <a-row :gutter="24">
                 <a-col :span="6">
-                    <a-form-item label="证件拥有者" name="certificateOwner">
-                        <a-input v-model:value="searchFormState.certificateOwner" placeholder="请输入证件拥有者" />
+                    <a-form-item label="证件拥有者" name="certificateOwnerName">
+                        <a-input v-model:value="searchFormState.certificateOwnerName" placeholder="请输入证件拥有者" />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
@@ -14,7 +14,8 @@
                 </a-col>
                 <a-col :span="6">
                     <a-form-item label="证件类型" name="certificateType">
-                        <a-input v-model:value="searchFormState.certificateType" placeholder="请输入证件类型" />
+                        <a-select v-model:value="searchFormState.certificateType" placeholder="请选择证件类型" :options="cardList" />
+                        <!-- <a-input v-model:value="searchFormState.certificateType" placeholder="请输入证件类型" /> -->
                     </a-form-item>
                 </a-col>
                 <a-col :span="6" v-show="advanced">
@@ -28,8 +29,9 @@
                     </a-form-item>
                 </a-col>
                 <a-col :span="6" v-show="advanced">
-                    <a-form-item label="0：空闲  1：非空闲" name="certificateStatus">
-                        <a-input v-model:value="searchFormState.certificateStatus" placeholder="请输入0：空闲  1：非空闲" />
+                    <a-form-item label="状态" name="certificateStatus">
+                        <a-select v-model:value="searchFormState.certificateStatus" placeholder="请选择状态" :options="[{label: '空闲', value: false}, {label: '非空闲', value: true}]" />
+                        <!-- <a-input v-model:value="searchFormState.certificateStatus" placeholder="请输入0：空闲  1：非空闲" /> -->
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
@@ -89,11 +91,13 @@
     import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
     import bizCertificateApi from '@/api/biz/bizCertificateApi'
+    import dayjs from 'dayjs'
     const searchFormState = ref({})
     const searchFormRef = ref()
     const tableRef = ref()
     const formRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
+    const cardList = tool.dictList('CARD_TYPE')
     // 查询区域显示更多控制
     const advanced = ref(false)
     const toggleAdvanced = () => {
@@ -101,8 +105,17 @@
     }
     const columns = [
         {
+            title:'序号',
+            dataIndex:'code',
+            align:'center',
+            customRender: ({ index}) => {
+                return index + 1
+            },
+            width:'60px'
+        },
+        {
             title: '证件拥有者',            
-            dataIndex: 'certificateOwner',
+            dataIndex: 'certificateOwnerName',
             align:'center'
         },
         {
@@ -113,7 +126,10 @@
         {
             title: '证件类型',            
             dataIndex: 'certificateType',
-            align:'center'
+            align:'center',
+            customRender: ({text}) => { 
+                return tool.dictTypeData('CARD_TYPE', text)
+            }
         },
         {
             title: '发证单位',            
@@ -128,21 +144,22 @@
         {
             title: '发证日期',            
             dataIndex: 'certificateRegistrationDate',
-            align:'center'
+            align:'center',
+            customRender: ({text}) => {
+                return text ? dayjs(text).format('YYYY-MM-DD') : ''
+            }
         },
         {
-            title: '0：空闲  1：非空闲',            
+            title: '状态',            
             dataIndex: 'certificateStatus',
-            align:'center'
+            align:'center',
+            customRender: ({text}) => {
+                return text === false ? '空闲' : '非空闲'
+            }
         },
         {
             title: '备注',            
             dataIndex: 'notes',
-            align:'center'
-        },
-        {
-            title: '扩展信息',            
-            dataIndex: 'extJson',
             align:'center'
         },
     ]

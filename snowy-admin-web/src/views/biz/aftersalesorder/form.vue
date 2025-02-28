@@ -72,7 +72,6 @@
                                 <upload-outlined></upload-outlined>
                                 选择文件
                             </a-button><span>（不超过500M）</span>
-                            <template #downloadIcon>download</template>
                             <template #removeIcon>
                                 <DeleteOutlined @click="handleClick" />
                             </template>
@@ -182,7 +181,7 @@ defineExpose({
 const userList = ref([])
 const getUserList = () => {
     bizUserApi.userSelector().then((res) => {
-        userList.value = res.records;
+        userList.value = res;
     })
 }
 
