@@ -32,13 +32,10 @@ const formDesignFields = [
 	'slider',
 	'uploadFile',
 	'uploadImg',
-	'cascader',
 	'treeSelect',
 	'batch',
-	'selectInputList',
 	'editor',
 	'switch',
-	'button',
 	'alert',
 	'text',
 	'html',
@@ -49,11 +46,7 @@ const formDesignFields = [
 	'xnUserSelector',
 	'xnOrgSelector',
 	'xnPosSelector',
-	'xnRoleSelector',
-	'xnInput',
-	'xnLoginUserName',
-	'xnLoginUserOrgName',
-	'xnLoginUserPositionName',
+	'xnRoleSelector'
 ]
 SnowyFormDesignCom.setConfig({
 	uploadFile: apiUrl, // 上传文件地址
@@ -80,21 +73,5 @@ SnowyFormDesignCom.setConfig({
 			return Promise.resolve(data)
 		})
 	},
-	getRolePage: (param) => {
-		return modelApi.modelRoleSelector(param).then((data) => {
-			return Promise.resolve(data)
-		})
-	}
-})
-const setValue = (value, tableValue) => {
-	formTableValue.value = tableValue
-	formDesign.value.handleSetData(value)
-}
-const getValue = () => {
-	return formDesign.value.getValue()
-}
-defineExpose({
-	getValue,
-	setValue
 })
 </script>
