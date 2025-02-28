@@ -16,15 +16,24 @@
 
 <script setup name="previewCustomForm">
 	import { message } from 'ant-design-vue'
-	import { loadComponent } from '../../customForm'
 	const visible = ref(false)
 	const confirmLoading = ref(false)
 	const customFormRef = ref()
 	const customFormsLayouts = ref()
+	const props = defineProps({
+		customFormLoad: { type: Object, default: () => ({}) }
+	})
 	const onOpen = (url) => {
 		if (url) {
+			if (
+				props.customFormLoad.loadComponent === undefined ||
+				typeof props.customFormLoad.loadComponent !== 'function'
+			) {
+				message.warning('流程业务入口未配置自定义表单动态加载配置')
+				return
+			}
 			visible.value = true
-			customFormsLayouts.value = loadComponent(url)
+			customFormsLayouts.value = props.customFormLoad.loadComponent(url)
 		}
 	}
 	const onSubmit = () => {

@@ -68,7 +68,7 @@
 </template>
 
 <script setup name="propButtonInfo">
-	import config from '@/components/XnWorkflow/nodes/config/config'
+	import config from '../config/config.js'
 	import { cloneDeep } from 'lodash-es'
 
 	const columns = [
@@ -82,7 +82,7 @@
 			dataIndex: 'newLabel'
 		}
 	]
-	const buttonInfo = cloneDeep(config.nodeModel.buttonInfo)
+	const configButtonInfo = cloneDeep(config.nodeModel.buttonInfo)
 
 	const props = defineProps(['buttonInfo', 'showButton', 'noChecked'])
 
@@ -92,7 +92,7 @@
 	selectedRowKeys.value = cloneDeep(props.showButton)
 	// 设置按钮选中及显示的
 	const buttonInfoData = () => {
-		buttonInfo.forEach((button) => {
+		configButtonInfo.forEach((button) => {
 			if (props.buttonInfo.length > 0) {
 				props.buttonInfo.forEach((item) => {
 					if (button.key === item.key) {
@@ -122,7 +122,7 @@
 				}
 			}
 		})
-		return buttonInfo
+		return configButtonInfo
 	}
 	dataSource.value = buttonInfoData()
 	// 设置默认选中的

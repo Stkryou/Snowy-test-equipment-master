@@ -23,6 +23,7 @@
 					<label v-if="!isEditTitle" @click="editTitle"
 						>{{ form.title }}<edit-outlined class="node-wrap-drawer-title-edit" />
 					</label>
+					<span v-if="!isEditTitle"> <a-divider type="vertical" /> 节点ID：{{ form.id }} </span>
 					<a-input
 						v-if="isEditTitle"
 						ref="nodeTitleRef"
@@ -44,12 +45,12 @@
 								<a-row style="padding-bottom: 10px">
 									<a-col
 										:span="8"
-										v-for="userSelectionType in userSelectionTypeList"
-										:key="userSelectionType.value"
+										v-for="selectionType in userSelectionTypeList"
+										:key="selectionType.value"
 										style="padding-bottom: 10px"
 									>
-										<a-radio :value="userSelectionType.value" @click="selectionClick(userSelectionType.value)">
-											{{ userSelectionType.label }}
+										<a-radio :value="selectionType.value" @click="selectionClick(selectionType.value)">
+											{{ selectionType.label }}
 										</a-radio>
 									</a-col>
 								</a-row>
@@ -90,7 +91,7 @@
 									</a-col>
 								</a-row>
 							</div>
-							<a-form-item v-if="userSelectionType === 'USER'">
+							<a-form-item v-if="userSelectionType === 'USER' || userSelectionType === 'USER_GROUP'">
 								<a-button class="mt-2" type="primary" size="small" round @click="openSelector">
 									<template #icon>
 										<search-outlined />
@@ -102,6 +103,14 @@
 									ref="userSelectorPlusRef"
 									:org-tree-api="selectorApiFunction.orgTreeApi"
 									:user-page-api="selectorApiFunction.userPageApi"
+									:data-is-converter-flw="true"
+									:add-show="false"
+									v-model:value="form.properties.participateInfo[0]"
+									@onBack="callClick"
+								/>
+								<xn-group-selector
+									ref="groupSelectorRef"
+									:data-page-api="selectorApiFunction.groupPageApi"
 									:data-is-converter-flw="true"
 									:add-show="false"
 									v-model:value="form.properties.participateInfo[0]"
@@ -188,22 +197,28 @@
 <script setup>
 	import { cloneDeep, isEmpty } from 'lodash-es'
 	import { message } from 'ant-design-vue'
-	import config from '@/components/XnWorkflow/nodes/config/config'
+	import config from './config/config.js'
 	import AddNode from './addNode.vue'
 	import FormFieldSelector from './prop/formFieldSelector.vue'
 	import PropTag from './prop/propTag.vue'
 	import PropListenerInfo from './prop/propListenerInfo.vue'
+	import XnFormContainer from '@/components/XnFormContainer/index.vue'
+	import XnUserSelector from '@/components/XnUserSelector/index.vue'
+	import XnGroupSelector from '@/components/XnGroupSelector/index.vue'
+
 	const props = defineProps({
 		modelValue: { type: Object, default: () => {} },
 		recordData: { type: Object, default: () => {} },
 		executionListenerArray: { type: Array, default: () => [] },
 		selectorApiFunction: { type: Object, default: () => {} },
-		formFieldListValue: { type: Array, default: () => [] }
+		formFieldListValue: { type: Array, default: () => [] },
+		participateProviderSelectorForCustomArray: { type: Array, default: () => [] }
 	})
 	const emit = defineEmits(['update:modelValue'])
 	const nodeTitleRef = ref()
 	const propExecutionListenerInfoRef = ref()
 	const userSelectorPlusRef = ref()
+	const groupSelectorRef = ref()
 	const formFieldSelectorRef = ref()
 	const childNode = ref({})
 	const drawer = ref(false)
@@ -278,7 +293,7 @@
 	// 选择器回调
 	const callClick = (value) => {
 		nodeLegal.value = !isEmpty(value.label)
-		if (userSelectionType.value === 'USER') {
+		if (userSelectionType.value === 'USER' || userSelectionType.value === 'USER_GROUP') {
 			form.value.properties.participateInfo[0] = value
 		} else {
 			const result = []
@@ -327,6 +342,12 @@
 				return
 			}
 			userSelectorPlusRef.value.showUserPlusModal(data)
+		} else if (userSelectionType.value === 'USER_GROUP') {
+			if (typeof props.selectorApiFunction.groupPageApi !== 'function') {
+				message.warning('未配置选择器需要的groupPageApi接口')
+				return
+			}
+			groupSelectorRef.value.showModel(data)
 		} else if (userSelectionType.value === 'FORM_USER') {
 			formFieldSelectorRef.value.openModal(data[0], 'xnUserSelector', '表单人员选择')
 		} else if (userSelectionType.value === 'FORM_ORG') {

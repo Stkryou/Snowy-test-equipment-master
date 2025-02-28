@@ -33,7 +33,8 @@
 <script setup>
 	import AddNode from './addNode.vue'
 	import CallActivity from './callActivity.vue'
-	import core from '@/components/XnWorkflow/core'
+	import core from '../core/index.js'
+
 	const props = defineProps({
 		modelValue: { type: Object, default: () => {} },
 		formFieldListValue: { type: Array, default: () => [] },
@@ -41,7 +42,8 @@
 		processConfigInfo: { type: Object, default: () => {} },
 		executionListenerArray: { type: Array, default: () => [] },
 		taskListenerArray: { type: Array, default: () => [] },
-		selectorApiFunction: { type: Object, default: () => {} }
+		selectorApiFunction: { type: Object, default: () => {} },
+		participateProviderSelectorForCustomArray: { type: Array, default: () => [] }
 	})
 	const emit = defineEmits(['update:modelValue'])
 	const childNode = ref({})
@@ -60,9 +62,6 @@
 		}
 	}
 	const delTerm = (index) => {
-		if (core.addTerm(childNode.value)) {
-			return
-		}
 		childNode.value.conditionNodeList.splice(index, 1)
 		if (childNode.value.conditionNodeList.length === 1) {
 			if (childNode.value.childNode) {

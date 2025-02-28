@@ -3,8 +3,8 @@
         <a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
             <a-row :gutter="24">
                 <a-col :span="6">
-                    <a-form-item label="合同ID" name="contractId">
-                        <a-input v-model:value="searchFormState.contractId" placeholder="请输入合同ID" />
+                    <a-form-item label="合同名称" name="contractName">
+                        <a-input v-model:value="searchFormState.contractName" placeholder="请输入合同名称" />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
@@ -57,7 +57,8 @@
 <script setup name="contractbreach">
     import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
-    import bizContractBreachApi from '@/api/biz/bizContractBreachApi'
+    import bizContractBreachApi from '@/api/crm/bizContractBreachApi'
+    import dayjs from 'dayjs'
     const searchFormState = ref({})
     const searchFormRef = ref()
     const tableRef = ref()
@@ -65,52 +66,75 @@
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
     const columns = [
         {
-            title: '合同ID',
-            dataIndex: 'contractId'
+            title:'序号',
+            dataIndex:'code',
+            align:'center',
+            width:'60px',
+            customRender:({index})=>{
+                return index+1
+            }
+        },
+        {
+            title: '合同名称',
+            dataIndex: 'contractName',
+            align:'center',
         },
         {
             title: '合同价（单位元）',
-            dataIndex: 'contractPrice'
+            dataIndex: 'contractPrice',
+            align:'center',
         },
         {
             title: '违约方',
-            dataIndex: 'breachingParty'
+            dataIndex: 'breachingParty',
+            align:'center',
         },
         {
             title: '违约金额（单位元）',
-            dataIndex: 'breachAmount'
+            dataIndex: 'breachAmount',
+            align:'center',
+            sorter:(a,b)=>a.breachAmount-b.breachAmount
         },
         {
             title: '违约开始时间',
-            dataIndex: 'breachStartDate'
+            dataIndex: 'breachStartDate',
+            align:'center',
+            customRender:({text})=>{
+                return dayjs(text).format('YYYY-MM-DD')
+            }
         },
         {
             title: '违约结束时间',
-            dataIndex: 'breachEndDate'
+            dataIndex: 'breachEndDate',
+            align:'center',
+            customRender:({text})=>{
+                return dayjs(text).format('YYYY-MM-DD')
+            }
         },
         {
             title: '违约原因',
-            dataIndex: 'breachReason'
+            dataIndex: 'breachReason',
+            align:'center',
         },
         {
             title: '处理程序',
-            dataIndex: 'handlingProcedure'
+            dataIndex: 'handlingProcedure',
+            align:'center',
         },
         {
             title: '处理结果',
-            dataIndex: 'handlingResult'
+            dataIndex: 'handlingResult',
+            align:'center',
         },
         {
             title: '备注',
-            dataIndex: 'notes'
+            dataIndex: 'notes',
+            align:'center',
         },
         {
             title: '附件路径',
-            dataIndex: 'attachment'
-        },
-        {
-            title: '扩展信息',
-            dataIndex: 'extJson'
+            dataIndex: 'attachment',
+            align:'center',
         },
     ]
     // 操作栏通过权限判断是否显示

@@ -74,7 +74,13 @@
 <script setup name="LineChart">
 	import { cloneDeep } from 'lodash-es'
 	import { message } from 'ant-design-vue'
-	import core from '@/components/XnWorkflow/core/index'
+	import core from '../core/index'
+	import XnUserSelector from '@/components/XnUserSelector/index.vue'
+	import XnGroupSelector from '@/components/XnGroupSelector/index.vue'
+	import XnOrgSelector from '@/components/XnOrgSelector/index.vue'
+	import XnRoleSelector from '@/components/XnRoleSelector/index.vue'
+	import XnPositionSelector from '@/components/XnPositionSelector/index.vue'
+
 	const rootNodeData = ref([])
 	const resultNodeData = ref([]) //页面渲染数据
 	const resultNodeDataBk = ref([])

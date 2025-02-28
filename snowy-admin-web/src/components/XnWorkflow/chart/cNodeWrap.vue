@@ -18,6 +18,13 @@
 		:currentActivityNames="currentActivityNames"
 		:selector-api-function="selectorApiFunction"
 	/>
+	<external-tasks
+		v-if="childNode && childNode.type === 'externalTask'"
+		v-model="childNode"
+		:currentActivityId="currentActivityId"
+		:currentActivityNames="currentActivityNames"
+		:selector-api-function="selectorApiFunction"
+	/>
 	<service-tasks
 		v-if="childNode && childNode.type === 'serviceTask'"
 		v-model="childNode"
@@ -119,6 +126,7 @@
 	import StartEvents from './nodes/cStartEvent.vue'
 	import StartTasks from './nodes/cStartTask.vue'
 	import UserTasks from './nodes/cUserTask.vue'
+	import ExternalTasks from './nodes/cExternalTask.vue'
 	import ExclusiveGateways from './nodes/cExclusiveGateway.vue'
 	import InclusiveGateway from './nodes/cInclusiveGateway.vue'
 	import ParallelGateways from './nodes/cParallelGateway.vue'

@@ -34,8 +34,8 @@
 </template>
 
 <script setup name="TemplateGenerator">
-	import config from '@/components/XnWorkflow/nodes/config/config'
-	import core from '@/components/XnWorkflow/core/index'
+	import config from '../config/config.js'
+	import core from '../../core/index.js'
 	import { cloneDeep } from 'lodash-es'
 	const props = defineProps({
 		// 表单数据

@@ -16,7 +16,7 @@
 			:destroy-on-close="true"
 			:width="700"
 			:body-style="{ 'padding-top': '0px' }"
-			@close="() => (drawer = false)"
+			@close="() => drawer === false"
 		>
 			<template #title>
 				<div class="node-wrap-drawer__title">
@@ -24,6 +24,7 @@
 						{{ form.title }}
 						<edit-outlined class="node-wrap-drawer-title-edit" />
 					</label>
+					<span v-if="!isEditTitle"> <a-divider type="vertical" /> 节点ID：{{ form.id }} </span>
 					<a-input
 						v-if="isEditTitle"
 						ref="nodeTitleRef"
@@ -118,26 +119,29 @@
 				<a-button @click="drawer = false">取消</a-button>
 			</template>
 		</xn-form-container>
-		<preview-custom-form ref="previewCustomFormRef" />
+		<preview-custom-form ref="previewCustomFormRef" :custom-form-load="customFormLoad" />
 	</div>
 </template>
 
 <script setup>
 	import { cloneDeep } from 'lodash-es'
-	import config from '@/components/XnWorkflow/nodes/config/config'
+	import config from './config/config.js'
 	import tool from '@/utils/tool'
 	import AddNode from './addNode.vue'
 	import PropButtonInfo from './prop/propButtonInfo.vue'
 	import PropFieldInfo from './prop/propFieldInfo.vue'
 	import PropListenerInfo from './prop/propListenerInfo.vue'
-	import PreviewCustomForm from '@/components/XnWorkflow/nodes/common/previewCustomForm.vue'
+	import PreviewCustomForm from './common/previewCustomForm.vue'
+	import XnFormContainer from '@/components/XnFormContainer/index.vue'
+
 	const props = defineProps({
 		modelValue: { type: Object, default: () => {} },
 		formFieldListValue: { type: Array, default: () => [] },
 		recordData: { type: Object, default: () => {} },
 		processConfigInfo: { type: Object, default: () => {} },
 		executionListenerArray: { type: Array, default: () => [] },
-		taskListenerArray: { type: Array, default: () => [] }
+		taskListenerArray: { type: Array, default: () => [] },
+		customFormLoad: { type: Object, default: () => ({}) }
 	})
 	const emit = defineEmits(['update:modelValue'])
 	const nodeTitleRef = ref()

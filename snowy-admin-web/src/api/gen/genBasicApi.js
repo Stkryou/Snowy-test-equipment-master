@@ -65,5 +65,9 @@ export default {
 	// 获取所有菜单树包括未授权的
 	basicMenuTreeSelector(data) {
 		return request('menuTreeSelector', data, 'get')
-	}
+	},
+	// 执行sql
+	basicInsertSql(data) {
+		return request('insertDb', data,'get')
+	},
 }

@@ -5,7 +5,7 @@
 				<div v-for="(item, index) in childNode.conditionNodeList" :key="index" class="col-box">
 					<div class="condition-node">
 						<div class="condition-node-box">
-							<call-activitys
+							<call-activity
 								v-model="childNode.conditionNodeList[index]"
 								:currentActivityId="currentActivityId"
 								:currentActivityNames="currentActivityNames"
@@ -26,7 +26,7 @@
 </template>
 
 <script setup>
-	import CallActivitys from './cCallActivity.vue'
+	import CallActivity from './cCallActivity.vue'
 	import AddNodes from './cAddNode.vue'
 	const props = defineProps({
 		modelValue: { type: Object, default: () => {} },

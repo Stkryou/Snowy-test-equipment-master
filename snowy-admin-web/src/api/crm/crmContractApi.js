@@ -24,5 +24,9 @@ export default {
 	// 获取CRM合同管理详情
 	crmContractDetail(data) {
 		return request('detail', data, 'get')
-	}
+	},
+	// 获取crm合同管理列表
+	crmContractList(data) {
+		return request('list', data, 'get')
+	},
 }

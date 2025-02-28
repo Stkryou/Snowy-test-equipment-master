@@ -37,6 +37,7 @@
 								@click="seveGenerate"
 								>生成并关闭</a-button
 							>
+							<a-button type="primary"  class="xn-ml8" @click="resultSql(recordData)">执行sql</a-button>
 						</a-space>
 					</template>
 				</a-result>
@@ -119,6 +120,17 @@
 			content: '已经配置好代码生成，现在可以生成代码啦'
 		}
 	]
+
+	// 执行sql
+	const resultSql = () => {
+		const param = {
+			id: recordData.value.id
+		}
+		genBasicApi.basicInsertSql(param).then(()=>{
+			message.success('执行成功')
+			emit('closed')
+		})
+	}
 	// 生成代码
 	const seveGenerate = () => {
 		const param = {
