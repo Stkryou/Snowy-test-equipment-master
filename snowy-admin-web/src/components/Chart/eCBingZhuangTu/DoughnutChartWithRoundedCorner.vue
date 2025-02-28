@@ -1,15 +1,10 @@
 <template>
 	<div id="DoughnutChartWithRoundedCorner"></div>
 </template>
+<!--ec官网：https://echarts.apache.org/zh/index.html-->
 <script setup name="DoughnutChartWithRoundedCorner">
 	import { onMounted } from 'vue'
 	import * as echarts from 'echarts'
-	const props = defineProps({
-		data: {
-			type: Array,
-			default: () => []
-		}
-	})
 
 	onMounted(() => {
 		let Echarts = echarts.init(document.getElementById('DoughnutChartWithRoundedCorner'))

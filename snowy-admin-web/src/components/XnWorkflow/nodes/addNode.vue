@@ -69,14 +69,6 @@
 								</a-button>
 								<p>包容网关</p>
 							</li>
-							<li>
-								<a-button shape="circle" size="large" @click="addType('externalTask')">
-									<template #icon>
-										<BoxPlotOutlined style="color: rgb(0 151 59); font-size: 18px" />
-									</template>
-								</a-button>
-								<p>外部任务</p>
-							</li>
 						</ul>
 					</div>
 				</template>
@@ -90,7 +82,7 @@
 </template>
 
 <script setup>
-	import core from '../core/index.js'
+	import core from '@/components/XnWorkflow/core/index'
 	const props = defineProps({
 		modelValue: { type: Object, default: () => {} },
 		parentData: { type: Object, default: () => {} },

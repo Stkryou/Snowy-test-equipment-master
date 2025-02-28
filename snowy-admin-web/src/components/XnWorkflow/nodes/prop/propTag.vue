@@ -1,6 +1,6 @@
 <template>
-	<a-tag v-for="tag in tagList()">{{ tag }}</a-tag>
-	<!-- 花里胡哨的颜色先去掉，用的时候拿到旁边就行 :color="randomColor()"-->
+	<a-tag v-for="tag in tagList()">{{ tag }}</a-tag
+	><!-- 花里胡哨的颜色先去掉，用的时候拿到旁边就行 :color="randomColor()"-->
 </template>
 
 <script setup name="propTag">

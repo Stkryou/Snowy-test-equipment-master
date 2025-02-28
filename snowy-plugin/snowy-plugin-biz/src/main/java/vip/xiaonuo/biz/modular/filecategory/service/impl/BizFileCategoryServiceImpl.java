@@ -195,8 +195,15 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
             categoryIds.add(parentNode.getId());
         }
         List<BizFileCategory> bizDocumentCategoryList = this.listByIds(categoryIds);
-        List<TreeNode<String>> treeNodeList = bizDocumentCategoryList.stream().map(bizFileCategory ->
-                    new TreeNode<>(bizFileCategory.getId(), bizFileCategory.getParentId(), bizFileCategory.getCategoryName(),bizFileCategory.getSort())).collect(Collectors.toList());
+//        List<TreeNode<String>> treeNodeList = bizDocumentCategoryList.stream().map(bizFileCategory ->
+//                    new TreeNode<>(bizFileCategory.getId(), bizFileCategory.getParentId(), bizFileCategory.getCategoryName(),bizFileCategory.getSort())).collect(Collectors.toList());
+        List<TreeNode<String>> treeNodeList = bizDocumentCategoryList.stream().map(category -> {
+            TreeNode<String> stringTreeNode = new TreeNode<>(category.getId(), category.getParentId(), category.getCategoryName(), null);
+            HashMap<String, Object> valueMap = new HashMap<>();
+            valueMap.put("levelNumber", null);
+            stringTreeNode.setExtra(valueMap);
+            return stringTreeNode;
+        }).collect(Collectors.toList());
         List<Tree<String>> root = TreeUtil.build(treeNodeList, "0");
         this.addLevelNumber(root,"");
         return root;
@@ -211,8 +218,7 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
             Tree<String> node = treeList.get(i);
             String currentNumber = parentNumber.isEmpty() ? String.valueOf(i + 1)
                     : parentNumber + "." + (i + 1);
-            // 更新节点名称，加入层级序号
-            node.setName(currentNumber + " " + node.getName());
+            node.putExtra("levelNumber", currentNumber);
             // 递归处理子节点
             addLevelNumber(node.getChildren(), currentNumber);
         }
