@@ -36,13 +36,16 @@
             <a-card title="设备故障排行">
                 <!-- <DoughnutChartWithRoundedCorner class="xn-ht400" /> -->
                 <!-- <DoughutChart class="xn-ht400" v-if="reportData.faultRank" :data="reportData.faultRank" /> -->
-                <DoughutChart class="xn-ht400" :data="reportData.faultRank" />
+                <DoughutChart class="xn-ht400" :data="reportData.faultRank" v-if="reportData.faultRank" />
+                <a-empty v-else />
             </a-card>
         </a-col>
         <a-col :span="8">
             <a-card title="设备故障维修工时">
                 <!-- <BasicBar class="xn-ht400" v-if="reportData.repairHour" :data="reportData.repairHour"/> -->
-                <BasicBar class="xn-ht400" :data="reportData.repairHour" />
+                <BasicBar class="xn-ht400" v-if="reportData.repairHour" :data="reportData.repairHour" />
+                <a-empty v-else />
+
             </a-card>
         </a-col>
         <a-col :span="8">
@@ -92,6 +95,7 @@ onUpdated(() => {
 const getReportData = () => {
     bizEquipmentReportApi.getHomeReportData().then(res => {
         reportData.value = res;
+        console.log('reportData.value', reportData.value)
     })
 
 }
