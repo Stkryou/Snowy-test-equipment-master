@@ -17,12 +17,16 @@ export default {
 	bizCertificateSubmitForm(data, edit = false) {
 		return request(edit ? 'edit' : 'add', data)
 	},
-	// 删除证件信息 
+	// 删除证件信息
 	bizCertificateDelete(data) {
 		return request('delete', data)
 	},
 	// 获取证件信息 详情
 	bizCertificateDetail(data) {
 		return request('detail', data, 'get')
+	},
+	// 获取证件信息列表
+	bizCertificateList(data) {
+		return request('list', data, 'get')
 	}
 }

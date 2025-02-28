@@ -4,18 +4,18 @@
             <a-card :bordered="false" :loading="cardLoading">
                 <a-tree v-if="treeData.length > 0" v-model:expandedKeys="defaultExpandedKeys" :tree-data="treeData"
                     :field-names="treeFieldNames" @select="treeSelect">
-                    <template #title="{ id, name, parentId }">
+                    <template #title="{ id, name, parentId, levelNumber }">
                         <a-dropdown :trigger="['contextmenu']">
-                            
+                            <!-- {{ parentId }} -->
                             <a-tooltip placement="top" title="左键选中分类，右键可新增下级分类或修改本分类名称" :color="color">
-                                <span>{{ name }}</span>
+                                <span>{{ levelNumber }}{{ name }}</span>
                             </a-tooltip>
                             <template #overlay>
                                 <a-menu
                                     @click="({ key: menuKey }) => onContextMenuClick({ id, parentId, 'key': menuKey, 'categoryName': name }, menuKey)">
                                     <a-menu-item key="1">新增下级</a-menu-item>
-                                    <a-menu-item key="2">修改</a-menu-item>
-                                    <a-menu-item key="3">删除</a-menu-item>
+                                    <a-menu-item key="2" v-if="parentId != '0'">修改</a-menu-item>
+                                    <a-menu-item key="3" v-if="parentId != '0'">删除</a-menu-item>
                                 </a-menu>
                             </template>
 
@@ -64,7 +64,8 @@
                         </template>
                         <template v-if="column.dataIndex === 'action'">
                             <a-space>
-                                <a :href="record.downloadPath" @click="downloadFile(record.downloadPath)" target="_blank" v-if="hasPerm('bizFileDownload')">下载</a>
+                                <a :href="record.downloadPath" @click="downloadFile(record.downloadPath)"
+                                    target="_blank" v-if="hasPerm('bizFileDownload')">下载</a>
                                 <a-divider type="vertical" v-if="hasPerm(['bizFileEdit', 'bizFileDelete'], 'and')" />
                                 <a-popconfirm title="确定要删除吗？" @confirm="deleteBizFile(record)">
                                     <a-button type="link" danger size="small"
@@ -111,9 +112,9 @@ const columns = [
         dataIndex: 'name'
     },
     {
-        title:'文件分类',
+        title: '文件分类',
         dataIndex: 'categoryName'
-        
+
     },
     {
         title: '文件后缀',
