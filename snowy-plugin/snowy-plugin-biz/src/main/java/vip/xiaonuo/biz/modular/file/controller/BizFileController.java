@@ -17,6 +17,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -34,6 +36,7 @@ import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import vip.xiaonuo.dev.api.DevConfigApi;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -140,6 +143,21 @@ public class BizFileController {
     @PostMapping("/biz/file/uploadDynamicReturnUrl")
     public CommonResult<BizFile> uploadDynamicReturnUrl(@RequestPart("file") MultipartFile file, @RequestParam("categoryId") String categoryId) {
         return CommonResult.data(bizFileService.uploadReturnUrl(categoryId,devConfigApi.getValueByKey(SNOWY_SYS_DEFAULT_FILE_ENGINE_KEY), file));
+    }
+
+
+    /**
+     * 下载文件
+     *
+     * @author xuyuxiang
+     * @date 2022/6/21 15:44
+     **/
+    @ApiOperationSupport(order = 13)
+    @Operation(summary = "下载文件")
+    @CommonLog("下载文件")
+    @GetMapping(value = "/biz/file/download", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public void download(@Valid BizFileIdParam devFileIdParam, HttpServletResponse response) throws IOException {
+        bizFileService.download(devFileIdParam, response);
     }
 
 }

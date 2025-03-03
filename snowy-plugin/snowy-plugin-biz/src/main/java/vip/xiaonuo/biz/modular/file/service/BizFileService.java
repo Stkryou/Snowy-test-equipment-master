@@ -14,6 +14,7 @@ package vip.xiaonuo.biz.modular.file.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.biz.modular.file.entity.BizFile;
 import vip.xiaonuo.biz.modular.file.param.BizFileAddParam;
@@ -21,6 +22,7 @@ import vip.xiaonuo.biz.modular.file.param.BizFileEditParam;
 import vip.xiaonuo.biz.modular.file.param.BizFileIdParam;
 import vip.xiaonuo.biz.modular.file.param.BizFilePageParam;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -82,4 +84,5 @@ public interface BizFileService extends IService<BizFile> {
 
     BizFile uploadReturnUrl(String categoryId,String engine, MultipartFile file);
 
+    void download(BizFileIdParam devFileIdParam, HttpServletResponse response) throws IOException;
 }

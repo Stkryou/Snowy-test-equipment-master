@@ -17,21 +17,27 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.img.ImgUtil;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.stream.StreamUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.auth.core.util.StpLoginUserUtil;
+import vip.xiaonuo.biz.modular.file.entity.DevFile;
 import vip.xiaonuo.biz.modular.file.enums.BizFileTypeEnum;
 import vip.xiaonuo.biz.modular.filecategory.entity.BizFileCategory;
 import vip.xiaonuo.biz.modular.filecategory.enums.BizFileCategoryEnum;
@@ -49,9 +55,13 @@ import vip.xiaonuo.biz.modular.file.param.BizFileIdParam;
 import vip.xiaonuo.biz.modular.file.param.BizFilePageParam;
 import vip.xiaonuo.biz.modular.file.service.BizFileService;
 import vip.xiaonuo.common.prop.CommonProperties;
+import vip.xiaonuo.common.util.CommonDownloadUtil;
+import vip.xiaonuo.common.util.CommonResponseUtil;
 import vip.xiaonuo.dev.api.DevFileApi;
 import vip.xiaonuo.ten.api.TenApi;
 
+import java.io.File;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.HashSet;
@@ -177,86 +187,61 @@ public class BizFileServiceImpl extends ServiceImpl<BizFileMapper, BizFile> impl
         // 生成id
         String fileId = IdWorker.getIdStr();
 
-        // 存储桶名称
-        String bucketName;
 
         // 定义存储的url，本地文件返回文件实际路径，其他引擎返回网络地址
-        String storageUrl;
+        String fileID;
 
         // 根据引擎类型执行不同方法
         if(engine.equals(BizFileTypeEnum.LOCAL.getValue())) {
 
             // 使用固定名称defaultBucketName
-            bucketName = "defaultBucketName";
-            storageUrl = devFileApi.storageFileWithReturnUrlLocal(file);
+            fileID = devFileApi.storageFileWithReturnIdLocal(file);
         } else if(engine.equals(BizFileTypeEnum.ALIYUN.getValue())) {
 
             // 使用阿里云默认配置的bucketName
 //            bucketName = devFileApi..getDefaultBucketName();
-            storageUrl = devFileApi.storageFileWithReturnUrlAliyun(file);
+            fileID = devFileApi.storageFileWithReturnIdAliyun(file);
         } else if(engine.equals(BizFileTypeEnum.TENCENT.getValue())) {
 
             // 使用腾讯云默认配置的bucketName
 //            bucketName = DevFileTencentUtil.getDefaultBucketName();
-            storageUrl = devFileApi.storageFileWithReturnUrlTencent(file);
+            fileID = devFileApi.storageFileWithReturnIdTencent(file);
         } else if(engine.equals(BizFileTypeEnum.MINIO.getValue())) {
 
             // 使用MINIO默认配置的bucketName
 //            bucketName = DevFileMinIoUtil.getDefaultBucketName();
-            storageUrl = devFileApi.storageFileWithReturnUrlMinio(file);
+            fileID = devFileApi.storageFileWithReturnIdMinio(file);
         } else {
             throw new CommonException("不支持的文件引擎：{}", engine);
         }
-
+        JSONObject fileInfoById = devFileApi.getFileInfoById(fileID);
+        DevFile devFile = JSONUtil.toBean(fileInfoById, DevFile.class);
         // 将文件信息保存到数据库
-        BizFile devFile = new BizFile();
+        BizFile bizFile = BeanUtil.toBean(devFile, BizFile.class);
+        bizFile.setCategoryId(categoryId);
+        this.save(bizFile);
+        return bizFile;
+    }
 
-        // 设置文件id
-        devFile.setId(fileId);
-
-        // 设置存储引擎类型
-//        devFile.setEngine(engine);
-//        devFile.setBucket(bucketName);
-        devFile.setName(file.getOriginalFilename());
-        String suffix = ObjectUtil.isNotEmpty(file.getOriginalFilename())?StrUtil.subAfter(file.getOriginalFilename(),
-                StrUtil.DOT, true):null;
-        devFile.setSuffix(suffix);
-        devFile.setSizeKb(Convert.toStr(NumberUtil.div(new BigDecimal(file.getSize()), BigDecimal.valueOf(1024))
-                .setScale(0,  RoundingMode.HALF_UP )));
-        devFile.setSizeInfo(FileUtil.readableFileSize(file.getSize()));
-        devFile.setObjName(ObjectUtil.isNotEmpty(devFile.getSuffix())?fileId + StrUtil.DOT + devFile.getSuffix():null);
-        devFile.setCategoryId(categoryId);
-        // 如果是图片，则压缩生成缩略图
-        if(ObjectUtil.isNotEmpty(suffix)) {
-            if(isPic(suffix)) {
-                try {
-                    devFile.setThumbnail(ImgUtil.toBase64DataUri(ImgUtil.scale(ImgUtil.toImage(file.getBytes()),
-                            100, 100, null), suffix));
-                } catch (Exception ignored) {
-                }
-            }
+    @Override
+    public void download(BizFileIdParam devFileIdParam, HttpServletResponse response) throws IOException {
+        BizFile devFile;
+        try {
+            devFile = this.queryEntity(devFileIdParam.getId());
+        } catch (Exception e) {
+            CommonResponseUtil.renderError(response, e.getMessage());
+            return;
         }
-        // 存储路径
-        devFile.setStoragePath(storageUrl);
-
-        // 定义下载地址
-        String downloadUrl;
-
-        // 下载路径，注意：本地文件下载地址设置为下载接口地址 + 文件id
-        if(engine.equals(BizFileTypeEnum.LOCAL.getValue())) {
-            String apiUrl = commonProperties.getBackendUrl();
-            if(ObjectUtil.isEmpty(apiUrl)) {
-                throw new CommonException("后端域名地址未正确配置：config.common.backend-url为空");
-            }
-            downloadUrl= apiUrl + "/dev/file/download?id=" + fileId + "&Domain=" + tenApi.getCurrentTenDomain();
-        } else {
-            // 阿里云、腾讯云、MINIO可以直接使用存储地址（公网）作为下载地址
-            downloadUrl= storageUrl;
-            devFile.setDownloadPath(devFile.getStoragePath());
+//        if(!devFile.getEngine().equals(DevFileEngineTypeEnum.LOCAL.getValue())) {
+//            CommonResponseUtil.renderError(response, "非本地文件不支持此方式下载，id值为：" + devFile.getId());
+//            return;
+//        }
+        File file = FileUtil.file(devFile.getStoragePath());
+        if(!FileUtil.exist(file)) {
+            CommonResponseUtil.renderError(response, "找不到存储的文件，id值为：" + devFile.getId() + ",地址为: " +file.getPath());
+            return;
         }
-        devFile.setDownloadPath(downloadUrl);
-        this.save(devFile);
-        return devFile;
+        CommonDownloadUtil.download(devFile.getName(), IoUtil.readBytes(FileUtil.getInputStream(file)), response);
     }
 
 
@@ -291,6 +276,25 @@ public class BizFileServiceImpl extends ServiceImpl<BizFileMapper, BizFile> impl
                 throw new CommonException("当前用户没有权限在该分类操作文件");
             }
         }
+    }
+    public String genFileKey(String fileId, MultipartFile file) {
+
+        // 获取文件原始名称
+        String originalFileName = file.getOriginalFilename();
+
+        // 获取文件后缀
+        String fileSuffix = FileUtil.getSuffix(originalFileName);
+
+        // 生成文件的对象名称，格式如:1377109572375810050.docx
+        String fileObjectName = fileId + StrUtil.DOT + fileSuffix;
+
+        // 获取日期文件夹，格式如，2021/10/11/
+        String dateFolderPath = DateUtil.thisYear() + StrUtil.SLASH +
+                (DateUtil.thisMonth() + 1) + StrUtil.SLASH +
+                DateUtil.thisDayOfMonth() + StrUtil.SLASH;
+
+        // 返回
+        return dateFolderPath + fileObjectName;
     }
 }
 
