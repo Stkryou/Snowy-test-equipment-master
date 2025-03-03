@@ -34,7 +34,7 @@ const DEFAULT_CONFIG = {
 	REQUEST_CACHE: false,
 
 	// 布局 经典：classical，双排菜单：doublerow, 顶栏菜单：top
-	SNOWY_LAYOUT: 'classical',
+	SNOWY_LAYOUT: 'doublerow',
 
 	// 菜单是否折叠
 	SNOWY_MENU_COLLAPSE: false,
@@ -49,10 +49,10 @@ const DEFAULT_CONFIG = {
 	SNOWY_BREADCRUMB_OPEN: false,
 
 	// 顶栏是否应用主题色
-	SNOWY_TOP_HEADER_THEME_COLOR_OPEN: true,
+	SNOWY_TOP_HEADER_THEME_COLOR_OPEN: false,
 
 	// 顶栏主题色通栏
-	SNOWY_TOP_HEADER_THEME_COLOR_SPREAD: true,
+	SNOWY_TOP_HEADER_THEME_COLOR_SPREAD: false,
 
 	// 侧边菜单是否排他展开
 	SNOWY_SIDE_UNIQUE_OPEN: true,
@@ -73,7 +73,7 @@ const DEFAULT_CONFIG = {
 	COLOR: '#1677FF',
 
 	// 默认整体主题
-	SNOWY_THEME: 'light',
+	SNOWY_THEME: 'dark',
 
 	// 整体表单风格
 	SNOWY_FORM_STYLE: 'drawer',
@@ -89,9 +89,9 @@ const DEFAULT_CONFIG = {
 		// 版本
 		SNOWY_SYS_VERSION: '2.0',
 		// 版权
-		SNOWY_SYS_COPYRIGHT: '',
+		SNOWY_SYS_COPYRIGHT: 'Snowy ©2022 Created by xiaonuo.vip',
 		// 版权跳转URL
-		SNOWY_SYS_COPYRIGHT_URL: '',
+		SNOWY_SYS_COPYRIGHT_URL: 'http://www.bpmqms.cn:365',
 		// 默认文件存储
 		SNOWY_SYS_DEFAULT_FILE_ENGINE: 'LOCAL',
 		// 是否开启验证码
@@ -99,9 +99,8 @@ const DEFAULT_CONFIG = {
 		// 默认重置密码
 		SNOWY_SYS_DEFAULT_PASSWORD: '123456'
 	},
-
 	// lisense授权码
-	LISENSE_CODE: 'Mzk4MDUxMzcyQHFxLmNvbS3lm5vlt53lpKnln7rkupHogZTkv6Hmga/mioDmnK/mnInpmZDlhazlj7gtU25vd3nkvIHkuJrniYgtU25vd3nkvIHkuJrniYgt5YmN56uvLTIwMjQxMDExMTAzMTE4Mzg4LTE0OGQ1NTEwZmM3Mjc0ODY2ZjE3NzBmZTkxNTZlNGYwNzk0MzBkOTg5Mzk1YTQ1NTFhODljY2U3MDQwOWJlY2NkZWE2ZTFhZTZkMzQxM2ZiM2E3ZTVlMTRiMDYyMWMwMDU3ZWJhOTdmNWU1MjA3ODAwOTZhZThmYmRmOTEyZjFl'
+	FLW_LICENSE_CODE: 'Mzk4MDUxMzcyQHFxLmNvbS3lm5vlt53lpKnln7rkupHogZTkv6Hmga/mioDmnK/mnInpmZDlhazlj7gtU25vd3nkvIHkuJrniYgtU25vd3nkvIHkuJrniYgt5YmN56uvLTIwMjQxMDExMTAzMTE4Mzg4LTE0OGQ1NTEwZmM3Mjc0ODY2ZjE3NzBmZTkxNTZlNGYwNzk0MzBkOTg5Mzk1YTQ1NTFhODljY2U3MDQwOWJlY2NkZWE2ZTFhZTZkMzQxM2ZiM2E3ZTVlMTRiMDYyMWMwMDU3ZWJhOTdmNWU1MjA3ODAwOTZhZThmYmRmOTEyZjFl'
 }
 
 export default DEFAULT_CONFIG

@@ -11,51 +11,36 @@
 		<process-detail-state-img :state-code="recordData.stateCode" />
 		<a-tabs v-model:activeKey="activeKey">
 			<a-tab-pane key="flowForm" tab="表单">
-				<a-card>
-					<snowy-form-build
-						v-if="formType === 'DESIGN'"
-						ref="formBuildRef"
-						:value="jsonData"
-						:config="formConfig"
-						:app-data="sysConfig.LISENSE_CODE"
-					/>
-					<component
-						v-else-if="formType === 'DEFINE'"
-						:is="customFormsLayouts"
-						:value="initiatorDataJson"
-						:disabled="true"
-					/>
-					<div v-else>
-						<a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" description="流程表单类型不正确，请联系管理员重置流程。" />
-					</div>
-				</a-card>
-				<a-card
-					title="流转记录"
-					:bordered="true"
-					class="custom-card"
-					:headStyle="{ fontSize: '16px', fontWeight: 'bold' }"
-					v-if="commentList.length > 0"
-				>
-					<timeline-form :commentList="commentList" />
-				</a-card>
+				<snowy-form-build
+					v-if="formType === 'DESIGN'"
+					ref="formBuildRef"
+					:value="jsonData"
+					:config="formConfig"
+					:app-data="sysConfig.FLW_LICENSE_CODE"
+				/>
+				<component
+					v-else-if="formType === 'DEFINE'"
+					:is="customFormsLayouts"
+					:value="initiatorDataJson"
+					:disabled="true"
+					:modelId="recordData.modelId"
+				/>
+				<div v-else>
+					<a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" description="流程表单类型不正确，请联系管理员重置流程。" />
+				</div>
 			</a-tab-pane>
-
 			<a-tab-pane key="flowChart" tab="流程图">
-				<flow-chart
+				<snowy-work-flow-chart
 					v-model="modelDesignData"
 					:selector-api-function="selectorApiFunction"
 					:currentActivityId="currentActivityIds"
 					:currentActivityNames="currentActivityNames"
 				/>
 			</a-tab-pane>
-			<!-- <a-tab-pane key="flowTrunRecord" tab="流转记录">
+			<a-tab-pane key="flowTurnRecord" tab="流转记录">
 				<timeline-form :commentList="commentList" />
-			</a-tab-pane> -->
+			</a-tab-pane>
 		</a-tabs>
-		<a-button type="primary" @click="handlePrint" style="position: absolute; top: 14px; left: 110px">
-			<template #icon><PrinterOutlined /></template>
-			打印
-		</a-button>
 	</xn-form-container>
 </template>
 
@@ -67,13 +52,12 @@
 	import { nextTick } from 'vue'
 	import { Empty } from 'ant-design-vue'
 	import { isEmpty } from 'lodash-es'
-	import FlowChart from '@/components/XnWorkflow/chart/index.vue'
+	import { SnowyWorkFlowChart, core } from '@/components/XnWorkFlow/index'
 	import ProcessDetailStateImg from '../../process/processDetailStateImg.vue'
 	import TimelineForm from '../../process/timelineForm.vue'
-	import { loadComponent } from '@/components/XnWorkflow/customForm'
-	import workFlowUtils from '@/components/XnWorkflow/core'
+	import customForm from '../../customform/index'
 	import sysConfig from '@/config/index'
-	import { PrinterOutlined } from '@ant-design/icons-vue'
+	import { commonTaskApiFunction } from '@/views/flw/task/common/taskApiFunction'
 
 	const visible = ref(false)
 	const recordData = ref({})
@@ -154,35 +138,8 @@
 			})
 		}
 	}
-	// 添加打印方法
-	const handlePrint = () => {
-		// 保存当前页面的滚动位置
-		const scrollPos = window.pageYOffset
-
-		// 创建打印样式
-		const style = document.createElement('style')
-		style.innerHTML = `
-    @media print {
-      .ant-btn, .no-print {
-        display: none !important;
-      }
-      body {
-        padding: 20px;
-      }
-    }
-  `
-		document.head.appendChild(style)
-
-		// 执行打印
-		window.print()
-
-		// 打印完成后移除样式
-		document.head.removeChild(style)
-
-		// 恢复滚动位置
-		window.scrollTo(0, scrollPos)
-	}
-
+	// 合并共用的
+	Object.assign(selectorApiFunction, commonTaskApiFunction)
 	const onOpen = (id) => {
 		visible.value = true
 		// 获取详情
@@ -195,16 +152,13 @@
 				currentActivityIds.value = data.currentActivityIds
 				currentActivityNames.value = data.currentActivityNames
 				recordData.value = data
-				modelDesignData.value = workFlowUtils.coalesceDataListChildNode(
-					JSON.parse(data.initiatorModelJson),
-					data.commentList
-				)
+				modelDesignData.value = core.coalesceDataListChildNode(JSON.parse(data.initiatorModelJson), data.commentList)
 				commentList.value = data.commentList
 				formType.value = data.formType
 				// 判断表单类型
 				if (data.formType === 'DESIGN') {
-					jsonData.value = workFlowUtils.convFormComponentsDisabled(JSON.parse(data.initiatorFormJson))
-					const formData = workFlowUtils.getFormDesignData(data.initiatorDataJson, data.writeDataTable)
+					jsonData.value = core.convFormComponentsDisabled(JSON.parse(data.initiatorFormJson))
+					const formData = core.getFormDesignData(data.initiatorDataJson, data.writeDataTable || 'YES')
 					nextTick(() => {
 						// 设置表单参数
 						formBuildRef.value.setData(formData)
@@ -212,7 +166,7 @@
 				} else if (data.formType === 'DEFINE') {
 					// 注意这里用全局配置的表单
 					const formUrl = modelDesignData.value.properties.configInfo.processUserTaskFormUrl
-					customFormsLayouts.value = loadComponent(formUrl)
+					customFormsLayouts.value = customForm.loadComponent(formUrl)
 					initiatorDataJson.value = JSON.parse(data.initiatorDataJson)
 				}
 			})

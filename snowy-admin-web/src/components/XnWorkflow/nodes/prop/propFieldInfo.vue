@@ -28,9 +28,9 @@
 </template>
 
 <script setup name="propFieldInfo">
-	import config from '@/components/XnWorkflow/nodes/config/config'
+	import config from '../config/config.js'
 	import { cloneDeep } from 'lodash-es'
-	import core from '@/components/XnWorkflow/core/index'
+	import core from '../../core/index.js'
 	const columns = [
 		{
 			title: '表单字段',

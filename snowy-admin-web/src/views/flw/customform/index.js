@@ -1,0 +1,29 @@
+/**
+ * 自定义表单导入
+ *
+ * @author yubaoshan
+ * @date 2023-05-11 00:12:22
+ */
+const modules = import.meta.glob('/src/views/**/**.vue')
+const notFound = () => import(/* @vite-ignore */ `./404.vue`)
+// 直接渲染组件
+const loadComponent = (component) => {
+	if (component) {
+		const link = modules[`/src/views/${component}.vue`]
+		return markRaw(defineAsyncComponent(link ? link : notFound))
+	} else {
+		return markRaw(defineAsyncComponent(notFound))
+	}
+}
+
+// 给出判断，如果使用的地方取到是404，那么他的下一步就不走了
+const verdictComponent = (component) => {
+	if (component) {
+		const link = modules[`/src/views/${component}.vue`]
+		return !!link
+	} else {
+		return false
+	}
+}
+// 导出
+export default { loadComponent, verdictComponent }

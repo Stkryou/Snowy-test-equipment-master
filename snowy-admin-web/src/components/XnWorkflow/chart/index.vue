@@ -37,8 +37,8 @@
 </template>
 
 <script setup>
-	import NodeWrapChart from '@/components/XnWorkflow/chart/cNodeWrap.vue'
-	import FullscreenPreviewHelper from './zoom_helper'
+	import NodeWrapChart from './cNodeWrap.vue'
+	import FullscreenPreviewHelper from './zoom_helper.js'
 	const FullScreenRightSpace = 20
 	const props = defineProps({
 		modelValue: { type: Object, default: () => {} },
@@ -71,7 +71,7 @@
 	}
 </script>
 <style lang="less">
-	@import '../flowIndex.less';
+	@import '../index/flowIndex.less';
 	.work-flow-design-btn {
 		width: 100px;
 	}

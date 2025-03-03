@@ -11,7 +11,6 @@
 import { baseRequest } from '@/utils/request'
 
 const request = (url, ...arg) => baseRequest(`/dev/file/` + url, ...arg)
-const bizRequest = (url, ...arg) => baseRequest(`/biz/file/` + url, ...arg)
 /**
  * 文件
  *
@@ -69,7 +68,7 @@ export default {
 	},
 	// 下载文件，这里要带上blob类型
 	fileDownload(data) {
-		return bizRequest('download', data, 'get', {
+		return request('download', data, 'get', {
 			responseType: 'blob'
 		})
 	},

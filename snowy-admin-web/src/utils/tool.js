@@ -99,14 +99,13 @@ tool.dictTypeData = (dictValue, value) => {
 		return '无此字典'
 	}
 	const children = tree.children
-	const dict = children.find((item) => item.dictValue == value)
+	const dict = children.find((item) => item.dictValue === value)
 	return dict ? dict.dictLabel : '无此字典项'
 }
 
 // 获取某个code下字典的列表，多用于字典下拉框
 tool.dictTypeList = (dictValue) => {
 	const dictTypeTree = tool.dictDataAll()
-	console.log(dictTypeTree,'tree')
 	if (!dictTypeTree) {
 		return []
 	}
@@ -123,13 +122,11 @@ tool.dictList = (dictValue) => {
 	if (!dictTypeTree) {
 		return []
 	}
-	
-	const tree = dictTypeTree.find((item) => item.dictValue == dictValue)
-	console.log(dictValue)
+	const tree = dictTypeTree.find((item) => item.dictValue === dictValue)
 	if (tree) {
 		return tree.children.map((item) => {
 			return {
-				value: item['dictValue'].toString(),
+				value: item['dictValue'],
 				label: item['name']
 			}
 		})
@@ -167,6 +164,17 @@ tool.snowyUuid = () => {
 	})
 	// 首字符转换成字母
 	return 'xn' + uuid.slice(2)
+}
+
+// 输入位数获得英文字母大小写随机码
+tool.generateString = (length = 8) => {
+	let result = ''
+	let characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+	let charactersLength = characters.length
+	for (let i = 0; i < length; i++) {
+		result += characters.charAt(Math.floor(Math.random() * charactersLength))
+	}
+	return result
 }
 
 tool.parseTime = (time, cFormat) => {
@@ -207,16 +215,6 @@ tool.parseTime = (time, cFormat) => {
 		}
 		return value || 0
 	})
-}
-//搜索去掉首尾空格
-tool.trim = (searchFormParam) => {
-	if (searchFormParam) {
-		for (let key in searchFormParam) {
-			if (typeof searchFormParam[key] == 'string') {
-				searchFormParam[key] = searchFormParam[key].trim()
-			}
-		}
-	}
 }
 
 export default tool

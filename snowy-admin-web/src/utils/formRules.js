@@ -60,8 +60,8 @@ export const rules = {
 		pattern: /^\/[^/].*$/,
 		message: '首字母必须是反斜杠 “/”'
 	},
-	USCI: {
-		pattern: /^(([0-9A-Za-z]{15})|([0-9A-Za-z]{18})|([0-9A-Za-z]{20}))$/,
-		message: '请输入符合要求的统一社会信用代码'
+	mustBeLetters: {
+		pattern: /^[a-zA-Z]+$/,
+		message: '输入内容必须是英文字母'
 	}
 }

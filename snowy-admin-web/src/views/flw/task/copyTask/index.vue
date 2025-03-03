@@ -226,7 +226,7 @@
 	// 批量设为已阅
 	const hasReadBatchMyCopy = (value) => {
 		processMyApi.processReadMyCopyProcess(value).then(() => {
-			tableRef.value.refresh(true)
+			tableRef.value.clearRefreshSelected(true)
 		})
 	}
 	// 删除已阅流程

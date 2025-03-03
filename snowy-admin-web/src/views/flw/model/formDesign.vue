@@ -8,7 +8,7 @@
 			:table-json="formTableValue"
 			:fields="formDesignFields"
 			:dict-json="dictData"
-			:app-data="sysConfig.LISENSE_CODE"
+			:app-data="sysConfig.FLW_LICENSE_CODE"
 		/>
 	</a-card>
 </template>
@@ -53,7 +53,10 @@
 		'xnUserSelector',
 		'xnOrgSelector',
 		'xnPosSelector',
-		'xnRoleSelector'
+		'xnRoleSelector',
+		'xnLoginUserName',
+		'xnLoginUserOrgName',
+		'xnLoginUserPositionName'
 	]
 	SnowyFormDesignCom.setConfig({
 		uploadFile: apiUrl, // 上传文件地址

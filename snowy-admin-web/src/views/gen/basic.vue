@@ -362,8 +362,8 @@
 						moduleName: 'biz',
 						tablePrefix: 'Y',
 						generateType: 'ZIP',
-						gridWhether: 'N',
-						formLayout: 'vertical',
+						gridWhether: 'Y',
+						formLayout: 'horizontal',
 						dfcWhether: 'N',
 						sortCode: 99
 					}

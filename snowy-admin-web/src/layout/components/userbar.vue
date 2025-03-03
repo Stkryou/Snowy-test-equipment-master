@@ -29,7 +29,7 @@
 				</a-menu>
 			</template>
 		</a-dropdown>
-		<!-- <a-dropdown v-if="!isMobile" class="panel-item">
+		<a-dropdown v-if="!isMobile" class="panel-item">
 			<global-outlined />
 			<template #overlay>
 				<a-menu :selected-keys="lang">
@@ -41,7 +41,7 @@
 					</a-menu-item>
 				</a-menu>
 			</template>
-		</a-dropdown> -->
+		</a-dropdown>
 		<div v-if="setDrawer === 'true'" class="setting panel-item" @click="openSetting">
 			<layout-outlined />
 		</div>

@@ -6,7 +6,7 @@
 					<span class="timeline-comment-task-name">{{ comment.taskName }}</span>
 					<span class="timeline-comment-datetime" style="padding-left: 10px">{{ comment.approveTime }}</span>
 					<div class="mt-2 mb-2">
-						<a-avatar v-if="comment.avatar" :src="comment.avatar" />
+						<a-avatar v-if="comment.avatar && comment.userName !== '-'" :src="comment.avatar" />
 						<user-outlined v-else class="timeline-icon" />{{ comment.userName }}
 						<a-tag :color="getColor(comment.operateType)">{{ comment.operateText }}</a-tag>
 					</div>
@@ -42,7 +42,7 @@
 			>
 				<template #bodyCell="{ column, record }">
 					<template v-if="column.dataIndex === 'userName'">
-						<a-avatar v-if="record.avatar" :src="record.avatar" />
+						<a-avatar v-if="record.avatar && record.userName !== '-'" :src="record.avatar" />
 						<user-outlined v-else class="timeline-icon" />
 						{{ record.userName }}
 					</template>

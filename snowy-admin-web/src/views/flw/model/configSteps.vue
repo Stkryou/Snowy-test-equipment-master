@@ -111,7 +111,7 @@
 	import ModelDesign from './modelDesign.vue'
 	import FormDesign from './formDesign.vue'
 	import tool from '@/utils/tool'
-	import config from '@/components/XnWorkflow/nodes/config/config'
+	import { config } from '@/components/XnWorkFlow/index'
 	import { cloneDeep } from 'lodash-es'
 
 	const emit = defineEmits({ previousPage: null })
@@ -302,7 +302,11 @@
 						(type !== 'divider') &
 						(type !== 'card') &
 						(type !== 'grid') &
-						(type !== 'table')
+						(type !== 'table') &
+						(type !== 'html') &
+						(type !== 'xnLoginUserName') &
+						(type !== 'xnLoginUserOrgName') &
+						(type !== 'xnLoginUserPositionName')
 					) {
 						// 其他项判断确认选择了表，并且选择了字段，但凡有一个没选视为不过
 						if (!items.selectTable || !items.selectColumn) {

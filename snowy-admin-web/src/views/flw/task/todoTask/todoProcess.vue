@@ -17,22 +17,23 @@
 						:value="initiatorFormJson"
 						:outputString="false"
 						:config="formConfig"
-						:app-data="sysConfig.LISENSE_CODE"
+						:app-data="sysConfig.FLW_LICENSE_CODE"
 					/>
 					<component
 						v-else-if="formType === 'DEFINE'"
 						ref="customFormRef"
 						:is="customFormsLayouts"
 						:value="initiatorDataJson"
+						:modelId="recordData.modelId"
 					/>
 					<div v-else>
 						<a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" description="流程表单类型不正确，请联系管理员重置流程。" />
 					</div>
 				</a-tab-pane>
 				<a-tab-pane key="flowChart" tab="流程图">
-					<flow-chart
+					<snowy-work-flow-chart
 						v-model="initiatorModelJson"
-						:currentActivityId="recordData.currentActivityId"
+						:currentActivityId="recordData.taskDefinitionKey"
 						:selector-api-function="selectorApiFunction"
 					/>
 				</a-tab-pane>
@@ -72,21 +73,20 @@
 <script setup name="todoProcess">
 	import { message, Empty } from 'ant-design-vue'
 	import { isEmpty } from 'lodash-es'
-	import processApi from '@/api/flw/processApi'
 	import taskApi from '@/api/flw/taskApi'
 	import userCenterApi from '@/api/sys/userCenterApi'
 	import fileApi from '@/api/dev/fileApi'
-	import FlowChart from '@/components/XnWorkflow/chart/index.vue'
-	import workFlowUtils from '@/components/XnWorkflow/core/index'
+	import { SnowyWorkFlowChart, core } from '@/components/XnWorkFlow/index'
 	import TimelineForm from '../../process/timelineForm.vue'
 	import PassRejectForm from './passRejectForm.vue'
 	import TaskTurnForm from './taskTurnForm.vue'
 	import TaskBackForm from './taskBackForm.vue'
 	import TaskJumpForm from './taskJumpForm.vue'
 	import TaskAddSignForm from './taskAddSignForm.vue'
-	import { loadComponent } from '@/components/XnWorkflow/customForm'
+	import customForm from '../../customform/index'
 	import tool from '@/utils/tool'
 	import sysConfig from '@/config/index'
+	import { commonTaskApiFunction } from '@/views/flw/task/common/taskApiFunction'
 
 	const customFormRef = ref()
 	const customFormsLayouts = ref()
@@ -213,49 +213,44 @@
 			})
 		}
 	}
+	// 合并共用的
+	Object.assign(selectorApiFunction, commonTaskApiFunction)
 	// 打开抽屉
-	const onOpen = (record) => {
-		// 缓存一条记录
-		recordData.value = record
+	const onOpen = (id) => {
 		// 获取此界面的值
 		const param = {
-			id: record.processInstanceId
+			id: id
 		}
 		spinning.value = true
-		processApi
-			.processDetail(param)
+		taskApi
+			.taskDetail(param)
 			.then((data) => {
+				// 缓存一条记录
+				recordData.value = data
 				formType.value = data.formType
-				writeDataTable.value = data.writeDataTable
+				writeDataTable.value = data.writeDataTable || 'YES'
 				commentList.value = data.commentList
 				if (!data.initiatorDataJson) {
 					message.warning('此流程表单无任何数据，无法办理，请联系管理员！')
 					return
 				}
 				// 设置模型，等上面这个方法走完，再执行这个
-				initiatorModelJson.value = workFlowUtils.coalesceDataListChildNode(
-					JSON.parse(data.initiatorModelJson),
-					data.commentList
-				)
+				initiatorModelJson.value = core.coalesceDataListChildNode(JSON.parse(data.initiatorModelJson), data.commentList)
 				// 取节点（用到按钮权限跟字段），并且给节点set一个json，也就是我们的审批记录
-				const childNode = workFlowUtils.getChildNode(
-					initiatorModelJson.value,
-					record.currentActivityId,
-					data.commentList
-				)
+				const childNode = core.getChildNode(initiatorModelJson.value, data.taskDefinitionKey, data.commentList)
 				// 给按钮赋值，这里就不管按钮了，界面上循环展示就行
 				buttonInfo.value = childNode.properties.buttonInfo
 				formData.value = data.initiatorDataJson
 				if (data.formType === 'DESIGN') {
 					// 设置表单 并且 处理显示字段
-					initiatorFormJson.value = workFlowUtils.convSettingsField(
+					initiatorFormJson.value = core.convSettingsField(
 						JSON.parse(data.initiatorFormJson),
 						childNode.properties.fieldInfo
 					)
-					const formBuildData = workFlowUtils.getFormDesignData(data.initiatorDataJson, writeDataTable.value)
+					const formBuildData = core.getFormDesignData(data.initiatorDataJson, writeDataTable.value)
 					nextTick(() => {
 						// 为了解决审批时某个字段被隐藏了，下一步就看不到的问题，这里进行处理
-						fieldHideData.value = workFlowUtils.fieldHideDataRetain(formBuildData, childNode.properties.fieldInfo)
+						fieldHideData.value = core.fieldHideDataRetain(formBuildData, childNode.properties.fieldInfo)
 						// 设置表单参数
 						formBuild.value.setData(formBuildData)
 					})
@@ -265,7 +260,7 @@
 						return
 					}
 					const userTaskForm = childNode.properties.formInfo.find((f) => f.key === 'FORM_URL').value
-					customFormsLayouts.value = loadComponent(userTaskForm)
+					customFormsLayouts.value = customForm.loadComponent(userTaskForm)
 					initiatorDataJson.value = JSON.parse(data.initiatorDataJson)
 				}
 			})
@@ -291,9 +286,9 @@
 		if (key === 'PASS' || key === 'SUBMIT' || key === 'REJECT' || key === 'SAVE') {
 			getDataValue()
 		} else if (key === 'BACK') {
-			const childNode = workFlowUtils.getChildNode(
+			const childNode = core.getChildNode(
 				initiatorModelJson.value,
-				recordData.value.currentActivityId,
+				recordData.value.taskDefinitionKey,
 				commentList.value
 			)
 			taskBackFormRef.value.onOpen(
@@ -314,7 +309,11 @@
 				message.warning('未配置打印模板')
 				return
 			}
-			printOutRef.value.onPrint(printTemplateId, JSON.parse(formData.value))
+			if (typeof formData.value === 'object') {
+				printOutRef.value.onPrint(printTemplateId, formData.value)
+			} else {
+				printOutRef.value.onPrint(printTemplateId, JSON.parse(formData.value))
+			}
 		} else if (key === 'JUMP') {
 			taskJumpFormRef.value.onOpen(
 				recordData.value,
@@ -333,7 +332,7 @@
 		if (formType.value === 'DESIGN') {
 			formBuild.value.getData().then((value) => {
 				// 如果设计表单在进行中，设置了隐藏，我们将其隐藏的值缓存下来合并掉
-				value = workFlowUtils.fieldShowDataRetain(writeDataTable.value, fieldHideData.value, value)
+				value = core.fieldShowDataRetain(writeDataTable.value, fieldHideData.value, value)
 				submitCommon(value)
 			})
 		} else {
@@ -348,13 +347,14 @@
 		// 如果是重新提交，不弹框
 		if (buttonType.value === 'SUBMIT') {
 			const params = {
-				id: recordData.value.id,
+				id: recordData.value.taskId,
 				dataJson: JSON.stringify(values)
 			}
 			buttonSpinning.value = true
 			taskApi
 				.taskAdjust(params)
 				.then(() => {
+					setData(formData.value)
 					onClose()
 				})
 				.finally(() => {
@@ -362,7 +362,7 @@
 				})
 		} else if (buttonType.value === 'SAVE') {
 			const params = {
-				id: recordData.value.id,
+				id: recordData.value.taskId,
 				dataJson: JSON.stringify(values)
 			}
 			buttonSpinning.value = true
@@ -370,6 +370,7 @@
 				.taskSave(params)
 				.then((data) => {
 					message.success('操作成功')
+					setData(formData.value)
 					onClose()
 				})
 				.finally(() => {
@@ -377,24 +378,20 @@
 				})
 		} else {
 			// 取节点（用到按钮权限跟字段），并且给节点set一个json，也就是我们的审批记录
-			const childNode = workFlowUtils.getChildNode(
-				initiatorModelJson.value,
-				recordData.value.currentActivityId,
-				undefined
-			)
+			const childNode = core.getChildNode(initiatorModelJson.value, recordData.value.taskDefinitionKey, undefined)
 			// 剩下就是同意、拒绝 弹出底部抽屉，进行填写同意意见
 			passRejectFormRef.value.onOpen(
 				buttonType.value,
 				initiatorModelJson.value.properties.configInfo.processEnableCommentRequired,
 				childNode,
-				recordData.value.id,
+				recordData.value.taskId,
 				values
 			)
 		}
 	}
 	// 意见框返回，并调用接口，返回数据
 	const passRejectFormOk = (value) => {
-		value.id = recordData.value.id
+		value.id = recordData.value.taskId
 		value.dataJson = JSON.stringify(formData.value)
 		const param = [value]
 		buttonSpinning.value = true
@@ -403,6 +400,7 @@
 			taskApi
 				.taskPass(param)
 				.then(() => {
+					setData(formData.value)
 					onClose()
 				})
 				.finally(() => {
@@ -414,11 +412,19 @@
 			taskApi
 				.taskReject(param)
 				.then(() => {
+					setData(formData.value)
 					onClose()
 				})
 				.finally(() => {
 					buttonSpinning.value = false
 				})
+		}
+	}
+	// 往自定义表单输送数据
+	const setData = (formData) => {
+		// 只有在自定义表单下，才有dom，才能发送数据，否则会弹出框不提交，表单数据却提交了
+		if (formType.value !== 'DESIGN') {
+			customFormRef.value.setData(formData)
 		}
 	}
 	// 调用这个函数将子组件的一些数据和方法暴露出去

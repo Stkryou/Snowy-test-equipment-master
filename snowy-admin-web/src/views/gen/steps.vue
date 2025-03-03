@@ -11,7 +11,7 @@
 				<a-col :span="6">
 					<div class="xn-fdr">
 						<a-button :disabled="current === 0" class="xn-ml8" @click="prev"> 上一步 </a-button>
-						<a-button :disabled="current === 2" type="primary" class="xn-ml8" @click="next"> 继续 </a-button>
+						<a-button :disabled="current === 3" type="primary" class="xn-ml8" @click="next"> 继续 </a-button>
 						<a-button type="primary" danger ghost class="xn-ml8" @click="emit('closed')"> 关闭 </a-button>
 					</div>
 				</a-col>
@@ -25,6 +25,9 @@
 			<config ref="configRef" />
 		</div>
 		<div v-if="current === 2">
+			<Design ref="designRef" />
+		</div>
+		<div v-if="current === 3">
 			<a-card>
 				<a-result status="success" title="操作成功" sub-title="此刻可预览代码，同时您可以一键生成代码啦">
 					<template #extra>
@@ -52,6 +55,7 @@
 	import Basic from './basic.vue'
 	import Config from './config.vue'
 	import GenPreview from './preview.vue'
+	import Design from './design.vue'
 	import genBasicApi from '@/api/gen/genBasicApi'
 
 	const emit = defineEmits({ closed: null })
@@ -61,6 +65,7 @@
 	const basicRef = ref()
 	const configRef = ref()
 	const genPreviewRef = ref()
+	const designRef = ref()
 	// 打开这个界面
 	const configSteps = (record) => {
 		basicRef.value.onOpen(record)
@@ -105,6 +110,16 @@
 			})
 		}
 	}
+	// 执行sql
+	const resultSql = () => {
+		const param = {
+			id: recordData.value.id
+		}
+		genBasicApi.basicInsertSql(param).then(()=>{
+			message.success('执行成功')
+			emit('closed')
+		})
+	}
 	// 分布步骤数据
 	const steps = [
 		{
@@ -116,21 +131,14 @@
 			content: '详细配置'
 		},
 		{
+			title: '自定义表单',
+			content: '自定义表单'
+		},
+		{
 			title: '完成',
 			content: '已经配置好代码生成，现在可以生成代码啦'
 		}
 	]
-
-	// 执行sql
-	const resultSql = () => {
-		const param = {
-			id: recordData.value.id
-		}
-		genBasicApi.basicInsertSql(param).then(()=>{
-			message.success('执行成功')
-			emit('closed')
-		})
-	}
 	// 生成代码
 	const seveGenerate = () => {
 		const param = {

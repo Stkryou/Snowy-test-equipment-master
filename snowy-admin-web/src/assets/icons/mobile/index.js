@@ -13,8 +13,7 @@ import lineJsonData from './line/iconfont.json'
 
 import './filled/iconfont.css'
 import filledJsonData from './filled/iconfont.json'
-import './custom/iconfont.css'
-import customJsonData from './custom/iconfont.json'
+
 export default {
 	icons: [
 		{
@@ -30,11 +29,6 @@ export default {
 					name: '实底风格',
 					key: 'filled',
 					item: filledJsonData.glyphs
-				},
-				{
-					name: '自定义风格',
-					key: 'custom',
-					item: customJsonData.glyphs
 				}
 			]
 		}

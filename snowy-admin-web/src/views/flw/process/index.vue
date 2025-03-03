@@ -2,22 +2,17 @@
 	<a-card :bordered="false" :body-style="{ 'padding-bottom': '0px' }" class="mb-2">
 		<a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
 			<a-row :gutter="24">
-				<a-col :span="6">
+				<a-col :span="8">
 					<a-form-item name="searchKey" label="发起人关键词">
 						<a-input v-model:value="searchFormState.searchKey" placeholder="请输入发起人姓名关键词" />
 					</a-form-item>
 				</a-col>
-				<a-col :span="6">
+				<a-col :span="8">
 					<a-form-item name="name" label="流程名称">
 						<a-input v-model:value="searchFormState.name" placeholder="请输入流程名称" />
 					</a-form-item>
 				</a-col>
-				<a-col :span="6">
-					<a-form-item name="time" label="日期范围">
-						<a-range-picker v-model:value="searchFormState.time" />
-					</a-form-item>
-				</a-col>
-				<a-col :span="6">
+				<a-col :span="8">
 					<a-space>
 						<a-button type="primary" @click="tableRef.refresh(true)">
 							<template #icon><SearchOutlined /></template>
@@ -261,22 +256,22 @@
 			ellipsis: true
 		},
 		{
-			title: '流程名称',
+			title: '定义名称',
 			dataIndex: 'processDefinitionName',
 			ellipsis: true
 		},
-		// {
-		// 	title: '定义版本',
-		// 	dataIndex: 'processDefinitionVersion',
-		// 	ellipsis: true,
-		// 	width: 100
-		// },
+		{
+			title: '定义版本',
+			dataIndex: 'processDefinitionVersion',
+			ellipsis: true,
+			width: 100
+		},
 		{
 			title: '发起人',
 			dataIndex: 'initiatorName'
 		},
 		{
-			title: '组织',
+			title: '发起人组织',
 			dataIndex: 'initiatorOrgName',
 			ellipsis: true
 		},
@@ -347,10 +342,6 @@
 		}
 	}
 	const loadData = (parameter) => {
-		console.log(searchFormState.value)
-		searchFormState.value.startTime = searchFormState.value.time?.[0] ? searchFormState.value.time[0].format('YYYY-MM-DD HH:mm:ss') : ''
-		searchFormState.value.endTime = searchFormState.value.time?.[1] ? searchFormState.value.time[1].format('YYYY-MM-DD HH:mm:ss') : ''
-		delete searchFormState.value.time
 		return processApi.processMonitorPage(Object.assign(parameter, searchFormState.value)).then((res) => {
 			return res
 		})

@@ -20,8 +20,7 @@
 											<span class="priority-title">包容{{ item.properties.configInfo.priorityLevel }}</span>
 										</div>
 										<div class="content">
-											<span v-if="toText(childNode, index)">{{ toText(childNode, index) }}</span>
-											<span v-else class="placeholder">请设置条件</span>
+											<span>{{ toText(childNode, index) }}</span>
 										</div>
 									</div>
 								</div>
@@ -43,13 +42,16 @@
 
 <script setup>
 	import AddNodes from './cAddNode.vue'
+	import core from '../../core/index.js'
 	const props = defineProps({
 		modelValue: { type: Object, default: () => {} },
+		formFieldListValue: { type: Array, default: () => [] },
 		currentActivityId: { type: String, default: () => '' },
 		currentActivityNames: { type: String, default: () => '' },
 		selectorApiFunction: { type: Object, default: () => ({}) }
 	})
 	const childNode = ref({})
+	const fieldList = ref([])
 	const index = ref(0)
 	const operatorList = [
 		{
@@ -88,12 +90,27 @@
 	watch(props, (newValue) => {
 		if (props.modelValue) {
 			childNode.value = newValue.modelValue
+			const codefieldList = core.getListField(props.formFieldListValue)
+			// 把字段给掏出来
+			fieldList.value = codefieldList.map((m) => {
+				let type = m.type //slider rate number
+				if (type === 'slider' || type === 'rate' || type === 'number') {
+					m.type = 'number'
+				}
+				return {
+					key: m.key,
+					label: m.label,
+					model: props.recordData.writeDataTable === 'YES' || m.selectTable ? m.selectTable + '.' + m.model : m.model,
+					type: m.type,
+					options: m.options.options ? m.options.options : []
+				}
+			})
 		}
 	})
 	onMounted(() => {
 		childNode.value = props.modelValue
 	})
-	const toText = (childNode, index) => {
+	const toText = (childNode, index, verify) => {
 		const conditionList = childNode.conditionNodeList[index].properties.conditionInfo
 		const priorityLevel = childNode.conditionNodeList[index].properties.configInfo.priorityLevel
 		const len = childNode.conditionNodeList.length
@@ -103,19 +120,21 @@
 			let text = ''
 			for (let i = 0; i < conditionList.length; i++) {
 				for (let j = 0; j < conditionList[i].length; j++) {
+					// 转换value的label属性
+					initValueLabel(conditionList[i][j], verify)
 					if (j + 1 !== conditionList[i].length) {
 						text =
 							text +
 							conditionList[i][j].label +
 							getOperatorLabel(conditionList[i][j].operator) +
-							conditionList[i][j].value +
+							getValueLabel(conditionList[i][j]) +
 							' 且 '
 					} else {
 						text =
 							text +
 							conditionList[i][j].label +
 							getOperatorLabel(conditionList[i][j].operator) +
-							conditionList[i][j].value
+							getValueLabel(conditionList[i][j])
 					}
 				}
 				if (i + 1 !== conditionList.length) {
@@ -136,6 +155,76 @@
 	const getClassName = (node) => {
 		if (node && node.properties && node.properties.commentList.length > 0) {
 			return 'node-state-label'
+		}
+	}
+	// 获得显示文字
+	const getValueLabel = (condition) => {
+		const type = condition.type
+		const value = condition.value
+		const valueLabel = condition.valueLabel
+		if (
+			type === 'xnUserSelector' ||
+			type === 'xnOrgSelector' ||
+			type === 'xnRoleSelector' ||
+			type === 'xnPosSelector' ||
+			type === 'select' ||
+			type === 'redio' ||
+			type === 'checkbox'
+		) {
+			return valueLabel
+		} else {
+			return value
+		}
+	}
+	// 翻译用户
+	const initValueLabel = (condition, verify) => {
+		const type = condition.type
+		const value = condition.value
+		if (!value) {
+			condition.valueLabel = ''
+			return
+		}
+		if (!verify) {
+			if (type === 'xnUserSelector') {
+				if (value) {
+					const searchParam = {
+						idList: [value]
+					}
+					props.selectorApiFunction.getUserListByIdList(searchParam).then((data) => {
+						condition.valueLabel = data[0] ? data[0].name : ''
+					})
+				}
+			}
+			if (type === 'xnOrgSelector') {
+				if (value) {
+					const searchParam = {
+						idList: [value]
+					}
+					props.selectorApiFunction.getOrgListByIdList(searchParam).then((data) => {
+						condition.valueLabel = data[0] ? data[0].name : ''
+					})
+				}
+			}
+			if (type === 'xnRoleSelector') {
+				if (value) {
+					const searchParam = {
+						idList: [value]
+					}
+					props.selectorApiFunction.getRoleListByIdList(searchParam).then((data) => {
+						condition.valueLabel = data[0] ? data[0].name : ''
+					})
+				}
+			}
+			if (type === 'xnPosSelector') {
+				if (value) {
+					const searchParam = {
+						idList: [value]
+					}
+					props.selectorApiFunction.getPositionListByIdList(searchParam).then((data) => {
+						condition.valueLabel = data[0] ? data[0].name : ''
+					})
+				}
+			}
 		}
 	}
 </script>

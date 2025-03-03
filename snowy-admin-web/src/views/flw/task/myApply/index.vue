@@ -52,11 +52,6 @@
 					<a-tag v-if="record.stateCode === 'REVOKE'" color="#BFBFBF">{{ record.stateText }}</a-tag>
 					<a-tag v-if="record.stateCode === 'REJECT'" color="#FF4D4F">{{ record.stateText }}</a-tag>
 				</template>
-				<template v-if="column.dataIndex === 'title'">
-					<ellipsis :length="30" tooltip>
-						{{ record.title }}
-					</ellipsis>
-				</template>
 				<template v-if="column.dataIndex === 'action'">
 					<a @click="taskDetailRef.onOpen(record.id)">详情</a>
 					<a-divider type="vertical" v-if="record.state === '运行中'" />
@@ -83,8 +78,6 @@
 		{
 			title: '标题',
 			dataIndex: 'title',
-			fixed: 'left',
-			width: 100,
 			ellipsis: true
 		},
 		{

@@ -17,13 +17,15 @@
 						ref="formBuildRef"
 						:value="jsonData"
 						:config="formConfig"
-						:app-data="sysConfig.LISENSE_CODE"
+						:app-data="sysConfig.FLW_LICENSE_CODE"
+						:loginUserInfo="userInfo"
 					/>
 					<component
 						v-else-if="recordData.formType === 'DEFINE'"
 						ref="customFormRef"
 						:is="customFormsLayouts"
 						:value="initiatorDataJson"
+						:modelId="recordData.id"
 					/>
 					<div v-else>
 						<a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" description="流程表单类型不正确，请联系管理员重置流程。" />
@@ -31,7 +33,7 @@
 					<div v-if="showLineChart">
 						<span class="left-span-label">自选审批人</span>
 						<a-card :bordered="false">
-							<line-chart
+							<snowy-work-flow-line-chart
 								ref="lineChartRef"
 								:model-design-data="modelDesignData"
 								:org-tree-api="selectorApiFunction.orgTreeApi"
@@ -44,7 +46,7 @@
 					</div>
 				</a-tab-pane>
 				<a-tab-pane key="flowChart" tab="流程图">
-					<flowChart v-model="modelDesignData" :selector-api-function="selectorApiFunction" />
+					<snowy-work-flow-chart v-model="modelDesignData" :selector-api-function="selectorApiFunction" />
 				</a-tab-pane>
 			</a-tabs>
 		</a-spin>
@@ -78,16 +80,16 @@
 	import processMyApi from '@/api/flw/processMyApi'
 	import taskApi from '@/api/flw/taskApi'
 	import userCenterApi from '@/api/sys/userCenterApi'
-	import FlowChart from '@/components/XnWorkflow/chart/index.vue'
+	import { SnowyWorkFlowChart, SnowyWorkFlowLineChart, core } from '@/components/XnWorkFlow/index'
 	import UserPosSelector from './userPosSelector.vue'
-	import LineChart from '@/components/XnWorkflow/lineChart/index.vue'
-	import workFlowUtils from '@/components/XnWorkflow/core/index'
-	import { loadComponent } from '@/components/XnWorkflow/customForm'
+	import customForm from '../../customform/index'
 	import { isEmpty, cloneDeep } from 'lodash-es'
 	import sysConfig from '@/config/index'
+	import { commonTaskApiFunction } from '../common/taskApiFunction'
 	const customFormRef = ref()
 	const customFormsLayouts = ref()
 	const token = tool.data.get('TOKEN')
+	const userInfo = tool.data.get('USER_INFO')
 	const lineChartRef = ref()
 	const user = ref()
 	const formConfig = ref({
@@ -151,6 +153,8 @@
 			})
 		}
 	}
+	// 合并共用的
+	Object.assign(selectorApiFunction, commonTaskApiFunction)
 	// 选中的tab
 	const activeKey = ref('flowForm')
 	const nodeData = ref()
@@ -201,16 +205,10 @@
 						return
 					}
 					// 转换数据
-					jsonData.value = workFlowUtils.convSettingsField(JSON.parse(record.formJson), thisNode.properties.fieldInfo)
-					// const userInfo = JSON.parse(localStorage.getItem('USER_INFO'))
-					// jsonData.value.list.forEach((item) => {
-					// 	if(item.help === 'userId'){
-					// 		item.options.defaultValue = userInfo.name;
-					// 	}
-					// })
+					jsonData.value = core.convSettingsField(JSON.parse(record.formJson), thisNode.properties.fieldInfo)
 					// 如果是草稿进行编辑
 					if (dataJson || record.dataJson) {
-						const formData = workFlowUtils.getFormDesignData(dataJson, record.writeDataTable)
+						const formData = core.getFormDesignData(dataJson, record.writeDataTable || 'YES')
 						if (record.dataJson) {
 							Object.values(record.dataJson, formData)
 						}
@@ -231,9 +229,9 @@
 						return
 					}
 					const startTaskForm = thisNode.properties.formInfo.find((f) => f.key === 'FORM_URL').value
-					customFormsLayouts.value = loadComponent(startTaskForm)
+					customFormsLayouts.value = customForm.loadComponent(startTaskForm)
 					if (dataJson) {
-						initiatorDataJson.value = JSON.parse(dataJson)
+						initiatorDataJson.value = typeof dataJson === 'object' ? dataJson : JSON.parse(dataJson)
 					}
 				}
 			})
@@ -257,6 +255,13 @@
 	}
 	// 验证并提交数据
 	const getFormDataAndSubmit = () => {
+		// 在获取数据之前，如果配置了自选审批人，那么先行判断审批人是否被选择
+		if (showLineChart.value && buttonType.value === 'SUBMIT') {
+			const selectData = cloneDeep(lineChartRef.value.getDataInfo())
+			if (isEmpty(selectData)) {
+				return
+			}
+		}
 		if (recordData.value.formType === 'DESIGN') {
 			formBuildRef.value
 				.getData()
@@ -293,13 +298,6 @@
 					message.warning('发起失败：未获得职位信息！')
 					return
 				}
-				// 在发起之前，如果配置了自选审批人，那么先行判断审批人是否被选择
-				if (showLineChart.value) {
-					const selectData = cloneDeep(lineChartRef.value.getDataInfo())
-					if (isEmpty(selectData)) {
-						return
-					}
-				}
 				if (data.length === 1) {
 					// 拿到主职位信息，直接发起
 					startProcess(data[0])
@@ -314,6 +312,7 @@
 	}
 	// 保存草稿
 	const saveDraft = () => {
+		const cloneFormData = cloneDeep(formData.value)
 		// 拼接JSON
 		const param = {
 			title: recordData.value.name,
@@ -321,6 +320,10 @@
 		}
 		if (openType.value === 'NEW') {
 			param.modelId = recordData.value.id
+			// 新保存的时候，此操作后续业务id就是草稿id
+			if (cloneFormData.id) {
+				param.id = cloneFormData.id
+			}
 		}
 		// 草稿再保存
 		if (openType.value === 'DRAFT') {
@@ -331,10 +334,7 @@
 		processMyApi
 			.processSaveDraft(param)
 			.then(() => {
-				if (openType.value === 'DRAFT') {
-					// 如果是草稿打开的，我们给其一个回调让刷新去
-					emit('successful')
-				}
+				emit('successful')
 				onClose()
 			})
 			.finally(() => {
@@ -369,6 +369,8 @@
 				})
 				param.initiatorSelectData = JSON.stringify(selectData)
 			}
+			// 判断修改表单内的发起人、机构名、职位名
+
 			// 调用接口发起流程
 			processMyApi
 				.processStart(param)

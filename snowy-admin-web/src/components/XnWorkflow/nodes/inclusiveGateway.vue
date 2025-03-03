@@ -16,7 +16,7 @@
 									<close-outlined class="close" @click.stop="delTerm(index)" />
 								</div>
 								<div class="content">
-									<span v-if="toText(childNode, index)">{{ toText(childNode, index) }}</span>
+									<span v-if="toText(childNode, index, 'verify')">{{ toText(childNode, index) }}</span>
 									<span v-else class="placeholder">请设置条件</span>
 								</div>
 								<div
@@ -43,7 +43,7 @@
 		<xn-form-container
 			v-model:open="drawer"
 			:destroy-on-close="true"
-			:width="700"
+			:width="800"
 			:body-style="{ 'padding-top': '0px' }"
 		>
 			<template #title>
@@ -52,6 +52,7 @@
 						{{ form.title }}
 						<edit-outlined class="node-wrap-drawer-title-edit" />
 					</label>
+					<span v-if="!isEditTitle"> <a-divider type="vertical" /> 节点ID：{{ form.id }} </span>
 					<a-input
 						v-if="isEditTitle"
 						ref="nodeTitleRef"
@@ -80,7 +81,7 @@
 								<a-row>
 									<a-col :span="22">
 										<a-table :data-source="domain" size="small" :pagination="false">
-											<a-table-column data-index="field" title="条件字段" width="130">
+											<a-table-column data-index="field" title="条件字段" :width="140">
 												<template #default="{ record }">
 													<a-select
 														v-model:value="record.field"
@@ -91,9 +92,10 @@
 															v-for="formField in fieldList"
 															:key="formField.model"
 															:value="formField.model"
-															@click="record.label = formField.label"
-															>{{ formField.label }}</a-select-option
+															@click="fieldItemSelectClick(record, formField)"
 														>
+															{{ formField.label }}
+														</a-select-option>
 													</a-select>
 													<a-input v-model:value="record.field" placeholder="条件" v-else />
 												</template>
@@ -103,7 +105,7 @@
 													<a-input v-model:value="record.label" placeholder="描述" />
 												</template>
 											</a-table-column>
-											<a-table-column data-index="operator" width="140">
+											<a-table-column data-index="operator" :width="140">
 												<template #title>
 													<a-tooltip>
 														<template #title
@@ -115,22 +117,22 @@
 												</template>
 												<template #default="{ record }">
 													<a-select v-model:value="record.operator" placeholder="请选择">
-														<a-select-option value="==">等于</a-select-option>
-														<a-select-option value="!=">不等于</a-select-option>
-														<a-select-option value=">" v-if="isSelectOption(record)">大于</a-select-option>
-														<a-select-option value=">=" v-if="isSelectOption(record)">大于等于</a-select-option>
-														<a-select-option value="<" v-if="isSelectOption(record)">小于</a-select-option>
-														<a-select-option value="<=" v-if="isSelectOption(record)">小于等于</a-select-option>
-														<a-select-option value="include" v-if="!isSelectOption(record, 'include')"
-															>包含</a-select-option
-														>
-														<a-select-option value="notInclude" v-if="!isSelectOption(record, 'notInclude')"
-															>不包含</a-select-option
-														>
+														<a-select-option value="==" v-if="isSelectOption(record, '==')">等于</a-select-option>
+														<a-select-option value="!=" v-if="isSelectOption(record, '!=')">不等于</a-select-option>
+														<a-select-option value=">" v-if="isSelectOption(record, '>')">大于</a-select-option>
+														<a-select-option value=">=" v-if="isSelectOption(record, '>=')">大于等于</a-select-option>
+														<a-select-option value="<" v-if="isSelectOption(record, '<')">小于</a-select-option>
+														<a-select-option value="<=" v-if="isSelectOption(record, '<=')">小于等于</a-select-option>
+														<a-select-option value="include" v-if="isSelectOption(record, 'include')">
+															包含
+														</a-select-option>
+														<a-select-option value="notInclude" v-if="isSelectOption(record, 'notInclude')">
+															不包含
+														</a-select-option>
 													</a-select>
 												</template>
 											</a-table-column>
-											<a-table-column data-index="value" width="100">
+											<a-table-column data-index="value" :width="140">
 												<template #title>
 													<a-tooltip>
 														<template #title>中文字段需判断等于，值必须加入英文双引号</template>
@@ -139,21 +141,76 @@
 													</a-tooltip>
 												</template>
 												<template #default="{ record }">
-													<a-input v-model:value="record.value" placeholder="值" />
+													<xn-user-selector
+														v-if="record.type === 'xnUserSelector'"
+														:org-tree-api="selectorApiFunction.orgTreeApi"
+														:user-page-api="selectorApiFunction.userPageApi"
+														:radioModel="true"
+														dataType="string"
+														v-model:value="record.value"
+													/>
+													<xn-org-selector
+														v-else-if="record.type === 'xnOrgSelector'"
+														:org-tree-api="selectorApiFunction.orgTreeApi"
+														:org-page-api="selectorApiFunction.orgPageApi"
+														:radioModel="true"
+														dataType="string"
+														v-model:value="record.value"
+													/>
+													<xn-position-selector
+														v-else-if="record.type === 'xnPosSelector'"
+														:org-tree-api="selectorApiFunction.orgTreeApi"
+														:position-page-api="selectorApiFunction.posPageApi"
+														:radioModel="true"
+														dataType="string"
+														v-model:value="record.value"
+													/>
+													<xn-role-selector
+														v-else-if="record.type === 'xnRoleSelector'"
+														:org-tree-api="selectorApiFunction.orgTreeApi"
+														:role-page-api="selectorApiFunction.rolePageApi"
+														:radioModel="true"
+														dataType="string"
+														v-model:value="record.value"
+													/>
+													<xn-group-selector
+														v-else-if="record.type === 'xnGroupSelector'"
+														:data-page-api="selectorApiFunction.groupPageApi"
+														:radioModel="true"
+														dataType="string"
+														v-model:value="record.value"
+													/>
+													<a-select
+														v-else-if="
+															record.type === 'select' || record.type === 'checkbox' || record.type === 'radio'
+														"
+														v-model:value="record.value"
+														placeholder="请选择参数"
+														:options="selectOptions(record.key)"
+														@change="recordSelectClick(record)"
+													/>
+													<div v-else>
+														<a-input v-model:value="record.value" placeholder="值" />
+													</div>
 												</template>
 											</a-table-column>
-											<a-table-column data-index="value" title="移除" width="55">
+											<a-table-column data-index="value" :width="55">
+												<template #title>
+													<a-button type="primary" size="small" @click="addConditionList(index)"> 增加 </a-button>
+												</template>
 												<template #default="{ index }">
-													<a-button size="small" type="primary" danger ghost @click="deleteConditionList(index, domain)"
-														>移除</a-button
+													<a-button
+														size="small"
+														type="primary"
+														danger
+														ghost
+														@click="deleteConditionList(index, domain)"
 													>
+														移除
+													</a-button>
 												</template>
 											</a-table-column>
 										</a-table>
-										<a-button type="dashed" class="dashedButton" @click="addConditionList(index)">
-											<PlusOutlined />
-											增加条件
-										</a-button>
 									</a-col>
 									<a-col :span="2" class="deleteIcon">
 										<minus-circle-two-tone class="minusCircle" @click="delDomains(index)" />
@@ -183,17 +240,25 @@
 <script setup name="inclusiveGateway">
 	import { cloneDeep, isEmpty } from 'lodash-es'
 	import { message } from 'ant-design-vue'
-	import config from '@/components/XnWorkflow/nodes/config/config'
-	import core from '@/components/XnWorkflow/core/index'
-	import tool from '@/utils/tool'
+	import config from './config/config.js'
+	import core from '../core/index.js'
 	import AddNode from './addNode.vue'
 	import PropListenerInfo from './prop/propListenerInfo.vue'
+	import XnFormContainer from '@/components/XnFormContainer/index.vue'
+	import XnUserSelector from '@/components/XnUserSelector/index.vue'
+	import XnGroupSelector from '@/components/XnGroupSelector/index.vue'
+	import XnOrgSelector from '@/components/XnOrgSelector/index.vue'
+	import XnRoleSelector from '@/components/XnRoleSelector/index.vue'
+	import XnPositionSelector from '@/components/XnPositionSelector/index.vue'
+
 	const props = defineProps({
 		modelValue: { type: Object, default: () => {} },
 		formFieldListValue: { type: Array, default: () => [] },
 		recordData: { type: Object, default: () => {} },
 		executionListenerArray: { type: Array, default: () => [] },
-		taskListenerArray: { type: Array, default: () => [] }
+		taskListenerArray: { type: Array, default: () => [] },
+		selectorApiFunction: { type: Object, default: () => {} },
+		participateProviderSelectorForCustomArray: { type: Array, default: () => [] }
 	})
 	const emit = defineEmits(['update:modelValue'])
 	const nodeTitleRef = ref()
@@ -216,10 +281,6 @@
 	onMounted(() => {
 		childNode.value = props.modelValue
 		const codefieldList = core.getListField(props.formFieldListValue)
-		if (isEmpty(codefieldList)) {
-			console.error('不受支持的使用')
-			return
-		}
 		// 把字段给掏出来
 		fieldList.value = codefieldList.map((m) => {
 			let type = m.type //slider rate number
@@ -227,9 +288,11 @@
 				m.type = 'number'
 			}
 			return {
+				key: m.key,
 				label: m.label,
-				model: m.selectTable + '.' + m.model,
-				type: m.type
+				model: props.recordData.writeDataTable === 'YES' || m.selectTable ? m.selectTable + '.' + m.model : m.model,
+				type: m.type,
+				options: m.options.options ? m.options.options : []
 			}
 		})
 	})
@@ -263,12 +326,52 @@
 		drawer.value = false
 	}
 	const isSelectOption = (record, value) => {
-		if (props.recordData.formType === 'DESIGN') {
+		const numberArray = ['number']
+		const stringArray = ['input', 'textarea', 'time', 'editor', 'radio']
+		const arrayArray = [
+			'date',
+			'select',
+			'checkbox',
+			'uploadFile',
+			'uploadImg',
+			'treeSelect',
+			'xnUserSelector',
+			'xnOrgSelector',
+			'xnPosSelector',
+			'xnRoleSelector',
+			'xnGroupSelector'
+		]
+		// 数字、数组、字符串
+		// 大于、小于、等于 | 包含、不包含 | 等于、包含、不包含
+		const formType = props.recordData.formType
+		if (formType === 'DESIGN') {
+			const fieldType = record.type
+			let resultBoolean = false
 			if (record.field) {
-				return fieldList.value.find((f) => f.model === record.field).type === 'number'
+				// 匹配组件类型
+				const numberType = numberArray.find((f) => f === fieldType)
+				const stringType = stringArray.find((f) => f === fieldType)
+				const arrayType = arrayArray.find((f) => f === fieldType)
+				// 匹配条件类型
+				const numberValue = value === '>=' || value === '<=' || value === '=='
+				const stringValue = value === 'include' || value === 'notInclude'
+				const arrayValue = value === 'include' || value === 'notInclude'
+				if (arrayType && arrayValue) {
+					resultBoolean = true
+					return resultBoolean
+				}
+				if (stringType && stringValue) {
+					resultBoolean = true
+					return resultBoolean
+				}
+				if (numberType && numberValue) {
+					resultBoolean = true
+					return resultBoolean
+				}
 			}
+			return resultBoolean
 		} else {
-			return !(value === 'include' || value === 'notInclude')
+			return true
 		}
 	}
 	// 校验此条件是否通过
@@ -291,6 +394,14 @@
 		} else {
 			return isNodeLegalItem()
 		}
+	}
+	// 行内条件选择时触发
+	const fieldItemSelectClick = (record, formField) => {
+		record.key = formField.key
+		record.label = formField.label
+		record.type = formField.type
+		record.operator = undefined
+		record.value = undefined
 	}
 	// 设置校验
 	const setCalibration = () => {
@@ -342,11 +453,11 @@
 	const isObjLegal = (obj) => {
 		let a = 0
 		for (let b in obj) {
-			if (!obj[b]) {
+			if (!obj[b] && b !== 'valueLabel') {
 				a++
 			}
 		}
-		return a === 1
+		return a === 0
 	}
 	// 增加条件组
 	const addDynamicValidateForm = () => {
@@ -399,15 +510,17 @@
 		const domainsObj = {
 			label: '',
 			key: '',
-			operator: '==',
-			value: ''
+			operator: undefined,
+			value: undefined,
+			valueLabel: '',
+			type: null
 		}
 		dynamicValidateForm.value[index].push(domainsObj)
 	}
 	const deleteConditionList = (index, domain) => {
 		domain.splice(index, 1)
 	}
-	const toText = (childNode, index) => {
+	const toText = (childNode, index, verify) => {
 		const conditionList = childNode.conditionNodeList[index].properties.conditionInfo
 		const priorityLevel = childNode.conditionNodeList[index].properties.configInfo.priorityLevel
 		const len = childNode.conditionNodeList.length
@@ -416,19 +529,21 @@
 			let text = ''
 			for (let i = 0; i < conditionList.length; i++) {
 				for (let j = 0; j < conditionList[i].length; j++) {
+					// 转换value的label属性
+					initValueLabel(conditionList[i][j], verify)
 					if (j + 1 !== conditionList[i].length) {
 						text =
 							text +
 							conditionList[i][j].label +
 							getOperatorLabel(conditionList[i][j].operator) +
-							conditionList[i][j].value +
+							getValueLabel(conditionList[i][j]) +
 							' 且 '
 					} else {
 						text =
 							text +
 							conditionList[i][j].label +
 							getOperatorLabel(conditionList[i][j].operator) +
-							conditionList[i][j].value
+							getValueLabel(conditionList[i][j])
 					}
 				}
 				if (i + 1 !== conditionList.length) {
@@ -446,6 +561,97 @@
 	const getOperatorLabel = (value) => {
 		return operatorList.find((item) => item.value === value).label
 	}
+	// 获得下拉数据
+	const selectOptions = (key) => {
+		return fieldList.value.find((f) => f.key === key).options
+	}
+	// 下拉框赋值
+	const recordSelectClick = (record) => {
+		const key = record.key
+		const options = fieldList.value.find((f) => f.key === key).options
+		record.valueLabel = options.find((f) => f.value === record.value).label
+	}
+	// 获得显示文字
+	const getValueLabel = (condition) => {
+		const type = condition.type
+		const value = condition.value
+		const valueLabel = condition.valueLabel
+		if (
+			type === 'xnUserSelector' ||
+			type === 'xnOrgSelector' ||
+			type === 'xnRoleSelector' ||
+			type === 'xnPosSelector' ||
+			type === 'xnGroupSelector' ||
+			type === 'select' ||
+			type === 'redio' ||
+			type === 'checkbox'
+		) {
+			return valueLabel
+		} else {
+			return value
+		}
+	}
+	// 翻译用户
+	const initValueLabel = (condition, verify) => {
+		const type = condition.type
+		const value = condition.value
+		if (!value) {
+			condition.valueLabel = ''
+			return
+		}
+		if (!verify) {
+			if (type === 'xnUserSelector') {
+				if (value) {
+					const searchParam = {
+						idList: [value]
+					}
+					props.selectorApiFunction.getUserListByIdList(searchParam).then((data) => {
+						condition.valueLabel = data[0] ? data[0].name : ''
+					})
+				}
+			}
+			if (type === 'xnOrgSelector') {
+				if (value) {
+					const searchParam = {
+						idList: [value]
+					}
+					props.selectorApiFunction.getOrgListByIdList(searchParam).then((data) => {
+						condition.valueLabel = data[0] ? data[0].name : ''
+					})
+				}
+			}
+			if (type === 'xnRoleSelector') {
+				if (value) {
+					const searchParam = {
+						idList: [value]
+					}
+					props.selectorApiFunction.getRoleListByIdList(searchParam).then((data) => {
+						condition.valueLabel = data[0] ? data[0].name : ''
+					})
+				}
+			}
+			if (type === 'xnPosSelector') {
+				if (value) {
+					const searchParam = {
+						idList: [value]
+					}
+					props.selectorApiFunction.getPositionListByIdList(searchParam).then((data) => {
+						condition.valueLabel = data[0] ? data[0].name : ''
+					})
+				}
+			}
+			if (type === 'xnGroupSelector') {
+				if (value) {
+					const searchParam = {
+						idList: [value]
+					}
+					props.selectorApiFunction.getGroupListByIdList(searchParam).then((data) => {
+						condition.valueLabel = data[0] ? data[0].name : ''
+					})
+				}
+			}
+		}
+	}
 </script>
 <style scoped>
 	.deleteIcon {
@@ -455,9 +661,5 @@
 	}
 	.minusCircle {
 		font-size: 25px;
-	}
-	.dashedButton {
-		margin-top: 10px;
-		width: 100%;
 	}
 </style>

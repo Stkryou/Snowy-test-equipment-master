@@ -94,7 +94,7 @@ export default {
 	modelDetailByIdList(data) {
 		return request('detailByIdList', data)
 	},
-	// 获取自定义参会人员提供者选择器
+	// 获取自定义参与人提供者选择器
 	modelParticipateProviderSelectorForCustom(data) {
 		return request('participateProviderSelectorForCustom', data, 'get')
 	},
@@ -102,6 +102,4 @@ export default {
 	modelGroupSelector(data) {
 		return request('groupSelector', data, 'get')
 	}
-
-
 }

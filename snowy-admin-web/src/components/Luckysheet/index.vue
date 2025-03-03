@@ -1,0 +1,114 @@
+<template>
+    <div class="box">
+        <div id="luckysheet"></div>
+    </div>
+</template>
+
+<script setup lang="ts">
+import { exportExcel } from "./export";
+import Luckysheet from 'luckysheet'
+import { message } from 'ant-design-vue'
+
+// 配置项
+const options = {
+    container: 'luckysheet', // 设定DOM容器的id
+    title: 'luckysheet', // 设定表格名称
+    lang: 'zh', // 设定表格语言
+    data: [{
+        name: 'Sheet1'
+    }]
+}
+
+const initLuckysheet = () => {
+    luckysheet.destroy()
+    luckysheet.create(options);
+}
+nextTick(() => {
+    // 初始化表格
+    initLuckysheet()
+})
+// 获取file
+const downloadExcel = async () => {
+    const data = luckysheet.getluckysheetfile()
+    const luckysheetName = luckysheet.getWorkbookName()
+    const exportData = await exportExcel(data)
+    const blob = new Blob([exportData])
+    const file = new File([blob], luckysheetName + '.xlsx', {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    })
+    return file
+}
+
+const jsonData = ref({})
+// 加载excel
+const loadExcel = (evt: any) => {
+    // const files = evt.target.files
+    const files = evt
+    console.log();
+
+    if (files == null || files.length == 0) {
+        message.error('No files wait for import')
+        return
+    }
+
+    let name = files.name
+    let suffixArr = name.split('.'),
+        suffix = suffixArr[suffixArr.length - 1]
+    if (suffix != 'xlsx') {
+        message.error('当前仅支持xlsx文件')
+        throw new Error("当前仅支持xlsx文件");
+        return
+    }
+    LuckyExcel.transformExcelToLucky(files, function (exportJson: any, luckysheetfile: any) {
+        if (exportJson.sheets == null || exportJson.sheets.length == 0) {
+            message.error('无法读取excel文件的内容，目前不支持xls文件！')
+            return
+        }
+        console.log('exportJson', exportJson)
+        jsonData.value = exportJson
+
+        luckysheet.destroy()
+
+        luckysheet.create({
+            container: 'luckysheet', //luckysheet is the container id
+            // showinfobar: false,
+            data: exportJson.sheets,
+            lang: 'zh', // 设定表格语言
+            title: exportJson.info.name,
+            userInfo: exportJson.info.name.creator
+        })
+    })
+}
+
+defineExpose({
+    downloadExcel,
+    loadExcel
+})
+
+</script>
+
+<style scoped lang="less">
+.download {
+    position: absolute;
+    z-index: 99;
+    left: 10px;
+}
+
+#luckysheet {
+    margin: 0px;
+    padding: 0px;
+    position: absolute;
+    width: 100%;
+    left: 0px;
+    top: 0;
+    bottom: 0px;
+
+    ::v-deep(.luckysheet_info_detail_back) {
+        display: none !important;
+    }
+
+    ::v-deep(.luckysheet-share-logo) {
+        display: none !important;
+    }
+}
+</style>

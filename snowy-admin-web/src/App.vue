@@ -38,28 +38,3 @@
 		return store.roundedCornerStyleOpen
 	})
 </script>
-<style lang="less">
-.ant-modal-header{
-	background-color: #F8F8F8 !important;
-	border-bottom: 1px solid #E8E8E8 !important;
-}
-.ant-modal-body{
-	padding:20px;
-}
-.ant-card-head{
-	background-color: #F5F7FB;
-}
-.ant-modal div[aria-hidden='true']{
-	display:none !important;
-}
-.ant-modal-content{
-	padding: 0 !important;
-}
-.ant-modal-header{
-	padding: 16px 20px;
-}
-.ant-modal-footer{
-	padding: 16px 20px;
-	border-top: 1px solid #E8E8E8 !important;
-}
-</style>

@@ -51,8 +51,8 @@
 
 	// 打开抽屉
 	const onOpen = (record, processEnableCommentRequired) => {
-		formData.value.id = record.id
-		formData.value.currentActivityId = record.currentActivityId
+		formData.value.id = record.taskId
+		formData.value.currentActivityId = record.taskDefinitionKey
 		visible.value = true
 		if (processEnableCommentRequired) {
 			formRules.comment = [required('请输入意见')]
