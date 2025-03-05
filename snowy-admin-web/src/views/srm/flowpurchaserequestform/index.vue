@@ -61,9 +61,6 @@
             </template>
         </s-table>
     </a-card>
-    <a-card style="height:1000px">
-        <Luckysheet ref="luckysheetRef" />
-    </a-card>
     
     <Form ref="formRef" @successful="tableRef.refresh(true)" />
     <startProcess ref="startProcessRef" @successful="tableRef ? tableRef.refresh() : undefined" />
@@ -75,7 +72,6 @@
     import Form from './form.vue'
     import flowPurchaserequestformApi from '@/api/srm/flowPurchaserequestformApi'
     import startProcess from '@/views/flw/task/newTask/startProcess.vue'
-    import Luckysheet from '@/components/Luckysheet/index.vue'
     import dayjs from 'dayjs'
     const searchFormState = ref({})
     const searchFormRef = ref()
@@ -164,15 +160,6 @@
         
         
     ]
-    // // 操作栏通过权限判断是否显示
-    // if (hasPerm(['flowPurchaserequestformEdit', 'flowPurchaserequestformDelete'])) {
-    //     columns.push({
-    //         title: '操作',
-    //         dataIndex: 'action',
-    //         align: 'center',
-    //         width: '150px'
-    //     })
-    // }
     const selectedRowKeys = ref([])
     // 列表选择配置
     const options = {
@@ -200,48 +187,7 @@
         searchFormRef.value.resetFields()
         tableRef.value.refresh(true)
     }
-    // 删除
-    const deleteFlowPurchaserequestform = (record) => {
-        let params = [
-            {
-                id: record.id
-            }
-        ]
-        flowPurchaserequestformApi.flowPurchaserequestformDelete(params).then(() => {
-            tableRef.value.refresh(true)
-        })
-    }
-    // 批量删除
-    const deleteBatchFlowPurchaserequestform = (params) => {
-        flowPurchaserequestformApi.flowPurchaserequestformDelete(params).then(() => {
-            tableRef.value.clearRefreshSelected()
-        })
-    }
     const purchaseTypeOptions = tool.dictList('MATERIAL_TYPE')
 
-    // excel
-    const luckysheetRef = ref()
-    
- 
- const handleConfirm = () => {
-   // 获取文件
-   luckysheetRef.value.downloadExcel().then((res)=>{
-     console.log(res); //这就是file文件，可以在这里传给后端
-     
-   })
- }
-  
- //回显，我这里是弹窗打开的时候就调接口，把获取到的文件传给luckysheet定义的方法
- //blob文件，先转成file文件
-//    var file1 = new File([blob], name, {
-//          type: 'application/json',
-//          lastModified: Date.now()
-//      });
-//    nextTick(()=>{
-//      try {
-//        luckysheetRef.value.loadExcel(file1)
-//      } catch (error) {
-//        state.fillVisible = false
-//      }
-//    })  
+   
 </script>

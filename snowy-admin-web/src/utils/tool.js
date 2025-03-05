@@ -217,4 +217,15 @@ tool.parseTime = (time, cFormat) => {
 	})
 }
 
+//搜索去掉首尾空格
+tool.trim = (searchFormParam) => {
+    if (searchFormParam) {
+        for (let key in searchFormParam) {
+            if (typeof searchFormParam[key] == 'string') {
+                searchFormParam[key] = searchFormParam[key].trim()
+            }
+        }
+    }
+}
+
 export default tool
