@@ -34,7 +34,7 @@ const DEFAULT_CONFIG = {
 	REQUEST_CACHE: false,
 
 	// 布局 经典：classical，双排菜单：doublerow, 顶栏菜单：top
-	SNOWY_LAYOUT: 'doublerow',
+	SNOWY_LAYOUT: 'classical',
 
 	// 菜单是否折叠
 	SNOWY_MENU_COLLAPSE: false,
@@ -49,10 +49,10 @@ const DEFAULT_CONFIG = {
 	SNOWY_BREADCRUMB_OPEN: false,
 
 	// 顶栏是否应用主题色
-	SNOWY_TOP_HEADER_THEME_COLOR_OPEN: false,
+	SNOWY_TOP_HEADER_THEME_COLOR_OPEN: true,
 
 	// 顶栏主题色通栏
-	SNOWY_TOP_HEADER_THEME_COLOR_SPREAD: false,
+	SNOWY_TOP_HEADER_THEME_COLOR_SPREAD: true,
 
 	// 侧边菜单是否排他展开
 	SNOWY_SIDE_UNIQUE_OPEN: true,
@@ -73,7 +73,7 @@ const DEFAULT_CONFIG = {
 	COLOR: '#1677FF',
 
 	// 默认整体主题
-	SNOWY_THEME: 'dark',
+	SNOWY_THEME: 'light',
 
 	// 整体表单风格
 	SNOWY_FORM_STYLE: 'drawer',
@@ -89,7 +89,7 @@ const DEFAULT_CONFIG = {
 		// 版本
 		SNOWY_SYS_VERSION: '2.0',
 		// 版权
-		SNOWY_SYS_COPYRIGHT: 'Snowy ©2022 Created by xiaonuo.vip',
+		SNOWY_SYS_COPYRIGHT: 'OA BPM ©2024 Created by 天基云联科技有限公司 V2.0.0',
 		// 版权跳转URL
 		SNOWY_SYS_COPYRIGHT_URL: 'http://www.bpmqms.cn:365',
 		// 默认文件存储

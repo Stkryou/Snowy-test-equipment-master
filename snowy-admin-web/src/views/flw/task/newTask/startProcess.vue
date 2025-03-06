@@ -86,10 +86,12 @@
 	import { isEmpty, cloneDeep } from 'lodash-es'
 	import sysConfig from '@/config/index'
 	import { commonTaskApiFunction } from '../common/taskApiFunction'
+import { required } from '@/utils/formRules'
 	const customFormRef = ref()
 	const customFormsLayouts = ref()
 	const token = tool.data.get('TOKEN')
 	const userInfo = tool.data.get('USER_INFO')
+	console.log(userInfo,'userinfo')
 	const lineChartRef = ref()
 	const user = ref()
 	const formConfig = ref({
@@ -204,8 +206,11 @@
 						message.warning('该节点按钮与字段配置不正确，请联系管理员')
 						return
 					}
+					// debugger
 					// 转换数据
 					jsonData.value = core.convSettingsField(JSON.parse(record.formJson), thisNode.properties.fieldInfo)
+					
+					console.log('jsonData',jsonData.value,)
 					// 如果是草稿进行编辑
 					if (dataJson || record.dataJson) {
 						const formData = core.getFormDesignData(dataJson, record.writeDataTable || 'YES')

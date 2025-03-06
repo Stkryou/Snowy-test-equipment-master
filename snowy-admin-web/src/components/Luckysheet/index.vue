@@ -6,8 +6,9 @@
 
 <script setup lang="ts">
 import { exportExcel } from "./export";
-import Luckysheet from 'luckysheet'
+import LuckyExcel from 'luckyexcel'
 import { message } from 'ant-design-vue'
+import mesTestApi from "@/api/mes/mesTestApi";
 
 // 配置项
 const options = {
@@ -16,11 +17,18 @@ const options = {
     lang: 'zh', // 设定表格语言
     data: [{
         name: 'Sheet1'
-    }]
+    }],
+    showsheetbarConfig: {
+        add: false, // 是否显示sheet页下方的工具栏
+        menu: false, // 是否显示sheet页下方的菜单栏
+    },
+}
+if(sessionStorage.getItem('luckysheet_data')){
+    options.data = JSON.parse(sessionStorage.getItem('luckysheet_data'))
 }
 
 const initLuckysheet = () => {
-    luckysheet.destroy()
+    luckysheet.destroy();
     luckysheet.create(options);
 }
 nextTick(() => {
@@ -79,10 +87,30 @@ const loadExcel = (evt: any) => {
         })
     })
 }
+const updateLuckysheet = (data) => {
+    luckysheet.destroy();
+    luckysheet.create(data)
+}
+//   保存excel
+const saveExcel = async() => {
+    const data = luckysheet.getAllSheets();
+    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'luckysheet_data.json'; // 下载文件名
+    // link.click();
+    mesTestApi.mesTestAdd(blob).then(res=>{
+        console.log(res)
+        
+    })
+    return data;
+}
 
 defineExpose({
     downloadExcel,
-    loadExcel
+    loadExcel,
+    saveExcel,
+    updateLuckysheet
 })
 
 </script>

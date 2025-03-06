@@ -24,10 +24,10 @@
 		<div v-if="current === 1">
 			<config ref="configRef" />
 		</div>
-		<div v-if="current === 2">
+		<!-- <div v-if="current === 2">
 			<Design ref="designRef" />
-		</div>
-		<div v-if="current === 3">
+		</div> -->
+		<div v-if="current === 2">
 			<a-card>
 				<a-result status="success" title="操作成功" sub-title="此刻可预览代码，同时您可以一键生成代码啦">
 					<template #extra>
@@ -130,10 +130,10 @@
 			title: '详细配置',
 			content: '详细配置'
 		},
-		{
-			title: '自定义表单',
-			content: '自定义表单'
-		},
+		// {
+		// 	title: '自定义表单',
+		// 	content: '自定义表单'
+		// },
 		{
 			title: '完成',
 			content: '已经配置好代码生成，现在可以生成代码啦'
