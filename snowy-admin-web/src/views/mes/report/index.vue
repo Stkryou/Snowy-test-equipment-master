@@ -24,21 +24,21 @@ const handleConfirm = () => {
     //     // loadExcel(res)
     //     luckysheetRef.value.loadExcel(res)
     // })
-    luckysheetRef.value.saveExcel().then(res => {
-        console.log(res)
-        sessionStorage.setItem('luckysheet_data', JSON.stringify(res))
-    })
+    // luckysheetRef.value.saveExcel().then(res => {
+    //     sessionStorage.setItem('luckysheet_data', JSON.stringify(res))
+    // })
+    luckysheetRef.value.saveExcel()
 }
 
 const getData = () => {
     mesTestApi.mesTestDetail({ id: '1896861734624751618' }).then(res => {
         console.log(res)
-        
+
         const options = {
             container: 'luckysheet', // 设定DOM容器的id
             title: 'luckysheet', // 设定表格名称
             lang: 'zh', // 设定表格语言
-            data:res
+            data: res
         }
         // luckysheetRef.value.updateLuckysheet(options)
 

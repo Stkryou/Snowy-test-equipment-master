@@ -4,7 +4,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script setup>
 import { exportExcel } from "./export";
 import LuckyExcel from 'luckyexcel'
 import { message } from 'ant-design-vue'
@@ -23,13 +23,19 @@ const options = {
         menu: false, // 是否显示sheet页下方的菜单栏
     },
 }
-if(sessionStorage.getItem('luckysheet_data')){
-    options.data = JSON.parse(sessionStorage.getItem('luckysheet_data'))
+
+const getData = () => {
+    return mesTestApi.mesTestDetail({ id: '1897632781296906242' })
+
 }
 
-const initLuckysheet = () => {
-    luckysheet.destroy();
-    luckysheet.create(options);
+const initLuckysheet = async () => {
+    let res = await getData()
+    options.data = res.file
+    console.log('initLuckysheet', options);
+    window.luckysheet.destroy();
+
+    window.luckysheet.create(options);
 }
 nextTick(() => {
     // 初始化表格
@@ -37,8 +43,8 @@ nextTick(() => {
 })
 // 获取file
 const downloadExcel = async () => {
-    const data = luckysheet.getluckysheetfile()
-    const luckysheetName = luckysheet.getWorkbookName()
+    const data = window.luckysheet.getluckysheetfile()
+    const luckysheetName = window.luckysheet.getWorkbookName()
     const exportData = await exportExcel(data)
     const blob = new Blob([exportData])
     const file = new File([blob], luckysheetName + '.xlsx', {
@@ -49,11 +55,9 @@ const downloadExcel = async () => {
 
 const jsonData = ref({})
 // 加载excel
-const loadExcel = (evt: any) => {
+const loadExcel = (evt) => {
     // const files = evt.target.files
     const files = evt
-    console.log();
-
     if (files == null || files.length == 0) {
         message.error('No files wait for import')
         return
@@ -67,17 +71,15 @@ const loadExcel = (evt: any) => {
         throw new Error("当前仅支持xlsx文件");
         return
     }
-    LuckyExcel.transformExcelToLucky(files, function (exportJson: any, luckysheetfile: any) {
+    LuckyExcel.transformExcelToLucky(files, function (exportJson, luckysheetfile) {
         if (exportJson.sheets == null || exportJson.sheets.length == 0) {
             message.error('无法读取excel文件的内容，目前不支持xls文件！')
             return
         }
-        console.log('exportJson', exportJson)
         jsonData.value = exportJson
+        window.luckysheet.destroy()
 
-        luckysheet.destroy()
-
-        luckysheet.create({
+        window.luckysheet.create({
             container: 'luckysheet', //luckysheet is the container id
             // showinfobar: false,
             data: exportJson.sheets,
@@ -88,22 +90,23 @@ const loadExcel = (evt: any) => {
     })
 }
 const updateLuckysheet = (data) => {
-    luckysheet.destroy();
-    luckysheet.create(data)
+    window.luckysheet.destroy();
+    window.luckysheet.create(data)
 }
 //   保存excel
-const saveExcel = async() => {
+const saveExcel = async () => {
     const data = luckysheet.getAllSheets();
-    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = 'luckysheet_data.json'; // 下载文件名
+    // const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+    // const link = document.createElement('a');
+    // link.href = URL.createObjectURL(blob);
+    // link.download = 'luckysheet_data.json'; // 下载文件名
     // link.click();
-    mesTestApi.mesTestAdd(blob).then(res=>{
-        console.log(res)
-        
-    })
-    return data;
+    // mesTestApi.mesTestAdd({ file: JSON.stringify(data) }).then(res => {
+
+
+    // })
+    mesTestApi.mesTestAdd({ file: JSON.stringify(data) })
+    // return data;
 }
 
 defineExpose({

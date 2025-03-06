@@ -95,7 +95,7 @@ const columns = [
 		title: '操作',
 		dataIndex: 'action',
 		align: 'center',
-		width: '280px'
+		width: '320px'
 	}
 ]
 // 表格查询 返回 Promise 对象
