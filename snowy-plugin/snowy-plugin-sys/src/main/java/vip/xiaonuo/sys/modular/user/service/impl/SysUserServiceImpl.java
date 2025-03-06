@@ -79,6 +79,8 @@ import vip.xiaonuo.mobile.api.MobileButtonApi;
 import vip.xiaonuo.mobile.api.MobileMenuApi;
 import vip.xiaonuo.sys.core.enums.SysBuildInEnum;
 import vip.xiaonuo.sys.core.enums.SysDataTypeEnum;
+import vip.xiaonuo.sys.modular.group.entity.SysGroup;
+import vip.xiaonuo.sys.modular.group.service.SysGroupService;
 import vip.xiaonuo.sys.modular.org.entity.SysOrg;
 import vip.xiaonuo.sys.modular.org.service.SysOrgService;
 import vip.xiaonuo.sys.modular.position.entity.SysPosition;
@@ -171,6 +173,9 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
     @Resource
     private MobileButtonApi mobileButtonApi;
+
+    @Resource
+    private SysGroupService sysGroupService;
 
     @Override
     public SysLoginUser getUserById(String id) {
@@ -711,8 +716,8 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
         // 执行构造树
         List<TreeNode<String>> treeNodeList = resultJsonObjectList.stream().map(jsonObject ->
-                new TreeNode<>(jsonObject.getStr("id"), jsonObject.getStr("parentId"),
-                        jsonObject.getStr("title"), jsonObject.getInt("sortCode")).setExtra(JSONUtil.parseObj(jsonObject)))
+                        new TreeNode<>(jsonObject.getStr("id"), jsonObject.getStr("parentId"),
+                                jsonObject.getStr("title"), jsonObject.getInt("sortCode")).setExtra(JSONUtil.parseObj(jsonObject)))
                 .collect(Collectors.toList());
         return TreeUtil.build(treeNodeList, "0");
     }
@@ -952,9 +957,9 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     @Override
     public List<JSONObject> getPermissionList(List<String> userAndRoleIdList, String orgId) {
         Map<String, List<SysRelation>> map = sysRelationService.list(new LambdaQueryWrapper<SysRelation>()
-                .in(SysRelation::getObjectId, userAndRoleIdList).in(SysRelation::getCategory,
-                        SysRelationCategoryEnum.SYS_USER_HAS_PERMISSION.getValue(),
-                        SysRelationCategoryEnum.SYS_ROLE_HAS_PERMISSION.getValue())).stream()
+                        .in(SysRelation::getObjectId, userAndRoleIdList).in(SysRelation::getCategory,
+                                SysRelationCategoryEnum.SYS_USER_HAS_PERMISSION.getValue(),
+                                SysRelationCategoryEnum.SYS_ROLE_HAS_PERMISSION.getValue())).stream()
                 .collect(Collectors.groupingBy(SysRelation::getTargetId));
         return getScopeListByMap(map, orgId);
     }
@@ -1429,7 +1434,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     public List<Tree<String>> orgTreeSelector() {
         List<SysOrg> sysOrgList = sysOrgService.getAllOrgList();
         List<TreeNode<String>> treeNodeList = sysOrgList.stream().map(sysOrg ->
-                new TreeNode<>(sysOrg.getId(), sysOrg.getParentId(), sysOrg.getName(), sysOrg.getSortCode()))
+                        new TreeNode<>(sysOrg.getId(), sysOrg.getParentId(), sysOrg.getName(), sysOrg.getSortCode()))
                 .collect(Collectors.toList());
         return TreeUtil.build(treeNodeList, "0");
     }
@@ -1497,7 +1502,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
             if (ObjectUtil.isNotEmpty(sysUserSelectorUserParam.getOrgId())) {
                 // 如果组织id不为空，则查询该组织及其子组织下的所有人
                 List<String> childOrgIdList = CollStreamUtil.toList(sysOrgService.getChildListById(sysOrgService
-                .getAllOrgList(), sysUserSelectorUserParam.getOrgId(), true), SysOrg::getId);
+                        .getAllOrgList(), sysUserSelectorUserParam.getOrgId(), true), SysOrg::getId);
                 if (ObjectUtil.isNotEmpty(childOrgIdList)) {
                     lambdaQueryWrapper.in(SysUser::getOrgId, childOrgIdList);
                 } else {
@@ -1558,7 +1563,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         LambdaQueryWrapper<SysPosition> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         // 查询部分字段
         lambdaQueryWrapper.select(SysPosition::getId, SysPosition::getOrgId, SysPosition::getName,
-                SysPosition::getCategory, SysPosition::getSortCode)
+                        SysPosition::getCategory, SysPosition::getSortCode)
                 .in(SysPosition::getId, sysUserIdListParam.getIdList()).orderByAsc(SysPosition::getSortCode);
         return sysPositionService.list(lambdaQueryWrapper);
     }
@@ -1571,9 +1576,21 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         LambdaQueryWrapper<SysRole> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         // 查询部分字段
         lambdaQueryWrapper.select(SysRole::getId, SysRole::getOrgId, SysRole::getName,
-                SysRole::getCategory, SysRole::getSortCode)
+                        SysRole::getCategory, SysRole::getSortCode)
                 .in(SysRole::getId, sysUserIdListParam.getIdList()).orderByAsc(SysRole::getSortCode);
         return sysRoleService.list(lambdaQueryWrapper);
+    }
+
+    @Override
+    public List<SysGroup> getGroupListByIdList(SysUserGroupIdListParam sysUserGroupIdListParam) {
+        if (ObjectUtil.isEmpty(sysUserGroupIdListParam.getIdList())) {
+            return CollectionUtil.newArrayList();
+        }
+        LambdaQueryWrapper<SysGroup> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+        // 查询部分字段
+        lambdaQueryWrapper.select(SysGroup::getId, SysGroup::getName, SysGroup::getRemark, SysGroup::getSortCode)
+                .in(SysGroup::getId, sysUserGroupIdListParam.getIdList()).orderByAsc(SysGroup::getSortCode);
+        return sysGroupService.list(lambdaQueryWrapper);
     }
 
     @Override

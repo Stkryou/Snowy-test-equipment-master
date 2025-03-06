@@ -83,6 +83,12 @@
 
             <dependency>
                 <groupId>vip.xiaonuo</groupId>
+                <artifactId>snowy-plugin-mes-api</artifactId>
+                <version>${snowy.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>vip.xiaonuo</groupId>
                 <artifactId>snowy-plugin-srm-api</artifactId>
                 <version>${snowy.version}</version>
             </dependency>
@@ -196,6 +202,13 @@
             <dependency>
                 <groupId>vip.xiaonuo</groupId>
                 <artifactId>snowy-plugin-wms</artifactId>
+                <version>${snowy.version}</version>
+            </dependency>
+
+
+            <dependency>
+                <groupId>vip.xiaonuo</groupId>
+                <artifactId>snowy-plugin-mes</artifactId>
                 <version>${snowy.version}</version>
             </dependency>
 

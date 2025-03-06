@@ -14,6 +14,7 @@ package vip.xiaonuo.flw.custom.listener;
 
 import lombok.extern.slf4j.Slf4j;
 import org.camunda.bpm.engine.delegate.DelegateTask;
+import org.camunda.bpm.engine.delegate.Expression;
 import org.camunda.bpm.engine.delegate.TaskListener;
 import org.springframework.stereotype.Component;
 import vip.xiaonuo.common.exception.CommonException;
@@ -31,6 +32,9 @@ import vip.xiaonuo.common.exception.CommonException;
 @Slf4j
 @Component
 public class FlwTestTaskListener implements TaskListener {
+
+    /* 内置字段 */
+    private Expression extJson;
 
     @Override
     public void notify(DelegateTask delegateTask) {

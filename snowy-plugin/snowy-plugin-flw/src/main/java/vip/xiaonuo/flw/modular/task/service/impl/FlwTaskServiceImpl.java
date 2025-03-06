@@ -428,8 +428,20 @@ public class FlwTaskServiceImpl implements FlwTaskService {
                 NodeNoticeUtil.handleUserTaskBackNotice((DelegateTask) task);*/
                 // 执行跳转
                 Collection<SequenceFlow> incoming = backUserTask.getIncoming();
+                AtomicReference<String> transitionId = new AtomicReference<>();
                 if(incoming.size() != 1) {
-                    throw new CommonException("流程模型数据错误，节点{}入口存在多个", userTask.getName());
+                    incoming.forEach(sequenceFlow -> {
+                        boolean sourceIsUserTask = sequenceFlow.getSource().getElementType().getTypeName()
+                                .equals(BpmnModelConstants.BPMN_ELEMENT_USER_TASK);
+                        if(sourceIsUserTask) {
+                            transitionId.set(sequenceFlow.getId());
+                        }
+                    });
+                } else {
+                    transitionId.set(incoming.iterator().next().getId());
+                }
+                if(ObjectUtil.isEmpty(transitionId.get())) {
+                    throw new CommonException("流程模型数据错误，节点{}入口无用户任务节点，请联系管理员", userTask.getName());
                 }
                 processInstanceModificationBuilder.startTransition(incoming.iterator().next().getId()).execute();
             }

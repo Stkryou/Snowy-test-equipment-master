@@ -42,18 +42,6 @@
             <artifactId>snowy-plugin-sys-api</artifactId>
         </dependency>
 
-        <!-- 引入多数据源接口，用于工作流的数据源切换功能 -->
-        <dependency>
-            <groupId>vip.xiaonuo</groupId>
-            <artifactId>snowy-plugin-dbs-api</artifactId>
-        </dependency>
-
-        <!-- 引入多租户接口，用于工作流的多租户功能 -->
-        <dependency>
-            <groupId>vip.xiaonuo</groupId>
-            <artifactId>snowy-plugin-ten-api</artifactId>
-        </dependency>
-
         <!-- 引入开发工具接口，用于工作流的消息通知功能 -->
         <dependency>
             <groupId>vip.xiaonuo</groupId>

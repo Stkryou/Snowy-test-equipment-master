@@ -29,10 +29,7 @@ import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.flw.modular.model.entity.FlwModel;
 import vip.xiaonuo.flw.modular.model.param.*;
-import vip.xiaonuo.flw.modular.model.result.FlwModelOrgResult;
-import vip.xiaonuo.flw.modular.model.result.FlwModelPositionResult;
-import vip.xiaonuo.flw.modular.model.result.FlwModelRoleResult;
-import vip.xiaonuo.flw.modular.model.result.FlwModelUserResult;
+import vip.xiaonuo.flw.modular.model.result.*;
 import vip.xiaonuo.flw.modular.model.service.FlwModelService;
 
 import javax.validation.Valid;
@@ -341,5 +338,18 @@ public class FlwModeController {
     @GetMapping("/flw/model/participateProviderSelectorForCustom")
     public CommonResult<List<String>> participateProviderSelectorForCustom() {
         return CommonResult.data(flwModelService.participateProviderSelectorForCustom());
+    }
+
+    /**
+     * 获取用户组选择器
+     *
+     * @author yubaoshan
+     * @date 2025/1/12 02:36
+     */
+    @ApiOperationSupport(order = 22)
+    @Operation(summary = "获取用户组选择器")
+    @GetMapping("/flw/model/groupSelector")
+    public CommonResult<Page<FlwModelGroupResult>> groupSelector(FlwModelSelectorGroupParam flwModelSelectorGroupParam) {
+        return CommonResult.data(flwModelService.groupSelector(flwModelSelectorGroupParam));
     }
 }

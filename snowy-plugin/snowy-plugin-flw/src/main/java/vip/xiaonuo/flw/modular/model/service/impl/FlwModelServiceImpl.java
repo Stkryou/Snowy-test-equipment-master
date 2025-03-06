@@ -47,6 +47,7 @@ import vip.xiaonuo.flw.api.FlwParticipateApi;
 import vip.xiaonuo.flw.core.listener.FlwGlobalCustomEventListener;
 import vip.xiaonuo.flw.core.node.FlwNode;
 import vip.xiaonuo.flw.core.parser.ProcessParser;
+import vip.xiaonuo.flw.core.ten.FlwTenApi;
 import vip.xiaonuo.flw.core.util.NodeUserUtil;
 import vip.xiaonuo.flw.modular.model.entity.FlwModel;
 import vip.xiaonuo.flw.modular.model.enums.FlwModelClientTypeEnum;
@@ -54,16 +55,9 @@ import vip.xiaonuo.flw.modular.model.enums.FlwModelStatusEnum;
 import vip.xiaonuo.flw.modular.model.enums.FlwModelWriteDataTableEnum;
 import vip.xiaonuo.flw.modular.model.mapper.FlwModelMapper;
 import vip.xiaonuo.flw.modular.model.param.*;
-import vip.xiaonuo.flw.modular.model.result.FlwModelOrgResult;
-import vip.xiaonuo.flw.modular.model.result.FlwModelPositionResult;
-import vip.xiaonuo.flw.modular.model.result.FlwModelRoleResult;
-import vip.xiaonuo.flw.modular.model.result.FlwModelUserResult;
+import vip.xiaonuo.flw.modular.model.result.*;
 import vip.xiaonuo.flw.modular.model.service.FlwModelService;
-import vip.xiaonuo.sys.api.SysOrgApi;
-import vip.xiaonuo.sys.api.SysPositionApi;
-import vip.xiaonuo.sys.api.SysRoleApi;
-import vip.xiaonuo.sys.api.SysUserApi;
-import vip.xiaonuo.ten.api.TenApi;
+import vip.xiaonuo.sys.api.*;
 
 import java.util.Collection;
 import java.util.List;
@@ -80,7 +74,7 @@ import java.util.stream.Collectors;
 public class FlwModelServiceImpl extends ServiceImpl<FlwModelMapper, FlwModel> implements FlwModelService {
 
     @Resource
-    private TenApi tenApi;
+    private FlwTenApi flwTenApi;
 
     @Resource
     private SysOrgApi sysOrgApi;
@@ -96,6 +90,9 @@ public class FlwModelServiceImpl extends ServiceImpl<FlwModelMapper, FlwModel> i
 
     @Resource
     private RepositoryService repositoryService;
+
+    @Resource
+    private SysGroupApi sysGroupApi;
 
     @Override
     public Page<FlwModel> page(FlwModelPageParam flwModelPageParam) {
@@ -289,8 +286,8 @@ public class FlwModelServiceImpl extends ServiceImpl<FlwModelMapper, FlwModel> i
             String flowXml = Bpmn.convertToString(bpmnModelInstance);
             DeploymentBuilder deploymentBuilder = repositoryService.createDeployment().addString(flwModel.getName() + ".bpmn", flowXml)
                     .name(flwModel.getName());
-            if(tenApi.getTenEnabled()) {
-                deploymentBuilder.tenantId(tenApi.getCurrentTenId());
+            if(flwTenApi.getTenEnabled()) {
+                deploymentBuilder.tenantId(flwTenApi.getCurrentTenId());
             }
             Deployment deploy = deploymentBuilder.deploy();
             ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery().deploymentId(deploy.getId()).singleResult();
@@ -488,5 +485,18 @@ public class FlwModelServiceImpl extends ServiceImpl<FlwModelMapper, FlwModel> i
         } else {
             return CollectionUtil.newArrayList();
         }
+    }
+
+    @SuppressWarnings("ALL")
+    @Override
+    public Page<FlwModelGroupResult> groupSelector(FlwModelSelectorGroupParam flwModelSelectorGroupParam) {
+        if (ObjectUtil.isEmpty(flwModelSelectorGroupParam.getCurrent())) {
+            flwModelSelectorGroupParam.setCurrent(0);
+        }
+        if (ObjectUtil.isEmpty(flwModelSelectorGroupParam.getSize())) {
+            flwModelSelectorGroupParam.setSize(10);
+        }
+        return BeanUtil.toBean(sysGroupApi.groupSelector(flwModelSelectorGroupParam.getSearchKey(), flwModelSelectorGroupParam.getCurrent(),
+                flwModelSelectorGroupParam.getSize()), Page.class);
     }
 }

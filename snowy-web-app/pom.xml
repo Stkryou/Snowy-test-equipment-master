@@ -112,6 +112,12 @@
             <artifactId>snowy-plugin-srm</artifactId>
         </dependency>
 
+        <!--mes系统插件 -->
+        <dependency>
+            <groupId>vip.xiaonuo</groupId>
+            <artifactId>snowy-plugin-mes</artifactId>
+        </dependency>
+
         <!-- C端功能插件 -->
         <dependency>
             <groupId>vip.xiaonuo</groupId>

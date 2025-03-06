@@ -65,5 +65,8 @@
 
         <!-- srm管理系统插件 -->
         <module>snowy-plugin-srm</module>
+
+        <!-- mes管理系统插件 -->
+        <module>snowy-plugin-mes</module>
     </modules>
 </project>

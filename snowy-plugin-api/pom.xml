@@ -65,5 +65,10 @@
 
         <!-- SRM系统插件api接口 -->
         <module>snowy-plugin-srm-api</module>
+
+
+        <!-- MES系统插件api接口 -->
+        <module>snowy-plugin-mes-api</module>
+
     </modules>
 </project>

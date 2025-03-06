@@ -17,10 +17,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import vip.xiaonuo.flw.modular.model.entity.FlwModel;
 import vip.xiaonuo.flw.modular.model.param.*;
-import vip.xiaonuo.flw.modular.model.result.FlwModelOrgResult;
-import vip.xiaonuo.flw.modular.model.result.FlwModelPositionResult;
-import vip.xiaonuo.flw.modular.model.result.FlwModelRoleResult;
-import vip.xiaonuo.flw.modular.model.result.FlwModelUserResult;
+import vip.xiaonuo.flw.modular.model.result.*;
 
 import java.util.List;
 
@@ -241,4 +238,12 @@ public interface FlwModelService extends IService<FlwModel> {
      * @date 2023/5/11 15:05
      **/
     List<String> participateProviderSelectorForCustom();
+
+    /**
+     * 获取用户组选择器
+     *
+     * @author yubaoshan
+     * @date 2025/1/12 02:36
+     */
+    Page<FlwModelGroupResult> groupSelector(FlwModelSelectorGroupParam flwModelSelectorGroupParam);
 }

@@ -342,7 +342,6 @@ public class GlobalConfigure implements WebMvcConfigurer {
         registry.addResourceHandler("doc.html").addResourceLocations(ResourceUtils.CLASSPATH_URL_PREFIX + "/META-INF/resources/");
         registry.addResourceHandler("/webjars/**").addResourceLocations(ResourceUtils.CLASSPATH_URL_PREFIX + "/META-INF/resources/webjars/");
         registry.addResourceHandler("/ureport/res/**").addResourceLocations(ResourceUtils.CLASSPATH_URL_PREFIX + "/META-INF/resources/ureport-asserts/");
-        registry.addResourceHandler("/**").addResourceLocations("classpath:/static/");
     }
 
     /**

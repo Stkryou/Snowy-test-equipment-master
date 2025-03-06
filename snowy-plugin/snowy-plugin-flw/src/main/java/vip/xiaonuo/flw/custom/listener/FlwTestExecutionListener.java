@@ -15,6 +15,7 @@ package vip.xiaonuo.flw.custom.listener;
 import lombok.extern.slf4j.Slf4j;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
 import org.camunda.bpm.engine.delegate.ExecutionListener;
+import org.camunda.bpm.engine.delegate.Expression;
 import org.springframework.stereotype.Component;
 import vip.xiaonuo.common.exception.CommonException;
 
@@ -29,6 +30,9 @@ import vip.xiaonuo.common.exception.CommonException;
 @Slf4j
 @Component
 public class FlwTestExecutionListener implements ExecutionListener {
+
+    /* 内置字段 */
+    private Expression extJson;
 
     @Override
     public void notify(DelegateExecution execution) {

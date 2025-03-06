@@ -31,7 +31,7 @@ import vip.xiaonuo.flw.core.listener.FlwGlobalCustomEventListener;
 public class FlwTestCustomListener implements FlwGlobalCustomEventListener {
 
     @Override
-    public void publishBackEvent(HistoricProcessInstance historicProcessInstance) {
+    public void publishBackEvent(HistoricProcessInstance historicProcessInstance, String extJson) {
         try {
             log.info(">>> 自定义事件执行监听器：退回事件触发，流程id为：{}", historicProcessInstance.getId());
         } catch (Exception e) {
@@ -40,7 +40,7 @@ public class FlwTestCustomListener implements FlwGlobalCustomEventListener {
     }
 
     @Override
-    public void publishRejectEvent(HistoricProcessInstance historicProcessInstance) {
+    public void publishRejectEvent(HistoricProcessInstance historicProcessInstance, String extJson) {
         try {
             log.info(">>> 自定义事件执行监听器：拒绝事件触发，流程id为：{}", historicProcessInstance.getId());
         } catch (Exception e) {
@@ -49,7 +49,7 @@ public class FlwTestCustomListener implements FlwGlobalCustomEventListener {
     }
 
     @Override
-    public void publishCloseEvent(HistoricProcessInstance historicProcessInstance) {
+    public void publishCloseEvent(HistoricProcessInstance historicProcessInstance, String extJson) {
         try {
             log.info(">>> 自定义事件执行监听器：终止事件触发，流程id为：{}", historicProcessInstance.getId());
         } catch (Exception e) {
@@ -58,7 +58,7 @@ public class FlwTestCustomListener implements FlwGlobalCustomEventListener {
     }
 
     @Override
-    public void publishRevokeEvent(HistoricProcessInstance historicProcessInstance) {
+    public void publishRevokeEvent(HistoricProcessInstance historicProcessInstance, String extJson) {
         try {
             log.info(">>> 自定义事件执行监听器：撤回事件触发，流程id为：{}", historicProcessInstance.getId());
         } catch (Exception e) {
@@ -67,7 +67,7 @@ public class FlwTestCustomListener implements FlwGlobalCustomEventListener {
     }
 
     @Override
-    public void publishDeleteEvent(HistoricProcessInstance historicProcessInstance) {
+    public void publishDeleteEvent(HistoricProcessInstance historicProcessInstance, String extJson) {
         try {
             log.info(">>> 自定义事件执行监听器：删除事件触发，流程id为：{}", historicProcessInstance.getId());
         } catch (Exception e) {

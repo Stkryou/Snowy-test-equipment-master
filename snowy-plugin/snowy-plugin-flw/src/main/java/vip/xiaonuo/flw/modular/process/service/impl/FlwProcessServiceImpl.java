@@ -82,6 +82,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 /**
@@ -1040,8 +1041,20 @@ public class FlwProcessServiceImpl implements FlwProcessService {
         taskService.createTaskQuery().processInstanceId(processInstanceId).list().stream().map(Task::getTaskDefinitionKey)
                 .collect(Collectors.toSet()).forEach(processInstanceModificationBuilder::cancelAllForActivity);
         Collection<SequenceFlow> incoming = userTask.getIncoming();
+        AtomicReference<String> transitionId = new AtomicReference<>();
         if(incoming.size() != 1) {
-            throw new CommonException("流程模型数据错误，节点{}入口存在多个", userTask.getName());
+            incoming.forEach(sequenceFlow -> {
+                boolean sourceIsUserTask = sequenceFlow.getSource().getElementType().getTypeName()
+                        .equals(BpmnModelConstants.BPMN_ELEMENT_USER_TASK);
+                if(sourceIsUserTask) {
+                    transitionId.set(sequenceFlow.getId());
+                }
+            });
+        } else {
+            transitionId.set(incoming.iterator().next().getId());
+        }
+        if(ObjectUtil.isEmpty(transitionId.get())) {
+            throw new CommonException("流程模型数据错误，节点{}入口无用户任务节点，请联系管理员", userTask.getName());
         }
         // 执行
         processInstanceModificationBuilder.startTransition(incoming.iterator().next().getId()).execute();

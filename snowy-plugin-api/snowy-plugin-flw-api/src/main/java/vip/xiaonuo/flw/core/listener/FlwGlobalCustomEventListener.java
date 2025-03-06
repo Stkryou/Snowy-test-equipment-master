@@ -28,7 +28,7 @@ public interface FlwGlobalCustomEventListener {
     * @author xuyuxiang
     * @date 2023/8/18 1:07
     */
-   void publishBackEvent(HistoricProcessInstance historicProcessInstance);
+   void publishBackEvent(HistoricProcessInstance historicProcessInstance, String extJson);
 
    /**
     * 执行发布流程拒绝事件
@@ -36,7 +36,7 @@ public interface FlwGlobalCustomEventListener {
     * @author xuyuxiang
     * @date 2023/8/18 1:07
     */
-   void publishRejectEvent(HistoricProcessInstance historicProcessInstance);
+   void publishRejectEvent(HistoricProcessInstance historicProcessInstance, String extJson);
 
    /**
     * 执行发布流程终止事件
@@ -44,7 +44,7 @@ public interface FlwGlobalCustomEventListener {
     * @author xuyuxiang
     * @date 2023/8/18 1:07
     */
-   void publishCloseEvent(HistoricProcessInstance historicProcessInstance);
+   void publishCloseEvent(HistoricProcessInstance historicProcessInstance, String extJson);
 
    /**
     * 执行发布流程撤回事件
@@ -52,7 +52,7 @@ public interface FlwGlobalCustomEventListener {
     * @author xuyuxiang
     * @date 2023/8/18 1:07
     */
-   void publishRevokeEvent(HistoricProcessInstance historicProcessInstance);
+   void publishRevokeEvent(HistoricProcessInstance historicProcessInstance, String extJson);
 
    /**
     * 执行发布流程删除事件
@@ -60,5 +60,5 @@ public interface FlwGlobalCustomEventListener {
     * @author xuyuxiang
     * @date 2023/8/18 1:07
     */
-   void publishDeleteEvent(HistoricProcessInstance historicProcessInstance);
+   void publishDeleteEvent(HistoricProcessInstance historicProcessInstance, String extJson);
 }
