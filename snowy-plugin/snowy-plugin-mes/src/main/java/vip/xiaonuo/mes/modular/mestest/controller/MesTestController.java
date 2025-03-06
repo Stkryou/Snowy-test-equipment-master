@@ -13,9 +13,12 @@
 package vip.xiaonuo.mes.modular.mestest.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -31,6 +34,8 @@ import vip.xiaonuo.mes.modular.mestest.service.MesTestService;
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -71,8 +76,8 @@ public class MesTestController {
     @CommonLog("添加MES测试表")
 //    @SaCheckPermission("/mes/mestest/add")
     @PostMapping("/mes/mestest/add")
-    public CommonResult<String> add(@RequestBody List<Map<String,Object>> map) {
-       mesTestService.add(map);
+    public CommonResult<String> add(@RequestBody MesTestAddParam mesTestAddParam) {
+       mesTestService.add(mesTestAddParam);
         return CommonResult.ok();
     }
 
@@ -133,7 +138,7 @@ public class MesTestController {
     @Operation(summary = "获取MES测试表详情")
 //    @SaCheckPermission("/mes/mestest/detail")
     @GetMapping("/mes/mestest/detail")
-    public CommonResult<Map<String, Object>> detail(@Valid MesTestIdParam mesTestIdParam) {
+    public CommonResult<Map<String, List<Map<String, Object>>>> detail(@Valid MesTestIdParam mesTestIdParam) throws IOException {
         return CommonResult.data(mesTestService.detail(mesTestIdParam));
     }
 

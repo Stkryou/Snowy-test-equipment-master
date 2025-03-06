@@ -43,6 +43,6 @@ public class BizReportController {
     @SaCheckPermission("/biz/report/bigScreen")
     @GetMapping("/biz/report/bigScreen")
     public CommonResult<Map<String,Object>> bigScreen() {
-        return CommonResult.data(bizRegistrationCarService.page(bizRegistrationCarPageParam));
+        return null;
     }
 }

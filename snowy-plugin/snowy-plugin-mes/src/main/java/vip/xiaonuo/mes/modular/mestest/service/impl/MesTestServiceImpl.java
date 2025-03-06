@@ -15,6 +15,7 @@ package vip.xiaonuo.mes.modular.mestest.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.io.IoUtil;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONArray;
@@ -23,6 +24,9 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.qcloud.cos.utils.Jackson;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -71,13 +75,15 @@ public class MesTestServiceImpl extends ServiceImpl<MesTestMapper, MesTest> impl
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void add(List<Map<String,Object>> mesTestAddParam) {
-        List<MesTest> collect = mesTestAddParam.stream().map(x -> {
-            MesTest mesTest = new MesTest();
-            mesTest.setFile(x.toString());
-            return mesTest;
-        }).collect(Collectors.toList());
-        this.saveBatch(collect);
+    public void add(MesTestAddParam mesTestAddParam) {
+        MesTest mesTest = BeanUtil.toBean(mesTestAddParam, MesTest.class);
+        this.save(mesTest);
+//        List<MesTest> collect = mesTestAddParam.stream().map(x -> {
+//            MesTest mesTest = new MesTest();
+//            mesTest.setFile(x.toString());
+//            return mesTest;
+//        }).collect(Collectors.toList());
+//        this.saveBatch(collect);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -96,33 +102,19 @@ public class MesTestServiceImpl extends ServiceImpl<MesTestMapper, MesTest> impl
     }
 
     @Override
-    public Map<String, Object> detail(MesTestIdParam mesTestIdParam) {
+    public Map<String, List<Map<String, Object>>> detail(MesTestIdParam mesTestIdParam) {
+        Map<String, List<Map<String, Object>>> map = MapUtil.newHashMap();
         MesTest mesTest = this.queryEntity(mesTestIdParam.getId());
-        Map<String, Object> value = BeanUtil.beanToMap(mesTest);
-        String content = mesTest.getFile();
-
-//        // 替换键值对中的 = 为 :
-//        content = content.replaceAll("([a-zA-Z_]+)=", "\"$1\": ");
-//
-//        // 给字符串值添加引号（排除null和数字）
-//        content = content.replaceAll(": ([a-zA-Z_][a-zA-Z0-9_]*)", ": \"$1\"");
-//
-//        // 处理数组中的null值和结构
-//        content = content.replaceAll("\\[null", "[null")
-//                .replaceAll("null", "null")
-//                .replaceAll("\\], \\[", "], [");
-//
-//        // 处理空数组的语法
-//        content = content.replaceAll("=\\[\\]", ": []");
-//
-//        // 包裹整个内容为JSON对象
-//        if (!content.startsWith("{")) {
-//            content = "{" + content + "}";
-//        }
-////        List<String> list = JSONUtil.toList(file, String.class);
-        List<String> file1 = List.of(content);
-        value.put("file", file1);
-        return value;
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            // 直接解析为 List<Map<String, Object>>
+            List<Map<String, Object>> result = mapper.readValue(
+                    mesTest.getFile(), new TypeReference<>() {});
+            map.put("file",result);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return map;
     }
 
     @Override
