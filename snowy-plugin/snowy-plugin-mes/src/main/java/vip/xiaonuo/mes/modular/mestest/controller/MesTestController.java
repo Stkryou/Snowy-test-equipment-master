@@ -133,7 +133,7 @@ public class MesTestController {
     @Operation(summary = "获取MES测试表详情")
 //    @SaCheckPermission("/mes/mestest/detail")
     @GetMapping("/mes/mestest/detail")
-    public CommonResult<MesTest> detail(@Valid MesTestIdParam mesTestIdParam) {
+    public CommonResult<Map<String, Object>> detail(@Valid MesTestIdParam mesTestIdParam) {
         return CommonResult.data(mesTestService.detail(mesTestIdParam));
     }
 

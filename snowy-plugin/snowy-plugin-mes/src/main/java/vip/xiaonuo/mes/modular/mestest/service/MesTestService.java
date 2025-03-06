@@ -70,7 +70,7 @@ public interface MesTestService extends IService<MesTest> {
      * @author yong
      * @date  2025/03/04 15:12
      */
-    MesTest detail(MesTestIdParam mesTestIdParam);
+    Map<String, Object> detail(MesTestIdParam mesTestIdParam);
 
     /**
      * 获取MES测试表详情

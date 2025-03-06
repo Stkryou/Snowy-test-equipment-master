@@ -17,7 +17,9 @@ import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -39,6 +41,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.Blob;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -71,9 +74,7 @@ public class MesTestServiceImpl extends ServiceImpl<MesTestMapper, MesTest> impl
     public void add(List<Map<String,Object>> mesTestAddParam) {
         List<MesTest> collect = mesTestAddParam.stream().map(x -> {
             MesTest mesTest = new MesTest();
-
-
-            //mesTest.setFile(List.of(x));
+            mesTest.setFile(x.toString());
             return mesTest;
         }).collect(Collectors.toList());
         this.saveBatch(collect);
@@ -95,9 +96,33 @@ public class MesTestServiceImpl extends ServiceImpl<MesTestMapper, MesTest> impl
     }
 
     @Override
-    public MesTest detail(MesTestIdParam mesTestIdParam) {
+    public Map<String, Object> detail(MesTestIdParam mesTestIdParam) {
         MesTest mesTest = this.queryEntity(mesTestIdParam.getId());
-        return mesTest;
+        Map<String, Object> value = BeanUtil.beanToMap(mesTest);
+        String content = mesTest.getFile();
+
+//        // 替换键值对中的 = 为 :
+//        content = content.replaceAll("([a-zA-Z_]+)=", "\"$1\": ");
+//
+//        // 给字符串值添加引号（排除null和数字）
+//        content = content.replaceAll(": ([a-zA-Z_][a-zA-Z0-9_]*)", ": \"$1\"");
+//
+//        // 处理数组中的null值和结构
+//        content = content.replaceAll("\\[null", "[null")
+//                .replaceAll("null", "null")
+//                .replaceAll("\\], \\[", "], [");
+//
+//        // 处理空数组的语法
+//        content = content.replaceAll("=\\[\\]", ": []");
+//
+//        // 包裹整个内容为JSON对象
+//        if (!content.startsWith("{")) {
+//            content = "{" + content + "}";
+//        }
+////        List<String> list = JSONUtil.toList(file, String.class);
+        List<String> file1 = List.of(content);
+        value.put("file", file1);
+        return value;
     }
 
     @Override
