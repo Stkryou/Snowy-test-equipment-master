@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.mes.modular.mestest.entity;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
@@ -42,7 +43,7 @@ public class MesTest {
 
     /** 文件 */
     @Schema(description = "文件")
-    private List<String> file;
+    private String file;
 
     /** 扩展信息 */
     @Schema(description = "扩展信息")

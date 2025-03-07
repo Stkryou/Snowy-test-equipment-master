@@ -15,12 +15,18 @@ package vip.xiaonuo.mes.modular.mestest.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.io.IoUtil;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.qcloud.cos.utils.Jackson;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -39,6 +45,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.Blob;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -68,15 +75,15 @@ public class MesTestServiceImpl extends ServiceImpl<MesTestMapper, MesTest> impl
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void add(List<Map<String,Object>> mesTestAddParam) {
-        List<MesTest> collect = mesTestAddParam.stream().map(x -> {
-            MesTest mesTest = new MesTest();
-
-
-            //mesTest.setFile(List.of(x));
-            return mesTest;
-        }).collect(Collectors.toList());
-        this.saveBatch(collect);
+    public void add(MesTestAddParam mesTestAddParam) {
+        MesTest mesTest = BeanUtil.toBean(mesTestAddParam, MesTest.class);
+        this.save(mesTest);
+//        List<MesTest> collect = mesTestAddParam.stream().map(x -> {
+//            MesTest mesTest = new MesTest();
+//            mesTest.setFile(x.toString());
+//            return mesTest;
+//        }).collect(Collectors.toList());
+//        this.saveBatch(collect);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -95,9 +102,19 @@ public class MesTestServiceImpl extends ServiceImpl<MesTestMapper, MesTest> impl
     }
 
     @Override
-    public MesTest detail(MesTestIdParam mesTestIdParam) {
+    public Map<String, List<Map<String, Object>>> detail(MesTestIdParam mesTestIdParam) {
+        Map<String, List<Map<String, Object>>> map = MapUtil.newHashMap();
         MesTest mesTest = this.queryEntity(mesTestIdParam.getId());
-        return mesTest;
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            // 直接解析为 List<Map<String, Object>>
+            List<Map<String, Object>> result = mapper.readValue(
+                    mesTest.getFile(), new TypeReference<>() {});
+            map.put("file",result);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return map;
     }
 
     @Override

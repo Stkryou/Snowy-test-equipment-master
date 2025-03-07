@@ -12,6 +12,8 @@
  */
 package vip.xiaonuo.mes.modular.mestest.service;
 
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.springframework.web.multipart.MultipartFile;
@@ -46,7 +48,7 @@ public interface MesTestService extends IService<MesTest> {
      * @author yong
      * @date  2025/03/04 15:12
      */
-    void add(List<Map<String,Object>> mesTestAddParam);
+    void add(MesTestAddParam mesTestAddParam);
 
     /**
      * 编辑MES测试表
@@ -70,7 +72,7 @@ public interface MesTestService extends IService<MesTest> {
      * @author yong
      * @date  2025/03/04 15:12
      */
-    MesTest detail(MesTestIdParam mesTestIdParam);
+    Map<String, List<Map<String, Object>>> detail(MesTestIdParam mesTestIdParam);
 
     /**
      * 获取MES测试表详情
