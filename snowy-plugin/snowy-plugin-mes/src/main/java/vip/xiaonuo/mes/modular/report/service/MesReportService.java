@@ -12,70 +12,82 @@
  */
 package vip.xiaonuo.mes.modular.report.service;
 
+import cn.hutool.core.lang.tree.Tree;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import vip.xiaonuo.mes.modular.report.entity.BizReport;
-import vip.xiaonuo.mes.modular.report.param.BizReportAddParam;
-import vip.xiaonuo.mes.modular.report.param.BizReportEditParam;
-import vip.xiaonuo.mes.modular.report.param.BizReportIdParam;
-import vip.xiaonuo.mes.modular.report.param.BizReportPageParam;
+import vip.xiaonuo.mes.modular.report.entity.MesReport;
+import vip.xiaonuo.mes.modular.report.param.MesReportAddParam;
+import vip.xiaonuo.mes.modular.report.param.MesReportEditParam;
+import vip.xiaonuo.mes.modular.report.param.MesReportIdParam;
+import vip.xiaonuo.mes.modular.report.param.MesReportPageParam;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 报表Service接口
  *
  * @author qf
- * @date  2025/03/06 21:53
+ * @date  2025/03/06 22:03
  **/
-public interface BizReportService extends IService<BizReport> {
+public interface MesReportService extends IService<MesReport> {
 
     /**
      * 获取报表分页
      *
      * @author qf
-     * @date  2025/03/06 21:53
+     * @date  2025/03/06 22:03
      */
-    Page<BizReport> page(BizReportPageParam bizReportPageParam);
+    Page<MesReport> page(MesReportPageParam mesReportPageParam);
 
     /**
      * 添加报表
      *
      * @author qf
-     * @date  2025/03/06 21:53
+     * @date  2025/03/06 22:03
      */
-    void add(BizReportAddParam bizReportAddParam);
+    void add(MesReportAddParam mesReportAddParam);
 
     /**
      * 编辑报表
      *
      * @author qf
-     * @date  2025/03/06 21:53
+     * @date  2025/03/06 22:03
      */
-    void edit(BizReportEditParam bizReportEditParam);
+    void edit(MesReportEditParam mesReportEditParam);
 
     /**
      * 删除报表
      *
      * @author qf
-     * @date  2025/03/06 21:53
+     * @date  2025/03/06 22:03
      */
-    void delete(List<BizReportIdParam> bizReportIdParamList);
+    void delete(List<MesReportIdParam> mesReportIdParamList);
 
     /**
      * 获取报表详情
      *
      * @author qf
-     * @date  2025/03/06 21:53
+     * @date  2025/03/06 22:03
      */
-    BizReport detail(BizReportIdParam bizReportIdParam);
+    Map<String, List<Map<String, Object>>> detail(MesReportIdParam mesReportIdParam);
 
     /**
      * 获取报表详情
      *
      * @author qf
-     * @date  2025/03/06 21:53
+     * @date  2025/03/06 22:03
      **/
-    BizReport queryEntity(String id);
+    MesReport queryEntity(String id);
+
+
+    /**
+     * 根据分类ID获取报表列表
+     *
+     * @author qf
+     * @date  2025/03/06 22:03
+     */
+    List<MesReport> getListByCategoryId(String CategoryId);
+
 
 }

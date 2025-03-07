@@ -13,9 +13,14 @@
 package vip.xiaonuo.mes.modular.report.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.common.pojo.CommonEntity;
+import vip.xiaonuo.mes.modular.reportcategory.entity.MesReportCategory;
+
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -23,12 +28,12 @@ import java.util.Date;
  * 报表实体
  *
  * @author qf
- * @date  2025/03/06 21:53
+ * @date  2025/03/06 22:03
  **/
 @Getter
 @Setter
 @TableName("BIZ_REPORT")
-public class BizReport {
+public class MesReport extends CommonEntity {
 
     /** 主键 */
     @TableId
@@ -41,11 +46,16 @@ public class BizReport {
 
     /** 分类ID */
     @Schema(description = "分类ID")
+    @Trans(type = TransType.SIMPLE,target = MesReportCategory.class,fields = {"categoryName"})
     private String categoryId;
 
     /** 报表名称 */
     @Schema(description = "报表名称")
     private String reportName;
+
+    /** 报表内容 */
+    @Schema(description = "报表内容")
+    private String reportContent;
 
     /** 周期 */
     @Schema(description = "周期")
@@ -55,29 +65,4 @@ public class BizReport {
     @Schema(description = "扩展信息")
     private String extJson;
 
-    /** 删除标志 */
-    @Schema(description = "删除标志")
-    @TableLogic
-    @TableField(fill = FieldFill.INSERT)
-    private String deleteFlag;
-
-    /** 创建时间 */
-    @Schema(description = "创建时间")
-    @TableField(fill = FieldFill.INSERT)
-    private Date createTime;
-
-    /** 创建用户 */
-    @Schema(description = "创建用户")
-    @TableField(fill = FieldFill.INSERT)
-    private String createUser;
-
-    /** 更新时间 */
-    @Schema(description = "更新时间")
-    @TableField(fill = FieldFill.UPDATE)
-    private Date updateTime;
-
-    /** 更新用户 */
-    @Schema(description = "更新用户")
-    @TableField(fill = FieldFill.UPDATE)
-    private String updateUser;
 }

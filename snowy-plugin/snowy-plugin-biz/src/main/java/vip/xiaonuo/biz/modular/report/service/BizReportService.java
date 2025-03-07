@@ -1,5 +1,8 @@
 package vip.xiaonuo.biz.modular.report.service;
 
+import cn.hutool.json.JSONObject;
+import org.springframework.stereotype.Service;
+
 import java.util.Map;
 
 /**
@@ -11,7 +14,8 @@ import java.util.Map;
  * \* Description:
  * \
  */
+
 public interface BizReportService {
 
-    Map<String,Object> bigScreen();
+    Map<String, Object> bigScreen();
 }

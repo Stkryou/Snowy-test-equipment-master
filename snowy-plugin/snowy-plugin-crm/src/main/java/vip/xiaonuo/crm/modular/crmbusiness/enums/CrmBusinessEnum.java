@@ -23,12 +23,24 @@ import lombok.Getter;
 @Getter
 public enum CrmBusinessEnum {
 
-    /** 测试 */
-    TEST("TEST");
+    /** 需求确认 */
+    DEMAND_CONFIRM(0, "需求确认"),
+    /** 方案确认 */
+    SCHEME_CONFIRM(1, "方案确认"),
+    /** 价格确认 */
+    PRICE_CONFIRM(2, "价格确认"),
+    /** 赢单 */
+    SIGN_ORDER(3, "赢单"),
+    /** 输单 */
+    LOSE_ORDER(4, "输单");
 
+
+
+    private final Integer status;
     private final String value;
 
-    CrmBusinessEnum(String value) {
+    CrmBusinessEnum(Integer status,String value) {
+        this.status = status;
         this.value = value;
     }
 }

@@ -23,57 +23,58 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
-import vip.xiaonuo.mes.modular.report.entity.BizReport;
-import vip.xiaonuo.mes.modular.report.param.BizReportAddParam;
-import vip.xiaonuo.mes.modular.report.param.BizReportEditParam;
-import vip.xiaonuo.mes.modular.report.param.BizReportIdParam;
-import vip.xiaonuo.mes.modular.report.param.BizReportPageParam;
-import vip.xiaonuo.mes.modular.report.service.BizReportService;
+import vip.xiaonuo.mes.modular.report.entity.MesReport;
+import vip.xiaonuo.mes.modular.report.param.MesReportAddParam;
+import vip.xiaonuo.mes.modular.report.param.MesReportEditParam;
+import vip.xiaonuo.mes.modular.report.param.MesReportIdParam;
+import vip.xiaonuo.mes.modular.report.param.MesReportPageParam;
+import vip.xiaonuo.mes.modular.report.service.MesReportService;
 
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 报表控制器
  *
  * @author qf
- * @date  2025/03/06 21:53
+ * @date  2025/03/06 22:03
  */
 @Tag(name = "报表控制器")
 @RestController
 @Validated
-public class BizReportController {
+public class MesReportController {
 
     @Resource
-    private BizReportService bizReportService;
+    private MesReportService mesReportService;
 
     /**
      * 获取报表分页
      *
      * @author qf
-     * @date  2025/03/06 21:53
+     * @date  2025/03/06 22:03
      */
     @Operation(summary = "获取报表分页")
     @SaCheckPermission("/mes/report/page")
     @GetMapping("/mes/report/page")
-    public CommonResult<Page<BizReport>> page(BizReportPageParam bizReportPageParam) {
-        return CommonResult.data(bizReportService.page(bizReportPageParam));
+    public CommonResult<Page<MesReport>> page(MesReportPageParam mesReportPageParam) {
+        return CommonResult.data(mesReportService.page(mesReportPageParam));
     }
 
     /**
      * 添加报表
      *
      * @author qf
-     * @date  2025/03/06 21:53
+     * @date  2025/03/06 22:03
      */
     @Operation(summary = "添加报表")
     @CommonLog("添加报表")
     @SaCheckPermission("/mes/report/add")
     @PostMapping("/mes/report/add")
-    public CommonResult<String> add(@RequestBody @Valid BizReportAddParam bizReportAddParam) {
-        bizReportService.add(bizReportAddParam);
+    public CommonResult<String> add(@RequestBody @Valid MesReportAddParam mesReportAddParam) {
+        mesReportService.add(mesReportAddParam);
         return CommonResult.ok();
     }
 
@@ -81,14 +82,14 @@ public class BizReportController {
      * 编辑报表
      *
      * @author qf
-     * @date  2025/03/06 21:53
+     * @date  2025/03/06 22:03
      */
     @Operation(summary = "编辑报表")
     @CommonLog("编辑报表")
     @SaCheckPermission("/mes/report/edit")
     @PostMapping("/mes/report/edit")
-    public CommonResult<String> edit(@RequestBody @Valid BizReportEditParam bizReportEditParam) {
-        bizReportService.edit(bizReportEditParam);
+    public CommonResult<String> edit(@RequestBody @Valid MesReportEditParam mesReportEditParam) {
+        mesReportService.edit(mesReportEditParam);
         return CommonResult.ok();
     }
 
@@ -96,15 +97,15 @@ public class BizReportController {
      * 删除报表
      *
      * @author qf
-     * @date  2025/03/06 21:53
+     * @date  2025/03/06 22:03
      */
     @Operation(summary = "删除报表")
     @CommonLog("删除报表")
     @SaCheckPermission("/mes/report/delete")
     @PostMapping("/mes/report/delete")
     public CommonResult<String> delete(@RequestBody @Valid @NotEmpty(message = "集合不能为空")
-                                                   List<BizReportIdParam> bizReportIdParamList) {
-        bizReportService.delete(bizReportIdParamList);
+                                                   List<MesReportIdParam> mesReportIdParamList) {
+        mesReportService.delete(mesReportIdParamList);
         return CommonResult.ok();
     }
 
@@ -112,13 +113,26 @@ public class BizReportController {
      * 获取报表详情
      *
      * @author qf
-     * @date  2025/03/06 21:53
+     * @date  2025/03/06 22:03
      */
     @Operation(summary = "获取报表详情")
     @SaCheckPermission("/mes/report/detail")
     @GetMapping("/mes/report/detail")
-    public CommonResult<BizReport> detail(@Valid BizReportIdParam bizReportIdParam) {
-        return CommonResult.data(bizReportService.detail(bizReportIdParam));
+    public CommonResult<Map<String, List<Map<String, Object>>>> detail(@Valid MesReportIdParam mesReportIdParam) {
+        return CommonResult.data(mesReportService.detail(mesReportIdParam));
+    }
+
+    /**
+     * 根据分类ID获取报表列表
+     *
+     * @author qf
+     * @date  2025/03/06 22:03
+     */
+    @Operation(summary = "根据分类ID获取报表列表")
+    @SaCheckPermission("/mes/report/getListByCategoryId")
+    @GetMapping("/mes/report/getListByCategoryId")
+    public CommonResult<List<MesReport>> getListByCategoryId(String categoryId) {
+        return CommonResult.data(mesReportService.getListByCategoryId(categoryId));
     }
 
 }
