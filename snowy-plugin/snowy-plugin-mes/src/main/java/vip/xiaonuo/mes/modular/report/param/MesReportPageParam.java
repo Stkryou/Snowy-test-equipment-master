@@ -15,38 +15,49 @@ package vip.xiaonuo.mes.modular.report.param;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
-
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.Date;
 
 /**
- * 报表添加参数
+ * 报表查询参数
  *
  * @author qf
- * @date  2025/03/06 21:53
+ * @date  2025/03/06 22:03
  **/
 @Getter
 @Setter
-public class BizReportAddParam {
+public class MesReportPageParam {
+
+    /** 当前页 */
+    @Schema(description = "当前页码")
+    private Integer current;
+
+    /** 每页条数 */
+    @Schema(description = "每页条数")
+    private Integer size;
+
+    /** 排序字段 */
+    @Schema(description = "排序字段，字段驼峰名称，如：userName")
+    private String sortField;
+
+    /** 排序方式 */
+    @Schema(description = "排序方式，升序：ASCEND；降序：DESCEND")
+    private String sortOrder;
+
+    /** 关键词 */
+    @Schema(description = "关键词")
+    private String searchKey;
 
     /** 分类ID */
     @Schema(description = "分类ID")
     private String categoryId;
 
     /** 报表名称 */
-    @Schema(description = "报表名称", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "reportName不能为空")
+    @Schema(description = "报表名称")
     private String reportName;
 
     /** 周期 */
-    @Schema(description = "周期", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "reportCycle不能为空")
+    @Schema(description = "周期")
     private String reportCycle;
-
-    /** 扩展信息 */
-    @Schema(description = "扩展信息")
-    private String extJson;
 
 }

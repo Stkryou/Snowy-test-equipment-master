@@ -10,7 +10,7 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.mes.modular.report.param;
+package vip.xiaonuo.mes.modular.reportcategory.param;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
@@ -22,33 +22,22 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 /**
- * 报表编辑参数
+ * 报表分类添加参数
  *
- * @author qf
- * @date  2025/03/06 21:53
+ * @author yong
+ * @date  2025/03/06 22:09
  **/
 @Getter
 @Setter
-public class BizReportEditParam {
+public class MesReportCategoryAddParam {
 
-    /** 主键 */
-    @Schema(description = "主键", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "id不能为空")
-    private String id;
+    /** 父级ID */
+    @Schema(description = "父级ID")
+    private String parentId;
 
-    /** 分类ID */
-    @Schema(description = "分类ID")
-    private String categoryId;
-
-    /** 报表名称 */
-    @Schema(description = "报表名称", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "reportName不能为空")
-    private String reportName;
-
-    /** 周期 */
-    @Schema(description = "周期", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "reportCycle不能为空")
-    private String reportCycle;
+    /** 分类名称 */
+    @Schema(description = "分类名称")
+    private String categoryName;
 
     /** 扩展信息 */
     @Schema(description = "扩展信息")

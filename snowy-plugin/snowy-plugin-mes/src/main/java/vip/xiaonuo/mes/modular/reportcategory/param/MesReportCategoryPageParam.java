@@ -10,7 +10,7 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.mes.modular.report.param;
+package vip.xiaonuo.mes.modular.reportcategory.param;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
@@ -19,14 +19,14 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 /**
- * 报表查询参数
+ * 报表分类查询参数
  *
- * @author qf
- * @date  2025/03/06 21:53
+ * @author yong
+ * @date  2025/03/06 22:09
  **/
 @Getter
 @Setter
-public class BizReportPageParam {
+public class MesReportCategoryPageParam {
 
     /** 当前页 */
     @Schema(description = "当前页码")
@@ -48,16 +48,12 @@ public class BizReportPageParam {
     @Schema(description = "关键词")
     private String searchKey;
 
-    /** 分类ID */
-    @Schema(description = "分类ID")
-    private String categoryId;
+    /** 父级ID */
+    @Schema(description = "父级ID")
+    private String parentId;
 
-    /** 报表名称 */
-    @Schema(description = "报表名称")
-    private String reportName;
-
-    /** 周期 */
-    @Schema(description = "周期")
-    private String reportCycle;
+    /** 分类名称 */
+    @Schema(description = "分类名称")
+    private String categoryName;
 
 }
