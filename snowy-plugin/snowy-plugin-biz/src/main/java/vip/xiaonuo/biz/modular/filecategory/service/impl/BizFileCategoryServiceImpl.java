@@ -260,6 +260,15 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
         return null;
     }
 
+    @Override
+    public String getRootId() {
+        BizFileCategory parentNode = this.getOne(new QueryWrapper<BizFileCategory>().lambda().eq(BizFileCategory::getParentId, "0"));
+        if (ObjectUtil.isNull(parentNode)){
+            throw new CommonException("文件分类不存在");
+        }
+        return parentNode.getId();
+    }
+
     HashSet<String> getChildIds(String id) {
         List<BizFileCategory> children = this.list(new QueryWrapper<BizFileCategory>().lambda().eq(BizFileCategory::getParentId, id));
         if (CollUtil.isEmpty(children)) {

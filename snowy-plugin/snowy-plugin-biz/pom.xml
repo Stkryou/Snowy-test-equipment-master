@@ -58,6 +58,14 @@
             <groupId>vip.xiaonuo</groupId>
             <artifactId>snowy-plugin-ten-api</artifactId>
         </dependency>
+        <dependency>
+            <groupId>vip.xiaonuo</groupId>
+            <artifactId>snowy-plugin-crm-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>vip.xiaonuo</groupId>
+            <artifactId>snowy-plugin-equipment-api</artifactId>
+        </dependency>
 
 
     </dependencies>

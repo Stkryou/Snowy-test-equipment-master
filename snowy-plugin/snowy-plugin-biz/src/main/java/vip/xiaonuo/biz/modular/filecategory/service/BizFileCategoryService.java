@@ -90,4 +90,9 @@ public interface BizFileCategoryService extends IService<BizFileCategory> {
      */
     List<String> getFileCategoryIdsByPermission();
 
+    /**
+     * 获取根节点
+     */
+    String getRootId();
+
 }
