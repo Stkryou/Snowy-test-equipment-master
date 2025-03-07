@@ -21,6 +21,8 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -43,10 +45,14 @@ import vip.xiaonuo.mes.modular.report.param.MesReportEditParam;
 import vip.xiaonuo.mes.modular.report.param.MesReportIdParam;
 import vip.xiaonuo.mes.modular.report.param.MesReportPageParam;
 import vip.xiaonuo.mes.modular.report.service.MesReportService;
+import vip.xiaonuo.mes.modular.reportparm.entity.MesReportParm;
+import vip.xiaonuo.mes.modular.reportparm.service.MesReportParmService;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -57,6 +63,9 @@ import java.util.stream.Collectors;
  **/
 @Service
 public class MesReportServiceImpl extends ServiceImpl<MesReportMapper, MesReport> implements MesReportService {
+
+    @Resource
+    MesReportParmService mesReportParmService;
 
     @Override
     public Page<MesReport> page(MesReportPageParam mesReportPageParam) {
@@ -106,9 +115,12 @@ public class MesReportServiceImpl extends ServiceImpl<MesReportMapper, MesReport
     public Map<String, List<Map<String, Object>>> detail(MesReportIdParam mesReportIdParam) {
         Map<String, List<Map<String, Object>>> map = MapUtil.newHashMap();
         MesReport mesReport = this.queryEntity(mesReportIdParam.getId());
+        if(ObjectUtil.isNull(mesReport.getReportContent())) return map;
+
         ObjectMapper mapper = new ObjectMapper();
         try {
             // 直接解析为 List<Map<String, Object>>
+
             List<Map<String, Object>> result = mapper.readValue(
                     mesReport.getReportContent(), new TypeReference<>() {});
             map.put("report_content",result);
@@ -130,5 +142,34 @@ public class MesReportServiceImpl extends ServiceImpl<MesReportMapper, MesReport
     @Override
     public List<MesReport> getListByCategoryId(String CategoryId) {
         return this.list(new QueryWrapper<MesReport>().lambda().eq(MesReport::getCategoryId, CategoryId));
+    }
+
+    @Override
+    public void updateContent(MesReportEditParam mesReportEditParam) {
+        String regex = "#idx\\([^)]*\\)";
+        Pattern pattern = Pattern.compile(regex);
+        List<MesReportParm> list = new ArrayList<>();
+        MesReport mesReport = this.queryEntity(mesReportEditParam.getId());
+        mesReport.setReportContent(mesReportEditParam.getReportContent());
+        this.updateById(mesReport);
+
+        JSONArray jsonArray = JSONUtil.parseArray(mesReportEditParam.getReportContent());
+        for (int i = 0; i < jsonArray.size(); i++) {
+            JSONObject jsonObject = jsonArray.getJSONObject(i);
+            JSONArray dataArray = JSONUtil.parseArray(jsonObject.get("celldata"));
+            for (int j = 0; j < dataArray.size(); j++) {
+                JSONObject currentObject = dataArray.getJSONObject(j);
+                JSONObject vObject = JSONUtil.parseObj(currentObject.get("v").toString());
+                if( vObject.containsKey("v") && pattern.matcher(vObject.get("v").toString()).find()){
+                    MesReportParm parm = new MesReportParm();
+                    parm.setReportId(mesReportEditParam.getId());
+                    parm.setParmCode(vObject.get("v").toString());
+                    parm.setParmValue("0");
+                    list.add(parm);
+                }
+            }
+        }
+        mesReportParmService.remove(new QueryWrapper<MesReportParm>().lambda().in(MesReportParm::getReportId, mesReportEditParam.getId()));
+        mesReportParmService.saveBatch(list);
     }
 }

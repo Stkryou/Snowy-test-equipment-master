@@ -79,6 +79,23 @@ public class MesReportController {
     }
 
     /**
+     * 配置报表
+     *
+     * @author qf
+     * @date  2025/03/06 22:03
+     */
+    @Operation(summary = "配置报表")
+    @CommonLog("配置报表")
+    @SaCheckPermission("/mes/report/updateContent")
+    @PostMapping("/mes/report/updateContent")
+    public CommonResult<String> updateContent(@RequestBody @Valid MesReportEditParam mesReportEditParam) {
+        mesReportService.updateContent(mesReportEditParam);
+        return CommonResult.ok();
+    }
+
+
+
+    /**
      * 编辑报表
      *
      * @author qf

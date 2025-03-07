@@ -42,12 +42,10 @@ public class MesReportEditParam {
 
     /** 报表名称 */
     @Schema(description = "报表名称", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "reportName不能为空")
     private String reportName;
 
     /** 周期 */
     @Schema(description = "周期", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "reportCycle不能为空")
     private String reportCycle;
 
     /** 扩展信息 */
