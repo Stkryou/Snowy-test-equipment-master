@@ -58,8 +58,16 @@ export default defineConfig(({ command, mode }) => {
 		},
 		build: {
 			// sourcemap: true,
+			minify: 'terser',
 			manifest: true,
 			brotliSize: false,
+			terserOptions: {
+				compress: {
+					drop_console: true,
+					drop_debugger: true,
+				},
+			},
+	
 			rollupOptions: {
 				output: {
 					manualChunks: {

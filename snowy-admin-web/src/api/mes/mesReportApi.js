@@ -24,5 +24,8 @@ export default {
 	// 获取报表详情
 	bizReportDetail(data) {
 		return request('detail', data, 'get')
+	},
+	bizReportUpdateContent(data) {
+		return request('updateContent', data)
 	}
 }

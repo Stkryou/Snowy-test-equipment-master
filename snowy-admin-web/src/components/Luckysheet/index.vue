@@ -8,12 +8,19 @@
 import { exportExcel } from "./export";
 import LuckyExcel from 'luckyexcel'
 import { message } from 'ant-design-vue'
+import mesReportApi from "@/api/mes/mesReportApi";
 import mesTestApi from "@/api/mes/mesTestApi";
+const props = defineProps({
+    setId: {
+        type: Object,
+        default: ''
+    }
+})
 
 // 配置项
 const options = {
     container: 'luckysheet', // 设定DOM容器的id
-    title: 'luckysheet', // 设定表格名称
+    title: { "show": false }, // 设定表格名称
     lang: 'zh', // 设定表格语言
     data: [{
         name: 'Sheet1'
@@ -21,21 +28,25 @@ const options = {
     showsheetbarConfig: {
         add: false, // 是否显示sheet页下方的工具栏
         menu: false, // 是否显示sheet页下方的菜单栏
+        allowCopy: false, // 是否允许复制
+        allowDelete: false, // 是否允许删除
+        allowMove: false, // 是否允许移动
     },
 }
 
 const getData = () => {
-    return mesTestApi.mesTestDetail({ id: '1897632781296906242' })
+    let id = props.setId
+    return mesReportApi.bizReportDetail({ id })
 
 }
 
 const initLuckysheet = async () => {
     let res = await getData()
-    options.data = res.file
-    console.log('initLuckysheet', options);
+    options.data = res.report_content
     window.luckysheet.destroy();
 
     window.luckysheet.create(options);
+
 }
 nextTick(() => {
     // 初始化表格
@@ -93,9 +104,33 @@ const updateLuckysheet = (data) => {
     window.luckysheet.destroy();
     window.luckysheet.create(data)
 }
+const getTemplate = async () => {
+    let idx = []
+    let sheetData = window.luckysheet.getSheetData()?.flat()?.filter(item => item !== null)
+    console.log('sheetData', sheetData);
+    const regex = /^#idx\(".*"\)$/;
+    sheetData.map((item, index) => {
+        if (regex.test(item.v)) {
+            if (item.r && item.c) {
+                let obj = {
+                    v: item.v,
+                    r: item.r,
+                    c: item.c,
+                }
+                idx.push(obj)
+            }
+
+        }
+    })
+    console.log('idx', idx);
+    //   let reg = /#idx\(".*?"\)/g
+}
+
 //   保存excel
 const saveExcel = async () => {
     const data = luckysheet.getAllSheets();
+    console.log('initLuckysheet', window.luckysheet.getSheetData());
+    getTemplate()
     // const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
     // const link = document.createElement('a');
     // link.href = URL.createObjectURL(blob);
@@ -105,7 +140,7 @@ const saveExcel = async () => {
 
 
     // })
-    mesTestApi.mesTestAdd({ file: JSON.stringify(data) })
+    mesReportApi.bizReportUpdateContent({ id: props.setId, reportContent: JSON.stringify(data) })
     // return data;
 }
 
