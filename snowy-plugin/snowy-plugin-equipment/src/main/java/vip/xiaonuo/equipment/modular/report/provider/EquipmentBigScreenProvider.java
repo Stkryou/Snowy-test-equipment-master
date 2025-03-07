@@ -5,13 +5,16 @@ import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import vip.xiaonuo.biz.api.BizUserApi;
 import vip.xiaonuo.equipment.api.EquipmentBigScreenApi;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.entity.BizEquipmentBasicInfo;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.service.BizEquipmentBasicInfoService;
+import vip.xiaonuo.equipment.modular.equipmentclass.vo.UserNameVO;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.entity.BizEquipmentInspectionTask;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.service.BizEquipmentInspectionTaskService;
 import vip.xiaonuo.equipment.modular.equipmentrelation.entity.BizEquipmentRelation;
@@ -42,6 +45,9 @@ public class EquipmentBigScreenProvider implements EquipmentBigScreenApi {
 
     @Resource
     private BizEquipmentRelationService bizEquipmentRelationService;
+
+    @Resource
+    private BizUserApi bizUserApi;
     @Override
     public Map<String,Object> getBigScreenData() {
         HashMap<String, Object> result = new HashMap<>();
@@ -112,26 +118,35 @@ public class EquipmentBigScreenProvider implements EquipmentBigScreenApi {
         return results;
     }
 
-    private HashMap<String,Object> getRepairHour(){
+    private List<HashMap<String,Object>> getRepairHour(){
+
         List<BizEquipmentRepair> bizEquipmentRepairs = bizEquipmentRepairService.list();
-        HashMap<String, Object> result = new HashMap<>();
-        ArrayList<String> nameList = new ArrayList<>();
-        ArrayList<Object> valueList = new ArrayList<>();
-        if (CollUtil.isNotEmpty(bizEquipmentRepairs)){
-            for (BizEquipmentRepair bizEquipmentRepair : bizEquipmentRepairs) {
-                if (ObjectUtil.isNotNull(bizEquipmentRepair.getStartTime()) && ObjectUtil.isNotNull(bizEquipmentRepair.getEndTime())){
-                    long between = DateUtil.between(bizEquipmentRepair.getStartTime(), bizEquipmentRepair.getEndTime(), DateUnit.HOUR);
-                    nameList.add(bizEquipmentRepair.getRepairNo());
-                    if (between > 0){
-                        valueList.add(between);
-                    }else {
-                        valueList.add(1);
-                    }
-                }
-            }
+        List<BizEquipmentRepair> collect = bizEquipmentRepairs.stream().
+                filter(item -> ObjectUtil.isNotNull(item.getStartTime()) && ObjectUtil.isNotNull(item.getEndTime())).sorted((o1, o2) -> {
+                    // 计算时间差（毫秒）
+                    long duration1 = DateUtil.between(o1.getStartTime(), o1.getEndTime(), DateUnit.MINUTE);
+                    long duration2 = DateUtil.between(o2.getStartTime(), o2.getEndTime(), DateUnit.MINUTE);
+                    // 倒序排列（从大到小）
+                    return Long.compare(duration2, duration1);
+                }).toList();
+        // 按维修时长降序排序
+        List<JSONObject> jsonObjects = bizUserApi.userList();
+        HashMap<String, String> userMap = new HashMap<>();
+        for (JSONObject jsonObject : jsonObjects) {
+            userMap.put(jsonObject.getStr("id"),jsonObject.getStr("name"));
         }
-        result.put("name",nameList);
-        result.put("value",valueList);
-        return result;
+        return collect.stream().map(item -> {
+            HashMap<String, Object> map = new HashMap<>();
+            map.put("code", item.getRepairNo());
+            map.put("createTime", item.getCreateTime());
+            map.put("endTime", item.getEndTime());
+//            map.put("repairType", item.getRepairType());
+            map.put("repairUserName", userMap.getOrDefault(item.getRepairUserId(), "未知"));
+            map.put("duration", DateUtil.between(item.getStartTime(), item.getEndTime(), DateUnit.MINUTE));
+            map.put("breakDownDescription",item.getBreakDownDescription());
+            return map;
+        }).collect(Collectors.toList());
     }
+
+
 }

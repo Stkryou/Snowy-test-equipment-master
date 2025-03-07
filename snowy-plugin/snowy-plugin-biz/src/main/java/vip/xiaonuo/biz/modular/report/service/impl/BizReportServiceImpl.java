@@ -7,6 +7,7 @@ import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import vip.xiaonuo.biz.modular.report.service.BizReportService;
+import vip.xiaonuo.biz.modular.user.service.BizUserService;
 import vip.xiaonuo.crm.api.CrmBigScreenApi;
 import vip.xiaonuo.equipment.api.EquipmentBigScreenApi;
 
@@ -30,6 +31,9 @@ public class BizReportServiceImpl implements BizReportService {
     @Resource
     private EquipmentBigScreenApi equipmentBigScreenApi;
 
+    @Resource
+    private BizUserService bizUserService;
+
 
     @Override
     public Map<String, Object> bigScreen() {
@@ -44,32 +48,7 @@ public class BizReportServiceImpl implements BizReportService {
         return result;
     }
 
-//    public static Map<String, Object> jsonToMap(JSONObject json) {
-//        Map<String, Object> retMap = new HashMap<String, Object>();
-//        if (json != null) {
-//            retMap = toMap(json);
-//        }
-//        return retMap;
-//    }
-//
-//    public static Map<String, Object> toMap(JSONObject object) {
-//        Map<String, Object> map = new HashMap<String, Object>();
-//        Iterator<String> keysItr = object.keys();
-//        while(keysItr.hasNext()) {
-//            String key = keysItr.next();
-//            Object value = object.get(key);
-//
-//            if(value instanceof JSONArray) {
-//                value = toList((JSONArray) value);
-//            }
-//
-//            else if(value instanceof JSONObject) {
-//                value = toMap((JSONObject) value);
-//            }
-//            map.put(key, value);
-//        }
-//        return map;
-//    }
+
 }
 
 

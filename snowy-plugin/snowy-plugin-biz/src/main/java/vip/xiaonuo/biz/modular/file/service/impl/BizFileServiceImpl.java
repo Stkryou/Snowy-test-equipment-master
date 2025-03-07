@@ -183,7 +183,6 @@ public class BizFileServiceImpl extends ServiceImpl<BizFileMapper, BizFile> impl
         if(ObjectUtil.isEmpty(engine)) {
             engine = BizFileTypeEnum.LOCAL.getValue();
         }
-
         // 生成id
         String fileId = IdWorker.getIdStr();
 
@@ -218,7 +217,13 @@ public class BizFileServiceImpl extends ServiceImpl<BizFileMapper, BizFile> impl
         DevFile devFile = JSONUtil.toBean(fileInfoById, DevFile.class);
         // 将文件信息保存到数据库
         BizFile bizFile = BeanUtil.toBean(devFile, BizFile.class);
-        bizFile.setCategoryId(categoryId);
+        if (ObjectUtil.isEmpty(bizFile.getCategoryId()) ||ObjectUtil.equal(bizFile.getCategoryId(),"undefined") ){
+            String rootId = bizFileCategoryService.getRootId();
+            bizFile.setCategoryId(rootId);
+        }else {
+            bizFile.setCategoryId(categoryId);
+        }
+
         this.save(bizFile);
         return bizFile;
     }
