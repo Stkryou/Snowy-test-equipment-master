@@ -206,7 +206,7 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
         }).collect(Collectors.toList());
         List<Tree<String>> root = TreeUtil.build(treeNodeList, "0");
         this.addLevelNumber(root,"");
-        this.calculateChildrenMaxWeight(root);
+//        this.calculateChildrenMaxWeight(root);
         return root;
     }
 
@@ -222,18 +222,26 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
             node.putExtra("levelNumber", currentNumber);
             // 递归处理子节点
             addLevelNumber(node.getChildren(), currentNumber);
-//            if (CollUtil.isEmpty(node.getChildren())){
-//                node.putExtra("maxsortnumber",0);
-//            }else{
-//                List<Map<String,Object>> filterList = node.getChildren().stream().collect(Collectors.toList());
-//                int[] values = filterList.stream().map(map -> (int)map.get("weight")).toArray(Integer[]::new);
-//                int maxInt = Arrays.stream(values).max().getAsInt();
-//                node.putExtra("maxsortnumber",maxInt+1);
-//            }
+            if (CollUtil.isEmpty(node.getChildren())){
+                node.putExtra("childrenmaxweight",1);
+            }else{
+                List<Map<String,Object>> filterList = node.getChildren().stream().collect(Collectors.toList());
+                Integer[] values = filterList.stream().map(map -> map.get("weight")).toArray(Integer[]::new);
+                int[] arr= Arrays.stream(values).mapToInt(Integer::valueOf).toArray();
+                int maxInt = Arrays.stream(arr).max().getAsInt();
+                node.putExtra("childrenmaxweight",maxInt+1);
+            }
 
         }
     }
 
+    /**
+     * 计算节点的子节点最大权重
+     * 递归遍历树结构，计算每个节点的子节点中的最大权重值并设置到节点的extra属性中
+     *
+     * @param treeList 树节点列表
+     * @return 返回当前层级的最大权重值
+     */
     private int calculateChildrenMaxWeight(List<Tree<String>> treeList) {
         // 如果当前节点列表为空，则返回0表示没有子节点
         if (CollUtil.isEmpty(treeList)) {
