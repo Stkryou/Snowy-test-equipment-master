@@ -9,7 +9,7 @@
 					:field-names="treeFieldNames"
 					@select="treeSelect"
 				>
-					<template #title="{ id, name, parentId, levelNumber, weight }">
+					<template #title="{ id, name, parentId, levelNumber, weight, childrenmaxweight }">
 						<a-dropdown :trigger="['contextmenu']">
 							<a-tooltip
 								placement="top"
@@ -30,7 +30,8 @@
 													parentId,
 													key: menuKey,
 													categoryName: name,
-													sort: weight // 添加排序字段
+													sort: weight, // 添加排序字段
+													childrenmaxweight: childrenmaxweight // 添加子分类最大排序字段
 												},
 												menuKey
 											)
@@ -267,13 +268,13 @@
 
 	// 点击树查询
 	const treeSelect = (selectedKeys) => {
-		console.log(selectedKeys, 'selectedKeys')
-		// formRef.value.onOpen(selectedKeys[0])
 		if (selectedKeys.length > 0) {
 			searchFormState.value.categoryId = selectedKeys[0]
 		} else {
-			delete searchFormState.value.orgId
+			delete searchFormState.value.categoryId
 		}
+
+		// 刷新表格数据
 		tableRef.value.refresh(true)
 	}
 

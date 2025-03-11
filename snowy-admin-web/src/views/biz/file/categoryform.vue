@@ -66,6 +66,7 @@
 				formData.value.categoryName = ''
 				formData.value.id = ''
 				formData.value.parentId = record.id
+				formData.value.sort = record.childrenmaxweight
 			}
 		}
 	}
