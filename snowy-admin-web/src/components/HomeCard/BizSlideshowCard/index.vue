@@ -1,5 +1,5 @@
 <template>
-	<a-card :title="title" :bordered="false">
+	<!-- <a-card :title="title" :bordered="false"> -->
 		<a-carousel class="snowy-right-card-one" autoplay arrows>
 			<template #prevArrow>
 				<div class="custom-slick-arrow" style="left: 10px; z-index: 1">
@@ -18,7 +18,7 @@
 			/>
 			<a-empty v-if="isEmpty(slideshowList)" :image="Empty.PRESENTED_IMAGE_SIMPLE" />
 		</a-carousel>
-	</a-card>
+	<!-- </a-card> -->
 </template>
 
 <script setup name="carousel">
@@ -75,16 +75,17 @@
 
 <style scoped>
 	.carousel-images {
-		height: 180px;
+		height: 150px;
 		width: 100%;
 		cursor: pointer;
 	}
 	.snowy-right-card-one {
-		height: 180px;
+		height: 150px;
+		margin-top:10px;
 	}
 	.ant-carousel :deep(.slick-slide) {
 		text-align: center;
-		height: 180px;
+		height: 150px;
 		line-height: 150px;
 		background: #1890ff;
 		overflow: hidden;

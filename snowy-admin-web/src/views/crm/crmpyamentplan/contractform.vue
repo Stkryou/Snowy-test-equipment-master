@@ -1,5 +1,5 @@
 <template>
-    <xn-form-container title="客户选择" :width="'85%'" :visible="visible" :destroy-on-close="true" @close="onClose">
+    <xn-form-container title="合同选择" :width="'85%'" :visible="visible" :destroy-on-close="true" @close="onClose">
 
         <a-form ref="formRef" :model="formData" layout="layout">
             <a-row :gutter="24">

@@ -181,7 +181,7 @@ defineExpose({
 const userList = ref([])
 const getUserList = () => {
     bizUserApi.userSelector().then((res) => {
-        userList.value = res;
+        userList.value = res.records;
     })
 }
 
