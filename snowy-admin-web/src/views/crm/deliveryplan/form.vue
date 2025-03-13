@@ -18,7 +18,7 @@
 					<a-form-item label="合同：" name="contractName">
 						<a-input v-model:value="formData.contractName" placeholder="请选择合同" readonly :disabled="formData.id">
 							<template #suffix>
-								<a-tooltip title="点击查看客户">
+								<a-tooltip title="点击查看合同">
 									<SearchOutlined style="color: rgba(0, 0, 0, 0.45)" @click="contractFormRef.onOpen(formData)" />
 								</a-tooltip>
 							</template>
