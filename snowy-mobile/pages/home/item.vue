@@ -9,9 +9,9 @@
 			<home-notice></home-notice>
 		</view>
 		<!-- 待办 -->
-		<!-- <view class="item snowy-shadow" v-if="['todo',].includes(code) && isShow">
+		<view class="item snowy-shadow" v-if="['todo',].includes(code) && isShow">
 			<home-todo></home-todo>
-		</view> -->
+		</view>
 		<!-- 日程 -->
 		<view class="item snowy-shadow" v-if="['schedule',].includes(code) && isShow">
 			<home-schedule></home-schedule>

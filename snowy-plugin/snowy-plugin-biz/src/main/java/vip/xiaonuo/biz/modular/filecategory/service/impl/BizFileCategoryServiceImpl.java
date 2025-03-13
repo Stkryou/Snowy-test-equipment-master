@@ -198,7 +198,7 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
 //        List<TreeNode<String>> treeNodeList = bizDocumentCategoryList.stream().map(bizFileCategory ->
 //                    new TreeNode<>(bizFileCategory.getId(), bizFileCategory.getParentId(), bizFileCategory.getCategoryName(),bizFileCategory.getSort())).collect(Collectors.toList());
         List<TreeNode<String>> treeNodeList = bizDocumentCategoryList.stream().map(category -> {
-            TreeNode<String> stringTreeNode = new TreeNode<>(category.getId(), category.getParentId(), category.getCategoryName(), null);
+            TreeNode<String> stringTreeNode = new TreeNode<>(category.getId(), category.getParentId(), category.getCategoryName(), category.getSort());
             HashMap<String, Object> valueMap = new HashMap<>();
             valueMap.put("levelNumber", null);
             stringTreeNode.setExtra(valueMap);
@@ -206,6 +206,7 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
         }).collect(Collectors.toList());
         List<Tree<String>> root = TreeUtil.build(treeNodeList, "0");
         this.addLevelNumber(root,"");
+//        this.calculateChildrenMaxWeight(root);
         return root;
     }
 
@@ -221,7 +222,52 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
             node.putExtra("levelNumber", currentNumber);
             // 递归处理子节点
             addLevelNumber(node.getChildren(), currentNumber);
+            if (CollUtil.isEmpty(node.getChildren())){
+                node.putExtra("childrenmaxweight",1);
+            }else{
+                List<Map<String,Object>> filterList = node.getChildren().stream().collect(Collectors.toList());
+                Integer[] values = filterList.stream().map(map -> map.get("weight")).toArray(Integer[]::new);
+                int[] arr= Arrays.stream(values).mapToInt(Integer::valueOf).toArray();
+                int maxInt = Arrays.stream(arr).max().getAsInt();
+                node.putExtra("childrenmaxweight",maxInt+1);
+            }
+
         }
+    }
+
+    /**
+     * 计算节点的子节点最大权重
+     * 递归遍历树结构，计算每个节点的子节点中的最大权重值并设置到节点的extra属性中
+     *
+     * @param treeList 树节点列表
+     * @return 返回当前层级的最大权重值
+     */
+    private int calculateChildrenMaxWeight(List<Tree<String>> treeList) {
+        // 如果当前节点列表为空，则返回0表示没有子节点
+        if (CollUtil.isEmpty(treeList)) {
+            return 0;
+        }
+
+        int maxWeight = 0;
+        for (Tree<String> node : treeList) {
+            // 获取当前节点的权重值，默认为0
+            // 使用node.get(key)方法获取extra中的属性值
+            Integer weightObj = (Integer) node.get("weight");
+            int currentWeight = ObjectUtil.defaultIfNull(weightObj, 0);
+
+            // 递归计算当前节点的所有子节点中的最大权重值
+            int childrenMaxWeight = calculateChildrenMaxWeight(node.getChildren());
+
+            // 更新当前层级的最大权重值：当前节点的权重、子节点的最大权重中的较大值
+            maxWeight = Math.max(maxWeight, Math.max(currentWeight, childrenMaxWeight))+1;
+
+            // 将子节点的最大权重值设置到当前节点的额外属性中
+            // 注意：这里设置的是子节点的最大权重，而不是包含自身的最大权重
+            node.putExtra("childrenmaxweight", childrenMaxWeight);
+        }
+
+        // 返回当前层级（包括所有子节点）的最大权重值，供上层调用使用
+        return maxWeight;
     }
 
     @Override

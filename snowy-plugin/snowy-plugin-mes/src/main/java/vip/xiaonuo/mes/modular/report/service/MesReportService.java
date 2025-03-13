@@ -89,5 +89,11 @@ public interface MesReportService extends IService<MesReport> {
      */
     List<MesReport> getListByCategoryId(String CategoryId);
 
-
+    /**
+     * 配置报表
+     *
+     * @author qf
+     * @date  2025/03/06 22:03
+     */
+    void updateContent(MesReportEditParam mesReportEditParam);
 }

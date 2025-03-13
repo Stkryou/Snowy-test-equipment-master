@@ -49,11 +49,11 @@ export default {
 			isShow: true,
 		},
 		// 待办
-		// {
-		// 	name: "待办",
-		// 	code: "todo",
-		// 	isShow: true,
-		// },
+		{
+			name: "待办",
+			code: "todo",
+			isShow: true,
+		},
 		// 日程
 		{
 			name: "日程",
