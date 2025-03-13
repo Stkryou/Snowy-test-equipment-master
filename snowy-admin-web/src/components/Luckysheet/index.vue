@@ -25,13 +25,16 @@ const options = {
     data: [{
         name: 'Sheet1'
     }],
-    showsheetbarConfig: {
-        add: false, // 是否显示sheet页下方的工具栏
-        menu: false, // 是否显示sheet页下方的菜单栏
-        allowCopy: false, // 是否允许复制
-        allowDelete: false, // 是否允许删除
-        allowMove: false, // 是否允许移动
-    },
+    showtoolbar: false, // 隐藏工具栏
+    showsheetbar: false, // 隐藏工作表栏
+    sheetCount: 1, // 限制工作表数量为1
+    // showsheetbarConfig: {
+    //     add: false, // 是否显示sheet页下方的工具栏
+    //     menu: false, // 是否显示sheet页下方的菜单栏
+    //     allowCopy: false, // 是否允许复制
+    //     allowDelete: false, // 是否允许删除
+    //     allowMove: false, // 是否允许移动
+    // },
 }
 
 const getData = () => {
