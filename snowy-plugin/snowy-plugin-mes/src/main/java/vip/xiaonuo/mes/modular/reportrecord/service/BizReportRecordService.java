@@ -84,4 +84,12 @@ public interface BizReportRecordService extends IService<BizReportRecord> {
      */
     List<Map<String, Object>> getRecordByDate(BizReportRecordDetailParam bizReportRecordDetailParam);
 
+    /**
+     * 添加/更新报表记录
+     *
+     * @author yong
+     * @date  2025/03/12 09:47
+     */
+    void addOrUpdate(BizReportRecordAddOrUpdateParam bizReportRecordAddOrUpdateParam);
+
 }

@@ -131,4 +131,19 @@ public class BizReportRecordController {
     public CommonResult<List<Map<String, Object>>> getRecordByDate(@Valid BizReportRecordDetailParam bizReportRecordDetailParam) {
         return CommonResult.data(bizReportRecordService.getRecordByDate(bizReportRecordDetailParam));
     }
+
+    /**
+     * 添加/更新报表记录
+     *
+     * @author yong
+     * @date  2025/03/12 09:47
+     */
+    @Operation(summary = "添加/更新报表记录")
+    @CommonLog("添加/更新报表记录")
+    @SaCheckPermission("/mes/reportrecord/addOrUpdate")
+    @PostMapping("/mes/reportrecord/addOrUpdate")
+    public CommonResult<String> addOrUpdate(@RequestBody BizReportRecordAddOrUpdateParam bizReportRecordAddOrUpdateParam) {
+        bizReportRecordService.addOrUpdate(bizReportRecordAddOrUpdateParam);
+        return CommonResult.ok();
+    }
 }

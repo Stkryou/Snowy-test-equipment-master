@@ -39,6 +39,14 @@ public class BizReportRecordAddParam {
     @Schema(description = "记录日期")
     private String recodrDate;
 
+    /** 参数编码 */
+    @Schema(description = "参数编码")
+    private String parmCode;
+
+    /** 参数值 */
+    @Schema(description = "参数值")
+    private String parmValue;
+
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;

@@ -112,4 +112,13 @@ public class BizReportRecordServiceImpl extends ServiceImpl<BizReportRecordMappe
         return listRecord.stream().map(x-> BeanUtil.beanToMap(x,"parmCode","parmValue")).collect(Collectors.toList());
     }
 
+    @Override
+    public void addOrUpdate(BizReportRecordAddOrUpdateParam bizReportRecordAddOrUpdateParam) {
+        this.remove(new QueryWrapper<BizReportRecord>().lambda().eq(BizReportRecord::getReportId, bizReportRecordAddOrUpdateParam.getReportId()).eq(BizReportRecord::getRecodrDate, bizReportRecordAddOrUpdateParam.getRecodrDate()));
+        bizReportRecordAddOrUpdateParam.getDetails().stream().forEach(x->{
+            x.setReportId(bizReportRecordAddOrUpdateParam.getReportId());
+            x.setRecodrDate(bizReportRecordAddOrUpdateParam.getRecodrDate());
+        });
+        this.saveBatch(BeanUtil.copyToList(bizReportRecordAddOrUpdateParam.getDetails(),BizReportRecord.class));
+    }
 }
