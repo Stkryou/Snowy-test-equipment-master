@@ -12,6 +12,11 @@
 		<view class="item snowy-shadow" v-if="['todo',].includes(code) && isShow">
 			<home-todo></home-todo>
 		</view>
+		<!-- 待办事宜 -->
+		<view class="item snowy-shadow" v-if="['todoContent',].includes(code) && isShow">
+			<home-todo-content></home-todo-content>
+		</view>
+		
 		<!-- 日程 -->
 		<view class="item snowy-shadow" v-if="['schedule',].includes(code) && isShow">
 			<home-schedule></home-schedule>
@@ -27,6 +32,7 @@
 	import HomeTodo from './home-todo.vue'
 	import HomeNotice from './home-notice.vue'
 	import HomeChart from './home-chart.vue'
+	import HomeTodoContent from "./home-todo-content"
 	import HomeSchedule from './home-schedule/index.vue'
 	const props = defineProps({
 		code: {

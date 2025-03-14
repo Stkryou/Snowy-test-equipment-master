@@ -54,6 +54,12 @@ export default {
 			code: "todo",
 			isShow: true,
 		},
+		// 待办事宜
+		{
+			name: "待办事宜",
+			code: "todoContent",
+			isShow: true,
+		},
 		// 日程
 		{
 			name: "日程",
