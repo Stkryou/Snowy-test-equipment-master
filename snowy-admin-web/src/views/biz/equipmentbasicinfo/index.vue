@@ -34,6 +34,10 @@
 						<template #icon><plus-outlined /></template>
 						新增
 					</a-button>
+					<a-button @click="ImpExpRef.onOpen()">
+						<template #icon><import-outlined /></template>
+						<span>{{ $t('common.imports') }}</span>
+					</a-button>
 					<xn-batch-button
 						v-if="hasPerm('bizEquipmentBasicInfoBatchDelete')"
 						buttonName="批量删除"
@@ -61,6 +65,7 @@
 			</template>
 		</s-table>
 	</a-card>
+	<ImpExp ref="ImpExpRef" />
 	<Form ref="formRef" @successful="tableRef.refresh(true)" />
 </template>
 
@@ -69,10 +74,12 @@
 	import Form from './form.vue'
 	import bizEquipmentBasicInfoApi from '@/api/biz/bizEquipmentBasicInfoApi'
 	import dayjs from 'dayjs'
+	import ImpExp from './equipmentImpExp.vue'
 	const searchFormState = ref({})
 	const searchFormRef = ref()
 	const tableRef = ref()
 	const formRef = ref()
+	const ImpExpRef = ref()
 	const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 	const columns = [
 		{
