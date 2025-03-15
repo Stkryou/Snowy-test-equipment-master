@@ -82,19 +82,4 @@ public interface BizEquipmentCategoryService extends IService<BizEquipmentCatego
      **/
     BizEquipmentCategory queryEntity(String id);
 
-    /**
-     * 下载设备台账模版
-     *
-     * @author gouyu
-     * @date  2025/03/14 14:13
-     **/
-    void downloadImportEquipmentTemplate(HttpServletResponse response) throws IOException;
-
-    /**
-     * 设备台账模版导入
-     *
-     * @author gouyu
-     * @date  2025/03/14 14:13
-     **/
-    JSONObject importEquipment(MultipartFile file);
 }

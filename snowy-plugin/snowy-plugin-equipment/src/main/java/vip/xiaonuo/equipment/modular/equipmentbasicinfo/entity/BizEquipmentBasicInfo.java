@@ -110,6 +110,18 @@ public class BizEquipmentBasicInfo extends CommonEntity {
     @Schema(description = "地点")
     private String position;
 
+    /** 设备责任人 */
+    @Schema(description = "设备责任人")
+    private String equipmentLaibel;
+
+    /** 设备责任部门 */
+    @Schema(description = "设备责任部门")
+    private String equipmentLaibelDept;
+
+    /** 设备条码 */
+    @Schema(description = "设备条码")
+    private String equipmentBillCode;
+
     /** RFID编码 */
     @Schema(description = "RFID编码")
     private String rfidNumber;

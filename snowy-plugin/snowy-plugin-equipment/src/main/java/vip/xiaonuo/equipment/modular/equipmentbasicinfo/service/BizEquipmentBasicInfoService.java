@@ -12,8 +12,11 @@
  */
 package vip.xiaonuo.equipment.modular.equipmentbasicinfo.service;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.entity.BizEquipmentBasicInfo;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.param.BizEquipmentBasicInfoAddParam;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.param.BizEquipmentBasicInfoEditParam;
@@ -21,6 +24,7 @@ import vip.xiaonuo.equipment.modular.equipmentbasicinfo.param.BizEquipmentBasicI
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.param.BizEquipmentBasicInfoPageParam;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.vo.EquipmentBasicInfoVO;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 
@@ -87,5 +91,22 @@ public interface BizEquipmentBasicInfoService extends IService<BizEquipmentBasic
      * 获取设备ID名称MAP
      */
     HashMap<String, String> getEquipmentIdNameMap();
+
+
+    /**
+     * 下载设备台账模版
+     *
+     * @author gouyu
+     * @date  2025/03/14 14:13
+     **/
+    void downloadImportEquipmentTemplate(HttpServletResponse response) throws IOException;
+
+    /**
+     * 设备台账模版导入
+     *
+     * @author gouyu
+     * @date  2025/03/14 14:13
+     **/
+    JSONObject importEquipment(MultipartFile file);
 
 }

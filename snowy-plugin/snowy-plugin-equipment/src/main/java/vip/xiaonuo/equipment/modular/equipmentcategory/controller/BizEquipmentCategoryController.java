@@ -138,32 +138,4 @@ public class BizEquipmentCategoryController {
         return CommonResult.data(equipmentEquipmentCategoryService.list());
     }
 
-
-    /**
-     * 下载用户导入模板
-     *
-     * @author gouyu
-     * @date 2022/4/24 20:00
-     */
-    @ApiOperationSupport(order = 15)
-    @Operation(summary = "下载设备台账导入模版")
-    @CommonLog("下载设备台账导入模版")
-    @GetMapping(value = "/equipment/downloadImportEquipmentTemplate", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
-    public void downloadImportEquipmentTemplate(HttpServletResponse response) throws IOException {
-        equipmentEquipmentCategoryService.downloadImportEquipmentTemplate(response);
-    }
-
-    /**
-     * 用户导入
-     *
-     * @author xuyuxiang
-     * @date 2022/4/24 20:00
-     */
-    @ApiOperationSupport(order = 16)
-    @Operation(summary = "设备台账导入")
-    @CommonLog("设备台账导入")
-    @PostMapping("/equipment/import")
-    public CommonResult<JSONObject> importEquipment(@RequestPart("file") MultipartFile file) {
-        return CommonResult.data(equipmentEquipmentCategoryService.importEquipment(file));
-    }
 }

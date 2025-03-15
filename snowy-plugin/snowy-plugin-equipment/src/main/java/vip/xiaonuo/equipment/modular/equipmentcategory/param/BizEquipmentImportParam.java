@@ -1,7 +1,10 @@
 package vip.xiaonuo.equipment.modular.equipmentcategory.param;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.Date;
 
 
 /**
@@ -22,16 +25,7 @@ public class BizEquipmentImportParam {
      * @Param
      * @return
      */
-    private String equipment_name;
-
-    /**
-     * 设备编号
-     * @date: 2025/3/14 18:29
-     * @author: gouyu
-     * @Param
-     * @return
-     */
-    private String equipment_number;
+    private String equipmentName;
 
     /**
      * 设备单位
@@ -40,7 +34,7 @@ public class BizEquipmentImportParam {
      * @Param
      * @return
      */
-    private String equipment_unit;
+    private String equipmentUnit;
 
     /**
      * 设备制造商
@@ -49,7 +43,7 @@ public class BizEquipmentImportParam {
      * @Param
      * @return
      */
-    private String equipment_manufacturer;
+    private String equipmentManufacturer;
 
     /**
      * 设备序列号
@@ -58,7 +52,7 @@ public class BizEquipmentImportParam {
      * @Param
      * @return
      */
-    private String equipment_serial_number;
+    private String equipmentSerialNumber;
 
     /**
      * 设备规格
@@ -67,7 +61,7 @@ public class BizEquipmentImportParam {
      * @Param
      * @return
      */
-    private String equipment_specification;
+    private String equipmentSpecification;
 
     /**
      * 设备供应商
@@ -76,7 +70,7 @@ public class BizEquipmentImportParam {
      * @Param
      * @return
      */
-    private String equipment_supplier;
+    private String equipmentSupplier;
 
     /**
      * 设备分类名称
@@ -85,7 +79,7 @@ public class BizEquipmentImportParam {
      * @Param
      * @return
      */
-    private String equipment_category_name;
+    private String equipmentCategoryName;
 
     /**
      * 设备归属单位
@@ -95,6 +89,43 @@ public class BizEquipmentImportParam {
      * @return
      */
     private String ascription;
+
+    private String managementLevel;
+
+
+    private String status;
+    private Date outFactoryTime;
+
+
+    /** 购买时间 */
+    private Date buyTime;
+
+    /** 启用时间 */
+    private Date enableTime;
+
+    /** 使用年限 */
+    private Integer usefulLife;
+
+    /** 地点 */
+    private String position;
+
+    /** 设备责任人 */
+    private String equipmentLaibel;
+
+    /** 设备责任部门 */
+    private String equipmentLaibelDept;
+
+    /** 设备条码 */
+    private String equipmentBillCode;
+
+    /** RFID编码 */
+    private String rfidNumber;
+
+    /** 租户id */
+    private String tenantId;
+
+    /** 扩展信息 */
+    private String extJson;
 
 
 }
