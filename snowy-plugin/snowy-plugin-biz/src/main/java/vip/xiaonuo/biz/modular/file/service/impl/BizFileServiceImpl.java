@@ -99,40 +99,69 @@ public class BizFileServiceImpl extends ServiceImpl<BizFileMapper, BizFile> impl
         List<String> fileCategoryIdsByPermission = bizFileCategoryService.getFileCategoryIdsByPermission();
         if (ObjectUtil.isNotEmpty(bizFilePageParam.getCategoryId())){
             BizFileCategory bizFileCategory = bizFileCategoryService.queryEntity(bizFilePageParam.getCategoryId());
-            if (!ObjectUtil.equal(bizFileCategory.getParentId(),0)){
-                if (CollUtil.isNotEmpty(fileCategoryIdsByPermission)){
-                    if (fileCategoryIdsByPermission.contains(bizFileCategory.getId())) {
-//                        HashSet<String> ids = bizFileCategoryService.getFileCategoryIdsById(bizFilePageParam.getCategoryId());
-                        queryWrapper.lambda().eq(BizFile::getCategoryId, bizFileCategory.getId());
-                    }
+            //获取子集
 
-                }else {
-                    return new Page<>();
-                }
-                HashSet<String> ids = bizFileCategoryService.getFileCategoryIdsById(bizFilePageParam.getCategoryId());
-                queryWrapper.lambda().in(BizFile::getCategoryId, ids);
-            }else {
-                if (CollUtil.isNotEmpty(fileCategoryIdsByPermission)){
-                    queryWrapper.lambda().in(BizFile::getCategoryId, fileCategoryIdsByPermission);
-                }else {
-                    return new Page<>();
-                }
+
+            // 如果当前用户没有权限访问该分类，直接返回空分页
+            if (CollUtil.isNotEmpty(fileCategoryIdsByPermission) && !fileCategoryIdsByPermission.contains(bizFileCategory.getId())) {
+                return new Page<>();
             }
-        }else {
-            if (CollUtil.isNotEmpty(fileCategoryIdsByPermission)){
+
+            // 获取当前分类及其所有子分类的ID
+            HashSet<String> categoryIds = getAllChildCategoryIds(bizFileCategory.getId(), fileCategoryIdsByPermission);
+
+            // 如果分类ID集合为空，返回空分页
+            if (CollUtil.isEmpty(categoryIds)) {
+                return new Page<>();
+            }
+
+            // 添加分类ID查询条件
+            queryWrapper.lambda().in(BizFile::getCategoryId, categoryIds);
+        } else {
+            // 如果没有传入分类ID，只查询有权限的分类
+            if (CollUtil.isNotEmpty(fileCategoryIdsByPermission)) {
                 queryWrapper.lambda().in(BizFile::getCategoryId, fileCategoryIdsByPermission);
-            }else {
+            } else {
                 return new Page<>();
             }
         }
-        if(ObjectUtil.isAllNotEmpty(bizFilePageParam.getSortField(), bizFilePageParam.getSortOrder())) {
+        // 排序逻辑
+        if (ObjectUtil.isAllNotEmpty(bizFilePageParam.getSortField(), bizFilePageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(bizFilePageParam.getSortOrder());
             queryWrapper.orderBy(true, bizFilePageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
                     StrUtil.toUnderlineCase(bizFilePageParam.getSortField()));
         } else {
             queryWrapper.lambda().orderByAsc(BizFile::getId);
         }
+
+        // 分页查询
         return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+    }
+
+    /**
+     * 递归获取指定分类ID的所有子分类ID（包括自身）
+     *
+     * @param categoryId            当前分类ID
+     * @param fileCategoryIdsByPermission 有权限的分类ID列表
+     * @return 所有子分类ID集合
+     */
+    private HashSet<String> getAllChildCategoryIds(String categoryId, List<String> fileCategoryIdsByPermission) {
+        HashSet<String> categoryIds = new HashSet<>();
+        // 添加当前分类ID
+        categoryIds.add(categoryId);
+
+        // 查询当前分类的直接子分类
+        List<BizFileCategory> childCategories = bizFileCategoryService.getChildCategories(categoryId);
+
+        // 递归处理子分类
+        for (BizFileCategory childCategory : childCategories) {
+            // 如果用户有权限访问该子分类
+            if (CollUtil.isEmpty(fileCategoryIdsByPermission) || fileCategoryIdsByPermission.contains(childCategory.getId())) {
+                categoryIds.addAll(getAllChildCategoryIds(childCategory.getId(), fileCategoryIdsByPermission));
+            }
+        }
+
+        return categoryIds;
     }
 
     @Transactional(rollbackFor = Exception.class)

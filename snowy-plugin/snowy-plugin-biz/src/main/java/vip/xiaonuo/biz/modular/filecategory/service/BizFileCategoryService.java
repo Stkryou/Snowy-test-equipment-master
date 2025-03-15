@@ -95,4 +95,7 @@ public interface BizFileCategoryService extends IService<BizFileCategory> {
      */
     String getRootId();
 
+    /** 查询指定分类的直接子分类 */
+    List<BizFileCategory> getChildCategories(String parentId);
+
 }

@@ -324,4 +324,24 @@ public class BizFileCategoryServiceImpl extends ServiceImpl<BizFileCategoryMappe
         return (HashSet<String>) ids;
     }
 
+    @Override
+    public List<BizFileCategory> getChildCategories(String parentId) {
+//        QueryWrapper<BizFileCategory> queryWrapper = new QueryWrapper<>();
+//        queryWrapper.lambda().eq(BizFileCategory::getParentId, parentId);
+//        return this.list(queryWrapper);
+        List<BizFileCategory> result = new ArrayList<>();
+        List<BizFileCategory> children = getChildren(parentId);
+        result.addAll(children);
+        for(BizFileCategory child: children){
+            result.addAll(getChildCategories(child.getId()));//递归查找子节点后代
+        }
+        return result;
+    }
+
+    private List<BizFileCategory> getChildren(String parentId) {
+        QueryWrapper<BizFileCategory> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(BizFileCategory::getParentId, parentId);
+        return this.list(queryWrapper);
+    }
+
 }
