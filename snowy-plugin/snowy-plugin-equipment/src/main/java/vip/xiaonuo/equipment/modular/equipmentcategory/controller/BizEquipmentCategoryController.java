@@ -13,14 +13,16 @@
 package vip.xiaonuo.equipment.modular.equipmentcategory.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.equipment.modular.equipmentcategory.entity.BizEquipmentCategory;
@@ -33,6 +35,8 @@ import vip.xiaonuo.equipment.modular.equipmentcategory.service.BizEquipmentCateg
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -132,5 +136,34 @@ public class BizEquipmentCategoryController {
     @GetMapping("/equipment/equipmentcategory/list")
     public CommonResult<List<BizEquipmentCategory>> list() {
         return CommonResult.data(equipmentEquipmentCategoryService.list());
+    }
+
+
+    /**
+     * 下载用户导入模板
+     *
+     * @author gouyu
+     * @date 2022/4/24 20:00
+     */
+    @ApiOperationSupport(order = 15)
+    @Operation(summary = "下载设备台账导入模版")
+    @CommonLog("下载设备台账导入模版")
+    @GetMapping(value = "/equipment/downloadImportEquipmentTemplate", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public void downloadImportEquipmentTemplate(HttpServletResponse response) throws IOException {
+        equipmentEquipmentCategoryService.downloadImportEquipmentTemplate(response);
+    }
+
+    /**
+     * 用户导入
+     *
+     * @author xuyuxiang
+     * @date 2022/4/24 20:00
+     */
+    @ApiOperationSupport(order = 16)
+    @Operation(summary = "设备台账导入")
+    @CommonLog("设备台账导入")
+    @PostMapping("/equipment/import")
+    public CommonResult<JSONObject> importEquipment(@RequestPart("file") MultipartFile file) {
+        return CommonResult.data(equipmentEquipmentCategoryService.importEquipment(file));
     }
 }

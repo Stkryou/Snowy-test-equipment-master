@@ -12,14 +12,18 @@
  */
 package vip.xiaonuo.equipment.modular.equipmentcategory.service;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.equipment.modular.equipmentcategory.entity.BizEquipmentCategory;
 import vip.xiaonuo.equipment.modular.equipmentcategory.param.BizEquipmentCategoryAddParam;
 import vip.xiaonuo.equipment.modular.equipmentcategory.param.BizEquipmentCategoryEditParam;
 import vip.xiaonuo.equipment.modular.equipmentcategory.param.BizEquipmentCategoryIdParam;
 import vip.xiaonuo.equipment.modular.equipmentcategory.param.BizEquipmentCategoryPageParam;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -78,4 +82,19 @@ public interface BizEquipmentCategoryService extends IService<BizEquipmentCatego
      **/
     BizEquipmentCategory queryEntity(String id);
 
+    /**
+     * 下载设备台账模版
+     *
+     * @author gouyu
+     * @date  2025/03/14 14:13
+     **/
+    void downloadImportEquipmentTemplate(HttpServletResponse response) throws IOException;
+
+    /**
+     * 设备台账模版导入
+     *
+     * @author gouyu
+     * @date  2025/03/14 14:13
+     **/
+    JSONObject importEquipment(MultipartFile file);
 }

@@ -2,7 +2,7 @@
 	<xn-form-container title="导入导出" :width="700" :visible="visible" :destroy-on-close="true" @close="onClose">
 		<span
 			>导入数据格式严格按照系统模板进行数据录入，请点击
-			<a-button type="primary" size="small" @click="downloadImportUserTemplate">下载模板</a-button>
+			<a-button type="primary" size="small" @click="downloadImportEquipmentTemplate">下载模板</a-button>
 		</span>
 		<a-divider dashed />
 		<div>
@@ -31,7 +31,7 @@
 
 <script setup name="userImpExp">
 	import { message } from 'ant-design-vue'
-	import bizEquipmentImpExpApi from '@/api/biz/bizEquipmentImpExpApi'
+	import bizEquipmentApi from '@/api/biz/bizEquipmentApi'
 	import downloadUtil from '@/utils/downloadUtil'
 
 	const impUploadLoading = ref(false)
@@ -71,8 +71,8 @@
 			return false
 		}
 		fileData.append('file', data.file)
-		return userApi
-			.userImport(fileData)
+		return bizEquipmentApi
+			.equipmentImport(fileData)
 			.then((res) => {
 				impAlertStatus.value = true
 				impResultData.value = res
@@ -114,8 +114,8 @@
 		onImpClose()
 	}
 	// 下载用户导入模板
-	const downloadImportUserTemplate = () => {
-		bizEquipmentImpExpApi.userDownloadImportUserTemplate().then((res) => {
+	const downloadImportEquipmentTemplate = () => {
+		bizEquipmentApi.equipmentDownloadImportUserTemplate().then((res) => {
 			downloadUtil.resultDownload(res)
 		})
 	}

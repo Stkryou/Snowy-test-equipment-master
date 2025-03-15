@@ -999,7 +999,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         try {
             InputStream inputStream = POICacheManager.getFile("userImportTemplate.xlsx");
             byte[] bytes = IoUtil.readBytes(inputStream);
-            CommonDownloadUtil.download("SNOWY系统B端用户导入模板.xlsx", bytes, response);
+            CommonDownloadUtil.download("云联OA系统B端用户导入模板.xlsx", bytes, response);
         } catch (Exception e) {
             log.error(">>> 下载用户导入模板失败：", e);
             CommonResponseUtil.renderError(response, "下载用户导入模板失败");
