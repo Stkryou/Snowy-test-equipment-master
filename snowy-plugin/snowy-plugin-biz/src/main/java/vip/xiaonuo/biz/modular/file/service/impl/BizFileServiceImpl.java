@@ -242,19 +242,27 @@ public class BizFileServiceImpl extends ServiceImpl<BizFileMapper, BizFile> impl
         } else {
             throw new CommonException("不支持的文件引擎：{}", engine);
         }
+        // 通过文件ID获取文件信息并转换为对象
         JSONObject fileInfoById = devFileApi.getFileInfoById(fileID);
         DevFile devFile = JSONUtil.toBean(fileInfoById, DevFile.class);
-        // 将文件信息保存到数据库
-        BizFile bizFile = BeanUtil.toBean(devFile, BizFile.class);
-        if (ObjectUtil.isEmpty(bizFile.getCategoryId()) ||ObjectUtil.equal(bizFile.getCategoryId(),"undefined") ){
-            String rootId = bizFileCategoryService.getRootId();
-            bizFile.setCategoryId(rootId);
-        }else {
-            bizFile.setCategoryId(categoryId);
-        }
 
+        // 将DevFile转换为BizFile并设置分类ID
+            BizFile bizFile = BeanUtil.toBean(devFile, BizFile.class);
+        bizFile.setCategoryId(StrUtil.isBlank(categoryId) || "undefined".equals(categoryId)
+                ? bizFileCategoryService.getRootId()
+                : categoryId);
+
+
+
+        // 保存文件信息到数据库并返回
         this.save(bizFile);
         return bizFile;
+
+
+
+
+
+
     }
 
     @Override
