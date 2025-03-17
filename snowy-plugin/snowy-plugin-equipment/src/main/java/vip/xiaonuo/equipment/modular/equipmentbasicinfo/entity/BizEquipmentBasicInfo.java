@@ -133,4 +133,8 @@ public class BizEquipmentBasicInfo extends CommonEntity {
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
+
+    /** 设备备注 */
+    @Schema(description = "设备备注")
+    private String equipmentRemark;
 }

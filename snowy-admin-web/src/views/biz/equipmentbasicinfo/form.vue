@@ -46,7 +46,7 @@
 							</a-form-item>
 						</a-col>
 						<a-col :span="8">
-							<a-form-item label="归属组织：" name="ascription">
+							<a-form-item label="归属部门：" name="ascription">
 								<a-input v-model:value="formData.ascription" placeholder="请输入归属组织" allow-clear />
 							</a-form-item>
 						</a-col>
@@ -118,6 +118,23 @@
 									placeholder="请选择启用时间"
 									style="width: 100%"
 								/>
+							</a-form-item>
+						</a-col>
+						<a-col :span="8">
+							<a-form-item label="设备责任人：" name="equipmentLaibel">
+								<a-input v-model:value="formData.equipmentLaibel" placeholder="请输入设备责任人" allow-clear />
+							</a-form-item>
+						</a-col>
+						<a-col :span="8">
+							<a-form-item label="设备责任单位：" name="equipmentLaibelDept">
+								<a-input v-model:value="formData.equipmentLaibelDept" placeholder="请输入设备责任单位" allow-clear />
+							</a-form-item>
+						</a-col>
+					</a-row>
+					<a-row :gutter="24">
+						<a-col :span="8">
+							<a-form-item label="设备备注：" name="equipmentRemark">
+								<a-input v-model:value="formData.equipmentRemark" placeholder="请输入设备备注" allow-clear />
 							</a-form-item>
 						</a-col>
 					</a-row>
@@ -224,7 +241,10 @@
 		outFactoryTime: '',
 		buyTime: '',
 		enableTime: '',
-		equipmentSupplier: ''
+		equipmentSupplier: '',
+		equipmentLaibel:'',
+		equipmentLaibelDept:'',
+		equipmentRemark:''
 	})
 	const submitLoading = ref(false)
 	const categoryData = ref([])

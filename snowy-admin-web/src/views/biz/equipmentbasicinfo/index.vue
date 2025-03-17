@@ -112,53 +112,34 @@
 		//     align: 'center',
 		// },
 		{
-			title: '归属组织',
-			dataIndex: 'ascription',
-			align: 'center',
-			width: 200
-		},
-		{
 			title: '设备规格',
 			dataIndex: 'equipmentSpecification',
 			align: 'center',
 			width: 200
 		},
 		{
-			title: '设备状态',
-			dataIndex: 'status',
+			title: '保管部门',
+			dataIndex: 'equipmentLaibelDept',
 			align: 'center',
 			width: 200
 		},
 		{
-			title: '设备制造商',
+			title: '责任人',
+			dataIndex: 'equipmentLaibel',
+			align: 'center',
+			width: 200
+		},
+		{
+			title: '商标',
 			dataIndex: 'equipmentManufacturer',
 			align: 'center',
 			width: 200
 		},
-		// {
-		//     title: '出厂编号',
-		//     dataIndex: 'outFactoryNumber'
-		// },
-		// {
-		//     title: '出厂时间',
-		//     dataIndex: 'outFactoryTime',
-		//     align: 'center',
-		// },
 		{
-			title: '设备供应商',
-			dataIndex: 'equipmentSupplier',
+			title: '条码',
+			dataIndex: 'equipmentBillCode',
 			align: 'center',
 			width: 200
-		},
-		{
-			title: '购买时间',
-			dataIndex: 'buyTime',
-			width: 200,
-			align: 'center',
-
-			customRender: ({ text }) => {
-				return text ? dayjs(text).format('YYYY-MM-DD') : ''
-			}
 		},
 		{
 			title: '启用时间',
@@ -174,6 +155,12 @@
 			dataIndex: 'usefulLife',
 			align: 'center',
 			width: 220
+		},
+		{
+			title: '设备状态',
+			dataIndex: 'status',
+			align: 'center',
+			width: 200
 		}
 		// {
 		//     title: '扩展信息',

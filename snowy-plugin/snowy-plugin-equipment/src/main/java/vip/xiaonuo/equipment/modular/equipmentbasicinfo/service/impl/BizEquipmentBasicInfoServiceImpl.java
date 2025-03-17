@@ -213,7 +213,7 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
     }
 
     private JSONObject doImport(List<BizEquipmentBasicInfo> allEquipmentList, BizEquipmentImportParam bizEquipmentImportParam, int i) {
-        String equipmentName = bizEquipmentImportParam.getEquipment_name();
+        String equipmentName = bizEquipmentImportParam.getEquipmentName();
         // 校验必填参数
         if(ObjectUtil.hasEmpty(equipmentName)) {
             return JSONUtil.createObj().set("index", i + 1).set("success", false).set("msg", "必填字段存在空值");

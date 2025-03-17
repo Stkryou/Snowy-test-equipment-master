@@ -100,6 +100,22 @@ public class BizEquipmentBasicInfoAddParam {
     @Schema(description = "RFID编码")
     private String rfidNumber;
 
+    /** 设备责任人 */
+    @Schema(description = "设备责任人")
+    private String equipmentLaibel;
+
+    /** 设备责任部门 */
+    @Schema(description = "设备责任部门")
+    private String equipmentLaibelDept;
+
+    /** 设备条码 */
+    @Schema(description = "设备条码")
+    private String equipmentBillCode;
+
+    /** 设备备注 */
+    @Schema(description = "设备备注")
+    private String equipmentRemark;
+
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;

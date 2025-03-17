@@ -1,6 +1,5 @@
 package vip.xiaonuo.equipment.modular.equipmentcategory.param;
 
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -127,5 +126,7 @@ public class BizEquipmentImportParam {
     /** 扩展信息 */
     private String extJson;
 
+    /** 设备备注 */
+    private String equipmentRemark;
 
 }
