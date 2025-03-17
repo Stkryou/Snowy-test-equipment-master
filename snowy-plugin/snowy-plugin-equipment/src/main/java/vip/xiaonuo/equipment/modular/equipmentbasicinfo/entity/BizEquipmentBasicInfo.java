@@ -137,4 +137,8 @@ public class BizEquipmentBasicInfo extends CommonEntity {
     /** 设备备注 */
     @Schema(description = "设备备注")
     private String equipmentRemark;
+
+    /** 设备二维码 */
+    @Schema(description = "设备二维码")
+    private String equipmentQrCode;
 }

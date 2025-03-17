@@ -27,51 +27,6 @@ public class BizEquipmentImportParam {
     private String equipmentName;
 
     /**
-     * 设备单位
-     * @date: 2025/3/14 18:41
-     * @author: gouyu
-     * @Param
-     * @return
-     */
-    private String equipmentUnit;
-
-    /**
-     * 设备制造商
-     * @date: 2025/3/14 18:48
-     * @author: gouyu
-     * @Param
-     * @return
-     */
-    private String equipmentManufacturer;
-
-    /**
-     * 设备序列号
-     * @date: 2025/3/14 18:49
-     * @author: gouyu
-     * @Param
-     * @return
-     */
-    private String equipmentSerialNumber;
-
-    /**
-     * 设备规格
-     * @date: 2025/3/14 18:50
-     * @author: gouyu
-     * @Param
-     * @return
-     */
-    private String equipmentSpecification;
-
-    /**
-     * 设备供应商
-     * @date: 2025/3/14 18:51
-     * @author: gouyu
-     * @Param
-     * @return
-     */
-    private String equipmentSupplier;
-
-    /**
      * 设备分类名称
      * @date: 2025/3/14 18:52
      * @author: gouyu
@@ -89,15 +44,43 @@ public class BizEquipmentImportParam {
      */
     private String ascription;
 
-    private String managementLevel;
-
+    /**
+     * 设备规格
+     * @date: 2025/3/14 18:50
+     * @author: gouyu
+     * @Param
+     * @return
+     */
+    private String equipmentSpecification;
 
     private String status;
-    private Date outFactoryTime;
 
+    /** 设备责任人 */
+    private String equipmentLaibel;
 
-    /** 购买时间 */
-    private Date buyTime;
+    /** 设备责任部门 */
+    private String equipmentLaibelDept;
+
+    /**
+     * 设备供应商
+     * @date: 2025/3/14 18:51
+     * @author: gouyu
+     * @Param
+     * @return
+     */
+    private String equipmentSupplier;
+
+    /**
+     * 设备制造商
+     * @date: 2025/3/14 18:48
+     * @author: gouyu
+     * @Param
+     * @return
+     */
+    private String equipmentManufacturer;
+
+    /** 地点 */
+    private String position;
 
     /** 启用时间 */
     private Date enableTime;
@@ -105,14 +88,38 @@ public class BizEquipmentImportParam {
     /** 使用年限 */
     private Integer usefulLife;
 
-    /** 地点 */
-    private String position;
+    /** 出厂时间 */
+    private Date outFactoryTime;
 
-    /** 设备责任人 */
-    private String equipmentLaibel;
+    /** 管理等级 */
+    private String managementLevel;
 
-    /** 设备责任部门 */
-    private String equipmentLaibelDept;
+    /** 设备备注 */
+    private String equipmentRemark;
+
+    /** 扩展信息 */
+    private String extJson;
+
+    /**
+     * 设备单位
+     * @date: 2025/3/14 18:41
+     * @author: gouyu
+     * @Param
+     * @return
+     */
+    private String equipmentUnit;
+
+    /**
+     * 设备序列号
+     * @date: 2025/3/14 18:49
+     * @author: gouyu
+     * @Param
+     * @return
+     */
+    private String equipmentSerialNumber;
+
+    /** 购买时间 */
+    private Date buyTime;
 
     /** 设备条码 */
     private String equipmentBillCode;
@@ -122,11 +129,5 @@ public class BizEquipmentImportParam {
 
     /** 租户id */
     private String tenantId;
-
-    /** 扩展信息 */
-    private String extJson;
-
-    /** 设备备注 */
-    private String equipmentRemark;
 
 }

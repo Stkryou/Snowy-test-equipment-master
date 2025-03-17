@@ -33,6 +33,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.util.CommonDownloadUtil;
+import vip.xiaonuo.common.util.CommonQrcodeUtil;
 import vip.xiaonuo.common.util.CommonResponseUtil;
 import vip.xiaonuo.equipment.modular.equipmentcategory.param.BizEquipmentImportParam;
 import vip.xiaonuo.equipment.modular.equipmentparameter.entity.BizEquipmentParameter;
@@ -181,12 +182,13 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
     @Transactional(rollbackFor = Exception.class)
     @Override
     public JSONObject importEquipment(MultipartFile file) {
+        int successCount = 0;
+        int errorCount = 0;
+        File tempFile = null;
         try {
-            int successCount = 0;
-            int errorCount = 0;
             JSONArray errorDetail = JSONUtil.createArray();
             // 创建临时文件
-            File tempFile = FileUtil.writeBytes(file.getBytes(), FileUtil.file(FileUtil.getTmpDir() +
+            tempFile = FileUtil.writeBytes(file.getBytes(), FileUtil.file(FileUtil.getTmpDir() +
                     FileUtil.FILE_SEPARATOR + "equipmentImportTemplate.xlsx"));
             // 读取excel
             List<BizEquipmentImportParam> bizEquipmentImportParamList =  EasyExcel.read(tempFile).head(BizEquipmentImportParam.class).sheet()
@@ -209,109 +211,57 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
         } catch (Exception e) {
             log.error(">>> 设备台账导入失败：", e);
             throw new CommonException("设备台账导入失败");
+        }finally {
+            FileUtil.del(tempFile);
         }
     }
 
     private JSONObject doImport(List<BizEquipmentBasicInfo> allEquipmentList, BizEquipmentImportParam bizEquipmentImportParam, int i) {
+
         String equipmentName = bizEquipmentImportParam.getEquipmentName();
+        String equipmentCategoryName = bizEquipmentImportParam.getEquipmentCategoryName();
+        String ascription = bizEquipmentImportParam.getAscription();
+
         // 校验必填参数
-        if(ObjectUtil.hasEmpty(equipmentName)) {
+        if(ObjectUtil.hasEmpty(equipmentName, equipmentCategoryName, ascription)) {
             return JSONUtil.createObj().set("index", i + 1).set("success", false).set("msg", "必填字段存在空值");
         } else {
             try {
 
                 BizEquipmentBasicInfo bizEquipmentBasicInfo = new BizEquipmentBasicInfo();
 
-//
-//                // 查找账号对应索引
-//                int index = CollStreamUtil.toList(allEquipmentList, BizEquipmentImportParam::getEquipment_name).indexOf(account);
-//                SysUser sysUser = new SysUser();
-//                boolean isAdd = false;
-//                if(index == -1) {
-//                    isAdd = true;
-//                } else {
-//                    sysUser = allUserList.get(index);
-//                }
-//
-//                // 获取手机号和邮箱
-//                String phone = sysUserImportParam.getPhone();
-//                String email = sysUserImportParam.getEmail();
-//
-//                // 判断手机号是否跟系统现有的重复
-//                if(ObjectUtil.isNotEmpty(phone)) {
-//                    if(isAdd) {
-//                        boolean repeatPhone = allUserList.stream().anyMatch(tempSysUser -> ObjectUtil
-//                                .isNotEmpty(tempSysUser.getPhone()) && tempSysUser.getPhone().equals(phone));
-//                        if(repeatPhone) {
-//                            // 新增用户手机号重复则不导入该手机号
-//                            sysUserImportParam.setPhone(null);
-//                        }
-//                    } else {
-//                        String finalExistUserId = sysUser.getId();
-//                        boolean repeatPhone = allUserList.stream().anyMatch(tempSysUser -> ObjectUtil
-//                                .isNotEmpty(tempSysUser.getPhone()) && tempSysUser.getPhone()
-//                                .equals(phone) && !tempSysUser.getId().equals(finalExistUserId));
-//                        if(repeatPhone) {
-//                            // 更新用户手机号重复则使用原手机号
-//                            sysUser.setPhone(sysUser.getPhone());
-//                        }
-//                    }
-//                }
-//                // 判断邮箱是否跟系统现有的重复
-//                if(ObjectUtil.isNotEmpty(email)) {
-//                    if(isAdd) {
-//                        boolean repeatEmail = allUserList.stream().anyMatch(tempSysUser -> ObjectUtil
-//                                .isNotEmpty(tempSysUser.getEmail()) && tempSysUser.getEmail().equals(email));
-//                        if(repeatEmail) {
-//                            // 新增邮箱重复则不导入该邮箱
-//                            sysUserImportParam.setEmail(null);
-//                        }
-//                    } else {
-//                        String finalExistUserId = sysUser.getId();
-//                        boolean repeatEmail = allUserList.stream().anyMatch(tempSysUser -> ObjectUtil
-//                                .isNotEmpty(tempSysUser.getEmail()) && tempSysUser.getEmail()
-//                                .equals(email) && !tempSysUser.getId().equals(finalExistUserId));
-//                        if(repeatEmail) {
-//                            // 更新用户手机号重复则使用原邮箱
-//                            sysUser.setEmail(sysUser.getEmail());
-//                        }
-//                    }
-//                }
-                // 拷贝属性
-//                BeanUtil.copyProperties(sysUserImportParam, sysUser);
-//
-//                // 设置机构id和职位id
-//                sysUser.setOrgId(orgId);
-//                sysUser.setPositionId(positionId);
-//
-//                // 设置机构名称和职位名称（暂时无作用）
-//                sysUser.setOrgName(orgName);
-//                sysUser.setPositionName(positionName);
-//
-//                // 发布事件
-//                if(isAdd) {
-//                    // 设置id
-//                    sysUser.setId(IdWorker.getIdStr());
-//                    // 设置默认头像
-//                    sysUser.setAvatar(CommonAvatarUtil.generateImg(sysUser.getName()));
-//                    // 设置默认密码
-//                    sysUser.setPassword(CommonCryptogramUtil.doHashValue(devConfigApi.getValueByKey(SNOWY_SYS_DEFAULT_PASSWORD_KEY)));
-//                    // 设置排序码
-//                    sysUser.setSortCode(99);
-//                    // 设置状态
-//                    sysUser.setUserStatus(SysUserStatusEnum.ENABLE.getValue());
-//                    // 发布增加事件
-//                    CommonDataChangeEventCenter.doAddWithData(SysDataTypeEnum.USER.getValue(), JSONUtil.createArray().put(sysUser));
-//                    // 更新全部用户
-//                    allUserList.add(sysUser);
-//                } else {
-//                    // 发布更新事件
-//                    CommonDataChangeEventCenter.doUpdateWithData(SysDataTypeEnum.USER.getValue(), JSONUtil.createArray().put(sysUser));
-//                    // 删除指定索引元素
-//                    allUserList.remove(index);
-//                    // 插入指定索引元素
-//                    allUserList.add(index, sysUser);
-//                }
+                //设备名称
+                bizEquipmentBasicInfo.setEquipmentName(equipmentName);
+                //归属部门
+                bizEquipmentBasicInfo.setAscription(ascription);
+                //设备分类
+                bizEquipmentBasicInfo.setEquipmentCategoryName(equipmentCategoryName);
+                //设备规格
+                bizEquipmentBasicInfo.setEquipmentSpecification(bizEquipmentImportParam.getEquipmentSpecification());
+                //设备状态
+                bizEquipmentBasicInfo.setStatus(bizEquipmentImportParam.getStatus());
+                //责任人
+                bizEquipmentBasicInfo.setEquipmentLaibel(bizEquipmentImportParam.getEquipmentLaibel());
+                //责任部门
+                bizEquipmentBasicInfo.setEquipmentLaibelDept(bizEquipmentImportParam.getEquipmentLaibelDept());
+                //设备供应商
+                bizEquipmentBasicInfo.setEquipmentSupplier(bizEquipmentImportParam.getEquipmentSupplier());
+                //设备制造商
+                bizEquipmentBasicInfo.setEquipmentManufacturer(bizEquipmentImportParam.getEquipmentManufacturer());
+                //位置
+                bizEquipmentBasicInfo.setPosition(bizEquipmentImportParam.getPosition());
+                //启用时间
+                bizEquipmentBasicInfo.setEnableTime(bizEquipmentImportParam.getEnableTime());
+                //使用年限
+                bizEquipmentBasicInfo.setUsefulLife(bizEquipmentImportParam.getUsefulLife());
+                //出厂时间
+                bizEquipmentBasicInfo.setOutFactoryTime(bizEquipmentImportParam.getOutFactoryTime());
+                //管理等级
+                bizEquipmentBasicInfo.setManagementLevel(bizEquipmentImportParam.getManagementLevel());
+                //备注
+                bizEquipmentBasicInfo.setEquipmentRemark(bizEquipmentImportParam.getEquipmentRemark());
+                //设备二维码
+                bizEquipmentBasicInfo.setEquipmentQrCode(CommonQrcodeUtil.generateQRCodeBase64(bizEquipmentBasicInfo, 200 ,200));
 
                 // 保存或更新
                 this.saveOrUpdate(bizEquipmentBasicInfo);
