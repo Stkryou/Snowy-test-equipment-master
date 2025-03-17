@@ -75,31 +75,38 @@
 		{
 			title: '标题',
 			dataIndex: 'title',
-			ellipsis: true
+			ellipsis: true,
+			width: 200,
+			fixed: 'left'
 		},
-		{
-			title: '摘要',
-			dataIndex: 'abstractTitle',
-			width: '200px'
-		},
+		// {
+		// 	title: '摘要',
+		// 	dataIndex: 'abstractTitle',
+		// 	width: 200
+		// },
 		{
 			title: '办理节点',
 			dataIndex: 'doneActivityName',
-			ellipsis: true
+			ellipsis: true,
+			width: 120
 		},
 		{
 			title: '发起人',
-			dataIndex: 'initiatorName'
+			dataIndex: 'initiatorName',
+			ellipsis: true,
+			width: 120
 		},
 		{
 			title: '发起人组织',
 			dataIndex: 'initiatorOrgName',
-			ellipsis: true
+			ellipsis: true,
+			width: 120
 		},
 		{
 			title: '发起人职位',
 			dataIndex: 'initiatorPositionName',
-			ellipsis: true
+			ellipsis: true,
+			width: 120
 		},
 		{
 			title: '状态',
@@ -109,18 +116,21 @@
 		{
 			title: '发起时间',
 			dataIndex: 'initiatorTime',
-			ellipsis: true
+			ellipsis: true,
+			width: 160
 		},
 		{
 			title: '办理时间',
 			dataIndex: 'doneTime',
-			ellipsis: true
+			ellipsis: true,
+			width: 160
 		},
 		{
 			title: '操作',
 			dataIndex: 'action',
 			align: 'center',
-			width: 100
+			width: 100,
+			fixed: 'right'
 		}
 	]
 	const loadData = (parameter) => {

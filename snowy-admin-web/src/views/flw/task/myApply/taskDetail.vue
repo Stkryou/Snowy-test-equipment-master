@@ -8,39 +8,55 @@
 		:footer="null"
 		@close="onClose"
 	>
-		<process-detail-state-img :state-code="recordData.stateCode" />
-		<a-tabs v-model:activeKey="activeKey">
-			<a-tab-pane key="flowForm" tab="表单">
-				<snowy-form-build
-					v-if="formType === 'DESIGN'"
-					ref="formBuildRef"
-					:value="jsonData"
-					:config="formConfig"
-					:app-data="sysConfig.FLW_LICENSE_CODE"
-				/>
-				<component
-					v-else-if="formType === 'DEFINE'"
-					:is="customFormsLayouts"
-					:value="initiatorDataJson"
-					:disabled="true"
-					:modelId="recordData.modelId"
-				/>
-				<div v-else>
-					<a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" description="流程表单类型不正确，请联系管理员重置流程。" />
-				</div>
-			</a-tab-pane>
-			<a-tab-pane key="flowChart" tab="流程图">
-				<snowy-work-flow-chart
-					v-model="modelDesignData"
-					:selector-api-function="selectorApiFunction"
-					:currentActivityId="currentActivityIds"
-					:currentActivityNames="currentActivityNames"
-				/>
-			</a-tab-pane>
-			<a-tab-pane key="flowTurnRecord" tab="流转记录">
-				<timeline-form :commentList="commentList" />
-			</a-tab-pane>
-		</a-tabs>
+		<a-card
+			id="printform"
+			title="审批表单"
+			:bordered="true"
+			class="custom-card"
+			:headStyle="{ fontSize: '16px', fontWeight: 'bold' }"
+		>
+			<process-detail-state-img :state-code="recordData.stateCode" />
+
+			<snowy-form-build
+				v-if="formType === 'DESIGN'"
+				ref="formBuildRef"
+				:value="jsonData"
+				:config="formConfig"
+				:app-data="sysConfig.FLW_LICENSE_CODE"
+			/>
+			<component
+				v-else-if="formType === 'DEFINE'"
+				:is="customFormsLayouts"
+				:value="initiatorDataJson"
+				:disabled="true"
+				:modelId="recordData.modelId"
+			/>
+			<div v-else>
+				<a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" description="流程表单类型不正确，请联系管理员重置流程。" />
+			</div>
+			<div v-if="commentList.length > 0">
+				<TimelineFormTable :commentList="commentList" />
+			</div>
+		</a-card>
+		<a-card title="流程图" :bordered="true" class="custom-card" :headStyle="{ fontSize: '16px', fontWeight: 'bold' }">
+			<snowy-work-flow-chart
+				v-model="modelDesignData"
+				:selector-api-function="selectorApiFunction"
+				:currentActivityId="currentActivityIds"
+				:currentActivityNames="currentActivityNames"
+			/>
+		</a-card>
+		<a-button
+			type="primary"
+			@click="handlePrint"
+			style="position: absolute; top: 14px; left: 110px"
+			v-if="commentList.length > 0"
+		>
+			<template #icon>
+				<PrinterOutlined />
+			</template>
+			打印
+		</a-button>
 	</xn-form-container>
 </template>
 
@@ -54,7 +70,7 @@
 	import { isEmpty } from 'lodash-es'
 	import { SnowyWorkFlowChart, core } from '@/components/XnWorkFlow/index'
 	import ProcessDetailStateImg from '../../process/processDetailStateImg.vue'
-	import TimelineForm from '../../process/timelineForm.vue'
+	import TimelineFormTable from '../../process/timelineFormTable.vue'
 	import customForm from '../../customform/index'
 	import sysConfig from '@/config/index'
 	import { commonTaskApiFunction } from '@/views/flw/task/common/taskApiFunction'
@@ -185,4 +201,43 @@
 	defineExpose({
 		onOpen
 	})
+
+	// 打印表单内容
+	const handlePrint = () => {
+		const printContent = document.getElementById('printform')
+		if (!printContent) {
+			message.error('找不到要打印的内容')
+			return
+		}
+
+		// 创建打印样式表
+		const style = document.createElement('style')
+		style.type = 'text/css'
+		style.innerHTML = `
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printform, #printform * {
+        visibility: visible;
+      }
+      #printform {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  `
+		document.head.appendChild(style)
+
+		// 执行打印
+		window.print()
+
+		// 移除打印样式
+		document.head.removeChild(style)
+	}
 </script>
