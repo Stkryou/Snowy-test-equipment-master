@@ -12,9 +12,14 @@
 	>
 		<template #bodyCell="{ column, record }">
 			<template v-if="column.dataIndex === 'userName'">
-				<a-avatar v-if="record.avatar && record.userName !== '-'" :src="record.avatar" />
-				<user-outlined v-else class="timeline-icon" />
-				{{ record.userName }}
+				<template v-if="record.signature">
+					<img class="timeline-signature-img" :src="record.signature" alt="签章" />
+				</template>
+				<template v-else>
+					<!-- <a-avatar v-if="record.avatar && record.userName !== '-'" :src="record.avatar" />
+					<user-outlined v-else class="timeline-icon" /> -->
+					{{ record.userName }}
+				</template>
 			</template>
 			<template v-if="column.dataIndex === 'operateText'">
 				<a-tag :color="getColor(record.operateType)">{{ record.operateText }}</a-tag>
@@ -90,14 +95,23 @@
 
 					if (userIds.length > 0) {
 						const data = await userCenterApi.userCenterGetUserListByIdList({ idList: userIds })
-						if (data) {
-							// 创建ID到头像的映射，减少查找操作
-							const avatarMap = Object.fromEntries(data.map((user) => [user.id, user.avatar]))
+						if (data && data.length > 0) {
+							// 创建ID到用户信息的映射，包含头像和签名信息
+							const userMap = Object.fromEntries(
+								data.map((user) => [
+									user.id,
+									{
+										avatar: user.avatar || '',
+										signature: user.signature || ''
+									}
+								])
+							)
 
-							// 更新头像信息
+							// 更新用户信息
 							copyCommentList.value.forEach((item) => {
-								if (item.userId) {
-									item.avatar = avatarMap[item.userId] || ''
+								if (item.userId && userMap[item.userId]) {
+									item.avatar = userMap[item.userId].avatar
+									item.signature = userMap[item.userId].signature
 								}
 							})
 						}
@@ -123,6 +137,7 @@
 		{
 			title: '操作人',
 			dataIndex: 'userName',
+			align: 'center',
 			ellipsis: true
 		},
 		{
