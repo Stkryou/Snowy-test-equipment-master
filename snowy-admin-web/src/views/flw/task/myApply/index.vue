@@ -78,7 +78,8 @@
 		{
 			title: '标题',
 			dataIndex: 'title',
-			ellipsis: true
+			ellipsis: true,
+			fixed: 'left'
 		},
 		{
 			title: '流水号',

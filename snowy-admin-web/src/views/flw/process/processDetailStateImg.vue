@@ -19,6 +19,7 @@
 		position: absolute;
 		z-index: 10;
 		right: 10px;
+		top: 50px;
 		opacity: 0.7;
 		height: 150px;
 	}
