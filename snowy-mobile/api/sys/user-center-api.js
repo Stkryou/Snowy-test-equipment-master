@@ -87,4 +87,12 @@ export default {
 			data: data
 		})
 	},
+	// 修改手写签名
+	userCenterUpdateSignature(data){
+		return request({
+			url:'/sys/userCenter/updateSignature',
+			method: 'POST',
+			data: data
+		})
+	}
 }

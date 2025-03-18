@@ -53,6 +53,16 @@
         "navigationStyle": "custom"
         //#endif
       }
+    },
+    {
+    	"path" : "pages/mine/canvas/index",
+    	"style" : 
+    	{
+    		"navigationBarTitleText" : "手写签名",
+			//#ifdef H5
+			"navigationStyle": "custom"
+			//#endif
+    	}
     }
   ],
   "subPackages": [

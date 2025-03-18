@@ -106,6 +106,19 @@
 				</uni-col>
 			</uni-row>
 		</view>
+		<view class="snowy-shadow snowy-item snowy-padding">
+			<uni-row @tap="handleToCanvas">
+				<uni-col :span="2">
+					<uni-icons type="locked-filled" color="#2979ff" size="20"></uni-icons>
+				</uni-col>
+				<uni-col :span="21">
+					<view class="snowy-main-title">手写签名</view>
+				</uni-col>
+				<uni-col :span="1">
+					<uni-icons type="right" color="#2979ff" size="20"></uni-icons>
+				</uni-col>
+			</uni-row>
+		</view>
 		<!-- <view class="snowy-shadow snowy-item snowy-padding">
 			<uni-row @tap="handleLogout">
 				<uni-col :span="2">
@@ -148,6 +161,11 @@
 	const handleToHomeConfig = () => {
 		uni.navigateTo({
 			url: '/pages/mine/home-config/index'
+		})
+	}
+	const handleToCanvas = ()=>{
+		uni.navigateTo({
+			url:'/pages/mine/canvas/index'
 		})
 	}
 	const handleBuilding = () => {
