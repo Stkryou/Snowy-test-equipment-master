@@ -143,32 +143,79 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
         return t -> seen.add(keyExtractor.apply(t));
     }
 
+//    @Transactional(rollbackFor = Exception.class)
+//    @Override
+//    public void add(SysMenuAddParam sysMenuAddParam) {
+//        checkParam(sysMenuAddParam);
+//        SysMenu sysMenu = BeanUtil.toBean(sysMenuAddParam, SysMenu.class);
+//        boolean repeatTitle = this.count(new LambdaQueryWrapper<SysMenu>().eq(SysMenu::getParentId, sysMenu.getParentId())
+//                .eq(SysMenu::getModule, sysMenu.getModule()).eq(SysMenu::getCategory, SysResourceCategoryEnum.MENU.getValue())
+//                .eq(SysMenu::getTitle, sysMenu.getTitle())) > 0;
+//        if(repeatTitle) {
+//            throw new CommonException("同一模块中，相同父菜单下存在重复的子菜单，名称为：{}", sysMenu.getTitle());
+//        }
+//        List<SysMenu> originDataList = this.list(new LambdaQueryWrapper<SysMenu>().eq(SysMenu::getCategory,
+//                SysResourceCategoryEnum.MENU.getValue()));
+//        if(!"0".equals(sysMenuAddParam.getParentId())) {
+//            SysMenu parentMenu = this.getById(originDataList, sysMenuAddParam.getParentId());
+//            if(ObjectUtil.isEmpty(parentMenu)) {
+//                throw new CommonException("上级菜单不存在，id值为：{}", sysMenuAddParam.getParentId());
+//            }
+//            if(!parentMenu.getModule().equals(sysMenuAddParam.getModule())) {
+//                throw new CommonException("module与上级菜单不一致");
+//            }
+//        }
+//
+//
+//
+//        sysMenu.setCategory(SysResourceCategoryEnum.MENU.getValue());
+//        this.save(sysMenu);
+//
+//        // 发布增加事件
+//        CommonDataChangeEventCenter.doAddWithData(SysDataTypeEnum.RESOURCE.getValue(), JSONUtil.createArray().put(sysMenu));
+//    }
+
+    /**
+     * 添加菜单
+     *
+     * @param sysMenuAddParam 菜单添加参数
+     */
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void add(SysMenuAddParam sysMenuAddParam) {
+        // 检查菜单参数的合法性
         checkParam(sysMenuAddParam);
+
+        // 将参数对象转换为实体对象
         SysMenu sysMenu = BeanUtil.toBean(sysMenuAddParam, SysMenu.class);
-        boolean repeatTitle = this.count(new LambdaQueryWrapper<SysMenu>().eq(SysMenu::getParentId, sysMenu.getParentId())
-                .eq(SysMenu::getModule, sysMenu.getModule()).eq(SysMenu::getCategory, SysResourceCategoryEnum.MENU.getValue())
-                .eq(SysMenu::getTitle, sysMenu.getTitle())) > 0;
-        if(repeatTitle) {
-            throw new CommonException("同一模块中，相同父菜单下存在重复的子菜单，名称为：{}", sysMenu.getTitle());
-        }
-        List<SysMenu> originDataList = this.list(new LambdaQueryWrapper<SysMenu>().eq(SysMenu::getCategory,
-                SysResourceCategoryEnum.MENU.getValue()));
+
+        // 获取所有菜单类型的资源列表，用于后续校验
+        List<SysMenu> originDataList = this.list(new LambdaQueryWrapper<SysMenu>()
+                .eq(SysMenu::getCategory, SysResourceCategoryEnum.MENU.getValue()));
+
+        // 非顶级菜单需要校验父菜单
         if(!"0".equals(sysMenuAddParam.getParentId())) {
+            // 获取父菜单信息
             SysMenu parentMenu = this.getById(originDataList, sysMenuAddParam.getParentId());
+
+            // 判断父菜单是否存在
             if(ObjectUtil.isEmpty(parentMenu)) {
                 throw new CommonException("上级菜单不存在，id值为：{}", sysMenuAddParam.getParentId());
             }
+
+            // 确保子菜单与父菜单属于同一模块
             if(!parentMenu.getModule().equals(sysMenuAddParam.getModule())) {
                 throw new CommonException("module与上级菜单不一致");
             }
         }
+
+        // 设置资源类别为菜单
         sysMenu.setCategory(SysResourceCategoryEnum.MENU.getValue());
+
+        // 保存菜单实体到数据库
         this.save(sysMenu);
 
-        // 发布增加事件
+        // 发布菜单添加事件，供其他模块监听处理
         CommonDataChangeEventCenter.doAddWithData(SysDataTypeEnum.RESOURCE.getValue(), JSONUtil.createArray().put(sysMenu));
     }
 
