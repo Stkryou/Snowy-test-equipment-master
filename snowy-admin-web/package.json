@@ -29,6 +29,7 @@
 		"@vue-office/docx": "1.6.2",
 		"@vue-office/excel": "1.7.11",
 		"@vue-office/pdf": "2.0.2",
+		"@vxe-ui/plugin-export-xlsx": "^4.0.15",
 		"ant-design-vue": "4.2.6",
 		"axios": "1.7.7",
 		"cropperjs": "1.6.2",
@@ -56,6 +57,7 @@
 		"snowy-form-design": "^1.3.8-Bata-01",
 		"sortablejs": "1.15.3",
 		"tinymce": "7.3.0",
+		"vcolorpicker": "^2.0.12",
 		"vue": "3.5.13",
 		"vue-cropper": "1.1.4",
 		"vue-echarts": "^6.5.0",
@@ -65,7 +67,12 @@
 		"vue3-colorpicker": "2.3.0",
 		"vue3-print-nb": "0.1.4",
 		"vue3-tree-org": "4.2.2",
-		"vuedraggable-es": "4.1.1"
+		"vuedraggable-es": "4.1.1",
+		"vxe-pc-ui": "^4.4.17",
+		"vxe-table": "^4.11.26",
+		"vxe-table-plugin-antd": "^4.0.8",
+		"vxe-table-plugin-export-xlsx": "^4.0.7",
+		"xe-utils": "^3.7.4"
 	},
 	"devDependencies": {
 		"@babel/eslint-parser": "7.25.9",
@@ -85,14 +92,14 @@
 		"prettier": "3.3.3",
 		"rollup-plugin-visualizer": "5.12.0",
 		"tailwindcss": "3.4.13",
+		"terser": "^5.39.0",
 		"typescript": "5.6.2",
 		"unplugin-auto-import": "0.18.3",
 		"unplugin-vue-components": "0.27.4",
 		"vite": "6.0.7",
 		"vite-plugin-compression": "0.5.1",
 		"vite-plugin-vue-setup-extend": "0.4.0",
-		"vue-eslint-parser": "9.3.2",
-		"terser": "^5.39.0"
+		"vue-eslint-parser": "9.3.2"
 	},
 	"browserslist": [
 		"> 1%",

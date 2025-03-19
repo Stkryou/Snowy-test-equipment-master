@@ -18,7 +18,7 @@
 			</div>
 		</div>
 		<div class="login_main">
-			<div class="login_config">
+			<!-- <div class="login_config">
 				<a-dropdown>
 					<global-outlined />
 					<template #overlay>
@@ -35,7 +35,7 @@
 						</a-menu>
 					</template>
 				</a-dropdown>
-			</div>
+			</div> -->
 			<div class="login-form">
 				<a-card>
 					<div class="login-header">
@@ -103,9 +103,7 @@
 							<phone-login-form />
 						</a-tab-pane>
 					</a-tabs>
-					<div style="text-align: center;color:#999;">
-						蜀ICP备2024091114号-1
-					</div>
+					<div style="text-align: center; color: #999">蜀ICP备2024091114号-1</div>
 					<!-- <three-login /> -->
 				</a-card>
 			</div>

@@ -64,7 +64,7 @@ const DEFAULT_CONFIG = {
 	SNOWY_FOOTER_COPYRIGHT_OPEN: false,
 
 	// 圆角风格
-	SNOWY_ROUNDED_CORNER_STYLE_OPEN: true,
+	SNOWY_ROUNDED_CORNER_STYLE_OPEN: false,
 
 	// 语言
 	LANG: 'zh-cn',
