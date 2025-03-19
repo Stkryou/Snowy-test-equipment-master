@@ -24,18 +24,23 @@ import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.excel.EasyExcel;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.util.CommonDownloadUtil;
 import vip.xiaonuo.common.util.CommonQrcodeUtil;
 import vip.xiaonuo.common.util.CommonResponseUtil;
+import vip.xiaonuo.equipment.modular.equipmentcategory.entity.BizEquipmentCategory;
 import vip.xiaonuo.equipment.modular.equipmentcategory.param.BizEquipmentImportParam;
+import vip.xiaonuo.equipment.modular.equipmentcategory.service.BizEquipmentCategoryService;
 import vip.xiaonuo.equipment.modular.equipmentparameter.entity.BizEquipmentParameter;
 import vip.xiaonuo.equipment.modular.equipmentparameter.service.BizEquipmentParameterService;
 import vip.xiaonuo.equipment.modular.equipmentrelation.enums.BizEquipmentRelationCategoryEnum;
@@ -75,6 +80,9 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
 
     @Resource
     private BizEquipmentRelationService equipmentEquipmentRelationService;
+
+    @Autowired
+    private IService<BizEquipmentCategory> iService;
 
     @Override
     public Page<BizEquipmentBasicInfo> page(BizEquipmentBasicInfoPageParam equipmentEquipmentBasicInfoPageParam) {
@@ -230,12 +238,25 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
 
                 BizEquipmentBasicInfo bizEquipmentBasicInfo = new BizEquipmentBasicInfo();
 
+                //设备编号
+                bizEquipmentBasicInfo.setEquipmentNumber(this.getBaseMapper().getNewEquipmentNumber());
                 //设备名称
                 bizEquipmentBasicInfo.setEquipmentName(equipmentName);
                 //归属部门
                 bizEquipmentBasicInfo.setAscription(ascription);
-                //设备分类
-                bizEquipmentBasicInfo.setEquipmentCategoryName(equipmentCategoryName);
+                // 查询设备分类
+                LambdaQueryWrapper<BizEquipmentCategory> queryWrapper = new LambdaQueryWrapper<>();
+                queryWrapper.eq(BizEquipmentCategory::getCategoryName, equipmentCategoryName);
+                BizEquipmentCategory category = iService.getOne(queryWrapper);
+
+                if (category != null) {
+                    bizEquipmentBasicInfo.setEquipmentCategoryId(category.getId());
+                } else {
+                    return JSONUtil.createObj()
+                            .set("success", false)
+                            .set("msg", "设备分类'" + equipmentCategoryName + "'不存在");
+                }
+
                 //设备规格
                 bizEquipmentBasicInfo.setEquipmentSpecification(bizEquipmentImportParam.getEquipmentSpecification());
                 //设备状态
