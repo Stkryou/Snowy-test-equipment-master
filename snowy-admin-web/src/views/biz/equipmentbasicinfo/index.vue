@@ -49,7 +49,9 @@
 			</template>
 			<template #bodyCell="{ column, record, index }">
 				<template v-if="column.dataIndex == 'code'">{{ index + 1 }}</template>
-				<template v-if="column.dataIndex === 'status'">{{ record.status === 1 ? '在用' : '闲置' }}</template>
+				<template v-if="column.dataIndex === 'status'">
+					<a-tag :color="record.status === '在用' ? 'success' : 'default'"> {{ record.status }} </a-tag>
+				</template>
 				<template v-if="column.dataIndex === 'action'">
 					<a-space>
 						<a @click="formRef.onOpen(record)" v-if="hasPerm('bizEquipmentBasicInfoEdit')">编辑</a>
