@@ -67,6 +67,7 @@
 	import startProcess from '@/views/flw/task/newTask/startProcess.vue'
 	import dayjs from 'dayjs'
 	import processMyApi from '@/api/flw/processMyApi'
+	import { message } from 'ant-design-vue'
 	const searchFormState = ref({})
 	const searchFormRef = ref()
 	const startProcessRef = ref()
@@ -192,18 +193,32 @@
 			const data = await processMyApi.processMyModelList()
 			myModelList.value = data
 
+			// 检查返回数据有效性
+			if (!myModelList.value || !Array.isArray(myModelList.value)) {
+				message.error({
+					content: '获取流程模型列表失败，请检查系统配置',
+					duration: 3
+				})
+				return
+			}
+
 			// 获取采购需求申请流程
 			const flow = myModelList.value.find((item) => item.name === FLOW_NAME)
 
 			if (!flow) {
-				tool.alert(`请先配置${FLOW_NAME}`)
+				message.warning({
+					content: `未找到"${FLOW_NAME}"流程配置，请联系管理员进行配置`,
+					duration: 4
+				})
 				return
 			}
 
 			startProcessRef.value.onOpen(flow.id, 'NEW')
 		} catch (error) {
-			console.error('获取流程模型失败:', error)
-			tool.alert('获取流程模型失败，请重试')
+			message.error({
+				content: '系统异常，获取流程模型失败，请稍后重试',
+				duration: 3
+			})
 		} finally {
 			isLoading.value = false
 		}
