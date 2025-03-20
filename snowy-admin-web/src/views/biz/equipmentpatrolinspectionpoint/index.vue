@@ -64,12 +64,12 @@
 		{
 			title: '巡检点编号',
 			dataIndex: 'patrolInspectionPointNumber',
-			align: 'center'
+			align: 'left'
 		},
 		{
 			title: '巡检点名称',
 			dataIndex: 'patrolInspectionPointName',
-			align: 'center'
+			align: 'left'
 		},
 		{
 			title: '巡检点状态',
