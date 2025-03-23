@@ -66,7 +66,7 @@
 import { cloneDeep } from 'lodash-es'
 import Form from './form.vue'
 
-import bizMesProcessApi from '@/api/biz/bizMesProcessApi'
+import bizMesProcessApi from '@/api/mes/bizMesProcessApi'
 const searchFormState = ref({})
 const searchFormRef = ref()
 const tableRef = ref()

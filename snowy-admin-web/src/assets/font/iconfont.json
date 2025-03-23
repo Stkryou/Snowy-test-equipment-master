@@ -1,0 +1,65 @@
+{
+  "id": "4846653",
+  "name": "鑫泰磊",
+  "font_family": "iconfont",
+  "css_prefix_text": "icon-",
+  "description": "鑫泰磊",
+  "glyphs": [
+    {
+      "icon_id": "10595640",
+      "name": "结束",
+      "font_class": "jieshu",
+      "unicode": "e6c5",
+      "unicode_decimal": 59077
+    },
+    {
+      "icon_id": "17524047",
+      "name": "显示器",
+      "font_class": "xianshiqi",
+      "unicode": "e60d",
+      "unicode_decimal": 58893
+    },
+    {
+      "icon_id": "17864912",
+      "name": "机械",
+      "font_class": "jixie",
+      "unicode": "e6d8",
+      "unicode_decimal": 59096
+    },
+    {
+      "icon_id": "6501325",
+      "name": "流程",
+      "font_class": "icon-liucheng",
+      "unicode": "e62e",
+      "unicode_decimal": 58926
+    },
+    {
+      "icon_id": "677608",
+      "name": "用户",
+      "font_class": "yonghu",
+      "unicode": "e63a",
+      "unicode_decimal": 58938
+    },
+    {
+      "icon_id": "7404309",
+      "name": "密码",
+      "font_class": "mima",
+      "unicode": "e777",
+      "unicode_decimal": 59255
+    },
+    {
+      "icon_id": "8328645",
+      "name": "结束",
+      "font_class": "jieshu3",
+      "unicode": "e7b6",
+      "unicode_decimal": 59318
+    },
+    {
+      "icon_id": "12201318",
+      "name": "开始",
+      "font_class": "kaishi",
+      "unicode": "e800",
+      "unicode_decimal": 59392
+    }
+  ]
+}
