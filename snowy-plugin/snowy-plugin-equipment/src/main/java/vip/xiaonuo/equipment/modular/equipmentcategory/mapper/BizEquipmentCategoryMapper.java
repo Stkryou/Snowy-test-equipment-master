@@ -22,4 +22,5 @@ import vip.xiaonuo.equipment.modular.equipmentcategory.entity.BizEquipmentCatego
  * @date  2024/12/27 14:13
  **/
 public interface BizEquipmentCategoryMapper extends BaseMapper<BizEquipmentCategory> {
+    Integer getSortCode();
 }

@@ -61,8 +61,8 @@
 							<a-form-item label="设备状态：" name="status">
 								<!-- <a-input v-model:value="formData.status" placeholder="请输入设备状态" allow-clear /> -->
 								<a-select v-model:value="formData.status" placeholder="请选择设备状态">
-									<a-select-option value="1">在用</a-select-option>
-									<a-select-option value="2">闲置</a-select-option>
+									<a-select-option value="在用">在用</a-select-option>
+									<a-select-option value="闲置">闲置</a-select-option>
 								</a-select>
 							</a-form-item>
 						</a-col>
@@ -242,9 +242,9 @@
 		buyTime: '',
 		enableTime: '',
 		equipmentSupplier: '',
-		equipmentLaibel:'',
-		equipmentLaibelDept:'',
-		equipmentRemark:''
+		equipmentLaibel: '',
+		equipmentLaibelDept: '',
+		equipmentRemark: ''
 	})
 	const submitLoading = ref(false)
 	const categoryData = ref([])

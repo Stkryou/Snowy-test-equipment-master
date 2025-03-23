@@ -1,94 +1,108 @@
 <template>
-    <!-- 工艺内容 -->
-    <a-card :bordered="false">
-        <a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
-            <a-row :gutter="24">
-                <a-col :span="6">
-                    <a-form-item label="工艺流程名称" name="flowName">
-                        <a-input v-model:value="searchFormState.flowName" placeholder="请输入工艺流程名称" />
-                    </a-form-item>
-                </a-col>
-                <a-col :span="6">
-                    <a-form-item label="生产类别" name="produceCategory">
-                        <a-select v-model:value="searchFormState.produceCategory" placeholder="请选择生产类别">
-                            <a-select-option v-for="item in productionTypeOptions" :key="item.value"
-                                :value="item.label"></a-select-option>
-                        </a-select>
-                    </a-form-item>
-                </a-col>
-                <a-col :span="6">
-                    <a-form-item label="工艺类型" name="processType">
-                        <a-select v-model:value="searchFormState.processType" placeholder="请选择工艺类型">
-                            <a-select-option v-for="item in technologyTypeOptions" :key="item.value"
-                                :value="item.label"></a-select-option>
-                        </a-select>
-                    </a-form-item>
-                </a-col>
-                <a-col :span="6" v-show="advanced">
-                    <a-form-item label="启用/禁用" name="enabled">
-                        <a-select v-model:value="searchFormState.enabled" placeholder="请选择启用/禁用状态">
-                            <a-select-option value="">全部</a-select-option>
-                            <a-select-option :value="1">启用</a-select-option>
-                            <a-select-option :value="0">禁用</a-select-option>
-                        </a-select>
-                    </a-form-item>
-                </a-col>
-                <a-col :span="6">
-                    <a-button type="primary" @click="tableRef.refresh(true)">查询</a-button>
-                    <a-button style="margin: 0 8px" @click="reset">重置</a-button>
-                    <a @click="toggleAdvanced" style="margin-left: 8px">
-                        {{ advanced ? '收起' : '展开' }}
-                        <component :is="advanced ? 'up-outlined' : 'down-outlined'" />
-                    </a>
-                </a-col>
-            </a-row>
-        </a-form>
-    </a-card>
-    <a-card :bordered="false" style="margin-top: 16px">
-        <s-table ref="tableRef" :columns="columns" :data="loadData" :alert="options.alert.show" bordered
-            :row-key="(record) => record.id" :tool-config="toolConfig" :row-selection="options.rowSelection">
-            <template #operator class="table-operator">
-                <a-space>
-                    <a-button type="primary" @click="formRef.onOpen()" v-if="hasPerm('bizMesProcessFlowAdd')">
-                        <template #icon><plus-outlined /></template>
-                        新增
-                    </a-button>
-                    <xn-batch-button v-if="hasPerm('bizMesProcessFlowBatchDelete')" buttonName="批量删除"
-                        icon="DeleteOutlined" :selectedRowKeys="selectedRowKeys"
-                        @batchCallBack="deleteBatchBizMesProcessFlow" />
-                </a-space>
-            </template>
-            <template #bodyCell="{ column, record }">
-                <template v-if="column.dataIndex === 'enabled'">
-                    <a-switch :checked="record.enabled" :loading="submitLoading" @change="handelStatusChange(record)" />
-                </template>
-                <template v-else-if="column.dataIndex === 'productionType'">
-                    {{ $TOOL.dictTypeData('PRODUCTION_TYPE', record.productionType) }}
-                </template>
-                <template v-else-if="column.dataIndex === 'processType'">
-                    {{ $TOOL.dictTypeData('TECHNOLOGY_TYPE', record.processType) }}
-                </template>
-                <template v-if="column.dataIndex === 'action'">
-                    <a-space>
-
-                        <a @click="toFlow(record)" v-if="hasPerm('processFlow')">流程</a>
-                        <a-divider type="vertical" v-if="hasPerm(['processFlow', 'processParameter'], 'and')" />
-                        <a @click="formRef.onOpen(record)" v-if="hasPerm('processParameter')">参数</a>
-                        <a-divider type="vertical"
-                            v-if="hasPerm(['processParameter', 'bizMesProcessFlowEdit'], 'and')" />
-                        <a @click="formRef.onOpen(record)" v-if="hasPerm('bizMesProcessFlowEdit')">编辑</a>
-                        <a-divider type="vertical"
-                            v-if="hasPerm(['bizMesProcessFlowEdit', 'bizMesProcessFlowDelete'], 'and')" />
-                        <a-popconfirm title="确定要删除吗？" @confirm="deleteBizMesProcessFlow(record)">
-                            <a-button type="link" danger size="small"
-                                v-if="hasPerm('bizMesProcessFlowDelete')">删除</a-button>
-                        </a-popconfirm>
-                    </a-space>
-                </template>
-            </template>
-        </s-table>
-    </a-card>
-    <Form ref="formRef" @successful="tableRef.refresh(true)" />
+	<!-- 工艺内容 -->
+	<a-card :bordered="false">
+		<a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
+			<a-row :gutter="24">
+				<a-col :span="6">
+					<a-form-item label="工艺流程名称" name="flowName">
+						<a-input v-model:value="searchFormState.flowName" placeholder="请输入工艺流程名称" />
+					</a-form-item>
+				</a-col>
+				<a-col :span="6">
+					<a-form-item label="生产类别" name="produceCategory">
+						<a-select v-model:value="searchFormState.produceCategory" placeholder="请选择生产类别">
+							<a-select-option
+								v-for="item in productionTypeOptions"
+								:key="item.value"
+								:value="item.label"
+							></a-select-option>
+						</a-select>
+					</a-form-item>
+				</a-col>
+				<a-col :span="6">
+					<a-form-item label="工艺类型" name="processType">
+						<a-select v-model:value="searchFormState.processType" placeholder="请选择工艺类型">
+							<a-select-option
+								v-for="item in technologyTypeOptions"
+								:key="item.value"
+								:value="item.label"
+							></a-select-option>
+						</a-select>
+					</a-form-item>
+				</a-col>
+				<a-col :span="6" v-show="advanced">
+					<a-form-item label="启用/禁用" name="enabled">
+						<a-select v-model:value="searchFormState.enabled" placeholder="请选择启用/禁用状态">
+							<a-select-option value="">全部</a-select-option>
+							<a-select-option :value="1">启用</a-select-option>
+							<a-select-option :value="0">禁用</a-select-option>
+						</a-select>
+					</a-form-item>
+				</a-col>
+				<a-col :span="6">
+					<a-button type="primary" @click="tableRef.refresh(true)">查询</a-button>
+					<a-button style="margin: 0 8px" @click="reset">重置</a-button>
+					<a @click="toggleAdvanced" style="margin-left: 8px">
+						{{ advanced ? '收起' : '展开' }}
+						<component :is="advanced ? 'up-outlined' : 'down-outlined'" />
+					</a>
+				</a-col>
+			</a-row>
+		</a-form>
+	</a-card>
+	<a-card :bordered="false" style="margin-top: 16px">
+		<s-table
+			ref="tableRef"
+			:columns="columns"
+			:data="loadData"
+			:alert="options.alert.show"
+			bordered
+			:row-key="(record) => record.id"
+			:tool-config="toolConfig"
+			:row-selection="options.rowSelection"
+		>
+			<template #operator class="table-operator">
+				<a-space>
+					<a-button type="primary" @click="formRef.onOpen()" v-if="hasPerm('bizMesProcessFlowAdd')">
+						<template #icon><plus-outlined /></template>
+						新增
+					</a-button>
+					<xn-batch-button
+						v-if="hasPerm('bizMesProcessFlowBatchDelete')"
+						buttonName="批量删除"
+						icon="DeleteOutlined"
+						:selectedRowKeys="selectedRowKeys"
+						@batchCallBack="deleteBatchBizMesProcessFlow"
+					/>
+				</a-space>
+			</template>
+			<template #bodyCell="{ column, record }">
+				<template v-if="column.dataIndex === 'enabled'">
+					<a-switch :checked="record.enabled" :loading="submitLoading" @change="handelStatusChange(record)" />
+				</template>
+				<template v-else-if="column.dataIndex === 'productionType'">
+					{{ $TOOL.dictTypeData('PRODUCTION_TYPE', record.productionType) }}
+				</template>
+				<template v-else-if="column.dataIndex === 'processType'">
+					{{ $TOOL.dictTypeData('TECHNOLOGY_TYPE', record.processType) }}
+				</template>
+				<template v-if="column.dataIndex === 'action'">
+					<a-space>
+						<a @click="toFlow(record)" v-if="hasPerm('processFlow')">流程</a>
+						<a-divider type="vertical" v-if="hasPerm(['processFlow', 'processParameter'], 'and')" />
+						<a @click="formRef.onOpen(record)" v-if="hasPerm('processParameter')">参数</a>
+						<a-divider type="vertical" v-if="hasPerm(['processParameter', 'bizMesProcessFlowEdit'], 'and')" />
+						<a @click="formRef.onOpen(record)" v-if="hasPerm('bizMesProcessFlowEdit')">编辑</a>
+						<a-divider type="vertical" v-if="hasPerm(['bizMesProcessFlowEdit', 'bizMesProcessFlowDelete'], 'and')" />
+						<a-popconfirm title="确定要删除吗？" @confirm="deleteBizMesProcessFlow(record)">
+							<a-button type="link" danger size="small" v-if="hasPerm('bizMesProcessFlowDelete')">删除</a-button>
+						</a-popconfirm>
+					</a-space>
+				</template>
+			</template>
+		</s-table>
+	</a-card>
+	<Form ref="formRef" @successful="tableRef.refresh(true)" />
 </template>
 
 <script setup name="mesprocessflow">

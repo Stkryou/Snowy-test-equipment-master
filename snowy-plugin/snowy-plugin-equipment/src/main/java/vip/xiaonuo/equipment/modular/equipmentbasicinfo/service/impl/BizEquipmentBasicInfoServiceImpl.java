@@ -41,6 +41,7 @@ import vip.xiaonuo.common.util.CommonResponseUtil;
 import vip.xiaonuo.equipment.modular.equipmentcategory.entity.BizEquipmentCategory;
 import vip.xiaonuo.equipment.modular.equipmentcategory.param.BizEquipmentImportParam;
 import vip.xiaonuo.equipment.modular.equipmentcategory.service.BizEquipmentCategoryService;
+import vip.xiaonuo.equipment.modular.equipmentcategory.service.impl.BizEquipmentCategoryServiceImpl;
 import vip.xiaonuo.equipment.modular.equipmentparameter.entity.BizEquipmentParameter;
 import vip.xiaonuo.equipment.modular.equipmentparameter.service.BizEquipmentParameterService;
 import vip.xiaonuo.equipment.modular.equipmentrelation.enums.BizEquipmentRelationCategoryEnum;
@@ -83,6 +84,9 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
 
     @Autowired
     private IService<BizEquipmentCategory> iService;
+
+    @Resource
+    private BizEquipmentCategoryService bizEquipmentCategoryService;
 
     @Override
     public Page<BizEquipmentBasicInfo> page(BizEquipmentBasicInfoPageParam equipmentEquipmentBasicInfoPageParam) {
@@ -201,9 +205,8 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
             // 读取excel
             List<BizEquipmentImportParam> bizEquipmentImportParamList =  EasyExcel.read(tempFile).head(BizEquipmentImportParam.class).sheet()
                     .headRowNumber(2).doReadSync();
-            List<BizEquipmentBasicInfo> allEquipmentList = this.list();
             for (int i = 0; i < bizEquipmentImportParamList.size(); i++) {
-                JSONObject jsonObject = this.doImport(allEquipmentList, bizEquipmentImportParamList.get(i), i);
+                JSONObject jsonObject = this.doImport(bizEquipmentImportParamList.get(i), i);
                 if(jsonObject.getBool("success")) {
                     successCount += 1;
                 } else {
@@ -224,7 +227,7 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
         }
     }
 
-    private JSONObject doImport(List<BizEquipmentBasicInfo> allEquipmentList, BizEquipmentImportParam bizEquipmentImportParam, int i) {
+    private JSONObject doImport(BizEquipmentImportParam bizEquipmentImportParam, int i) {
 
         String equipmentName = bizEquipmentImportParam.getEquipmentName();
         String equipmentCategoryName = bizEquipmentImportParam.getEquipmentCategoryName();
@@ -252,9 +255,10 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
                 if (category != null) {
                     bizEquipmentBasicInfo.setEquipmentCategoryId(category.getId());
                 } else {
-                    return JSONUtil.createObj()
-                            .set("success", false)
-                            .set("msg", "设备分类'" + equipmentCategoryName + "'不存在");
+                    /**
+                     * 设备分类名称增加
+                     */
+                    bizEquipmentCategoryService.importExcelCategory(bizEquipmentImportParam);
                 }
 
                 //设备规格

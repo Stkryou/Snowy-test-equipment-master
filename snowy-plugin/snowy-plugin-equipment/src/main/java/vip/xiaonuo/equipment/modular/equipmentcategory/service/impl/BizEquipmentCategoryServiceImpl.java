@@ -12,35 +12,19 @@
  */
 package vip.xiaonuo.equipment.modular.equipmentcategory.service.impl;
 
-import cn.afterturn.easypoi.cache.manager.POICacheManager;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
-import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.json.JSONArray;
-import cn.hutool.json.JSONObject;
-import cn.hutool.json.JSONUtil;
-import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
-import vip.xiaonuo.common.listener.CommonDataChangeEventCenter;
 import vip.xiaonuo.common.page.CommonPageRequest;
-import vip.xiaonuo.common.util.CommonAvatarUtil;
-import vip.xiaonuo.common.util.CommonCryptogramUtil;
-import vip.xiaonuo.common.util.CommonDownloadUtil;
-import vip.xiaonuo.common.util.CommonResponseUtil;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.entity.BizEquipmentBasicInfo;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.service.BizEquipmentBasicInfoService;
 import vip.xiaonuo.equipment.modular.equipmentcategory.entity.BizEquipmentCategory;
@@ -48,11 +32,7 @@ import vip.xiaonuo.equipment.modular.equipmentcategory.mapper.BizEquipmentCatego
 import vip.xiaonuo.equipment.modular.equipmentcategory.param.*;
 import vip.xiaonuo.equipment.modular.equipmentcategory.service.BizEquipmentCategoryService;
 
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * 设备分类Service接口实现类
@@ -124,4 +104,30 @@ public class BizEquipmentCategoryServiceImpl extends ServiceImpl<BizEquipmentCat
             throw new CommonException("设备分类下存在设备，请先删除设备");
         }
     }
+
+    public void importExcelCategory(BizEquipmentImportParam bizEquipmentImportParam) {
+
+            try {
+                String equipmentCategoryName = bizEquipmentImportParam.getEquipmentCategoryName();
+                BizEquipmentCategoryAddParam bizEquipmentCategoryAddParam = new BizEquipmentCategoryAddParam();
+
+
+                //名称
+                bizEquipmentCategoryAddParam.setCategoryName(equipmentCategoryName);
+                //排序号
+                Integer sortCode =  this.getBaseMapper().getSortCode();
+                bizEquipmentCategoryAddParam.setSortCode(sortCode);
+                //分类编号
+                bizEquipmentCategoryAddParam.setCategoryNumber("SYS" + String.format("%06d",sortCode));
+
+                BizEquipmentCategory equipmentCategory = BeanUtil.toBean(bizEquipmentCategoryAddParam, BizEquipmentCategory.class);
+                // 保存或更新
+                this.save(equipmentCategory);
+
+            } catch (Exception e) {
+                log.error(">>> 数据导入异常：", e);
+            }
+
+    }
+
 }
