@@ -141,4 +141,97 @@ public class BizEquipmentBasicInfo extends CommonEntity {
     /** 设备二维码 */
     @Schema(description = "设备二维码")
     private String equipmentQrCode;
+
+    /**
+     * 上次维保时间
+     */
+    @Schema(description = "上次维保时间")
+    private Date lastMaintenanceTime;
+
+    /**
+     * 维保周期
+     */
+    @Schema(description = "维保周期")
+    private Integer maintenanceCycle;
+
+    /**
+     * 下次维保时间
+     */
+    @Schema(description = "下次维保时间")
+    private Date nextMaintenanceTime;
+
+
+    /**
+     * 判断
+     */
+    @Schema(description = "判断")
+    private String judgment;
+
+
+    /**
+     * 提前天数
+     */
+    @Schema(description = "提前天数")
+    private Integer daysInAdvance;
+
+
+    /**
+     * 保管部门
+     */
+    @Schema(description = "保管部门")
+    private String custodialDepartment;
+
+    /**
+     * 工厂位置
+     */
+    @Schema(description = "工厂位置")
+    private String factoryLocation;
+
+    /**
+     * 维护结果
+     */
+    @Schema(description = "维护结果")
+    private String maintenanceResult;
+
+    /**
+     * 类别
+     */
+    @Schema(description = "类别")
+    private String category;
+
+    /**
+     * 校准日期
+     */
+    @Schema(description = "校准日期")
+    private Date calibrationDate;
+
+    /**
+     * 校准证书编号
+     */
+    @Schema(description = "校准证书编号")
+    private String calibrationCertificateNumber;
+
+    /**
+     * 校准结果
+     */
+    @Schema(description = "校准结果")
+    private String calibrationResult;
+
+    /**
+     * 校验周期
+     */
+    @Schema(description = "校验周期")
+    private Integer calibrationCycle;
+
+    /**
+     * 计划校准日期
+     */
+    @Schema(description = "计划校准日期")
+    private Date scheduledCalibrationDate;
+
+    /**
+     * 报告有效性
+     */
+    @Schema(description = "报告有效性")
+    private String reportValidity;
 }
