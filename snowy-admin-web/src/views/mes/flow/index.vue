@@ -59,8 +59,8 @@ import { register, getTeleport } from "@antv/x6-vue-shape";
 import stencil from "@/components/flow/stencil/stencil.vue";
 import { initGraph } from "@/utils/flow/garph.js";
 import { useRoute } from "vue-router";
-import bizMesProcessFlowApi from '@/api/biz/bizMesProcessFlowApi'
-import bizMesProcessApi from '@/api/biz/bizMesProcessApi'
+import bizMesProcessFlowApi from '@/api/mes/bizMesProcessFlowApi'
+import bizMesProcessApi from '@/api/mes/bizMesProcessApi'
 import {
   useShowPorts,
   useDragCommonNode,

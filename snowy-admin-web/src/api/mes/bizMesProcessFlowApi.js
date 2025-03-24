@@ -1,6 +1,6 @@
 import { baseRequest } from '@/utils/request'
 
-const request = (url, ...arg) => baseRequest(`/biz/processflow/` + url, ...arg)
+const request = (url, ...arg) => baseRequest(`/mes/processflow/` + url, ...arg)
 
 /**
  * 工艺流程表Api接口管理器

@@ -49,7 +49,7 @@
 <script setup name="pchPlanForm">
 import { cloneDeep } from 'lodash-es'
 import { message } from 'ant-design-vue';
-import equipmentApi from '@/api/biz/equipmentApi'
+import equipmentApi from '@/api/mes/equipmentApi'
 import tool from '@/utils/tool';
 // 抽屉状态
 const visible = ref(false)

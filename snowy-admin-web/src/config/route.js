@@ -37,6 +37,17 @@ const routes = {
 				type: 'menu',
 				hidden: true
 			}
+		},
+		{
+			id: '002',
+			name: 'flow',
+			path: '/flow/:id',
+			component: 'biz/flow/index',
+			meta: {
+				title: '工艺流程',
+				type: 'menu',
+				hidden: true
+			}
 		}
 	]
 }
