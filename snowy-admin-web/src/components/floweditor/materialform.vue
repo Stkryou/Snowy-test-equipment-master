@@ -60,7 +60,7 @@
 <script setup name="pchPlanForm">
 import { cloneDeep } from 'lodash-es'
 import { message } from 'ant-design-vue';
-import materialInfoApi from '@/api/biz/materialInfoApi'
+import materialInfoApi from '@/api/mes/materialInfoApi'
 import tool from '@/utils/tool';
 // 抽屉状态
 const visible = ref(false)
