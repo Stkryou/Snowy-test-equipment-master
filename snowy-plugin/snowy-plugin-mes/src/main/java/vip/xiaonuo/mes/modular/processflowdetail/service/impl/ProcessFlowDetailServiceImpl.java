@@ -116,8 +116,8 @@ public class ProcessFlowDetailServiceImpl extends ServiceImpl<ProcessFlowDetailM
     }
 
     @Override
-    public List<BizMesFile> getEsopByProcessDetailId(String id) {
-        return bizMesFileService.list(new QueryWrapper<BizMesFile>().lambda().in(BizMesFile::getParentId,id));
+    public List<BizMesFile> getEsopByProcessDetailId(String flowChatId) {
+        return bizMesFileService.list(new QueryWrapper<BizMesFile>().lambda().in(BizMesFile::getParentId,flowChatId));
     }
 
     @Override
@@ -135,7 +135,7 @@ public class ProcessFlowDetailServiceImpl extends ServiceImpl<ProcessFlowDetailM
             processFlowDetails.stream().forEach(x->{
                 if (CollUtil.isNotEmpty(x.getSopUrl())){
                     x.getSopUrl().stream().forEach(sop->{
-                        sop.setParentId(x.getId());
+                        sop.setParentId(x.getFlowChartId());
                     });
                     bizMesFileService.saveBatch(x.getSopUrl());
                 }

@@ -79,4 +79,12 @@ public interface MaterialInfoService extends IService<MaterialInfo> {
      **/
     MaterialInfo queryEntity(String id);
 
+    /**
+     * 获取物料信息列表
+     *
+     * @author yong
+     * @date  2025/01/02 11:15
+     */
+    List<MaterialInfo> list(MaterialInfoPageParam materialInfoPageParam);
+
 }

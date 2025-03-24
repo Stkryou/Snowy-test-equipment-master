@@ -115,4 +115,30 @@ public class MaterialInfoServiceImpl extends ServiceImpl<MaterialInfoMapper, Mat
         return materialInfo;
     }
 
+    public List<MaterialInfo> list(MaterialInfoPageParam materialInfoPageParam){
+        QueryWrapper<MaterialInfo> queryWrapper = new QueryWrapper<MaterialInfo>().checkSqlInjection();
+        if(ObjectUtil.isNotEmpty(materialInfoPageParam.getCategoryId())) {
+            queryWrapper.lambda().like(MaterialInfo::getCategoryId, materialInfoPageParam.getCategoryId());
+        }
+        if(ObjectUtil.isNotEmpty(materialInfoPageParam.getMaterialCode())) {
+            queryWrapper.lambda().like(MaterialInfo::getMaterialCode, materialInfoPageParam.getMaterialCode());
+        }
+        if(ObjectUtil.isNotEmpty(materialInfoPageParam.getMaterialName())) {
+            queryWrapper.lambda().like(MaterialInfo::getMaterialName, materialInfoPageParam.getMaterialName());
+        }
+        if(ObjectUtil.isNotEmpty(materialInfoPageParam.getMaterialSpec())) {
+            queryWrapper.lambda().like(MaterialInfo::getMaterialSpec, materialInfoPageParam.getMaterialSpec());
+        }
+        if(ObjectUtil.isNotEmpty(materialInfoPageParam.getEnabled())) {
+            queryWrapper.lambda().eq(MaterialInfo::getEnabled, materialInfoPageParam.getEnabled());
+        }
+        if(ObjectUtil.isAllNotEmpty(materialInfoPageParam.getSortField(), materialInfoPageParam.getSortOrder())) {
+            CommonSortOrderEnum.validate(materialInfoPageParam.getSortOrder());
+            queryWrapper.orderBy(true, materialInfoPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
+                    StrUtil.toUnderlineCase(materialInfoPageParam.getSortField()));
+        } else {
+            queryWrapper.lambda().orderByAsc(MaterialInfo::getSortCode);
+        }
+        return this.list(queryWrapper);
+    }
 }

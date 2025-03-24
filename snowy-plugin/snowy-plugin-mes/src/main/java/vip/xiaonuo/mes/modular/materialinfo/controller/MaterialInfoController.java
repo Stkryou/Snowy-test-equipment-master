@@ -123,4 +123,17 @@ public class MaterialInfoController {
         return CommonResult.data(materialInfoService.detail(materialInfoIdParam));
     }
 
+    /**
+     * 获取物料信息列表
+     *
+     * @author yong
+     * @date  2025/01/02 11:15
+     */
+    @Operation(summary = "获取物料信息列表")
+    @SaCheckPermission("/biz/materialinfo/list")
+    @GetMapping("/biz/materialinfo/list")
+    public CommonResult<List<MaterialInfo>> list(MaterialInfoPageParam materialInfoPageParam) {
+        return CommonResult.data(materialInfoService.list(materialInfoPageParam));
+    }
+
 }

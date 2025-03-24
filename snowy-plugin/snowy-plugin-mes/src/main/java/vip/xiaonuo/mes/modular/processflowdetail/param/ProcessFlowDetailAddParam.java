@@ -50,6 +50,12 @@ public class ProcessFlowDetailAddParam {
     @Schema(description = "描述")
     private String notes;
 
+    /** 流程图ID */
+    @Schema(description = "流程图ID")
+    private String flowChartId;
+
+
+
     /** 电子作业指导书 */
     @Schema(description = "电子作业指导书")
     private List<BizMesFile> sopUrl;

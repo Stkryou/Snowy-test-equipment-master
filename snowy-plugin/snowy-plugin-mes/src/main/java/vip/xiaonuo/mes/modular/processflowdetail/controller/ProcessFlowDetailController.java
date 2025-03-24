@@ -125,8 +125,8 @@ public class ProcessFlowDetailController {
     @Operation(summary = "根据工艺流程明细获取ESOP")
     @SaCheckPermission("/mes/processflowdetail/getEsopByProcessDetailId")
     @GetMapping("/mes/processflowdetail/getEsopByProcessDetailId")
-    public CommonResult<List<BizMesFile>> getEsopByProcessDetailId(@RequestParam String id) {
-        return CommonResult.data(processFlowDetailService.getEsopByProcessDetailId(id));
+    public CommonResult<List<BizMesFile>> getEsopByProcessDetailId(@RequestParam String flowChatId) {
+        return CommonResult.data(processFlowDetailService.getEsopByProcessDetailId(flowChatId));
     }
 
     /**
