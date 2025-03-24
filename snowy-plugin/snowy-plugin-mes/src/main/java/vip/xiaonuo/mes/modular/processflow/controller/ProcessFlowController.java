@@ -57,8 +57,8 @@ public class ProcessFlowController {
      * @date  2025/03/05 14:15
      */
     @Operation(summary = "获取工艺流程表分页")
-    @SaCheckPermission("/biz/processflow/page")
-    @GetMapping("/biz/processflow/page")
+    @SaCheckPermission("/mes/processflow/page")
+    @GetMapping("/mes/processflow/page")
     public CommonResult<Page<ProcessFlow>> page(ProcessFlowPageParam processFlowPageParam) {
         return CommonResult.data(processFlowService.page(processFlowPageParam));
     }
@@ -71,8 +71,8 @@ public class ProcessFlowController {
      */
     @Operation(summary = "添加工艺流程表")
     @CommonLog("添加工艺流程表")
-    @SaCheckPermission("/biz/processflow/add")
-    @PostMapping("/biz/processflow/add")
+    @SaCheckPermission("/mes/processflow/add")
+    @PostMapping("/mes/processflow/add")
     public CommonResult<String> add(@RequestBody @Valid ProcessFlowAddParam processFlowAddParam) {
         processFlowService.add(processFlowAddParam);
         return CommonResult.ok();
@@ -86,8 +86,8 @@ public class ProcessFlowController {
      */
     @Operation(summary = "编辑工艺流程表")
     @CommonLog("编辑工艺流程表")
-    @SaCheckPermission("/biz/processflow/edit")
-    @PostMapping("/biz/processflow/edit")
+    @SaCheckPermission("/mes/processflow/edit")
+    @PostMapping("/mes/processflow/edit")
     public CommonResult<String> edit(@RequestBody @Valid ProcessFlowEditParam processFlowEditParam) {
         processFlowService.edit(processFlowEditParam);
         return CommonResult.ok();
@@ -101,8 +101,8 @@ public class ProcessFlowController {
      */
     @Operation(summary = "删除工艺流程表")
     @CommonLog("删除工艺流程表")
-    @SaCheckPermission("/biz/processflow/delete")
-    @PostMapping("/biz/processflow/delete")
+    @SaCheckPermission("/mes/processflow/delete")
+    @PostMapping("/mes/processflow/delete")
     public CommonResult<String> delete(@RequestBody @Valid @NotEmpty(message = "集合不能为空")
                                                    List<ProcessFlowIdParam> processFlowIdParamList) {
         processFlowService.delete(processFlowIdParamList);
@@ -116,8 +116,8 @@ public class ProcessFlowController {
      * @date  2025/03/05 14:15
      */
     @Operation(summary = "获取工艺流程表详情")
-    @SaCheckPermission("/biz/processflow/detail")
-    @GetMapping("/biz/processflow/detail")
+    @SaCheckPermission("/mes/processflow/detail")
+    @GetMapping("/mes/processflow/detail")
     public CommonResult<ProcessFlow> detail(@Valid ProcessFlowIdParam processFlowIdParam) {
         return CommonResult.data(processFlowService.detail(processFlowIdParam));
     }
