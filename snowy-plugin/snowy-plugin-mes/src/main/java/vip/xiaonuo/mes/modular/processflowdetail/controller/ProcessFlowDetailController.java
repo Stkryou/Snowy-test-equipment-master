@@ -139,6 +139,7 @@ public class ProcessFlowDetailController {
     @SaCheckPermission("/mes/processflowdetail/saveOrUpdateFlowDetail")
     @PostMapping("/mes/processflowdetail/saveOrUpdateFlowDetail")
     public CommonResult<String> saveOrUpdate(ProcessFlowDetailSaveOrUpdateParam saveOrUpdateParam){
+        processFlowDetailService.saveOrUpdate(saveOrUpdateParam);
         return CommonResult.ok();
     }
 
