@@ -78,4 +78,12 @@ public interface ProcessFlowService extends IService<ProcessFlow> {
      **/
     ProcessFlow queryEntity(String id);
 
+    /**
+     * 获取工艺流程表列表
+     *
+     * @author wsx
+     * @date  2025/03/05 14:15
+     */
+    List<ProcessFlow> list(ProcessFlowPageParam processFlowPageParam);
+
 }

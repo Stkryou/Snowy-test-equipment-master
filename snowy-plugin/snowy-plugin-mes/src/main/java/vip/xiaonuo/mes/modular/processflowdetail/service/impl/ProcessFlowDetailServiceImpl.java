@@ -142,5 +142,18 @@ public class ProcessFlowDetailServiceImpl extends ServiceImpl<ProcessFlowDetailM
             });
         }
     }
+
+    @Override
+    public List<ProcessFlowDetail> list(ProcessFlowDetailPageParam processFlowDetailPageParam) {
+        QueryWrapper<ProcessFlowDetail> queryWrapper = new QueryWrapper<ProcessFlowDetail>().checkSqlInjection();
+        if(ObjectUtil.isNotEmpty(processFlowDetailPageParam.getFlowCode())) {
+            queryWrapper.lambda().like(ProcessFlowDetail::getFlowCode, processFlowDetailPageParam.getFlowCode());
+        }
+        if(ObjectUtil.isNotEmpty(processFlowDetailPageParam.getProcessCode())) {
+            queryWrapper.lambda().like(ProcessFlowDetail::getProcessCode, processFlowDetailPageParam.getProcessCode());
+        }
+        queryWrapper.lambda().orderByAsc(ProcessFlowDetail::getProcessSort);
+        return this.list(queryWrapper);
+    }
 }
 

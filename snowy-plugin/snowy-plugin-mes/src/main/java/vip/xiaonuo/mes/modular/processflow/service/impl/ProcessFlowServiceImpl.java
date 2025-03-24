@@ -110,4 +110,32 @@ public class ProcessFlowServiceImpl extends ServiceImpl<ProcessFlowMapper, Proce
         return processFlow;
     }
 
+    public List<ProcessFlow> list(ProcessFlowPageParam processFlowPageParam){
+        QueryWrapper<ProcessFlow> queryWrapper = new QueryWrapper<ProcessFlow>().checkSqlInjection();
+        if(ObjectUtil.isAllNotEmpty(processFlowPageParam.getSortField(), processFlowPageParam.getSortOrder())) {
+            CommonSortOrderEnum.validate(processFlowPageParam.getSortOrder());
+            queryWrapper.orderBy(true, processFlowPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
+                    StrUtil.toUnderlineCase(processFlowPageParam.getSortField()));
+        } else {
+            queryWrapper.lambda().orderByAsc(ProcessFlow::getId);
+        }
+        if (ObjectUtil.isNotEmpty(processFlowPageParam.getFlowName())){
+            queryWrapper.lambda().like(ProcessFlow::getFlowName, processFlowPageParam.getFlowName());
+        }
+        if (ObjectUtil.isNotEmpty(processFlowPageParam.getFlowCode())){
+            queryWrapper.lambda().like(ProcessFlow::getFlowCode, processFlowPageParam.getFlowCode());
+        }
+
+        if (ObjectUtil.isNotEmpty(processFlowPageParam.getMaterialId())){
+            queryWrapper.lambda().like(ProcessFlow::getMaterialId, processFlowPageParam.getMaterialId());
+        }
+
+        if (ObjectUtil.isNotEmpty(processFlowPageParam.getEnabled())){
+            queryWrapper.lambda().eq(ProcessFlow::getEnabled, processFlowPageParam.getEnabled());
+        }
+        if (ObjectUtil.isNotEmpty(processFlowPageParam.getProduceCategory())){
+            queryWrapper.lambda().eq(ProcessFlow::getProduceCategory, processFlowPageParam.getProduceCategory());
+        }
+        return this.list(queryWrapper);
+    }
 }

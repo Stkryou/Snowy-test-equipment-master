@@ -141,4 +141,17 @@ public class ProcessFlowDetailController {
     public CommonResult<String> saveOrUpdate(ProcessFlowDetailSaveOrUpdateParam saveOrUpdateParam){
         return CommonResult.ok();
     }
+
+    /**
+     * 获取工艺流程明细表列表
+     *
+     * @author yong
+     * @date  2025/02/12 17:08
+     */
+    @Operation(summary = "获取工艺流程明细表列表")
+    @SaCheckPermission("/mes/processflowdetail/list")
+    @GetMapping("/mes/processflowdetail/list")
+    public CommonResult<List<ProcessFlowDetail>> list(ProcessFlowDetailPageParam processFlowDetailPageParam) {
+        return CommonResult.data(processFlowDetailService.list(processFlowDetailPageParam));
+    }
 }

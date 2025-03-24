@@ -91,4 +91,12 @@ public interface ProcessFlowDetailService extends IService<ProcessFlowDetail> {
      * @date  2025/02/12 17:08
      */
     void saveOrUpdate(ProcessFlowDetailSaveOrUpdateParam saveOrUpdateParam);
+
+    /**
+     * 获取工艺流程明细表列表
+     *
+     * @author yong
+     * @date  2025/02/12 17:08
+     */
+    List<ProcessFlowDetail> list(ProcessFlowDetailPageParam processFlowDetailPageParam);
 }

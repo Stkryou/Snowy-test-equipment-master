@@ -122,4 +122,17 @@ public class ProcessFlowController {
         return CommonResult.data(processFlowService.detail(processFlowIdParam));
     }
 
+    /**
+     * 获取工艺流程表列表
+     *
+     * @author wsx
+     * @date  2025/03/05 14:15
+     */
+    @Operation(summary = "获取工艺流程表列表")
+    @SaCheckPermission("/mes/processflow/list")
+    @GetMapping("/mes/processflow/list")
+    public CommonResult<List<ProcessFlow>> list(ProcessFlowPageParam processFlowPageParam) {
+        return CommonResult.data(processFlowService.list(processFlowPageParam));
+    }
+
 }
