@@ -89,9 +89,9 @@
 				<template v-if="column.dataIndex === 'action'">
 					<a-space>
 						<a @click="toFlow(record)" v-if="hasPerm('processFlow')">流程</a>
-						<a-divider type="vertical" v-if="hasPerm(['processFlow', 'processParameter'], 'and')" />
-						<a @click="formRef.onOpen(record)" v-if="hasPerm('processParameter')">参数</a>
-						<a-divider type="vertical" v-if="hasPerm(['processParameter', 'bizMesProcessFlowEdit'], 'and')" />
+						<a-divider type="vertical" v-if="hasPerm(['processFlow'], 'and')" />
+						<!-- <a @click="formRef.onOpen(record)" v-if="hasPerm('processParameter')">参数</a> -->
+						<!-- <a-divider type="vertical" v-if="hasPerm(['processParameter', 'bizMesProcessFlowEdit'], 'and')" /> -->
 						<a @click="formRef.onOpen(record)" v-if="hasPerm('bizMesProcessFlowEdit')">编辑</a>
 						<a-divider type="vertical" v-if="hasPerm(['bizMesProcessFlowEdit', 'bizMesProcessFlowDelete'], 'and')" />
 						<a-popconfirm title="确定要删除吗？" @confirm="deleteBizMesProcessFlow(record)">

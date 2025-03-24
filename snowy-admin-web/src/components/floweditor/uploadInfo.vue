@@ -20,6 +20,7 @@ import { required } from '@/utils/formRules'
 import { message } from "ant-design-vue"
 import fileApi from '@/api/dev/fileApi'
 import processFlowRelationApi from '@/api/mes/processflowrelationApi'
+import bizMesProcessDetailApi from '@/api/mes/bizMesProcessDetailApi'
 // 定义emit事件
 const emit = defineEmits({ successful: null })
 // 默认是关闭状态
@@ -35,16 +36,17 @@ const showDiag = async (uid) => {
 	visible.value = true
 	cellUid.value = uid
 	console.log(cellUid.value,'cellUid.value')
-	// // let data = await getDetail(uid)
+	let data = await getDetail(uid)
+	console.log(data,'data')
 	// if (data) {
 	// 	// materialDataSource.value = data.filter((item) => item.relationType == 1)
 	// 	// equipmentDataSource.value = data.filter((item) => item.relationType === 0)
 	// }
 
 }
-// const getDetail = (flowCellsId) => {
-// 	return processFlowRelationApi.processFlowRelationList({ flowCellsId })
-// }
+const getDetail = (flowCellsId) => {
+	return bizMesProcessDetailApi.getEsop({ id:flowCellsId })
+}
 
 // 上传loading
 const uploadLoading = ref(false)

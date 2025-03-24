@@ -25,7 +25,7 @@
                 <template #renderItem="{ item }">
                   <a-list-item style="color:'999999'" @mousedown="startDragCommonNode('other', $event, item)">{{
                     item.processName
-                    }}</a-list-item>
+                  }}</a-list-item>
                 </template>
 
 
@@ -37,11 +37,12 @@
 
       </div>
       <!-- 画布 -->
-      <div id="app-content" ref="container" style="border:1px solid red;"></div>
+      <div id="app-content" ref="container"></div>
       <TeleportContainer />
       <!-- <node-info ref="nodeInfoRef" :info="commonData.nodeEditInfo" :graph="commonData.graph"></node-info> -->
       <!-- <uploadInfo ref="uploadInfoRef"  /> -->
-      <uploadInfo ref="nodeInfoRef" :info="commonData.nodeEditInfo" :graph="commonData.graph" @successful="toSuccess"></uploadInfo>
+      <uploadInfo ref="nodeInfoRef" :info="commonData.nodeEditInfo" :graph="commonData.graph" @successful="toSuccess">
+      </uploadInfo>
 
     </div>
 
@@ -207,12 +208,12 @@ const formData = ref({})
 onMounted(() => {
   init();
   getDetail();
-  console.log(route,'route')
+  console.log(route, 'route')
 });
 
 const getDetail = () => {
   let id = route.params.id
-  return bizMesProcessDetailApi.getEsop({id})
+  // return bizMesProcessDetailApi.getEsop({ id })
   // return bizMesProcessFlowApi.bizMesProcessFlowDetail({ id })
 }
 watch(route.params, (newValue) => {
@@ -226,18 +227,18 @@ watch(route.params, (newValue) => {
 
 
 // 获取数据
-const toSuccess = (data)=>{
+const toSuccess = (data) => {
   let currentRootNodes = commonData.graph.getRootNodes()[0]
   let cellData = commonData.graph.getSuccessors(currentRootNodes);
-  cellData.find((item,index)=>{
-    if(item.id == data.uid){
+  cellData.find((item, index) => {
+    if (item.id == data.uid) {
       item.updateData({
-        fileUrl:data.fileUrl,
-        file:data.file
+        fileUrl: data.fileUrl,
+        file: data.file
       })
     }
   })
-  console.log(data,cellData,'celldata')
+  console.log(data, cellData, 'celldata')
 }
 
 
@@ -256,19 +257,19 @@ const startDragCommonNode = (shape, e, item) => {
     processName.value = item.processName || '暂无数据';
     processId.value = item.id || '暂无数据';
     processCode.value = item.processCode || '暂无数据'
-    
+
   }
 
 };
 
 // 初始化
 const init = async () => {
-  let res = await getDetail()
-  if (res.cells) {
-    commonData.dataInfo = JSON.parse(res.cells);
-  }
-  formData.value=res;
-  console.log("commonData.dataInfo ", commonData.dataInfo, res)
+  // let res = await getDetail()
+  // if (res.cells) {
+  //   commonData.dataInfo = JSON.parse(res.cells);
+  // }
+  // formData.value = res;
+  // console.log("commonData.dataInfo ", commonData.dataInfo, res)
   let { dataInfo } = commonData;
   let dndContainer = currentInstance.proxy.$refs.dndContainerRef;
   let container = currentInstance.proxy.$refs.container;
@@ -304,7 +305,7 @@ const initEvent = () => {
         cell.updateData({
           name: processName.value,
           id: processId.value,
-          processCode:processName.value
+          processCode: processName.value
         });
       }
 
@@ -628,7 +629,7 @@ const saveFlowData = () => {
   console.log("currentRootNodes", currentRootNodes)
   let cellData = commonData.graph.getSuccessors(currentRootNodes);
   const formDataParam = cloneDeep(formData.value)
-  console.log("formDataParam", formDataParam,cellData)
+  console.log("formDataParam", formDataParam, cellData)
   formDataParam.cells = JSON.stringify(commonData.graph.toJSON().cells)
   let processFlowDetailList = []
   cellData?.map((item, index, arr) => {
@@ -636,12 +637,12 @@ const saveFlowData = () => {
       let objData = {
         processId: item.data.id,
         processSort: index,
-        processCode:item.data.processCode,
-        sopUrl:{
-          id:item.data.id,
-          fileTitle:item.data.file.name,
-          fileUrl:item.data.fileUrl,
-          fileType:2
+        processCode: item.data.processCode,
+        sopUrl: {
+          id: item.data.id,
+          fileTitle: item.data.file.name,
+          fileUrl: item.data.fileUrl,
+          fileType: 2
         }
 
       }
@@ -652,10 +653,10 @@ const saveFlowData = () => {
   // formDataParam.processFlowDetailList = processFlowDetailList
   formDataParam.details = processFlowDetailList
   formDataParam.id = route.params.id
-  console.log("cellData", cellData)
+  console.log("cellData", cellData,formDataParam)
   // bizMesProcessFlowApi.bizMesProcessFlowSubmitForm(formDataParam, true).then(res => {
-    bizMesProcessDetailApi.saveOrUpdate(formDataParam,true).then(res=>{
-
+  bizMesProcessDetailApi.saveOrUpdate(formDataParam, true).then(res => {
+    console.lo
   }).finally(() => {
     submitLoading.value = false
   })
