@@ -126,7 +126,7 @@ const columns = [
         title: '创建时间',
         dataIndex: 'createTime',
         align: 'center',
-
+	},
 		{
 			title: '备注',
 			dataIndex: 'notes',
