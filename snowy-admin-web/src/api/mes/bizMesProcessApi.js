@@ -28,5 +28,9 @@ export default {
 	// 获取工序表详情
 	bizMesProcessList(data) {
 		return request('getProcessList', data, 'get')
+	},
+	// 工序列表
+	bizMesProcessListAll(data) {
+		return request('list', data, 'get')
 	}
 }

@@ -25,7 +25,7 @@
                 <template #renderItem="{ item }">
                   <a-list-item style="color:'999999'" @mousedown="startDragCommonNode('other', $event, item)">{{
                     item.processName
-                  }}</a-list-item>
+                    }}</a-list-item>
                 </template>
 
 
@@ -37,9 +37,11 @@
 
       </div>
       <!-- 画布 -->
-      <div id="app-content" ref="container"></div>
+      <div id="app-content" ref="container" style="border:1px solid red;"></div>
       <TeleportContainer />
-      <node-info ref="nodeInfoRef" :info="commonData.nodeEditInfo" :graph="commonData.graph"></node-info>
+      <!-- <node-info ref="nodeInfoRef" :info="commonData.nodeEditInfo" :graph="commonData.graph"></node-info> -->
+      <!-- <uploadInfo ref="uploadInfoRef"  /> -->
+      <uploadInfo ref="nodeInfoRef" :info="commonData.nodeEditInfo" :graph="commonData.graph" @successful="toSuccess"></uploadInfo>
 
     </div>
 
@@ -55,12 +57,14 @@ import { FunctionExt } from "@antv/x6";
 import "@/components/flow/graph/shape";
 import { message } from "ant-design-vue";
 import nodeInfo from "@/components/floweditor/nodeInfo.vue";
+import uploadInfo from '@/components/floweditor/uploadInfo.vue';
 import { register, getTeleport } from "@antv/x6-vue-shape";
 import stencil from "@/components/flow/stencil/stencil.vue";
 import { initGraph } from "@/utils/flow/garph.js";
 import { useRoute } from "vue-router";
 import bizMesProcessFlowApi from '@/api/mes/bizMesProcessFlowApi'
 import bizMesProcessApi from '@/api/mes/bizMesProcessApi'
+import bizMesProcessDetailApi from '@/api/mes/bizMesProcessDetailApi'
 import {
   useShowPorts,
   useDragCommonNode,
@@ -107,14 +111,20 @@ const basicNode = ref([
 ])
 const processNode = ref([])
 const getProcessList = () => {
-  let enabled = 1
-  bizMesProcessApi.bizMesProcessList({ enabled }).then(res => {
+  // let enabled = 1
+  // bizMesProcessApi.bizMesProcessList({ enabled }).then(res => {
+  //   console.log("res", res);
+  //   processNode.value = res
+  // })
+  bizMesProcessApi.bizMesProcessListAll().then(res => {
     console.log("res", res);
     processNode.value = res
   })
+
 }
 const processName = ref("")
 const processId = ref("")
+const processCode = ref("")
 getProcessList();
 let commonData = reactive({
   graph: null,
@@ -196,12 +206,14 @@ let commonData = reactive({
 const formData = ref({})
 onMounted(() => {
   init();
-  // getDetail();
+  getDetail();
+  console.log(route,'route')
 });
 
 const getDetail = () => {
   let id = route.params.id
-  return bizMesProcessFlowApi.bizMesProcessFlowDetail({ id })
+  return bizMesProcessDetailApi.getEsop({id})
+  // return bizMesProcessFlowApi.bizMesProcessFlowDetail({ id })
 }
 watch(route.params, (newValue) => {
   console.log("newValue", newValue)
@@ -211,6 +223,22 @@ watch(route.params, (newValue) => {
 }, {
 
 });
+
+
+// 获取数据
+const toSuccess = (data)=>{
+  let currentRootNodes = commonData.graph.getRootNodes()[0]
+  let cellData = commonData.graph.getSuccessors(currentRootNodes);
+  cellData.find((item,index)=>{
+    if(item.id == data.uid){
+      item.updateData({
+        fileUrl:data.fileUrl,
+        file:data.file
+      })
+    }
+  })
+  console.log(data,cellData,'celldata')
+}
 
 
 
@@ -227,6 +255,8 @@ const startDragCommonNode = (shape, e, item) => {
     useDragCustomNode(graph, dnd, shape, e);
     processName.value = item.processName || '暂无数据';
     processId.value = item.id || '暂无数据';
+    processCode.value = item.processCode || '暂无数据'
+    
   }
 
 };
@@ -274,6 +304,7 @@ const initEvent = () => {
         cell.updateData({
           name: processName.value,
           id: processId.value,
+          processCode:processName.value
         });
       }
 
@@ -426,7 +457,7 @@ const initEvent = () => {
   });
   graph.bindKey(["backspace", "delete"], ({ cell }) => {
     const cells = graph.getSelectedCells();
-    console.log ("cells",cells)
+    console.log("cells", cells)
     graph.removeCells(cells)
 
   });
@@ -461,7 +492,7 @@ const initEvent = () => {
     );
   });
 
- 
+
   // 单击空白区域关掉所有弹框
   graph.on("blank:click", ({ e, x, y }) => {
     clearMenu();
@@ -469,7 +500,7 @@ const initEvent = () => {
   // 双击进入属性编辑页面
   graph.on("cell:dblclick", ({ e, x, y, cell, view }) => {
     const cells = graph.getSelectedCells();
-    let{isShowTable}=commonData;
+    let { isShowTable } = commonData;
     if (cells.length) {
       const cell = cells[0];
       isShowTable = true;
@@ -597,7 +628,7 @@ const saveFlowData = () => {
   console.log("currentRootNodes", currentRootNodes)
   let cellData = commonData.graph.getSuccessors(currentRootNodes);
   const formDataParam = cloneDeep(formData.value)
-  console.log("formDataParam", formDataParam)
+  console.log("formDataParam", formDataParam,cellData)
   formDataParam.cells = JSON.stringify(commonData.graph.toJSON().cells)
   let processFlowDetailList = []
   cellData?.map((item, index, arr) => {
@@ -605,15 +636,25 @@ const saveFlowData = () => {
       let objData = {
         processId: item.data.id,
         processSort: index,
+        processCode:item.data.processCode,
+        sopUrl:{
+          id:item.data.id,
+          fileTitle:item.data.file.name,
+          fileUrl:item.data.fileUrl,
+          fileType:2
+        }
 
       }
       processFlowDetailList.push(objData)
     }
 
   })
-  formDataParam.processFlowDetailList = processFlowDetailList
+  // formDataParam.processFlowDetailList = processFlowDetailList
+  formDataParam.details = processFlowDetailList
+  formDataParam.id = route.params.id
   console.log("cellData", cellData)
-  bizMesProcessFlowApi.bizMesProcessFlowSubmitForm(formDataParam, true).then(res => {
+  // bizMesProcessFlowApi.bizMesProcessFlowSubmitForm(formDataParam, true).then(res => {
+    bizMesProcessDetailApi.saveOrUpdate(formDataParam,true).then(res=>{
 
   }).finally(() => {
     submitLoading.value = false
