@@ -215,6 +215,7 @@ const getDetail = () => {
   let id = route.params.id
   // return bizMesProcessDetailApi.getEsop({ id })
   // return bizMesProcessFlowApi.bizMesProcessFlowDetail({ id })
+  return bizMesProcessFlowApi.bizMesProcessFlowDetail({ id })
 }
 watch(route.params, (newValue) => {
   console.log("newValue", newValue)
@@ -264,12 +265,12 @@ const startDragCommonNode = (shape, e, item) => {
 
 // 初始化
 const init = async () => {
-  // let res = await getDetail()
-  // if (res.cells) {
-  //   commonData.dataInfo = JSON.parse(res.cells);
-  // }
-  // formData.value = res;
-  // console.log("commonData.dataInfo ", commonData.dataInfo, res)
+  let res = await getDetail()
+  if (res.cells) {
+    commonData.dataInfo = JSON.parse(res.cells);
+  }
+  formData.value = res;
+  console.log("commonData.dataInfo ", commonData.dataInfo, res)
   let { dataInfo } = commonData;
   let dndContainer = currentInstance.proxy.$refs.dndContainerRef;
   let container = currentInstance.proxy.$refs.container;
@@ -639,10 +640,11 @@ const saveFlowData = () => {
         processSort: index,
         processCode: item.data.processCode,
         sopUrl: {
-          id: item.data.id,
+          // id: item.data.id,
           fileTitle: item.data.file.name,
           fileUrl: item.data.fileUrl,
-          fileType: 2
+          fileType: 2,
+          fileSuffix:'.pdf'
         }
 
       }

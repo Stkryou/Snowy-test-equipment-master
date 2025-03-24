@@ -6,7 +6,7 @@
 		:destroy-on-close="true"
 		@close="onClose"
 	>
-		<a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal">
+		<a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal" :label-col="{style:'width:100px'}">
 			<a-row :gutter="16">
 				<a-col :span="12">
 					<a-form-item label="工艺流程编码：" name="flowCode">
@@ -40,12 +40,6 @@
 						</a-select>
 					</a-form-item>
 				</a-col>
-				<a-col :span="24">
-					<a-form-item label="流程描述" name="description">
-						<a-input v-model:value="formData.description" placeholder="请输入流程描述" allow-clear />
-					</a-form-item>
-				</a-col>
-
 				<a-col :span="12">
 					<a-form-item label="是否启用" name="enabled">
 						<a-radio-group v-model:value="formData.enabled" name="enabled">
@@ -54,11 +48,18 @@
 						</a-radio-group>
 					</a-form-item>
 				</a-col>
-				<a-col :span="24">
+				<a-col :span="12">
+					<a-form-item label="流程描述" name="description">
+						<a-textarea v-model:value="formData.description" placeholder="请输入流程描述" allow-clear />
+					</a-form-item>
+				</a-col>
+
+				
+				<!-- <a-col :span="24">
 					<a-form-item label="备注" name="notes">
 						<a-textarea v-model:value="formData.notes" placeholder="请输入备注" allow-clear :row="4" />
 					</a-form-item>
-				</a-col>
+				</a-col> -->
 			</a-row>
 		</a-form>
 		<template #footer>
