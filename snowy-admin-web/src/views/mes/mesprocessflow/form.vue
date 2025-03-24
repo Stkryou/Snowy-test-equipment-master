@@ -41,14 +41,29 @@
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
-					<a-form-item label="是否启用" name="enabled">
-						<a-radio-group v-model:value="formData.enabled" name="enabled">
-							<a-radio :value="1">是</a-radio>
-							<a-radio :value="0">否</a-radio>
-						</a-radio-group>
+					<a-form-item label="选择物料" name="materialId">
+						<!-- <a-radio-group v-model:value="formData.materialId"> -->
+							<!-- <a-radio :value="1">是</a-radio> -->
+							<!-- <a-radio :value="0">否</a-radio> -->
+						<!-- </a-radio-group> -->
+						 <a-select v-model:value="formData.materialId">
+							<a-select-option
+								v-for="item in materialList"
+								:value="item.id"
+							>{{ item.materialName }}</a-select-option>
+						 </a-select>
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
+					<a-form-item label="是否启用" name="enabled">
+						<!-- <a-radio-group v-model:value="formData.enabled">
+							<a-radio :value="1">是</a-radio>
+							<a-radio :value="0">否</a-radio>
+						</a-radio-group> -->
+						<a-switch v-model:checked="formData.enabled" />
+					</a-form-item>
+				</a-col>
+				<a-col :span="24">
 					<a-form-item label="流程描述" name="description">
 						<a-textarea v-model:value="formData.description" placeholder="请输入流程描述" allow-clear />
 					</a-form-item>
@@ -74,6 +89,7 @@
 	import { required } from '@/utils/formRules'
 	import tool from '@/utils/tool'
 	import bizMesProcessFlowApi from '@/api/mes/bizMesProcessFlowApi'
+	import materialInfoApi from '@/api/mes/materialInfoApi'
 	// 抽屉状态
 	const open = ref(false)
 	const emit = defineEmits({ successful: null })
@@ -83,13 +99,14 @@
 	const submitLoading = ref(false)
 	const productionTypeOptions = ref([])
 	const technologyTypeOptions = ref([])
-
+	const materialList = ref([])
 	// 打开抽屉
 	const onOpen = (record) => {
 		productionTypeOptions.value = tool.dictList('PRODUCTION_TYPE')
 		technologyTypeOptions.value = tool.dictList('TECHNOLOGY_TYPE')
 		open.value = true
 		formData.value.enabled = 1
+		getmaterialList();
 		if (record) {
 			let recordData = cloneDeep(record)
 			formData.value = Object.assign({}, recordData)
@@ -100,6 +117,14 @@
 		formRef.value.resetFields()
 		formData.value = {}
 		open.value = false
+	}
+
+	// 获取物料列表
+	const getmaterialList = ()=>{
+		materialInfoApi.materialInfoList().then(res=>{
+			console.log(res)
+			materialList.value = res;
+		})
 	}
 	// 默认要校验的
 	const formRules = {

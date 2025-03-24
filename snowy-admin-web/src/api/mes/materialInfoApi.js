@@ -24,5 +24,9 @@ export default {
 	// 获取物料信息详情
 	materialInfoDetail(data) {
 		return request('detail', data, 'get')
+	},
+	// 获取物料信息列表
+	materialInfoList(data){
+		return request("list",data,'get')
 	}
 }

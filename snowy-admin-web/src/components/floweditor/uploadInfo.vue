@@ -42,10 +42,10 @@ const showDiag = async (uid) => {
 	// 	// materialDataSource.value = data.filter((item) => item.relationType == 1)
 	// 	// equipmentDataSource.value = data.filter((item) => item.relationType === 0)
 	// }
-
+	
 }
-const getDetail = (flowCellsId) => {
-	return bizMesProcessDetailApi.getEsop({ id:flowCellsId })
+const getDetail = (flowChatId) => {
+	return bizMesProcessDetailApi.getEsop({ flowChatId })
 }
 
 // 上传loading

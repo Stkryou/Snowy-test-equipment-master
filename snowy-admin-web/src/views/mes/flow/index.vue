@@ -639,6 +639,7 @@ const saveFlowData = () => {
         processId: item.data.id,
         processSort: index,
         processCode: item.data.processCode,
+        flowChartId:item.id,
         sopUrl: {
           // id: item.data.id,
           fileTitle: item.data.file.name,
