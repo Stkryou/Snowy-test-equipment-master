@@ -17,6 +17,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import vip.xiaonuo.common.pojo.CommonEntity;
+import vip.xiaonuo.mes.modular.mesfile.entity.BizMesFile;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -61,5 +62,5 @@ public class ProcessFlowDetail extends CommonEntity {
     /** 电子作业指导书 */
     @Schema(description = "电子作业指导书")
     @TableField(exist = false)
-    private List<String> sopUrl;;
+    private List<BizMesFile> sopUrl;;
 }

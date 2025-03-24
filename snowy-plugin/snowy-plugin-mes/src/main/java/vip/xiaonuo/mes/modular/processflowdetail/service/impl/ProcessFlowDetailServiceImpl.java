@@ -83,26 +83,6 @@ public class ProcessFlowDetailServiceImpl extends ServiceImpl<ProcessFlowDetailM
     public void add(ProcessFlowDetailAddParam processFlowDetailAddParam) {
         ProcessFlowDetail processFlowDetail = BeanUtil.toBean(processFlowDetailAddParam, ProcessFlowDetail.class);
         this.save(processFlowDetail);
-        if (CollUtil.isNotEmpty(processFlowDetailAddParam.getSopUrl())){
-            List<String> sopUrl = processFlowDetailAddParam.getSopUrl();
-            List<BizMesFile> bizMesFiles = sopUrl.stream().map(sop -> {
-                BizMesFile bizMesFile = new BizMesFile();
-                bizMesFile.setParentId(processFlowDetail.getId());
-                bizMesFile.setFileTitle("电子作业指导书");
-                bizMesFile.setFileUrl(sop);
-                bizMesFile.setFileType(2);
-                try {
-                    String[] split = sop.split(Pattern.quote(StrUtil.DOT), 2);
-                    if (ObjectUtil.isNotEmpty(split[1])){
-                        bizMesFile.setFileSuffix(split[1]);
-                    }
-                }finally {
-                    bizMesFile.setFileSuffix("Undefined");
-                }
-                return bizMesFile;
-            }).toList();
-            bizMesFileService.saveBatch(bizMesFiles);
-        }
     }
 
 
@@ -112,31 +92,6 @@ public class ProcessFlowDetailServiceImpl extends ServiceImpl<ProcessFlowDetailM
         ProcessFlowDetail processFlowDetail = this.queryEntity(processFlowDetailEditParam.getId());
         BeanUtil.copyProperties(processFlowDetailEditParam, processFlowDetail);
         this.updateById(processFlowDetail);
-        if (CollUtil.isNotEmpty(processFlowDetailEditParam.getSopUrl())){
-            List<String> sopUrl = processFlowDetailEditParam.getSopUrl();
-            QueryWrapper<BizMesFile> bizMesFileQueryWrapper = new QueryWrapper<>();
-            bizMesFileQueryWrapper.lambda().eq(BizMesFile::getParentId, processFlowDetail.getId());
-            bizMesFileService.remove(bizMesFileQueryWrapper);
-
-            List<BizMesFile> bizMesFiles = sopUrl.stream().map(sop -> {
-                BizMesFile bizMesFile = new BizMesFile();
-                bizMesFile.setParentId(processFlowDetail.getId());
-                bizMesFile.setFileTitle("电子作业指导书");
-                bizMesFile.setFileUrl(sop);
-                bizMesFile.setFileType(2);
-                try {
-                    String[] split = sop.split(Pattern.quote(StrUtil.DOT), 2);
-                    if (ObjectUtil.isNotEmpty(split[1])){
-                        bizMesFile.setFileSuffix(split[1]);
-                    }
-                }finally {
-                    bizMesFile.setFileSuffix("Undefined");
-                }
-                return bizMesFile;
-            }).toList();
-            bizMesFileService.saveBatch(bizMesFiles);
-        }
-
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -179,17 +134,10 @@ public class ProcessFlowDetailServiceImpl extends ServiceImpl<ProcessFlowDetailM
             this.saveOrUpdateBatch(processFlowDetails);
             processFlowDetails.stream().forEach(x->{
                 if (CollUtil.isNotEmpty(x.getSopUrl())){
-                    List<String> sopUrl = x.getSopUrl();
-                    List<BizMesFile> bizMesFiles = sopUrl.stream().map(sop -> {
-                        BizMesFile bizMesFile = new BizMesFile();
-                        bizMesFile.setParentId(x.getId());
-                        bizMesFile.setFileTitle("电子作业指导书");
-                        bizMesFile.setFileUrl(sop);
-                        bizMesFile.setFileType(2);
-                        bizMesFile.setFileSuffix("PDF");
-                        return bizMesFile;
-                    }).toList();
-                    bizMesFileService.saveBatch(bizMesFiles);
+                    x.getSopUrl().stream().forEach(sop->{
+                        sop.setParentId(x.getId());
+                    });
+                    bizMesFileService.saveBatch(x.getSopUrl());
                 }
             });
         }

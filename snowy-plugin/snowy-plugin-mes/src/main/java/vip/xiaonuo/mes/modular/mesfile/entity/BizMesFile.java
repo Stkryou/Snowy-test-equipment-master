@@ -35,8 +35,8 @@ public class BizMesFile {
     @Schema(description = "主键")
     private String id;
 
-    /** 设备基本信息ID */
-    @Schema(description = "设备基本信息ID")
+    /** 父级ID */
+    @Schema(description = "父级ID")
     private String parentId;
 
     /** 资料目录 */

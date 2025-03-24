@@ -18,6 +18,8 @@ import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.mes.modular.mesfile.entity.BizMesFile;
+
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
@@ -55,5 +57,5 @@ public class ProcessFlowDetailEditParam {
 
     /** 电子作业指导书 */
     @Schema(description = "电子作业指导书")
-    private List<String> sopUrl;
+    private List<BizMesFile> sopUrl;
 }
