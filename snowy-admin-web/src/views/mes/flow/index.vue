@@ -585,23 +585,36 @@ const initEvent = () => {
 
 
 //搜索图形
+// const sendMsg = () => {
+//   //
+//   commonData.isSHowSearchContent = true;
+//   let { searchName } = commonData;
+//   console.log(commonData,searchName,'searchname')
+//   let { stencilNode } = toRaw(JSON.parse(JSON.stringify(nodeData.value)));
+//   delete stencilNode.commonUsageMode;
+//   let allData = []; //所有数据
+//   for (let item in stencilNode) {
+//     allData.push(...stencilNode[item].info);
+//   }
+//   let searchContent = allData.filter((item) => {
+//     return item.name.includes(searchName);
+//   });
+//   commonData.activeName = "searchResult";
+//   commonData.isShowSearch = true;
+//   commonData.searchContent.info = searchContent;
+// };
+
 const sendMsg = () => {
-  //
-  commonData.isSHowSearchContent = true;
   let { searchName } = commonData;
-  let { stencilNode } = toRaw(JSON.parse(JSON.stringify(nodeData.value)));
-  delete stencilNode.commonUsageMode;
-  let allData = []; //所有数据
-  for (let item in stencilNode) {
-    allData.push(...stencilNode[item].info);
+  if (searchName) {
+    processNode.value = processNode.value.filter((item) => {
+      return item.processName.includes(searchName);
+    })
+  } else {
+    getProcessList()
   }
-  let searchContent = allData.filter((item) => {
-    return item.name.includes(searchName);
-  });
-  commonData.activeName = "searchResult";
-  commonData.isShowSearch = true;
-  commonData.searchContent.info = searchContent;
-};
+
+}
 
 const saveFlowData = () => {
   let rootNodes = commonData.graph.getRootNodes()
@@ -639,13 +652,13 @@ const saveFlowData = () => {
         processId: item.data.id,
         processSort: index,
         processCode: item.data.processCode,
-        flowChartId:item.id,
+        flowChartId: item.id,
         sopUrl: {
           // id: item.data.id,
           fileTitle: item.data.file.name,
           fileUrl: item.data.fileUrl,
           fileType: 2,
-          fileSuffix:'.pdf'
+          fileSuffix: '.pdf'
         }
 
       }
@@ -656,10 +669,10 @@ const saveFlowData = () => {
   // formDataParam.processFlowDetailList = processFlowDetailList
   formDataParam.details = processFlowDetailList
   formDataParam.id = route.params.id
-  console.log("cellData", cellData,formDataParam)
+  console.log("cellData", cellData, formDataParam)
   // bizMesProcessFlowApi.bizMesProcessFlowSubmitForm(formDataParam, true).then(res => {
   bizMesProcessDetailApi.saveOrUpdate(formDataParam, true).then(res => {
-    console.lo
+    message.success("保存成功")
   }).finally(() => {
     submitLoading.value = false
   })
