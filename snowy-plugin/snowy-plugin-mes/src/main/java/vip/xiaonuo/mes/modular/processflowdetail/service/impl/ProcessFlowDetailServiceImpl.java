@@ -14,16 +14,22 @@ package vip.xiaonuo.mes.modular.processflowdetail.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.mes.modular.mesfile.entity.BizMesFile;
+import vip.xiaonuo.mes.modular.mesfile.service.BizMesFileService;
+import vip.xiaonuo.mes.modular.mesrelation.enums.BizMesRelationCategoryEnum;
+import vip.xiaonuo.mes.modular.mesrelation.service.BizMesRelationService;
 import vip.xiaonuo.mes.modular.processflowdetail.entity.ProcessFlowDetail;
 import vip.xiaonuo.mes.modular.processflowdetail.mapper.ProcessFlowDetailMapper;
 import vip.xiaonuo.mes.modular.processflowdetail.param.ProcessFlowDetailAddParam;
@@ -33,6 +39,8 @@ import vip.xiaonuo.mes.modular.processflowdetail.param.ProcessFlowDetailPagePara
 import vip.xiaonuo.mes.modular.processflowdetail.service.ProcessFlowDetailService;
 
 import java.util.List;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * 工艺流程明细表Service接口实现类
@@ -42,6 +50,12 @@ import java.util.List;
  **/
 @Service
 public class ProcessFlowDetailServiceImpl extends ServiceImpl<ProcessFlowDetailMapper, ProcessFlowDetail> implements ProcessFlowDetailService {
+
+    @Resource
+    BizMesFileService bizMesFileService;
+
+    @Resource
+    BizMesRelationService bizMesRelationService;
 
     @Override
     public Page<ProcessFlowDetail> page(ProcessFlowDetailPageParam processFlowDetailPageParam) {
@@ -67,7 +81,28 @@ public class ProcessFlowDetailServiceImpl extends ServiceImpl<ProcessFlowDetailM
     public void add(ProcessFlowDetailAddParam processFlowDetailAddParam) {
         ProcessFlowDetail processFlowDetail = BeanUtil.toBean(processFlowDetailAddParam, ProcessFlowDetail.class);
         this.save(processFlowDetail);
+        if (CollUtil.isNotEmpty(processFlowDetailAddParam.getSopUrl())){
+            List<String> sopUrl = processFlowDetailAddParam.getSopUrl();
+            List<BizMesFile> bizMesFiles = sopUrl.stream().map(sop -> {
+                BizMesFile bizMesFile = new BizMesFile();
+                bizMesFile.setParentId(processFlowDetail.getId());
+                bizMesFile.setFileTitle("电子作业指导书");
+                bizMesFile.setFileUrl(sop);
+                bizMesFile.setFileType(2);
+                try {
+                    String[] split = sop.split(Pattern.quote(StrUtil.DOT), 2);
+                    if (ObjectUtil.isNotEmpty(split[1])){
+                        bizMesFile.setFileSuffix(split[1]);
+                    }
+                }finally {
+                    bizMesFile.setFileSuffix("Undefined");
+                }
+                return bizMesFile;
+            }).toList();
+            bizMesFileService.saveBatch(bizMesFiles);
+        }
     }
+
 
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -75,6 +110,31 @@ public class ProcessFlowDetailServiceImpl extends ServiceImpl<ProcessFlowDetailM
         ProcessFlowDetail processFlowDetail = this.queryEntity(processFlowDetailEditParam.getId());
         BeanUtil.copyProperties(processFlowDetailEditParam, processFlowDetail);
         this.updateById(processFlowDetail);
+        if (CollUtil.isNotEmpty(processFlowDetailEditParam.getSopUrl())){
+            List<String> sopUrl = processFlowDetailEditParam.getSopUrl();
+            QueryWrapper<BizMesFile> bizMesFileQueryWrapper = new QueryWrapper<>();
+            bizMesFileQueryWrapper.lambda().eq(BizMesFile::getParentId, processFlowDetail.getId());
+            bizMesFileService.remove(bizMesFileQueryWrapper);
+
+            List<BizMesFile> bizMesFiles = sopUrl.stream().map(sop -> {
+                BizMesFile bizMesFile = new BizMesFile();
+                bizMesFile.setParentId(processFlowDetail.getId());
+                bizMesFile.setFileTitle("电子作业指导书");
+                bizMesFile.setFileUrl(sop);
+                bizMesFile.setFileType(2);
+                try {
+                    String[] split = sop.split(Pattern.quote(StrUtil.DOT), 2);
+                    if (ObjectUtil.isNotEmpty(split[1])){
+                        bizMesFile.setFileSuffix(split[1]);
+                    }
+                }finally {
+                    bizMesFile.setFileSuffix("Undefined");
+                }
+                return bizMesFile;
+            }).toList();
+            bizMesFileService.saveBatch(bizMesFiles);
+        }
+
     }
 
     @Transactional(rollbackFor = Exception.class)

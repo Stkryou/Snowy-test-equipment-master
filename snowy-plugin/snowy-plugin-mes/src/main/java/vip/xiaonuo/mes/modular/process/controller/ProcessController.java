@@ -120,4 +120,17 @@ public class ProcessController {
         return CommonResult.data(processService.detail(processIdParam));
     }
 
+    /**
+     * 获取工序表列表
+     *
+     * @author yong
+     * @date  2025/02/12 17:00
+     */
+    @Operation(summary = "获取工序表列表")
+    @SaCheckPermission("/mes/process/list")
+    @GetMapping("/mes/process/list")
+    public CommonResult<List<Process>> list() {
+        return CommonResult.data(processService.list());
+    }
+
 }
