@@ -75,5 +75,4 @@ public interface ProcessService extends IService<Process> {
      * @date  2025/02/12 17:00
      **/
     Process queryEntity(String id);
-
 }

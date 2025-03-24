@@ -29,7 +29,7 @@ import java.util.Date;
  **/
 @Getter
 @Setter
-@TableName("BIZ_MES_PROCESS")
+@TableName("biz_mes_process")
 public class Process extends CommonEntity {
 
     /** 主键 */

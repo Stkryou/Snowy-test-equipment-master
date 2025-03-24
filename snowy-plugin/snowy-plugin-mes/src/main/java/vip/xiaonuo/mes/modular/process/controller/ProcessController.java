@@ -21,20 +21,17 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-
+import vip.xiaonuo.mes.modular.process.param.*;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
-
+import vip.xiaonuo.mes.modular.process.entity.Process;
+import vip.xiaonuo.mes.modular.process.service.ProcessService;
 import cn.hutool.json.JSONObject;
 import java.util.List;
 
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
-import vip.xiaonuo.mes.modular.process.param.*;
-import vip.xiaonuo.mes.modular.process.service.ProcessService;
-import vip.xiaonuo.mes.modular.process.entity.Process;
-
 import java.util.List;
 
 /**
@@ -122,4 +119,5 @@ public class ProcessController {
     public CommonResult<Process> detail(@Valid ProcessIdParam processIdParam) {
         return CommonResult.data(processService.detail(processIdParam));
     }
+
 }

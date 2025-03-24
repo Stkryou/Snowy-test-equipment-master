@@ -45,7 +45,6 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     @Resource
     private MesAutoinsService mesAutoinsService;
 
-
     @Override
     public Page<Process> page(ProcessPageParam processPageParam) {
         QueryWrapper<Process> queryWrapper = new QueryWrapper<Process>().checkSqlInjection();
