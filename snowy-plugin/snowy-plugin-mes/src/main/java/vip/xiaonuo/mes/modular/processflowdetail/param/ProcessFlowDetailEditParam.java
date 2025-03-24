@@ -56,6 +56,4 @@ public class ProcessFlowDetailEditParam {
     /** 电子作业指导书 */
     @Schema(description = "电子作业指导书")
     private List<String> sopUrl;
-
-
 }

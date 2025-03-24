@@ -14,11 +14,9 @@ package vip.xiaonuo.mes.modular.processflowdetail.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import vip.xiaonuo.mes.modular.mesfile.entity.BizMesFile;
 import vip.xiaonuo.mes.modular.processflowdetail.entity.ProcessFlowDetail;
-import vip.xiaonuo.mes.modular.processflowdetail.param.ProcessFlowDetailAddParam;
-import vip.xiaonuo.mes.modular.processflowdetail.param.ProcessFlowDetailEditParam;
-import vip.xiaonuo.mes.modular.processflowdetail.param.ProcessFlowDetailIdParam;
-import vip.xiaonuo.mes.modular.processflowdetail.param.ProcessFlowDetailPageParam;
+import vip.xiaonuo.mes.modular.processflowdetail.param.*;
 
 import java.util.List;
 
@@ -77,4 +75,20 @@ public interface ProcessFlowDetailService extends IService<ProcessFlowDetail> {
      * @date  2025/02/12 17:08
      **/
     ProcessFlowDetail queryEntity(String id);
+
+    /**
+     * 根据工艺流程明细获取ESOP
+     *
+     * @author yong
+     * @date  2025/02/12 17:08
+     **/
+    List<BizMesFile> getEsopByProcessDetailId(String id);
+
+    /**
+     * 保存或更新工艺流程明细数据
+     *
+     * @author yong
+     * @date  2025/02/12 17:08
+     */
+    void saveOrUpdate(ProcessFlowDetailSaveOrUpdateParam saveOrUpdateParam);
 }

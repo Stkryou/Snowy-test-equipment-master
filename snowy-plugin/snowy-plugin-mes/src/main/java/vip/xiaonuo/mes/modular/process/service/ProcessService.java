@@ -75,4 +75,12 @@ public interface ProcessService extends IService<Process> {
      * @date  2025/02/12 17:00
      **/
     Process queryEntity(String id);
+
+    /**
+     * 获取工序表列表
+     *
+     * @author yong
+     * @date  2025/02/12 17:00
+     **/
+    List<Process> list();
 }

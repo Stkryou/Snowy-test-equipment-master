@@ -30,12 +30,11 @@ import vip.xiaonuo.mes.modular.mesfile.entity.BizMesFile;
 import vip.xiaonuo.mes.modular.mesfile.service.BizMesFileService;
 import vip.xiaonuo.mes.modular.mesrelation.enums.BizMesRelationCategoryEnum;
 import vip.xiaonuo.mes.modular.mesrelation.service.BizMesRelationService;
+import vip.xiaonuo.mes.modular.processflow.entity.ProcessFlow;
+import vip.xiaonuo.mes.modular.processflow.service.ProcessFlowService;
 import vip.xiaonuo.mes.modular.processflowdetail.entity.ProcessFlowDetail;
 import vip.xiaonuo.mes.modular.processflowdetail.mapper.ProcessFlowDetailMapper;
-import vip.xiaonuo.mes.modular.processflowdetail.param.ProcessFlowDetailAddParam;
-import vip.xiaonuo.mes.modular.processflowdetail.param.ProcessFlowDetailEditParam;
-import vip.xiaonuo.mes.modular.processflowdetail.param.ProcessFlowDetailIdParam;
-import vip.xiaonuo.mes.modular.processflowdetail.param.ProcessFlowDetailPageParam;
+import vip.xiaonuo.mes.modular.processflowdetail.param.*;
 import vip.xiaonuo.mes.modular.processflowdetail.service.ProcessFlowDetailService;
 
 import java.util.List;
@@ -56,6 +55,9 @@ public class ProcessFlowDetailServiceImpl extends ServiceImpl<ProcessFlowDetailM
 
     @Resource
     BizMesRelationService bizMesRelationService;
+
+    @Resource
+    ProcessFlowService processFlowService;
 
     @Override
     public Page<ProcessFlowDetail> page(ProcessFlowDetailPageParam processFlowDetailPageParam) {
@@ -158,5 +160,39 @@ public class ProcessFlowDetailServiceImpl extends ServiceImpl<ProcessFlowDetailM
         return processFlowDetail;
     }
 
+    @Override
+    public List<BizMesFile> getEsopByProcessDetailId(String id) {
+        return bizMesFileService.list(new QueryWrapper<BizMesFile>().lambda().in(BizMesFile::getParentId,id));
+    }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void saveOrUpdate(ProcessFlowDetailSaveOrUpdateParam saveOrUpdateParam) {
+        ProcessFlow processFlow = processFlowService.queryEntity(saveOrUpdateParam.getId());
+        processFlow.setCells(saveOrUpdateParam.getCells());
+        processFlowService.saveOrUpdate(processFlow);
+        this.remove(new QueryWrapper<ProcessFlowDetail>().lambda().in(ProcessFlowDetail::getFlowCode,processFlow.getFlowCode()));
+        List<ProcessFlowDetailAddParam> details = saveOrUpdateParam.getDetails();
+        if(CollUtil.isNotEmpty(details)) {
+            List<ProcessFlowDetail> processFlowDetails = BeanUtil.copyToList(details, ProcessFlowDetail.class);
+            processFlowDetails.forEach(y->y.setFlowCode(processFlow.getFlowCode()));
+            this.saveOrUpdateBatch(processFlowDetails);
+            processFlowDetails.stream().forEach(x->{
+                if (CollUtil.isNotEmpty(x.getSopUrl())){
+                    List<String> sopUrl = x.getSopUrl();
+                    List<BizMesFile> bizMesFiles = sopUrl.stream().map(sop -> {
+                        BizMesFile bizMesFile = new BizMesFile();
+                        bizMesFile.setParentId(x.getId());
+                        bizMesFile.setFileTitle("电子作业指导书");
+                        bizMesFile.setFileUrl(sop);
+                        bizMesFile.setFileType(2);
+                        bizMesFile.setFileSuffix("PDF");
+                        return bizMesFile;
+                    }).toList();
+                    bizMesFileService.saveBatch(bizMesFiles);
+                }
+            });
+        }
+    }
 }
+

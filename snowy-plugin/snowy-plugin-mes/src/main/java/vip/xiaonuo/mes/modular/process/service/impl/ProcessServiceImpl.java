@@ -103,4 +103,11 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         }
         return process;
     }
+
+    @Override
+    public List<Process> list(){
+        QueryWrapper<Process> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(Process::getEnabled, true);
+        return this.list(queryWrapper);
+    }
 }
