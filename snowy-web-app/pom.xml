@@ -99,6 +99,11 @@
             <groupId>vip.xiaonuo</groupId>
             <artifactId>snowy-plugin-crm</artifactId>
         </dependency>
+        <!--质量管理系统插件 -->
+        <dependency>
+            <groupId>vip.xiaonuo</groupId>
+            <artifactId>snowy-plugin-qms</artifactId>
+        </dependency>
 
         <!--仓储管理系统插件 -->
         <dependency>
