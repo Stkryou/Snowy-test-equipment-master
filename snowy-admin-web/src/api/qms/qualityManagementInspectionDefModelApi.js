@@ -1,7 +1,6 @@
 import { baseRequest } from '@/utils/request'
 
 const request = (url, ...arg) => baseRequest(`/qms/qmsqualitymanagementinspectiondefmodel/` + url, ...arg)
-qualitymanagementinspectiondefmodel
 /**
  * 质量管理_质检定义_模版Api接口管理器
  *
