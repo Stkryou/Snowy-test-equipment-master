@@ -204,28 +204,33 @@
 			}
 		}
 	}
-	const loadData = (parameter) => {
-		if (!moduleType.value) {
-			return menuApi.menuModuleSelector().then((data) => {
-				moduleTypeList.value = data.sort((a, b) => a.sortCode - b.sortCode)
-				moduleType.value = data.length > 0 ? data[0].id : ''
-				searchFormState.value.module = moduleType.value
-				return menuApi.menuTree(Object.assign(parameter, searchFormState.value)).then((data) => {
-					if (data) {
-						return data
-					} else {
-						return []
-					}
-				})
-			})
-		} else {
-			return menuApi.menuTree(Object.assign(parameter, searchFormState.value)).then((data) => {
-				if (data) {
-					return data
-				} else {
-					return []
+	const loadData = async (parameter) => {
+		try {
+			// 如果没有选择模块类型，先获取模块列表
+			if (!moduleType.value) {
+				const modules = await menuApi.menuModuleSelector()
+
+				// 过滤可见模块并按排序码排序
+				moduleTypeList.value = modules
+					.filter((item) => item.visible !== 'FALSE')
+					.sort((a, b) => a.sortCode - b.sortCode)
+
+				// 设置默认选中的模块
+				if (moduleTypeList.value.length > 0) {
+					moduleType.value = moduleTypeList.value[0].id
+					searchFormState.value.module = moduleType.value
 				}
-			})
+			}
+
+			// 查询菜单树
+			const params = { ...parameter, ...searchFormState.value }
+			const data = await menuApi.menuTree(params)
+
+			// 返回数据，如果为空则返回空数组
+			return data || []
+		} catch (error) {
+			console.error('加载菜单数据失败:', error)
+			return []
 		}
 	}
 	// 切换应用标签查询菜单列表

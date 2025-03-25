@@ -8,133 +8,311 @@
 					</a-form-item>
 				</a-col>
 				<a-col :span="8">
-					<a-button type="primary" @click="tableRef.refresh(true)">查询</a-button>
+					<a-button type="primary" @click="refreshTable">查询</a-button>
 					<a-button class="xn-mg08" @click="reset">重置</a-button>
 				</a-col>
 			</a-row>
 		</a-form>
 	</a-card>
-	<a-card :bordered="false">
-		<s-table
+
+	<a-card :bordered="false" id="table">
+		<vxe-grid
 			ref="tableRef"
-			:columns="columns"
-			:data="loadData"
-			:alert="options.alert.show"
-			bordered
-			:row-key="(record) => record.id"
-			:tool-config="toolConfig"
-			:row-selection="options.rowSelection"
+			:max-height="tableHeight"
+			v-bind="gridOptions"
+			@checkbox-all="handleCheckboxAll"
+			@checkbox-change="handleCheckboxChange"
 		>
-			<template #operator class="table-operator">
+			<!-- 顶部工具栏 -->
+			<template #toolbar_buttons>
 				<a-space>
-					<a-button type="primary" @click="formRef.onOpen()">
+					<a-button type="primary" @click="formRef?.onOpen()" v-if="hasPerm('sysModuleAdd')">
 						<template #icon><plus-outlined /></template>
-						新增模块
+						新增
 					</a-button>
 					<xn-batch-button
+						v-if="hasPerm('sysModuleBatchDelete')"
 						buttonName="批量删除"
 						icon="DeleteOutlined"
-						buttonDanger
 						:selectedRowKeys="selectedRowKeys"
 						@batchCallBack="deleteBatchModule"
 					/>
 				</a-space>
 			</template>
-			<template #bodyCell="{ column, record }">
-				<template v-if="column.dataIndex === 'icon'">
-					<a-tag :color="record.color">
-						<component :is="record.icon" />
-					</a-tag>
-				</template>
-				<template v-if="column.dataIndex === 'action'">
-					<a-space>
-						<a @click="formRef.onOpen(record)">编辑</a>
-						<a-divider type="vertical" />
-						<a-popconfirm title="确定要删除此模块吗？" @confirm="deleteModule(record)">
-							<a-button type="link" danger size="small">删除</a-button>
-						</a-popconfirm>
-					</a-space>
-				</template>
+
+			<!-- 自定义状态列 -->
+			<template #visible="{ row }">
+				<a-tag :color="row.visible === 'TRUE' ? 'success' : 'error'" @click="handleVisibleChange(row)">
+					{{ row.visible === 'TRUE' ? '是' : '否' }}
+				</a-tag>
 			</template>
-		</s-table>
+
+			<!-- 自定义操作列 -->
+			<template #action="{ row }">
+				<a-space>
+					<a @click="formRef?.onOpen(row)" v-if="hasPerm('sysModuleEdit')">编辑</a>
+					<a-divider type="vertical" v-if="hasPerm(['sysModuleEdit', 'sysModuleDelete'], 'and')" />
+					<a-popconfirm title="确定要删除吗？" @confirm="deleteModule(row)">
+						<a-button type="link" danger size="small" v-if="hasPerm('sysModuleDelete')">删除</a-button>
+					</a-popconfirm>
+				</a-space>
+			</template>
+		</vxe-grid>
+
+		<Form ref="formRef" @successful="refreshTable" />
 	</a-card>
-	<Form ref="formRef" @successful="tableRef.refresh(true)" />
 </template>
 
-<script setup name="sysModule">
+<script setup name="module">
+	import { ref, reactive, computed, onMounted } from 'vue'
 	import Form from './form.vue'
-	import moduleApi from '@/api/sys/resource/moduleApi'
-	const searchFormState = ref({})
-	const formRef = ref()
-	const searchFormRef = ref()
-	const tableRef = ref()
-	const toolConfig = { refresh: true, height: true, columnSetting: false, striped: false }
-	const columns = [
-		{
-			title: '显示名称',
-			dataIndex: 'title'
-		},
-		{
-			title: '图标',
-			dataIndex: 'icon'
-		},
-		{
-			title: '排序',
-			dataIndex: 'sortCode',
-			sorter: true
-		},
-		{
-			title: '创建时间',
-			dataIndex: 'createTime',
-			sorter: true
-		},
-		{
-			title: '操作',
-			dataIndex: 'action',
-			align: 'center',
-			width: '200px'
-		}
-	]
-	let selectedRowKeys = ref([])
-	// 列表选择配置
-	const options = {
-		alert: {
-			show: false,
-			clear: () => {
-				selectedRowKeys = ref([])
-			}
-		},
-		rowSelection: {
-			onChange: (selectedRowKey, selectedRows) => {
-				selectedRowKeys.value = selectedRowKey
-			}
-		}
-	}
-	const loadData = (parameter) => {
-		return moduleApi.modulePage(Object.assign(parameter, searchFormState.value)).then((res) => {
-			return res
-		})
-	}
-	// 重置
-	const reset = () => {
-		searchFormRef.value.resetFields()
-		tableRef.value.refresh(true)
-	}
-	// 删除
-	const deleteModule = (record) => {
-		let params = [
+	import moduleApi from '@/api/sys/moduleApi'
+	import { message } from 'ant-design-vue'
+	import { PlusOutlined } from '@ant-design/icons-vue'
+
+	// 响应式状态
+	const tableRef = ref(null)
+	const searchFormRef = ref(null)
+	const formRef = ref(null)
+	const selectedRowKeys = ref([])
+	const selectedRows = ref([])
+	const searchFormState = reactive({
+		searchKey: ''
+	})
+
+	// 表格高度计算（响应式）
+	const tableHeight = computed(() => `${window.innerHeight - 220}px`)
+
+	// 表格列定义
+	const createColumns = () => {
+		const columns = [
+			{ type: 'checkbox', width: 60, align: 'center' },
 			{
-				id: record.id
+				title: '序号',
+				field: 'index',
+				align: 'center',
+				width: 60,
+				slots: {
+					default: ({ rowIndex }) => rowIndex + 1
+				}
+			},
+			{
+				title: '模块名称',
+				field: 'title',
+				align: 'left'
+			},
+			{
+				title: '编码',
+				field: 'code',
+				align: 'center'
+			},
+			{
+				title: '路径',
+				field: 'path',
+				align: 'center'
+			},
+			{
+				title: '图标',
+				field: 'icon',
+				align: 'center'
+			},
+			{
+				title: '排序',
+				field: 'sortCode',
+				align: 'center'
+			},
+			{
+				title: '可见',
+				field: 'visible',
+				align: 'center',
+				slots: { default: 'visible' }
 			}
 		]
-		moduleApi.moduleDelete(params).then(() => {
-			tableRef.value.refresh(true)
+
+		// 如果有权限，添加操作列
+		columns.push({
+			title: '操作',
+			field: 'action',
+			align: 'center',
+			width: 150,
+			slots: { default: 'action' }
 		})
+
+		return columns
 	}
-	// 批量删除
+
+	// VXE-Grid配置
+	const gridOptions = reactive({
+		border: true,
+		showHeaderOverflow: true,
+		showOverflow: true,
+		keepSource: true,
+		id: 'moduleGrid',
+		columns: createColumns(),
+		rowConfig: {
+			keyField: 'id',
+			isHover: true
+		},
+		checkboxConfig: {
+			highlight: true,
+			reserve: true
+		},
+		toolbarConfig: {
+			perfect: true,
+			refresh: true,
+			export: true,
+			zoom: true,
+			custom: true,
+			slots: {
+				buttons: 'toolbar_buttons'
+			}
+		},
+		exportConfig: {
+			filename: '系统模块列表',
+			type: 'xlsx',
+			sheetName: '模块数据',
+			original: false,
+			isHeader: true,
+			useColumnTitle: true,
+			download: true,
+			columnFilterMethod({ column }) {
+				return column.field !== 'action' && column.type !== 'checkbox'
+			}
+		},
+		pagerConfig: {
+			perfect: true
+		},
+		loading: false,
+		data: [],
+		proxyConfig: {
+			seq: true,
+			ajax: {
+				query: ({ page }) => {
+					const params = {
+						current: page.currentPage,
+						size: page.pageSize,
+						searchKey: searchFormState.searchKey
+					}
+					return new Promise((resolve) => {
+						gridOptions.loading = true
+						moduleApi
+							.moduleList(params)
+							.then((res) => {
+								resolve({
+									page: { total: res.total },
+									result: res.records
+								})
+							})
+							.catch((error) => {
+								console.error('获取数据失败:', error)
+								message.error('获取数据失败，请稍后重试')
+							})
+							.finally(() => {
+								gridOptions.loading = false
+							})
+					})
+				},
+				queryAll: () => {
+					return moduleApi.moduleList({ searchKey: searchFormState.searchKey })
+				}
+			}
+		}
+	})
+
+	// 选择相关方法
+	const handleCheckboxAll = ({ checked, records }) => {
+		if (checked) {
+			selectedRowKeys.value = records.map((item) => item.id)
+			selectedRows.value = records
+		} else {
+			selectedRowKeys.value = []
+			selectedRows.value = []
+		}
+	}
+
+	const handleCheckboxChange = ({ checked, records }) => {
+		if (checked) {
+			records.forEach((record) => {
+				if (!selectedRowKeys.value.includes(record.id)) {
+					selectedRowKeys.value.push(record.id)
+					selectedRows.value.push(record)
+				}
+			})
+		} else {
+			records.forEach((record) => {
+				const index = selectedRowKeys.value.indexOf(record.id)
+				if (index > -1) {
+					selectedRowKeys.value.splice(index, 1)
+					selectedRows.value.splice(index, 1)
+				}
+			})
+		}
+	}
+
+	// 表单重置
+	const reset = () => {
+		searchFormRef.value?.resetFields()
+		refreshTable()
+	}
+
+	// 业务操作方法
+	const refreshTable = () => {
+		tableRef.value?.commitProxy('query')
+	}
+
+	const deleteModule = (record) => {
+		const params = [{ id: record.id }]
+		moduleApi
+			.moduleDelete(params)
+			.then(() => {
+				message.success('删除成功')
+				refreshTable()
+			})
+			.catch(() => {
+				message.error('删除失败')
+			})
+	}
+
 	const deleteBatchModule = (params) => {
-		moduleApi.moduleDelete(params).then(() => {
-			tableRef.value.clearRefreshSelected()
-		})
+		moduleApi
+			.moduleDelete(params)
+			.then(() => {
+				message.success('批量删除成功')
+				selectedRowKeys.value = []
+				selectedRows.value = []
+				refreshTable()
+			})
+			.catch(() => {
+				message.error('批量删除失败')
+			})
 	}
+
+	const handleVisibleChange = (record) => {
+		const params = {
+			id: record.id,
+			visible: record.visible === 'TRUE' ? 'FALSE' : 'TRUE'
+		}
+		moduleApi
+			.moduleSubmitForm(params)
+			.then(() => {
+				refreshTable()
+			})
+			.catch(() => {
+				message.error(`${params.visible === 'TRUE' ? '显示' : '隐藏'}失败`)
+			})
+	}
+
+	// 初始化
+	onMounted(() => {
+		refreshTable()
+
+		// 监听窗口大小变化，调整表格高度
+		window.addEventListener('resize', () => {})
+	})
 </script>
+
+<style lang="less" scoped>
+	.vxe-grid {
+		border-radius: 2px;
+	}
+</style>

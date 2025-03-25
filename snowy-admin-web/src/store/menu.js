@@ -31,22 +31,34 @@ export const useMenuStore = defineStore('menuStore', () => {
 	const changeRefreshFlag = (flag) => {
 		refreshFlag.value = flag
 	}
+
 	// 加载菜单
 	const loadMenu = () => {
-		// 获取用户菜单
-		const apiMenu = tool.data.get('MENU') || []
-		if (apiMenu.length === 0) {
-			// 创建默认模块，显示默认菜单
-			apiMenu[0] = cloneDeep(userRoutes.module[0])
+		try {
+			// 获取用户菜单并过滤不可见项
+			let apiMenu = tool.data.get('MENU') || []
+			apiMenu = apiMenu.filter((item) => item.visible !== 'FALSE')
+
+			// 如果菜单为空，使用默认模块
+			if (apiMenu.length === 0) {
+				apiMenu = [cloneDeep(userRoutes.module[0])]
+			}
+
+			// 合并子菜单
+			const firstModule = apiMenu[0]
+			const existingChildren = firstModule.children || []
+			firstModule.children = [...existingChildren, ...userRoutes.menu]
+
+			// 处理路由并更新菜单数据
+			const menuRouter = flatAsyncRoutes(filterAsyncRouter(apiMenu))
+			menuData.value = menuRouter
+
+			// 初始化搜索
+			const search_store = searchStore()
+			search_store.init(menuRouter)
+		} catch (error) {
+			console.error('加载菜单时出错:', error)
 		}
-		const childrenApiMenu = apiMenu[0].children
-		apiMenu[0].children = [...(childrenApiMenu ? childrenApiMenu : []), ...userRoutes.menu]
-		let menuRouter = filterAsyncRouter(apiMenu)
-		menuRouter = flatAsyncRoutes(menuRouter)
-		menuData.value = menuRouter
-		// 初始化搜索
-		const search_store = searchStore()
-		search_store.init(menuRouter)
 	}
 	// 过滤异步路由
 	const filterAsyncRouter = (routerMap) => {

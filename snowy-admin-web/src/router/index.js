@@ -138,18 +138,33 @@ router.onError((error) => {
 	})
 })
 
-// 入侵追加自定义方法、对象
+// 获取菜单数据
 router.getMenu = () => {
-	const menuStore = useMenuStore()
-	let apiMenu = menuStore.menuData.value || tool.data.get('MENU') || []
-	// 增加固定路由
-	if (apiMenu.length === 0) {
-		// 创建默认模块，显示默认菜单
-		apiMenu[0] = cloneDeep(userRoutes.module[0])
+	try {
+		const menuStore = useMenuStore()
+
+		// 获取菜单数据，优先使用store中的数据，否则从缓存获取
+		let menuData = menuStore.menuData.value || tool.data.get('MENU') || []
+
+		// 过滤不可见菜单项
+		menuData = menuData.filter((item) => item.visible !== 'FALSE')
+
+		// 如果菜单为空，使用默认模块配置
+		if (menuData.length === 0) {
+			menuData = [cloneDeep(userRoutes.module[0])]
+		}
+
+		// 合并子菜单
+		const firstModule = menuData[0]
+		const existingChildren = firstModule.children || []
+		firstModule.children = [...existingChildren, ...userRoutes.menu]
+
+		// 返回处理后的菜单数据
+		return filterUrl(menuData)
+	} catch (error) {
+		console.error('获取菜单数据时出错:', error)
+		return [] // 出错时返回空菜单
 	}
-	const childrenApiMenu = apiMenu[0].children
-	apiMenu[0].children = [...(childrenApiMenu ? childrenApiMenu : []), ...userRoutes.menu]
-	return filterUrl(apiMenu)
 }
 
 const filterUrl = (map) => {
