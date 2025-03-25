@@ -63,9 +63,6 @@
         <!-- 仓储管理系统插件api接口 -->
         <module>snowy-plugin-wms-api</module>
 
-        <!-- 质量管理系统插件api接口 -->
-        <module>snowy-plugin-qms-api</module>
-
         <!-- SRM系统插件api接口 -->
         <module>snowy-plugin-srm-api</module>
 
