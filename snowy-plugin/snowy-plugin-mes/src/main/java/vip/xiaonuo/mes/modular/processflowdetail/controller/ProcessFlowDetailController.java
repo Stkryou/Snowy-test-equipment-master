@@ -138,7 +138,7 @@ public class ProcessFlowDetailController {
     @Operation(summary = "保存或更新工艺流程明细数据")
     @SaCheckPermission("/mes/processflowdetail/saveOrUpdateFlowDetail")
     @PostMapping("/mes/processflowdetail/saveOrUpdateFlowDetail")
-    public CommonResult<String> saveOrUpdate(ProcessFlowDetailSaveOrUpdateParam saveOrUpdateParam){
+    public CommonResult<String> saveOrUpdate(@RequestBody ProcessFlowDetailSaveOrUpdateParam saveOrUpdateParam){
         processFlowDetailService.saveOrUpdate(saveOrUpdateParam);
         return CommonResult.ok();
     }
