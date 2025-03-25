@@ -26,34 +26,33 @@
 			<!-- 顶部工具栏 -->
 			<template #toolbar_buttons>
 				<a-space>
-					<a-button type="primary" @click="formRef?.onOpen()" v-if="hasPerm('sysModuleAdd')">
+					<a-button type="primary" @click="formRef?.onOpen()">
 						<template #icon><plus-outlined /></template>
 						新增
 					</a-button>
-					<xn-batch-button
-						v-if="hasPerm('sysModuleBatchDelete')"
-						buttonName="批量删除"
-						icon="DeleteOutlined"
-						:selectedRowKeys="selectedRowKeys"
-						@batchCallBack="deleteBatchModule"
-					/>
 				</a-space>
 			</template>
 
 			<!-- 自定义状态列 -->
 			<template #visible="{ row }">
-				<a-tag :color="row.visible === 'TRUE' ? 'success' : 'error'" @click="handleVisibleChange(row)">
-					{{ row.visible === 'TRUE' ? '是' : '否' }}
+				<a-tag :color="row.visible !== 'FALSE' ? 'success' : 'error'">
+					{{ row.visible !== 'FALSE' ? '是' : '否' }}
+				</a-tag>
+			</template>
+
+			<template #icon="{ row }">
+				<a-tag :color="row.color">
+					<component :is="row.icon" />
 				</a-tag>
 			</template>
 
 			<!-- 自定义操作列 -->
 			<template #action="{ row }">
 				<a-space>
-					<a @click="formRef?.onOpen(row)" v-if="hasPerm('sysModuleEdit')">编辑</a>
-					<a-divider type="vertical" v-if="hasPerm(['sysModuleEdit', 'sysModuleDelete'], 'and')" />
+					<a @click="formRef?.onOpen(row)">编辑</a>
+					<a-divider type="vertical" />
 					<a-popconfirm title="确定要删除吗？" @confirm="deleteModule(row)">
-						<a-button type="link" danger size="small" v-if="hasPerm('sysModuleDelete')">删除</a-button>
+						<a-button type="link" danger size="small">删除</a-button>
 					</a-popconfirm>
 				</a-space>
 			</template>
@@ -66,7 +65,7 @@
 <script setup name="module">
 	import { ref, reactive, computed, onMounted } from 'vue'
 	import Form from './form.vue'
-	import moduleApi from '@/api/sys/moduleApi'
+	import moduleApi from '@/api/sys/resource/moduleApi'
 	import { message } from 'ant-design-vue'
 	import { PlusOutlined } from '@ant-design/icons-vue'
 
@@ -83,10 +82,14 @@
 	// 表格高度计算（响应式）
 	const tableHeight = computed(() => `${window.innerHeight - 220}px`)
 
+	// 处理窗口大小变化
+	const handleResize = () => {
+		tableHeight.value = `${window.innerHeight - 220}px`
+	}
+
 	// 表格列定义
 	const createColumns = () => {
 		const columns = [
-			{ type: 'checkbox', width: 60, align: 'center' },
 			{
 				title: '序号',
 				field: 'index',
@@ -102,20 +105,12 @@
 				align: 'left'
 			},
 			{
-				title: '编码',
-				field: 'code',
-				align: 'center'
-			},
-			{
-				title: '路径',
-				field: 'path',
-				align: 'center'
-			},
-			{
 				title: '图标',
 				field: 'icon',
-				align: 'center'
+				align: 'center',
+				slots: { default: 'icon' }
 			},
+
 			{
 				title: '排序',
 				field: 'sortCode',
@@ -126,6 +121,11 @@
 				field: 'visible',
 				align: 'center',
 				slots: { default: 'visible' }
+			},
+			{
+				title: '创建时间',
+				field: 'createTime',
+				align: 'center'
 			}
 		]
 
@@ -175,8 +175,11 @@
 			isHeader: true,
 			useColumnTitle: true,
 			download: true,
+			modes: ['all'], //全量导出，调用queryAll方法
 			columnFilterMethod({ column }) {
-				return column.field !== 'action' && column.type !== 'checkbox'
+				return (
+					column.field !== 'action' && column.type !== 'checkbox' && column.field !== 'icon' && column.field !== 'index'
+				)
 			}
 		},
 		pagerConfig: {
@@ -191,12 +194,14 @@
 					const params = {
 						current: page.currentPage,
 						size: page.pageSize,
+						sortField: 'sortCode',
+						sortOrder: 'ascend',
 						searchKey: searchFormState.searchKey
 					}
 					return new Promise((resolve) => {
 						gridOptions.loading = true
 						moduleApi
-							.moduleList(params)
+							.modulePage(params)
 							.then((res) => {
 								resolve({
 									page: { total: res.total },
@@ -213,7 +218,31 @@
 					})
 				},
 				queryAll: () => {
-					return moduleApi.moduleList({ searchKey: searchFormState.searchKey })
+					const params = {
+						current: 1,
+						size: 1000, // 设置较大的分页大小，一次获取更多数据
+						sortField: 'sortCode',
+						sortOrder: 'ascend',
+						searchKey: searchFormState.searchKey
+					}
+
+					return new Promise((resolve) => {
+						gridOptions.loading = true
+						moduleApi
+							.modulePage(params)
+							.then((res) => {
+								// 返回数据的records数组用于导出
+								resolve(res.records)
+							})
+							.catch((error) => {
+								console.error('导出数据获取失败:', error)
+								message.error('导出数据获取失败，请稍后重试')
+								resolve([])
+							})
+							.finally(() => {
+								gridOptions.loading = false
+							})
+					})
 				}
 			}
 		}
@@ -260,6 +289,7 @@
 		tableRef.value?.commitProxy('query')
 	}
 
+	// 单条删除
 	const deleteModule = (record) => {
 		const params = [{ id: record.id }]
 		moduleApi
@@ -273,41 +303,13 @@
 			})
 	}
 
-	const deleteBatchModule = (params) => {
-		moduleApi
-			.moduleDelete(params)
-			.then(() => {
-				message.success('批量删除成功')
-				selectedRowKeys.value = []
-				selectedRows.value = []
-				refreshTable()
-			})
-			.catch(() => {
-				message.error('批量删除失败')
-			})
-	}
-
-	const handleVisibleChange = (record) => {
-		const params = {
-			id: record.id,
-			visible: record.visible === 'TRUE' ? 'FALSE' : 'TRUE'
-		}
-		moduleApi
-			.moduleSubmitForm(params)
-			.then(() => {
-				refreshTable()
-			})
-			.catch(() => {
-				message.error(`${params.visible === 'TRUE' ? '显示' : '隐藏'}失败`)
-			})
-	}
-
-	// 初始化
+	// 生命周期钩子
 	onMounted(() => {
 		refreshTable()
-
-		// 监听窗口大小变化，调整表格高度
-		window.addEventListener('resize', () => {})
+		window.addEventListener('resize', handleResize)
+	})
+	onUnmounted(() => {
+		window.removeEventListener('resize', handleResize)
 	})
 </script>
 
