@@ -27,7 +27,7 @@ import java.util.Date;
  **/
 @Getter
 @Setter
-@TableName("BIZ_EQUIPMENT_FILE")
+@TableName("BIZ_MES_FILE")
 public class BizMesFile {
 
     /** 主键 */
