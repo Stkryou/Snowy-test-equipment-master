@@ -155,6 +155,12 @@
                 <version>${snowy.version}</version>
             </dependency>
 
+            <dependency>
+                <groupId>vip.xiaonuo</groupId>
+                <artifactId>snowy-plugin-qms-api</artifactId>
+                <version>${snowy.version}</version>
+            </dependency>
+
             <!-- snowy-plugin-sys-api -->
             <dependency>
                 <groupId>vip.xiaonuo</groupId>

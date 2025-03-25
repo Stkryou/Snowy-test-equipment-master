@@ -59,6 +59,10 @@ public class SysModule extends CommonEntity {
     @Schema(description = "颜色")
     private String color;
 
+    /** 是否可见 */
+    @Schema(description = "是否可见")
+    private String visible;
+
     /** 排序码 */
     @Schema(description = "排序码")
     private Integer sortCode;

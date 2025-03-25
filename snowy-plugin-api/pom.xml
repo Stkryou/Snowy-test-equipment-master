@@ -73,5 +73,8 @@
         <!-- MES系统插件api接口 -->
         <module>snowy-plugin-mes-api</module>
 
+        <!-- QMS系统插件api接口 -->
+        <module>snowy-plugin-qms-api</module>
+
     </modules>
 </project>

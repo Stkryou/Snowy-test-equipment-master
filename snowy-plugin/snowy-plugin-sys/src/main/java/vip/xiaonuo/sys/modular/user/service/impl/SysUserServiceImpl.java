@@ -690,6 +690,10 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
                     sysMenu.setParentId(sysMenu.getModule());
                 }
             }
+            //模块可见字段显示
+            if(sysMenu.getVisible() == null){
+                sysMenu.setVisible("null");
+            }
             JSONObject menuJsonObject = JSONUtil.parseObj(sysMenu);
             JSONObject metaJsonObject = JSONUtil.createObj();
             metaJsonObject.set("icon", sysMenu.getIcon());

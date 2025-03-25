@@ -48,6 +48,10 @@ public class SysModuleEditParam {
     @NotBlank(message = "color不能为空")
     private String color;
 
+    /** 是否可见 */
+    @Schema(description = "是否可见")
+    private String visible;
+
     /** 排序码 */
     @Schema(description = "排序码")
     @NotNull(message = "sortCode不能为空")

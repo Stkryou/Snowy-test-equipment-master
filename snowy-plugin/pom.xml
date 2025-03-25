@@ -71,5 +71,8 @@
 
         <!-- mes管理系统插件 -->
         <module>snowy-plugin-mes</module>
+
+        <!--qms管理系统插件-->
+        <module>snowy-plugin-qms</module>
     </modules>
 </project>
