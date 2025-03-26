@@ -120,7 +120,7 @@ public class QmsQualityManagementInspectionDefModelServiceImpl extends ServiceIm
         try {
             //生成模板
             QmsQualityManagementInspectionDefModel qmsQualityManagementInspectionDefModel = new QmsQualityManagementInspectionDefModel();
-            qmsQualityManagementInspectionDefModel.setMoudleName(file.getOriginalFilename());
+            qmsQualityManagementInspectionDefModel.setMoudleName(file.getOriginalFilename().substring(0, file.getOriginalFilename().lastIndexOf(".")));
             this.saveOrUpdate(qmsQualityManagementInspectionDefModel);
 
             JSONArray errorDetail = JSONUtil.createArray();
