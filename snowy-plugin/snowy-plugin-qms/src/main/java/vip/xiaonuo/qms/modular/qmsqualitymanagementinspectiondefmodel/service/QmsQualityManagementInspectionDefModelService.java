@@ -12,8 +12,11 @@
  */
 package vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.service;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.springframework.web.multipart.MultipartFile;
+import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.entity.QmsQualityManagementInspectionDefModel;
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.param.QmsQualityManagementInspectionDefModelAddParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.param.QmsQualityManagementInspectionDefModelEditParam;
@@ -77,5 +80,7 @@ public interface QmsQualityManagementInspectionDefModelService extends IService<
      * @date  2025/03/25 09:46
      **/
     QmsQualityManagementInspectionDefModel queryEntity(String id);
+
+    JSONObject parseDefModel(MultipartFile file);
 
 }
