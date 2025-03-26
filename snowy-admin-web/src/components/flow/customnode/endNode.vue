@@ -12,9 +12,9 @@
 <style lang="less" scoped>
 .start-end-node svg {
   display: inline-block;
-  font-size: 30px;
-  width: 30px;
-  height: 30px;
+  font-size: 60px;
+  width: 60px;
+  height: 60px;
 }
 
 

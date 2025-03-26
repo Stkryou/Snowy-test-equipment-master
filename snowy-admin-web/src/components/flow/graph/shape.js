@@ -35,8 +35,8 @@ register({
 register(
 	{
 		shape: 'custom-node-start',
-		width: 30,
-		height: 30,
+		width: 60,
+		height: 60,
 		component: startNode,
 		ports: {
 			...startEndPorts
@@ -47,8 +47,8 @@ register(
 //结束节点
 register({
 	shape: 'custom-node-end',
-	width: 30,
-	height: 30,
+	width: 60,
+	height: 60,
 	component: endNode,
 	ports: {
 		...startEndPorts
