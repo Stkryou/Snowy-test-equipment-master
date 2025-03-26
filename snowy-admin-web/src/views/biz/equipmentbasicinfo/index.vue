@@ -1,7 +1,24 @@
 <template>
 	<a-card :bordered="false">
-		<a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
+		<a-form
+			ref="searchFormRef"
+			name="advanced_search"
+			:model="searchFormState"
+			class="ant-advanced-search-form"
+			@submit.prevent="refreshTable"
+		>
 			<a-row :gutter="24">
+				<a-col :span="6">
+					<a-form-item label="设备分类" name="equipmentCategoryId">
+						<a-select
+							v-model:value="searchFormState.equipmentCategoryId"
+							placeholder="请选择设备分类"
+							:options="categoryData"
+							allow-clear
+							@change="refreshTable"
+						/>
+					</a-form-item>
+				</a-col>
 				<a-col :span="6">
 					<a-form-item label="设备名称" name="equipmentName">
 						<a-input v-model:value="searchFormState.equipmentName" placeholder="请输入设备名称" />
@@ -13,7 +30,7 @@
 					</a-form-item>
 				</a-col>
 				<a-col :span="6">
-					<a-button type="primary" @click="refreshTable()">查询</a-button>
+					<a-button type="primary" html-type="submit">查询</a-button>
 					<a-button style="margin: 0 8px" @click="reset">重置</a-button>
 				</a-col>
 			</a-row>
@@ -78,36 +95,61 @@
 <script setup name="equipmentbasicinfo">
 	import { ref, reactive, computed, onMounted } from 'vue'
 	import Form from './form.vue'
-	import axios from 'axios'
-	import moduleApi from '@/api/mobile/resource/moduleApi'
+	import bizEquipmentCategoryApi from '@/api/biz/bizEquipmentCategoryApi'
 	import bizEquipmentBasicInfoApi from '@/api/biz/bizEquipmentBasicInfoApi'
 	import dayjs from 'dayjs'
 	import ImpExp from './equipmentImpExp.vue'
 	import { PlusOutlined } from '@ant-design/icons-vue'
-	import _default, { message } from 'ant-design-vue'
-	import { resolve } from '@antv/x6/lib/registry/node-anchor/util'
+	import { message } from 'ant-design-vue'
 
 	// 响应式状态
-	const searchFormState = reactive({ equipmentName: '', equipmentNumber: '' })
+	const searchFormState = reactive({ equipmentName: '', equipmentNumber: '', equipmentCategoryId: '' })
 	const searchFormRef = ref(null)
 	const tableRef = ref(null)
 	const formRef = ref(null)
 	const ImpExpRef = ref(null)
 	const selectedRowKeys = ref([])
 	const selectedRows = ref([])
+	const categoryData = ref([])
 
 	// 表格高度计算（响应式）
-	const tableHeight = computed(() => `${window.innerHeight - 100}px`)
+	const tableHeight = computed(() => `${window.innerHeight - 130}px`)
+
+	// 获取设备分类列表
+	const getEquipmentCategoryList = () => {
+		const loadingMessage = message.loading('加载设备分类数据...', 0)
+
+		return bizEquipmentCategoryApi
+			.bizEquipmentCategoryList()
+			.then((res) => {
+				const categoryList = res.map((item) => ({
+					label: item.categoryName,
+					value: item.id
+				}))
+
+				categoryData.value = categoryList
+				return categoryList
+			})
+			.catch((error) => {
+				console.error('获取设备分类失败:', error)
+				message.error('获取设备分类数据失败，请稍后重试')
+				return []
+			})
+			.finally(() => {
+				loadingMessage() // 关闭加载提示
+			})
+	}
 
 	// 表格列定义
 	const createColumns = () => {
 		const columns = [
-			{ type: 'checkbox', width: 40, align: 'center' },
+			{ type: 'checkbox', width: 40, align: 'center', fixed: 'left' },
 			{
 				title: '序号',
 				field: 'code',
 				align: 'center',
-				width: 'auto',
+				width: 80,
+				fixed: 'left',
 				slots: {
 					default: 'code'
 				}
@@ -116,54 +158,55 @@
 				title: '设备名称',
 				field: 'equipmentName',
 				align: 'center',
-				width: 'auto'
+				fixed: 'left',
+				width: 200
 			},
 			{
 				title: '设备编号',
 				field: 'equipmentNumber',
 				align: 'center',
-				width: 'auto'
+				width: 100
 			},
 			{
 				title: '设备分类',
 				field: 'equipmentCategoryName',
 				align: 'center',
-				width: 'auto'
+				width: 120
 			},
 			{
 				title: '设备规格',
 				field: 'equipmentSpecification',
 				align: 'center',
-				width: 'auto'
+				width: 180
 			},
 			{
 				title: '保管部门',
 				field: 'equipmentLaibelDept',
 				align: 'center',
-				width: 'auto'
+				width: 120
 			},
 			{
 				title: '责任人',
 				field: 'equipmentLaibel',
 				align: 'center',
-				width: 'auto'
+				width: 100
 			},
 			{
 				title: '商标',
 				field: 'equipmentManufacturer',
 				align: 'center',
-				width: 'auto'
+				width: 140
 			},
 			{
 				title: '条码',
 				field: 'equipmentBillCode',
 				align: 'center',
-				width: 'auto'
+				width: 100
 			},
 			{
 				title: '启用时间',
 				field: 'enableTime',
-				width: 'auto',
+				width: 120,
 				align: 'center',
 				formatter: ({ cellValue }) => {
 					return cellValue ? dayjs(cellValue).format('YYYY-MM-DD') : ''
@@ -173,13 +216,13 @@
 				title: '使用年限(年)',
 				field: 'usefulLife',
 				align: 'center',
-				width: 'auto'
+				width: 120
 			},
 			{
 				title: '设备状态',
 				field: 'status',
 				align: 'center',
-				width: 'auto',
+				width: 100,
 				slots: { default: 'status' }
 			}
 		]
@@ -191,6 +234,7 @@
 				field: 'action',
 				align: 'center',
 				width: 120,
+				fixed: 'right',
 				slots: { default: 'action' }
 			})
 		}
@@ -214,7 +258,6 @@
 			reserve: true
 		},
 		toolbarConfig: {
-			//导出功能按钮
 			perfect: true,
 			refresh: true,
 			export: true,
@@ -225,7 +268,6 @@
 			}
 		},
 		exportConfig: {
-			//导出设备台账数据
 			filename: '设备台账列表',
 			type: 'xlsx',
 			sheetName: '设备台账数据',
@@ -233,11 +275,10 @@
 			isHeader: true,
 			useColumnTitle: true,
 			download: true,
-			modes: ['all'],
-			//全部数据
+			modes: ['all'], //全量导出，调用queryAll方法
 			columnFilterMethod({ column }) {
 				//排除下面两个列
-				return column.field !== 'action' && column.type !== 'checkbox'
+				return column.field !== 'action' && column.type !== 'checkbox' && column.field !== 'code'
 			}
 		},
 		pagerConfig: {
@@ -253,16 +294,13 @@
 					const params = {
 						current: page.currentPage,
 						size: page.pageSize,
-						...searchFormState.value,
-						_default: Date.now() //添加时间戳
+						...searchFormState
 					}
-					console.log('请求参数:', params)
 					return new Promise((resolve) => {
 						gridOptions.loading = true
 						bizEquipmentBasicInfoApi
 							.bizEquipmentBasicInfoPage(params)
 							.then((res) => {
-								console.log('响应数据:', res)
 								resolve({
 									page: { total: res.total },
 									result: res.records
@@ -278,48 +316,23 @@
 					})
 				},
 				queryAll: () => {
-					//导出数据,不用调用后端接口：return bizEquipmentBasicInfoApi.export()
-					const param = {
+					const params = {
 						current: 1,
-						size: 100, // 设置较大的分页大小，一次获取更多数据
-						sortField: 'sortCode',
-						sortOrder: 'ascend',
-						searchKey: searchFormState.searchKey
+						size: 9999
 					}
 					return new Promise((resolve) => {
-						gridOptions.loading = true
-						//调用后端导出数据
-						axios({
-							url: '/mobile/module/export',
-							method: 'get',
-							responseType: 'blob'
-						})
+						bizEquipmentBasicInfoApi
+							.bizEquipmentBasicInfoPage(params)
 							.then((res) => {
-								console.log('导出响应数据:', res)
-								// 触发文件下载
-								const url = window.URL.createObjectURL(new Blob([res.data]))
-								const link = document.createElement('a')
-								link.href = url
-								link.setAttribute('download', '设备台账列表.xlsx')
-								document.body.appendChild(link)
-								link.click()
-								document.body.removeChild(link)
-								resolve([])
+								resolve(res.records)
 							})
 							.catch((error) => {
-								console.error('导出数据获取失败:', error)
-								message.error('导出数据获取失败，请稍后重试')
-								resolve([])
-							})
-							.finally(() => {
-								gridOptions.loading = false
+								console.error('获取数据失败:', error)
+								message.error('获取数据失败，请稍后重试')
 							})
 					})
 				}
 			}
-		},
-		scrollX: {
-			visible: false // 禁用水平滚动条
 		}
 	})
 
@@ -388,11 +401,19 @@
 	// 重置
 	const reset = () => {
 		searchFormRef.value.resetFields()
+		// 确保重置后所有字段都清空
+		Object.keys(searchFormState).forEach((key) => {
+			searchFormState[key] = ''
+		})
 		refreshTable()
 	}
 
 	// 初始化
 	onMounted(() => {
+		// 加载设备分类数据
+		getEquipmentCategoryList()
+
+		// 加载表格数据
 		refreshTable()
 
 		// 监听窗口大小变化，调整表格高度

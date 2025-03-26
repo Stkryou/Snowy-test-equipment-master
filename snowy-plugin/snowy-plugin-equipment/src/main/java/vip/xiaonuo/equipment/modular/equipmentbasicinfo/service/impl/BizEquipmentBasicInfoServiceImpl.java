@@ -91,6 +91,7 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
     @Override
     public Page<BizEquipmentBasicInfo> page(BizEquipmentBasicInfoPageParam equipmentEquipmentBasicInfoPageParam) {
         QueryWrapper<BizEquipmentBasicInfo> queryWrapper = new QueryWrapper<BizEquipmentBasicInfo>().checkSqlInjection();
+        //排序
         if(ObjectUtil.isAllNotEmpty(equipmentEquipmentBasicInfoPageParam.getSortField(), equipmentEquipmentBasicInfoPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(equipmentEquipmentBasicInfoPageParam.getSortOrder());
             queryWrapper.orderBy(true, equipmentEquipmentBasicInfoPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
@@ -98,10 +99,22 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
         } else {
             queryWrapper.lambda().orderByAsc(BizEquipmentBasicInfo::getId);
         }
+        //排序 end
+        //search
+        if(ObjectUtil.isNotEmpty(equipmentEquipmentBasicInfoPageParam.getEquipmentName())) {
+            queryWrapper.lambda().like(BizEquipmentBasicInfo::getEquipmentName, equipmentEquipmentBasicInfoPageParam.getEquipmentName());
+        }
+        if(ObjectUtil.isNotEmpty(equipmentEquipmentBasicInfoPageParam.getEquipmentNumber())) {
+            queryWrapper.lambda().like(BizEquipmentBasicInfo::getEquipmentNumber, equipmentEquipmentBasicInfoPageParam.getEquipmentNumber());
+        }
+        if(ObjectUtil.isNotEmpty(equipmentEquipmentBasicInfoPageParam.getEquipmentCategoryId())) {
+            queryWrapper.lambda().eq(BizEquipmentBasicInfo::getEquipmentCategoryId, equipmentEquipmentBasicInfoPageParam.getEquipmentCategoryId());
+        }
         if (ObjectUtil.isNotEmpty(equipmentEquipmentBasicInfoPageParam.getPointId())){
             List<String> equipmentInfoIdList = equipmentEquipmentRelationService.getRelationTargetIdListByObjectIdAndCategory(equipmentEquipmentBasicInfoPageParam.getPointId(), BizEquipmentRelationCategoryEnum.POINT_TO_EQUIPMENT.getValue());
             queryWrapper.lambda().in(BizEquipmentBasicInfo::getId,equipmentInfoIdList);
         }
+        //search end
         return this.page(CommonPageRequest.defaultPage(), queryWrapper);
     }
 

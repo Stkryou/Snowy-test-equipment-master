@@ -297,7 +297,6 @@
 	// 获取设备分类列表
 	const getEquipmentCategoryList = () => {
 		bizEquipmentCategoryApi.bizEquipmentCategoryList().then((res) => {
-			console.log(res, 'res')
 			const categoryList = res.map((item) => {
 				return {
 					label: item.categoryName,
@@ -315,7 +314,6 @@
 		})
 	}
 	const changeParameter = (data) => {
-		console.log(data, 'data')
 		formData.value.bizEquipmentParameterList = data.records
 	}
 	onMounted(() => {

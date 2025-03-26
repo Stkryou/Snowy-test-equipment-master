@@ -51,4 +51,13 @@ public class BizEquipmentBasicInfoPageParam {
     @Schema(description = "点位Id")
     private String pointId;
 
+    @Schema(description = "设备名称")
+    private String equipmentName;
+
+    @Schema (description = "设备编号")
+    private String equipmentNumber;
+
+    @Schema (description = "设备分类Id")
+    private String equipmentCategoryId;
+
 }
