@@ -117,7 +117,7 @@ public class ProcessFlowDetailServiceImpl extends ServiceImpl<ProcessFlowDetailM
 
     @Override
     public List<BizMesFile> getEsopByProcessDetailId(String flowChatId) {
-        return bizMesFileService.list(new QueryWrapper<BizMesFile>().lambda().in(BizMesFile::getParentId,flowChatId));
+        return bizMesFileService.list(new QueryWrapper<BizMesFile>().lambda().eq(BizMesFile::getParentId,flowChatId).orderByDesc(BizMesFile::getId).last("limit 1"));
     }
 
     @Override
