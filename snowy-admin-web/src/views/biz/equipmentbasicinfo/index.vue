@@ -94,6 +94,7 @@
 
 <script setup name="equipmentbasicinfo">
 	import { ref, reactive, computed, onMounted } from 'vue'
+	import { useRouter } from 'vue-router'
 	import Form from './form.vue'
 	import bizEquipmentCategoryApi from '@/api/biz/bizEquipmentCategoryApi'
 	import bizEquipmentBasicInfoApi from '@/api/biz/bizEquipmentBasicInfoApi'
@@ -118,10 +119,19 @@
 	// 获取设备分类列表
 	const getEquipmentCategoryList = () => {
 		const loadingMessage = message.loading('加载设备分类数据...', 0)
+		const router = useRouter()
 
 		return bizEquipmentCategoryApi
 			.bizEquipmentCategoryList()
 			.then((res) => {
+				// 检查设备分类列表是否为空
+				if (!res || res.length === 0) {
+					message.warning('未找到设备分类数据，请先创建设备分类')
+					// 路由跳转到设备分类页面
+					router.push('/biz/equipmentcategory')
+					return []
+				}
+
 				const categoryList = res.map((item) => ({
 					label: item.categoryName,
 					value: item.id
