@@ -653,13 +653,13 @@ const saveFlowData = () => {
         processSort: index,
         processCode: item.data.processCode,
         flowChartId: item.id,
-        sopUrl: {
+        sopUrl: [{
           // id: item.data.id,
           fileTitle: item.data.file.name,
           fileUrl: item.data.fileUrl,
           fileType: 2,
           fileSuffix: '.pdf'
-        }
+        }]
 
       }
       processFlowDetailList.push(objData)
