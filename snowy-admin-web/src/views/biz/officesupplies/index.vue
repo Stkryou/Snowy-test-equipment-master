@@ -152,8 +152,23 @@
 			isHeader: true,
 			useColumnTitle: true,
 			download: true,
+			modes: ['all'], //全量导出，调用queryAll方法
 			columnFilterMethod({ column }) {
-				return column.field !== 'action' && column.type !== 'checkbox'
+				return column.field !== 'action' && column.type !== 'checkbox' && column.field !== 'code'
+			},
+			sheetMethod({ options, workbook, worksheet, table }) {
+				worksheet.eachRow((row, rowNumber) => {
+					row.eachCell((cell, colNumber) => {
+						if (colNumber === 3) {
+							//状态列
+							if (cell.value === 1) {
+								cell.value = '启用'
+							} else if (cell.value === 0) {
+								cell.value = '禁用'
+							}
+						}
+					})
+				})
 			}
 		},
 		pagerConfig: {
@@ -189,7 +204,21 @@
 					})
 				},
 				queryAll: () => {
-					return bizOfficeSuppliesApi.export()
+					const params = {
+						current: 1,
+						size: 9999
+					}
+					return new Promise((resolve) => {
+						bizOfficeSuppliesApi
+							.bizOfficeSuppliesPage(params)
+							.then((res) => {
+								resolve(res.records)
+							})
+							.catch((error) => {
+								console.error('获取数据失败:', error)
+								message.error('获取数据失败，请稍后重试')
+							})
+					})
 				}
 			}
 		}
