@@ -19,28 +19,6 @@
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
-					<a-form-item label="生产类别" name="produceCategory">
-						<a-select v-model:value="formData.produceCategory" placeholder="请选择生产类别">
-							<a-select-option
-								v-for="item in productionTypeOptions"
-								:key="item.value"
-								:value="item.label"
-							></a-select-option>
-						</a-select>
-					</a-form-item>
-				</a-col>
-				<a-col :span="12">
-					<a-form-item label="工艺类型" name="processType">
-						<a-select v-model:value="formData.processType" placeholder="请选择工艺类型">
-							<a-select-option
-								v-for="item in technologyTypeOptions"
-								:key="item.value"
-								:value="item.label"
-							></a-select-option>
-						</a-select>
-					</a-form-item>
-				</a-col>
-				<a-col :span="12">
 					<a-form-item label="选择物料" name="materialId">
 						<!-- <a-radio-group v-model:value="formData.materialId"> -->
 							<!-- <a-radio :value="1">是</a-radio> -->
@@ -63,6 +41,29 @@
 						<a-switch v-model:checked="formData.enabled" />
 					</a-form-item>
 				</a-col>
+				<a-col :span="12">
+					<a-form-item label="生产类别" name="produceCategory">
+						<a-select v-model:value="formData.produceCategory" placeholder="请选择生产类别">
+							<a-select-option
+								v-for="item in productionTypeOptions"
+								:key="item.value"
+								:value="item.label"
+							></a-select-option>
+						</a-select>
+					</a-form-item>
+				</a-col>
+				<a-col :span="12">
+					<a-form-item label="工艺类型" name="processType">
+						<a-select v-model:value="formData.processType" placeholder="请选择工艺类型">
+							<a-select-option
+								v-for="item in technologyTypeOptions"
+								:key="item.value"
+								:value="item.label"
+							></a-select-option>
+						</a-select>
+					</a-form-item>
+				</a-col>
+				
 				<a-col :span="24">
 					<a-form-item label="流程描述" name="description">
 						<a-textarea v-model:value="formData.description" placeholder="请输入流程描述" allow-clear />
@@ -105,7 +106,7 @@
 		productionTypeOptions.value = tool.dictList('PRODUCTION_TYPE')
 		technologyTypeOptions.value = tool.dictList('TECHNOLOGY_TYPE')
 		open.value = true
-		formData.value.enabled = 1
+		formData.value.enabled = true
 		getmaterialList();
 		if (record) {
 			let recordData = cloneDeep(record)
@@ -131,7 +132,8 @@
 		flowName: [required('请输入工艺流程名称')],
 		produceCategory: [required('请选择生产类别')],
 		processType: [required('请选择工艺类型')],
-		enabled: [required('请选择是否启用')]
+		enabled: [required('请选择是否启用')],
+		materialId:[required('请选择物料')]
 	}
 	// 验证并提交数据
 	const onSubmit = () => {
