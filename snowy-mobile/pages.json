@@ -715,7 +715,43 @@
           }
         }
       ]
-    }
+    },
+	{
+	  "root": "pages/biz/mesEsop",
+	  "pages": [
+	    {
+	      "path": "index",
+	      "style": {
+	        "navigationBarTitleText": "物料清单",
+	        "enablePullDownRefresh": false,
+	        //#ifdef H5
+	        "navigationStyle": "custom"
+	        //#endif
+	      }
+	    },
+	    {
+	      "path": "form",
+	      "style": {
+	        "navigationBarTitleText": "ESOP",
+	        "enablePullDownRefresh": false,
+	        //#ifdef H5
+	        "navigationStyle": "custom"
+	        //#endif
+	      }
+	    },
+	    {
+	      "path": "detail",
+	      "style": {
+	        "navigationBarTitleText": "esop",
+	        "enablePullDownRefresh": false,
+	        //#ifdef H5
+	        "navigationStyle": "custom"
+	        //#endif
+	      }
+	    }
+	  ]
+	}
+	
   ],
   "tabBar": {
     "color": "#000000",

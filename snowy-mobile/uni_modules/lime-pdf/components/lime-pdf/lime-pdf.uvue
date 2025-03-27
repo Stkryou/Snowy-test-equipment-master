@@ -1,0 +1,134 @@
+<template>
+	<view class="demo-block">
+		<text class="demo-block__title-text ultra">PDF 预览</text>
+		<text class="demo-block__desc-text">PDF 预览</text>	
+		<view class="demo-block__body">
+			<view class="demo-block card">
+				<text class="demo-block__title-text">基础用法1</text>
+				<view class="demo-block__body">
+					<view ref="view" :style="`width: 100%;background-color: aliceblue; height: 500px`">
+						<l-pdf
+							ref="pdfRef"
+							:url="url" 
+							@load="load"
+							@fail="fail"
+							@pageChanged="pageChanged"
+							scrollView 
+							style="flex: 1; ">
+						</l-pdf>
+					</view>
+					
+					<button @click="onClick">跳转指指定页面</button>
+				</view>	
+			</view>	
+		</view>	
+		<view style="height: 500px;"></view>
+	</view>
+</template>
+
+<script>
+	export default {
+		data() {
+			return {
+				height: 500,
+				url: '/static/shareSDK.pdf',
+				init: false,
+			}
+		},
+		methods: {
+			load(info: UTSJSONObject) {
+				console.log('info', info)
+			},
+			fail(err: UTSJSONObject) {
+				console.log('err', err)
+			},
+			pageChanged(info: UTSJSONObject) {
+				console.log('page')
+			},
+			onClick() {
+				(this.$refs['pdfRef'] as LPdfComponentPublicInstance).jumpTo(3)
+			},
+		},
+		mounted() {
+			
+		}
+	}
+	// http://static.shanhuxueyuan.com/test.pdf
+	// https://static.sse.com.cn/disclosure/listedinfo/announcement/c/new/2024-11-19/688516_20241119_SNCG.pdf
+	// const url = '/static/shareSDK.pdf'
+	// const pdfRef = ref<LPdfComponentPublicInstance|null>(null)
+	
+	// const load = (info: UTSJSONObject)=>{
+	// 	console.log('info', info)
+	// }
+	// const fail = (err: UTSJSONObject) => {
+	// 	console.log('fail', err)
+	// }
+	// const pageChanged = (info: UTSJSONObject)=> {
+	// 	console.log('pageChanged', info)
+	// }
+	// const onClick = ()=> {
+	// 	pdfRef.value?.jumpTo?.(3)
+	// }
+</script>
+
+<style lang="scss">
+	
+	.btn {
+		margin-bottom: 20rpx;
+		margin-right: 20rpx;
+		align-self: center;
+	}
+	.demo-block {
+		margin: 32px 0 0;
+		
+		// overflow: visible;
+		&.card{
+			background-color: white;
+			padding: 30rpx;
+			margin-left: 10px !important;
+			margin-right: 10px !important;
+			margin-bottom: 20rpx !important;
+		}
+		&__title {
+			margin: 0;
+			margin-top: 8px;
+			&-text {
+				color: rgba(0, 0, 0, 0.6);
+				font-weight: 400;
+				font-size: 14px;
+				line-height: 16px;
+				display: flex;
+				margin-left: 20px;
+				&.large {
+					color: rgba(0, 0, 0, 0.9);
+					font-size: 18px;
+					font-weight: 700;
+					line-height: 26px;
+					margin-left: 20px;
+				}
+				&.ultra {
+					color: rgba(0, 0, 0, 0.9);
+					font-size: 24px;
+					font-weight: 700;
+					line-height: 32px;
+				}
+			}
+		}
+		&__desc-text {
+			color: rgba(0, 0, 0, 0.6);
+			margin: 8px 16px 0 0;
+			font-size: 14px;
+			line-height: 22px;
+			margin-left: 20px;
+		}
+		&__body {
+			margin: 16px 0;
+			overflow: visible;
+			.demo-block {
+				// margin-top: 0px;
+				margin: 0;
+			}
+		}
+	}
+</style>

@@ -19,7 +19,7 @@
 		<previewForm ref="formRef" />
 		<template #footer>
 			<a-button class="xn-mr8" @click="onClose">关闭</a-button>
-			<a-button type="primary" @click="onSubmit" :loading="submitLoading">保存</a-button>
+			<!-- <a-button type="primary" @click="onSubmit" :loading="submitLoading">保存</a-button> -->
 		</template>
 	</xn-form-container>
 </template>

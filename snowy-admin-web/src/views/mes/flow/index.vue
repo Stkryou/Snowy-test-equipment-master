@@ -647,21 +647,34 @@ const saveFlowData = () => {
   formDataParam.cells = JSON.stringify(commonData.graph.toJSON().cells)
   let processFlowDetailList = []
   cellData?.map((item, index, arr) => {
+    console.log(item, index, arr, 'map')
+    let objData = {}
     if (index < arr.length - 1) {
-      let objData = {
-        processId: item.data.id,
-        processSort: index,
-        processCode: item.data.processCode,
-        flowChartId: item.id,
-        sopUrl: [{
-          // id: item.data.id,
-          fileTitle: item.data.file.name,
-          fileUrl: item.data.fileUrl,
-          fileType: 2,
-          fileSuffix: '.pdf'
-        }]
+      if (item.data.file) {
+        objData = {
+          processId: item.data.id,
+          processSort: index,
+          processCode: item.data.processCode,
+          flowChartId: item.id,
+          sopUrl: [{
+            // id: item.data.id,
+            fileTitle: item.data?.file.name,
+            fileUrl: item.data?.fileUrl,
+            fileType: 2,
+            fileSuffix: '.pdf'
+          }]
 
+        }
+      } else {
+        objData = {
+          processId: item.data.id,
+          processSort: index,
+          processCode: item.data.processCode,
+          flowChartId: item.id
+
+        }
       }
+
       processFlowDetailList.push(objData)
     }
 
