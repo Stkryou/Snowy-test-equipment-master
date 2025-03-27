@@ -112,11 +112,11 @@ const columns = [
         align: 'center',
         ellipsis: true,
     },
-    {
-        title: '是否工序检',
-        dataIndex: 'processCheck',
-        align: 'center',
-    },
+    // {
+    //     title: '是否工序检',
+    //     dataIndex: 'processCheck',
+    //     align: 'center',
+    // },
     {
         title: '创建人',
         dataIndex: 'createUserName',

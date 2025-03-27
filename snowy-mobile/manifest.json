@@ -9,6 +9,9 @@
     "app-plus" : {
         "usingComponents" : true,
         "nvueStyleCompiler" : "uni-app",
+        "plugins" : {
+            "PDFViewer" : {}
+        },
         // 生成本地打包app资源时报错的话
         // 按照该文章进行修改：https://blog.csdn.net/xiakekeali/article/details/103858060
         // "nvueStyleCompiler" : "weex",
@@ -25,7 +28,9 @@
             "delay" : 0
         },
         /* 模块配置 */
-        "modules" : {},
+        "modules" : {
+            "Webview" : {}
+        },
         /* 应用发布信息 */
         "distribute" : {
             /* android打包配置 */

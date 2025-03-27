@@ -1,40 +1,42 @@
 <template>
 	<xn-form-container
 		:title="formData.id ? '编辑工序' : '增加工序'"
-		:width="700"
+		:width="800"
 		v-model:open="open"
 		:destroy-on-close="true"
 		@close="onClose"
 	>
-		<a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal">
+		<a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal" :label-col="{style:'width:100px'}">
 			<a-row :gutter="16">
-				<a-col :span="12">
+				<a-col :span="8">
 					<a-form-item label="工序编码：" name="processCode">
 						<a-input v-model:value="formData.processCode" placeholder="系统自动生成" allow-clear readonly />
 					</a-form-item>
 				</a-col>
-				<a-col :span="12">
+				<a-col :span="8">
 					<a-form-item label="工序名称：" name="processName">
 						<a-input v-model:value="formData.processName" placeholder="请输入工序名称" allow-clear />
 					</a-form-item>
 				</a-col>
-				<a-col :span="24">
-					<a-form-item label="工序描述" name="processDesc">
-						<a-input v-model:value="formData.processDesc" placeholder="请输入作工序描述" allow-clear />
-					</a-form-item>
-				</a-col>
-				<a-col :span="12">
+				<a-col :span="8">
 					<a-form-item label="是否启用：" name="enabled">
-						<a-radio-group v-model:value="formData.enabled" name="enabled">
+						<!-- <a-radio-group v-model:value="formData.enabled" name="enabled">
 							<a-radio :value="true">是</a-radio>
 							<a-radio :value="false">否</a-radio>
-						</a-radio-group>
+						</a-radio-group> -->
+						<a-switch v-model:checked="formData.enabled" />
 					</a-form-item>
 					<!-- <a-form-item label="1：启用   0：停用：" name="enabled">
                         <a-input v-model:value="formData.enabled" placeholder="请输入1：启用   0：停用" allow-clear />
                     </a-form-item> -->
 				</a-col>
-				<a-col :span="12">
+				<a-col :span="24">
+					<a-form-item label="工序描述" name="processDesc">
+						<a-textarea v-model:value="formData.processDesc" placeholder="请输入作工序描述" allow-clear />
+					</a-form-item>
+				</a-col>
+				
+				<!-- <a-col :span="12">
 					<a-form-item label="是否工序检：" name="processCheck">
 						<a-radio-group v-model:value="formData.processCheck" name="enabled">
 							<a-radio :value="true">是</a-radio>
@@ -42,10 +44,7 @@
 						</a-radio-group>
 					</a-form-item>
 
-					<!-- <a-form-item label="1：启用   0：停用：" name="enabled">
-                        <a-input v-model:value="formData.enabled" placeholder="请输入1：启用   0：停用" allow-clear />
-                    </a-form-item> -->
-				</a-col>
+				</a-col> -->
 				<a-col :span="24">
 					<a-form-item label="备注：" name="notes">
 						<a-textarea v-model:value="formData.notes" placeholder="请输入备注" allow-clear :row="4" />
