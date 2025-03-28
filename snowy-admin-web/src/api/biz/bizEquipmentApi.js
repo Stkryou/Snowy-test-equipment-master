@@ -18,7 +18,6 @@ const request = (url, ...arg) => baseRequest(`/equipment/` + url, ...arg)
  * @date 2022-09-22 22:33:20
  */
 export default {
-
 	// 下载设备台账导入模板
 	equipmentDownloadImportUserTemplate(data) {
 		return request('downloadImportEquipmentTemplate', data, 'get', {
@@ -28,5 +27,5 @@ export default {
 	// 设备台账导人
 	equipmentImport(data) {
 		return request('import', data)
-	},
+	}
 }

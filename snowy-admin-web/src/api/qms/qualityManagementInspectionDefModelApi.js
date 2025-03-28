@@ -23,5 +23,9 @@ export default {
 	// 获取质量管理_质检定义_模版详情
 	qualityManagementInspectionDefModelDetail(data) {
 		return request('detail', data, 'get')
+	},
+	//模板定义解析_质检定义_模版
+	qualityManagementInspectionDefModelParse(data) {
+		return request('parse', data, 'post')
 	}
 }

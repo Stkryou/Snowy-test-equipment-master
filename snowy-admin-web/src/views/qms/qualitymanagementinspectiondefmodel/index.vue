@@ -29,6 +29,10 @@
 						<template #icon><plus-outlined /></template>
 						新增
 					</a-button>
+					<a-button @click="ImpExpRef.onOpen()">
+						<template #icon><import-outlined /></template>
+						<span>{{ $t('common.imports') }}</span>
+					</a-button>
 					<xn-batch-button
 						v-if="hasPerm('qualityManagementInspectionDefModelBatchDelete')"
 						buttonName="批量删除"
@@ -58,6 +62,8 @@
 			</template>
 		</s-table>
 	</a-card>
+	<Qualitymanagementimport ref="ImpExpRef" @importSuccess="handleImportSuccess" />
+	<!-- 新增监听事件 -->
 	<Form ref="formRef" @successful="tableRef.refresh(true)" />
 </template>
 
@@ -66,6 +72,9 @@
 	import { cloneDeep } from 'lodash-es'
 	import Form from './form.vue'
 	import qualityManagementInspectionDefModelApi from '@/api/qms/qualityManagementInspectionDefModelApi'
+	import Qualitymanagementimport from './qualitymanagementimport.vue'
+
+	const ImpExpRef = ref(null)
 	const searchFormState = ref({})
 	const searchFormRef = ref()
 	const tableRef = ref()
@@ -139,6 +148,16 @@
 	const deleteBatchQualityManagementInspectionDefModel = (params) => {
 		qualityManagementInspectionDefModelApi.qualityManagementInspectionDefModelDelete(params).then(() => {
 			tableRef.value.clearRefreshSelected()
+		})
+	}
+	// 新增：处理导入成功事件
+	const handleImportSuccess = (data) => {
+		// 假设 loadData 函数返回的数据结构中有 records 字段存储表格数据
+		loadData({}).then((res) => {
+			const newData = [...res.records, ...data]
+			// 这里需要根据实际情况更新表格数据源
+			// 假设 tableRef.value 有更新数据源的方法，这里简单模拟
+			tableRef.value.setDataSource(newData)
 		})
 	}
 </script>
