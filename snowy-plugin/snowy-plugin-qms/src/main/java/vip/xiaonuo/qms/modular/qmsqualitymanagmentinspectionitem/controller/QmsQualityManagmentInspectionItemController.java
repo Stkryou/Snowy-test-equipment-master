@@ -36,12 +36,12 @@ import jakarta.validation.constraints.NotEmpty;
 import java.util.List;
 
 /**
- * 质检明细小项表控制器
+ * 质检明细控制器
  *
  * @author zhangp
  * @date  2025/03/25 14:03
  */
-@Tag(name = "质检明细小项表控制器")
+@Tag(name = "质检明细控制器")
 @RestController
 @Validated
 public class QmsQualityManagmentInspectionItemController {
@@ -55,7 +55,7 @@ public class QmsQualityManagmentInspectionItemController {
      * @author zhangp
      * @date  2025/03/25 14:03
      */
-    @Operation(summary = "获取质检明细小项表分页")
+    @Operation(summary = "获取质检明细表分页")
     @SaCheckPermission("/qms/qualitymanagmentinspectionitem/page")
     @GetMapping("/qms/qualitymanagmentinspectionitem/page")
     public CommonResult<Page<QmsQualityManagmentInspectionItem>> page(QmsQualityManagmentInspectionItemPageParam qmsQualityManagmentInspectionItemPageParam) {
@@ -68,8 +68,8 @@ public class QmsQualityManagmentInspectionItemController {
      * @author zhangp
      * @date  2025/03/25 14:03
      */
-    @Operation(summary = "添加质检明细小项表")
-    @CommonLog("添加质检明细小项表")
+    @Operation(summary = "添加质检明细")
+    @CommonLog("添加质检明细")
     @SaCheckPermission("/qms/qualitymanagmentinspectionitem/add")
     @PostMapping("/qms/qualitymanagmentinspectionitem/add")
     public CommonResult<String> add(@RequestBody @Valid QmsQualityManagmentInspectionItemAddParam qmsQualityManagmentInspectionItemAddParam) {
@@ -83,8 +83,8 @@ public class QmsQualityManagmentInspectionItemController {
      * @author zhangp
      * @date  2025/03/25 14:03
      */
-    @Operation(summary = "编辑质检明细小项表")
-    @CommonLog("编辑质检明细小项表")
+    @Operation(summary = "编辑质检明细")
+    @CommonLog("编辑质检明细")
     @SaCheckPermission("/qms/qualitymanagmentinspectionitem/edit")
     @PostMapping("/qms/qualitymanagmentinspectionitem/edit")
     public CommonResult<String> edit(@RequestBody @Valid QmsQualityManagmentInspectionItemEditParam qualityManagmentInspectionItemEditParam) {
@@ -98,8 +98,8 @@ public class QmsQualityManagmentInspectionItemController {
      * @author zhangp
      * @date  2025/03/25 14:03
      */
-    @Operation(summary = "删除质检明细小项表")
-    @CommonLog("删除质检明细小项表")
+    @Operation(summary = "删除质检明细")
+    @CommonLog("删除质检明细")
     @SaCheckPermission("/qms/qualitymanagmentinspectionitem/delete")
     @PostMapping("/qms/qualitymanagmentinspectionitem/delete")
     public CommonResult<String> delete(@RequestBody @Valid @NotEmpty(message = "集合不能为空")
@@ -114,7 +114,7 @@ public class QmsQualityManagmentInspectionItemController {
      * @author zhangp
      * @date  2025/03/25 14:03
      */
-    @Operation(summary = "获取质检明细小项表详情")
+    @Operation(summary = "获取质检明细详情")
     @SaCheckPermission("/qms/qualitymanagmentinspectionitem/detail")
     @GetMapping("/qms/qualitymanagmentinspectionitem/detail")
     public CommonResult<QmsQualityManagmentInspectionItem> detail(@Valid QmsQualityManagmentInspectionItemIdParam qmsQualityManagmentInspectionItemIdParam) {
