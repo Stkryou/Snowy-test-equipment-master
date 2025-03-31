@@ -14,6 +14,7 @@ package vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.hutool.json.JSON;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -128,9 +129,9 @@ public class QmsQualityManagmentInspectionTaskController {
     @Operation(summary = "批量生成质量管理_任务")
     @SaCheckPermission("/qms/qualitymanagmentinspectiontask/generate")
     @PostMapping("/qms/qualitymanagmentinspectiontask/generate")
-    public CommonResult<String> generateTask(@RequestBody() JSON data){
-        qmsQualityManagmentInspectionTaskService.generateTask();
-        return CommonResult.ok();
+    public CommonResult<String> generateTask(@RequestBody() JSONObject params){
+        return qmsQualityManagmentInspectionTaskService.generateTask(params);
+
     }
 
 

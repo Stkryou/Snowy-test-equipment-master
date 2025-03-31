@@ -12,8 +12,11 @@
  */
 package vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.service;
 
+import cn.hutool.json.JSON;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.entity.QmsQualityManagmentInspectionTask;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.param.QmsQualityManagmentInspectionTaskAddParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.param.QmsQualityManagmentInspectionTaskEditParam;
@@ -81,6 +84,6 @@ public interface QmsQualityManagmentInspectionTaskService extends IService<QmsQu
     /**
      * 批量生成task
      */
-    void generateTask();
+    CommonResult<String> generateTask(JSONObject params);
 
 }

@@ -16,14 +16,26 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSON;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.fhs.common.utils.JsonUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.common.pojo.CommonResult;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.entity.QmsQualityManagmentInspectionItem;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualityManagmentInspectionItemAddParam;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.QmsQualityManagmentInspectionItemService;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.entity.QmsQualityManagmentInspectionProductOrder;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.service.QmsQualityManagmentInspectionProductOrderService;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.constants.QmsQualityManagmentInspectionConstants;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.entity.QmsQualityManagmentInspectionTask;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.mapper.QmsQualityManagmentInspectionTaskMapper;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.param.QmsQualityManagmentInspectionTaskAddParam;
@@ -43,6 +55,11 @@ import java.util.List;
 @Service
 public class QmsQualityManagmentInspectionTaskServiceImpl extends ServiceImpl<QmsQualityManagmentInspectionTaskMapper, QmsQualityManagmentInspectionTask> implements QmsQualityManagmentInspectionTaskService {
 
+    @Autowired
+    public QmsQualityManagmentInspectionItemService qmsQualityManagmentInspectionItemService;
+
+    @Autowired
+    public QmsQualityManagmentInspectionProductOrderService qmsQualityManagmentInspectionProductOrderService;
 
     @Override
     public Page<QmsQualityManagmentInspectionTask> page(QmsQualityManagmentInspectionTaskPageParam qmsQualityManagmentInspectionTaskPageParam) {
@@ -103,7 +120,108 @@ public class QmsQualityManagmentInspectionTaskServiceImpl extends ServiceImpl<Qm
     }
 
     @Override
-    public void generateTask() {
-        return;
+    public CommonResult<String> generateTask(JSONObject params) {
+        //工单号与模板号
+        String processOrderId = params.getStr("processOrderId");
+        String modelId = params.getStr("modelId");
+        String checkType = params.getStr("checkType");
+
+        if(ObjectUtil.isAllNotEmpty(processOrderId, modelId)){
+
+        }else{
+            //有参数值为空
+            return CommonResult.error("参数不能为空");
+        }
+        //生成质检任务
+        try{
+            //获取质检定义明细
+            QueryWrapper<QmsQualityManagmentInspectionItem> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionItem>().checkSqlInjection();
+            queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getModelId, modelId);
+            System.out.println(queryWrapper.getSqlSegment());
+            System.out.println(queryWrapper.getParamNameValuePairs());
+            List<QmsQualityManagmentInspectionItem> qmsQualityManagmentInspectionItemList = qmsQualityManagmentInspectionItemService.getBaseMapper().selectList(queryWrapper);
+
+            //获取产品工单详情
+            QueryWrapper<QmsQualityManagmentInspectionProductOrder> qw = new QueryWrapper<QmsQualityManagmentInspectionProductOrder>().checkSqlInjection();
+            qw.lambda().eq(QmsQualityManagmentInspectionProductOrder::getProcessId, processOrderId);
+            QmsQualityManagmentInspectionProductOrder productOrder = qmsQualityManagmentInspectionProductOrderService.getOne(qw);
+            System.out.println(qw.getSqlSegment());
+
+            if(ObjectUtil.isEmpty(qmsQualityManagmentInspectionItemList)){
+                return CommonResult.error("该质检定义模块不存在，请导入后再试");
+            }
+            if(ObjectUtil.isEmpty(productOrder)){
+                return CommonResult.error("该工单不存在，请检查后再试");
+            }
+
+            //遍历item,生成执行任务
+            qmsQualityManagmentInspectionItemList.forEach(item -> {
+                QmsQualityManagmentInspectionTask qmsQualityManagmentInspectionTask = new QmsQualityManagmentInspectionTask();
+
+                //模板ID
+                qmsQualityManagmentInspectionTask.setModelId(modelId);
+                //生产工单ID
+                qmsQualityManagmentInspectionTask.setProcessOrderId(processOrderId);
+                //产品名称
+                qmsQualityManagmentInspectionTask.setProductName(productOrder.getProcessName());
+                //产品规格
+                qmsQualityManagmentInspectionTask.setProductSpecification(productOrder.getProductSpecification());
+                //产品编码
+                qmsQualityManagmentInspectionTask.setProductNumber(productOrder.getProductNumber());
+
+                //工序名称
+                qmsQualityManagmentInspectionTask.setProcessName(item.getProcessName());
+                //质检计划名称
+                qmsQualityManagmentInspectionTask.setInspectionName(item.getInspectionName());
+                //质检项目名称
+                qmsQualityManagmentInspectionTask.setProjectName(item.getProjectName());
+                //上控制限
+                qmsQualityManagmentInspectionTask.setLimitUp(item.getLimitUp());
+                //下控制限
+                qmsQualityManagmentInspectionTask.setLimitDown(item.getLimitDown());
+                //单位
+                qmsQualityManagmentInspectionTask.setAbbreviation(item.getAbbreviation());
+                //判定结果
+                qmsQualityManagmentInspectionTask.setJudgmentResult(item.getJudgmentResult());
+                //图片是否上传
+                qmsQualityManagmentInspectionTask.setIsImageUpload(item.getIsImageUpload());
+                //检测工具
+                qmsQualityManagmentInspectionTask.setCheckTool(item.getCheckTool());
+                //显示SPC
+                qmsQualityManagmentInspectionTask.setShowSpc(item.getShowSpc());
+
+                //首检-质检类型
+                if(checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_FIRST)){
+                    qmsQualityManagmentInspectionTask.setQualityCheckTypeFirst((checkType));
+                    qmsQualityManagmentInspectionTask.setIsRequiredFirst(params.getStr("isRequired"));
+                    qmsQualityManagmentInspectionTask.setSampleQuanityFirst(params.getStr("sampleQuanity"));
+                    qmsQualityManagmentInspectionTask.setTriggerTypeFirst(params.getStr("triggerType"));
+                    qmsQualityManagmentInspectionTask.setIntervalTimeFirst(params.getStr("intervalTime"));
+                }else if(checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_PATROL)){
+                    qmsQualityManagmentInspectionTask.setQualityCheckTypePatrol((checkType));
+                    qmsQualityManagmentInspectionTask.setIsRequiredPatrol(params.getStr("isRequired"));
+                    qmsQualityManagmentInspectionTask.setSampleQuanityPatrol(params.getStr("sampleQuanity"));
+                    qmsQualityManagmentInspectionTask.setTriggerTypePatrol(params.getStr("triggerType"));
+                    qmsQualityManagmentInspectionTask.setIntervalTimePatrol(params.getStr("intervalTime"));
+                }else if(checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_SELF)){
+                    qmsQualityManagmentInspectionTask.setQualityCheckTypeSelf((checkType));
+                    qmsQualityManagmentInspectionTask.setIsRequiredSelf(params.getStr("isRequired"));
+                    qmsQualityManagmentInspectionTask.setSampleQuanitySelf(params.getStr("sampleQuanity"));
+                    qmsQualityManagmentInspectionTask.setTriggerTypeSelf(params.getStr("triggerType"));
+                    qmsQualityManagmentInspectionTask.setIntervalTimeSelf(params.getStr("intervalTime"));
+                }else if(checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_FINAL)) {
+                    qmsQualityManagmentInspectionTask.setQualityCheckTypeFinal((checkType));
+                    qmsQualityManagmentInspectionTask.setIsRequiredFinal(params.getStr("isRequired"));
+                    qmsQualityManagmentInspectionTask.setSampleQuanityFinal(params.getStr("sampleQuanity"));
+                    qmsQualityManagmentInspectionTask.setTriggerTypeFinal(params.getStr("triggerType"));
+                    qmsQualityManagmentInspectionTask.setIntervalTimeFinal(params.getStr("intervalTime"));
+                }
+
+              this.saveOrUpdate(qmsQualityManagmentInspectionTask);
+            });
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+        return CommonResult.ok("质检任务生成成功");
     }
 }
