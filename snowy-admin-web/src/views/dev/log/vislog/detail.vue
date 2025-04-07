@@ -3,7 +3,7 @@
 		<a-descriptions :column="1" size="middle" bordered class="mb-2">
 			<a-descriptions-item label="名称">{{ formData.name }}</a-descriptions-item>
 			<a-descriptions-item label="IP地址">{{ formData.opIp }}</a-descriptions-item>
-			<a-descriptions-item label="地址">{{ formData.opAddress }}</a-descriptions-item>
+			<!-- <a-descriptions-item label="地址">{{ formData.opAddress }}</a-descriptions-item> -->
 			<a-descriptions-item label="浏览器">{{ formData.opBrowser }}</a-descriptions-item>
 			<a-descriptions-item label="设备">{{ formData.opOs }}</a-descriptions-item>
 			<a-descriptions-item label="时间">{{ formData.opTime }}</a-descriptions-item>

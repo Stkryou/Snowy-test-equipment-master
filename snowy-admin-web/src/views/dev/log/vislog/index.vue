@@ -84,10 +84,10 @@
 			title: 'IP地址',
 			dataIndex: 'opIp'
 		},
-		{
-			title: '地址',
-			dataIndex: 'opAddress'
-		},
+		// {
+		// 	title: '地址',
+		// 	dataIndex: 'opAddress'
+		// },
 		{
 			title: '浏览器',
 			dataIndex: 'opBrowser'
