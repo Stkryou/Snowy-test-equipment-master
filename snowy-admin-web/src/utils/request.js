@@ -168,7 +168,7 @@ export const baseRequest = (url, value = {}, method = 'post', options = {}) => {
 		}else{
 			return service.post(url, value, options)
 		}
-		
+
 	} else if (method === 'get') {
 		return service.get(url, { params: value, ...options })
 	} else if (method === 'formdata') {
