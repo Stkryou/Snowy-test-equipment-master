@@ -77,4 +77,8 @@ public class WmsWarehouseReceipt extends CommonEntity {
     @Schema(description = "是否审核 0：未审核  1：已审核")
     private Boolean ifAudit;
 
+    /** 订单ID */
+    @Schema(description = "订单ID")
+    private String orderId;
+
 }
