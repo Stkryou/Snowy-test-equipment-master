@@ -43,13 +43,13 @@ const formRef = ref()
 const formData = ref({})
 const submitLoading = ref(false)
 const cellUid = ref('')
-
+const cellId = ref("")
 // 打开抽屉
-const showDiag = async (uid) => {
+const showDiag = async (uid,cell) => {
 	visible.value = true
 	cellUid.value = uid
-	console.log(cellUid.value, 'cellUid.value')
-	let data = await getDetail(uid)
+	cellId.value = cell.data?.id;
+	let data = await getDetail(uid,cellId.value)
 	console.log(data, 'data')
 	if (data) {
 		data.forEach((item) => {
@@ -63,8 +63,8 @@ const showDiag = async (uid) => {
 	// }
 
 }
-const getDetail = (flowChatId) => {
-	return bizMesProcessDetailApi.getEsop({ flowChatId })
+const getDetail = (flowChatId,processId) => {
+	return bizMesProcessDetailApi.getEsop({ flowChatId ,processId})
 }
 
 // 上传loading

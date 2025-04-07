@@ -57,10 +57,11 @@
 						@change="handelStatusChange(record)"
 					/>
 				</template>
-				<template v-if="column.dataIndex === 'processCheck'">
-					<a-tag color="blue" v-if="record.processCheck == true">是</a-tag>
-					<a-tag color="red" v-if="record.processCheck == false">否</a-tag>
+				<template v-if="column.dataIndex === 'ifCommon'">
+					<a-tag color="blue" v-if="record.ifCommon == 1">是</a-tag>
+					<a-tag color="red" v-if="record.ifCommon == 0">否</a-tag>
 				</template>
+
 
 				<template v-if="column.dataIndex === 'action'">
 					<a-space>
@@ -112,11 +113,11 @@ const columns = [
         align: 'center',
         ellipsis: true,
     },
-    // {
-    //     title: '是否工序检',
-    //     dataIndex: 'processCheck',
-    //     align: 'center',
-    // },
+    {
+        title: '是否通用工艺',
+        dataIndex: 'ifCommon',
+        align: 'center',
+    },
     {
         title: '创建人',
         dataIndex: 'createUserName',
