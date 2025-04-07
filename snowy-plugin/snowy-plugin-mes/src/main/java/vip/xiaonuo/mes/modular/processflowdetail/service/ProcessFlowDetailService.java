@@ -82,7 +82,7 @@ public interface ProcessFlowDetailService extends IService<ProcessFlowDetail> {
      * @author yong
      * @date  2025/02/12 17:08
      **/
-    List<BizMesFile> getEsopByProcessDetailId(String flowChatId);
+    List<BizMesFile> getEsopByProcessDetailId(String flowChatId,String processId);
 
     /**
      * 保存或更新工艺流程明细数据

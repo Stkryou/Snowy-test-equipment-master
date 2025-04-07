@@ -12,14 +12,18 @@
  */
 package vip.xiaonuo.mes.modular.process.param;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.mes.modular.mesfile.entity.BizMesFile;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 工序表添加参数
@@ -53,4 +57,11 @@ public class ProcessAddParam {
     @Schema(description = "是否工序检查")
     private Boolean processCheck;
 
+    /** 是否通用工序  0：否  1：是 */
+    @Schema(description = "是否通用工序  0：否  1：是")
+    private Boolean ifCommon;
+
+    /** 电子作业指导书 */
+    @Schema(description = "电子作业指导书")
+    private List<BizMesFile> sopUrl;;
 }
