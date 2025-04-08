@@ -83,6 +83,12 @@
 
             <dependency>
                 <groupId>vip.xiaonuo</groupId>
+                <artifactId>snowy-plugin-qms-api</artifactId>
+                <version>${snowy.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>vip.xiaonuo</groupId>
                 <artifactId>snowy-plugin-mes-api</artifactId>
                 <version>${snowy.version}</version>
             </dependency>
