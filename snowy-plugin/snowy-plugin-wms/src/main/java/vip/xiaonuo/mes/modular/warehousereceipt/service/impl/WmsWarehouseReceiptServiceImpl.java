@@ -17,6 +17,7 @@ import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
@@ -26,6 +27,8 @@ import vip.xiaonuo.biz.api.BizAutoinsApi;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.mes.modular.financepaying.entity.FinancePaying;
+import vip.xiaonuo.mes.modular.financepaying.service.FinancePayingService;
 import vip.xiaonuo.mes.modular.stockremain.entity.StockRemain;
 import vip.xiaonuo.mes.modular.stockremain.service.StockRemainService;
 import vip.xiaonuo.mes.modular.warehousereceipt.entity.WmsWarehouseReceipt;
@@ -37,7 +40,10 @@ import vip.xiaonuo.mes.modular.warehousereceipt.param.WmsWarehouseReceiptPagePar
 import vip.xiaonuo.mes.modular.warehousereceipt.service.WmsWarehouseReceiptService;
 import vip.xiaonuo.mes.modular.warehousereceiptdetail.entity.WarehouseReceiptDetail;
 import vip.xiaonuo.mes.modular.warehousereceiptdetail.service.WarehouseReceiptDetailService;
+import vip.xiaonuo.mes.modular.wmspchorderdetail.entity.WmsPchOrderDetail;
+import vip.xiaonuo.mes.modular.wmspchorderdetail.service.WmsPchOrderDetailService;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -58,6 +64,12 @@ public class WmsWarehouseReceiptServiceImpl extends ServiceImpl<WmsWarehouseRece
 
     @Resource
     StockRemainService stockRemainService;
+
+    @Resource
+    FinancePayingService financePayingService;
+
+    @Resource
+    WmsPchOrderDetailService wmsPchOrderDetailService;
 
     @Override
     public Page<WmsWarehouseReceipt> page(WmsWarehouseReceiptPageParam wmsWarehouseReceiptPageParam) {
@@ -102,6 +114,16 @@ public class WmsWarehouseReceiptServiceImpl extends ServiceImpl<WmsWarehouseRece
             x.setBillId(wmsWarehouseReceipt.getId());
         });
         warehouseReceiptDetailService.saveBatch(warehouseReceiptDetails);
+        warehouseReceiptDetails.forEach(x->{
+            if(ObjectUtil.isNotNull(x.getOrderDetailId())){
+                wmsPchOrderDetailService.update(
+                        new UpdateWrapper<WmsPchOrderDetail>()
+                                .lambda()
+                                .setSql("RECEIVED_QTY = IFNULL(RECEIVED_QTY,0) + " + x.getQty())
+                                .eq(WmsPchOrderDetail::getId, x.getOrderDetailId())
+                );
+            }
+        });
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -140,21 +162,33 @@ public class WmsWarehouseReceiptServiceImpl extends ServiceImpl<WmsWarehouseRece
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void audit(List<String> ids) {
         ids.forEach(x->{
             WmsWarehouseReceipt wmsWarehouseReceipt = this.queryEntity(x);
             List<WarehouseReceiptDetail> details = warehouseReceiptDetailService.getListByBillId(x);
-            List<StockRemain> stockRemainList = details.stream().map(y -> {
+            List<StockRemain>  stockRemainList = new ArrayList<>();
+            List<FinancePaying> financePayingList = new ArrayList<>();
+            for(WarehouseReceiptDetail detail:details){
                 StockRemain stockRemain = new StockRemain();
-                stockRemain.setBillId(y.getBillId());
-                stockRemain.setPrice(y.getPrice());
-                stockRemain.setQty(y.getQty());
-                stockRemain.setStrInDate(y.getCreateTime());
-                stockRemain.setMaterialId(y.getMaterialId());
+                stockRemain.setBillId(detail.getBillId());
+                stockRemain.setPrice(detail.getPrice());
+                stockRemain.setQty(detail.getQty());
+                stockRemain.setStrInDate(detail.getCreateTime());
+                stockRemain.setMaterialId(detail.getMaterialId());
                 stockRemain.setSupplierId(wmsWarehouseReceipt.getSupplierId());
-                return stockRemain;
-            }).collect(Collectors.toList());
+                stockRemainList.add(stockRemain);
+                FinancePaying financePaying = new FinancePaying();
+                financePaying.setOrderId(wmsWarehouseReceipt.getOrderId());
+                financePaying.setOrderDetailId(detail.getId());
+                financePaying.setMaterialId(detail.getMaterialId());
+                financePaying.setQty(detail.getQty());
+                financePaying.setPrice(detail.getPrice());
+                financePaying.setSupplierId(wmsWarehouseReceipt.getSupplierId());
+                financePayingList.add(financePaying);
+            }
             stockRemainService.saveBatch(stockRemainList);
+            financePayingService.saveBatch(financePayingList);
             wmsWarehouseReceipt.setIfAudit(true);
             this.updateById(wmsWarehouseReceipt);
         });

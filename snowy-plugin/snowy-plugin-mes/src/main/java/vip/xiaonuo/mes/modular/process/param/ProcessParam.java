@@ -89,4 +89,12 @@ public class ProcessParam extends CommonEntity {
     @Schema(description ="点位")
     private String wcsLocation;
 
+    /** 是否通用工序  0：否  1：是 */
+    @Schema(description = "是否通用工序  0：否  1：是")
+    private Boolean ifCommon;
+
+    /** 作业指导书 */
+    @Schema(description = "作业指导书")
+    private String sopUrl;
+
 }

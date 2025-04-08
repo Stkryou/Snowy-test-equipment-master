@@ -17,9 +17,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import vip.xiaonuo.common.pojo.CommonEntity;
+import vip.xiaonuo.mes.modular.mesfile.entity.BizMesFile;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 工序表实体
@@ -62,5 +64,14 @@ public class Process extends CommonEntity {
 
     @Schema(description = "是否工序检查")
     private Boolean processCheck;
+
+    /** 是否通用工序  0：否  1：是 */
+    @Schema(description = "是否通用工序  0：否  1：是")
+    private Boolean ifCommon;
+
+    /** 作业指导书 */
+    @Schema(description = "作业指导书")
+    @TableField(exist = false)
+    private List<BizMesFile> sopUrl;
 
 }
