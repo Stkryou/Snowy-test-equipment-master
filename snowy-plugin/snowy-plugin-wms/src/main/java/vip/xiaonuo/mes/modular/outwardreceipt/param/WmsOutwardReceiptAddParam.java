@@ -12,11 +12,14 @@
  */
 package vip.xiaonuo.mes.modular.outwardreceipt.param;
 
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
 import vip.xiaonuo.mes.modular.outwardreceiptdetail.param.OutwardReceiptDetailAddParam;
+import vip.xiaonuo.mes.modular.projectorder.entity.BizProjectOrder;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -35,6 +38,9 @@ public class WmsOutwardReceiptAddParam {
     /** 出库单据 */
     @Schema(description = "出库单据")
     private String billId;
+
+    @Schema(description = "销售订单id")
+    private String orderId;
 
     /** 供应商id */
     @Schema(description = "供应商id")
