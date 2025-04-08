@@ -10,4 +10,13 @@
             </if>
         </where>
     </select>
+
+    <delete id="rf">
+        delete from BIZ_QUALITY_MANAGMENT_INSPECTION_ITEM
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment !=''">
+                ${ew.sqlSegment}
+            </if>
+        </where>
+    </delete>
 </mapper>

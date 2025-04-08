@@ -58,9 +58,29 @@ public class QmsQualityManagmentInspectionItemPageParam {
     @Schema(description = "质检项目名称")
     private String projectName;
 
+    /** 标准值 */
+    @Schema(description = "标准值")
+    private String targetValue;
+
     /** 判定结果 */
     @Schema(description = "判定结果")
     private String judgmentResult;
+
+    /** 首检数量 */
+    @Schema(description = "首检数量")
+    private String firstCheckNum;
+
+    /** 巡检数量 */
+    @Schema(description = "巡检数量")
+    private String partRolCheckNum;
+
+    /** 自检数量 */
+    @Schema(description = "自检数量")
+    private String selfCheckNum;
+
+    /** 末检数量 */
+    @Schema(description = "末检数量")
+    private String finalCheckNum;
 
     /** 图片是否上传 */
     @Schema(description = "图片是否上传")

@@ -24,5 +24,9 @@ export default {
 	// 获取质检明细小项表详情
 	qualityManagmentInspectionItemDetail(data) {
 		return request('detail', data, 'get')
+	},
+	//重复导入质检明细确认
+	qualityManagmentDuplicateImport(data){
+		return request('duplicateImport', data, 'post')
 	}
 }

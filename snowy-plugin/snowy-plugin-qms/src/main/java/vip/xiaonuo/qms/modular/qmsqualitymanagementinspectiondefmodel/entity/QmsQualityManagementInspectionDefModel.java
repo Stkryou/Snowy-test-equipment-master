@@ -39,6 +39,18 @@ public class QmsQualityManagementInspectionDefModel {
     @Schema(description = "模版名称")
     private String moudleName;
 
+    /** 产品编码 */
+    @Schema(description = "产品编码")
+    private String productNumber;
+
+    /** 产品名称 */
+    @Schema(description = "产品名称")
+    private String productName;
+
+    /** 规格型号 */
+    @Schema(description = "规格型号")
+    private String productSpecification;
+
     /** 租户id */
     @Schema(description = "租户id")
     private String tenantId;
