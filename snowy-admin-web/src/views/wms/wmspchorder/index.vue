@@ -81,6 +81,7 @@ import tool from '@/utils/tool'
 import { cloneDeep } from 'lodash-es'
 import Form from './form.vue'
 import wmsPchOrderApi from '@/api/wms/wmsPchOrderApi'
+import dayjs from 'dayjs'
 const searchFormState = ref({})
 const searchFormRef = ref()
 const tableRef = ref()
@@ -173,14 +174,14 @@ const loadData = (parameter) => {
     }
     // signDate范围查询条件重载
     if (searchFormParam.signDate) {
-        searchFormParam.startSignDate = searchFormParam.signDate[0]
-        searchFormParam.endSignDate = searchFormParam.signDate[1]
+        searchFormParam.startSignDate = dayjs(searchFormParam.signDate[0]).format('YYYY-MM-DD')
+        searchFormParam.endSignDate = dayjs(searchFormParam.signDate[1]).format('YYYY-MM-DD')
         delete searchFormParam.signDate
     }
     // deliveryDate范围查询条件重载
     if (searchFormParam.deliveryDate) {
-        searchFormParam.startDeliveryDate = searchFormParam.deliveryDate[0]
-        searchFormParam.endDeliveryDate = searchFormParam.deliveryDate[1]
+        searchFormParam.startDeliveryDate = dayjs(searchFormParam.deliveryDate[0]).format('YYYY-MM-DD')
+        searchFormParam.endDeliveryDate = dayjs(searchFormParam.deliveryDate[1]).format('YYYY-MM-DD')
         delete searchFormParam.deliveryDate
     }
     return wmsPchOrderApi.wmsPchOrderPage(Object.assign(parameter, searchFormParam)).then((data) => {
@@ -203,6 +204,7 @@ const changePchStatus = (record) => {
 // 重置
 const reset = () => {
     searchFormRef.value.resetFields()
+    searchFormState.value = {}
     tableRef.value.refresh(true)
 }
 // 删除
