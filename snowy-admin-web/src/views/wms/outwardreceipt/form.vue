@@ -9,8 +9,15 @@
 		<a-form ref="formRef" :model="formData" :rules="formRules" layout="layout">
 			<a-row :gutter="24">
 				<a-col :span="6">
-					<a-form-item label="出库单据：" name="billId">
-						<a-input v-model:value="formData.billId" placeholder="系统自动生成单据" allow-clear readonly />
+					<a-form-item label="销售订单：" name="orderName">
+						<a-input v-model:value="formData.orderName" placeholder="请选择销售订单" readonly>
+							<template #suffix>
+								<a-tooltip title="点击查看销售订单">
+									<SearchOutlined style="color: rgba(0, 0, 0, 0.45)" @click="orderFormRef.onOpen(formData)" />
+								</a-tooltip>
+							</template>
+						</a-input>
+						<!-- <a-input v-model:value="formData.billId" placeholder="系统自动生成单据" allow-clear readonly /> -->
 					</a-form-item>
 				</a-col>
 				<a-col :span="6">
@@ -138,6 +145,7 @@
 	</xn-form-container>
 	<supplierForm ref="supplierFormRef" @successful="getCustomer" />
 	<baseMaterialForm ref="baseMaterialFormRef" @successful="getBaseMaterial" />
+	<orderForm ref="orderFormRef" @successful="getOrder" />
 </template>
 
 <script setup name="wmsOutwardReceiptForm">
@@ -145,11 +153,13 @@
 	import { required } from '@/utils/formRules'
 	import supplierForm from './customerform.vue'
 	import baseMaterialForm from './basematerialform.vue'
+	import orderForm from './orderForm.vue'
 	import wmsOutwardReceiptApi from '@/api/wms/wmsOutwardReceiptApi'
 	import dayjs from 'dayjs'
 	import tool from '@/utils/tool'
 	import { message } from 'ant-design-vue'
 	const currentTime = dayjs().format('YYYY-MM-DD HH:mm:ss')
+	const orderFormRef = ref()
 	// 抽屉状态
 	const open = ref(false)
 	const emit = defineEmits({ successful: null })
@@ -320,7 +330,7 @@
 	}
 	// 默认要校验的
 	const formRules = {
-		// billId: [required('请选择单据日期')],
+		billId: [required('请选择销售订单')],
 		billDate: [required('请选择单据日期')],
 		customerName: [required('请选择客户')],
 		billType: [required('请选择单据类型')],
@@ -332,6 +342,14 @@
 		formData.value.customerName = val.customerName
 		if (formData.value.customerName) {
 			formRef.value.clearValidate('customerName')
+		}
+	}
+	// 获取订单信息
+	const getOrder = (val) => {
+		formData.value.orderId = val.id
+		formData.value.orderName = val.orderName
+		if (formData.value.orderName) {
+			formRef.value.clearValidate('orderName')
 		}
 	}
 	//选择物料
