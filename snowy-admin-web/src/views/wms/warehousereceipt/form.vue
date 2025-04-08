@@ -178,14 +178,6 @@ const columns = [
             return money
         }
     },
-    // {
-    //     title: '折扣率',
-    //     dataIndex: 'rate'
-    // },
-    // {
-    //     title: '应付金额',
-    //     dataIndex: 'extJson'
-    // },
     {
         title: '操作',
         dataIndex: 'action',
