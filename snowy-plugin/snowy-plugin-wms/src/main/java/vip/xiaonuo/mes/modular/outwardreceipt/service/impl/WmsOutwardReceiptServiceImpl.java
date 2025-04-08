@@ -26,6 +26,8 @@ import vip.xiaonuo.biz.api.BizAutoinsApi;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.mes.modular.financecollection.entity.BizFinanceCollection;
+import vip.xiaonuo.mes.modular.financecollection.service.BizFinanceCollectionService;
 import vip.xiaonuo.mes.modular.outwardreceipt.entity.WmsOutwardReceipt;
 import vip.xiaonuo.mes.modular.outwardreceipt.mapper.WmsOutwardReceiptMapper;
 import vip.xiaonuo.mes.modular.outwardreceipt.param.WmsOutwardReceiptAddParam;
@@ -60,6 +62,9 @@ public class WmsOutwardReceiptServiceImpl extends ServiceImpl<WmsOutwardReceiptM
     StockRemainService stockRemainService;
     @Resource
     WmsMaterialService wmsMaterialService;
+
+    @Resource
+    private BizFinanceCollectionService bizFinanceCollectionService;
 
     @Override
     public Page<WmsOutwardReceipt> page(WmsOutwardReceiptPageParam wmsOutwardReceiptPageParam) {
@@ -152,6 +157,12 @@ public class WmsOutwardReceiptServiceImpl extends ServiceImpl<WmsOutwardReceiptM
 //        });
         wmsOutwardReceipt.setIfAudit(true);
         this.saveOrUpdate(wmsOutwardReceipt);
+
+        //审核成功，生成应收
+        BizFinanceCollection bizFinanceCollection = new BizFinanceCollection();
+        bizFinanceCollection.setOrderId(wmsOutwardReceipt.getOrderId());
+        bizFinanceCollection.setStatus(false);
+        bizFinanceCollectionService.save(bizFinanceCollection);
 
     }
 }

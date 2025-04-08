@@ -126,6 +126,7 @@ const getProcessList = () => {
 const processName = ref("")
 const processId = ref("")
 const processCode = ref("")
+const processUrl = ref("")
 getProcessList();
 let commonData = reactive({
   graph: null,
@@ -208,7 +209,6 @@ const formData = ref({})
 onMounted(() => {
   init();
   getDetail();
-  console.log(route, 'route')
 });
 
 const getDetail = () => {
@@ -218,7 +218,6 @@ const getDetail = () => {
   return bizMesProcessFlowApi.bizMesProcessFlowDetail({ id })
 }
 watch(route.params, (newValue) => {
-  console.log("newValue", newValue)
   if (newValue.params.id) {
     init();
   }
@@ -239,7 +238,6 @@ const toSuccess = (data) => {
       })
     }
   })
-  console.log(data, cellData, 'celldata')
 }
 
 
@@ -258,6 +256,7 @@ const startDragCommonNode = (shape, e, item) => {
     processName.value = item.processName || '暂无数据';
     processId.value = item.id || '暂无数据';
     processCode.value = item.processCode || '暂无数据'
+    processUrl.value = item.sopUrl || null
 
   }
 
@@ -270,7 +269,6 @@ const init = async () => {
     commonData.dataInfo = JSON.parse(res.cells);
   }
   formData.value = res;
-  console.log("commonData.dataInfo ", commonData.dataInfo, res)
   let { dataInfo } = commonData;
   let dndContainer = currentInstance.proxy.$refs.dndContainerRef;
   let container = currentInstance.proxy.$refs.container;
@@ -300,13 +298,13 @@ const initEvent = () => {
     useShowPorts(ports, false);
   });
   graph.on("cell:added", ({ cell }) => {
-    console.log("cell", cell);
     if (graph.isNode(cell)) {
       if (cell.shape == 'custom-node-task') {
         cell.updateData({
           name: processName.value,
           id: processId.value,
-          processCode: processName.value
+          processCode: processName.value,
+          sopUrl:processUrl.value
         });
       }
 
@@ -506,7 +504,6 @@ const initEvent = () => {
     if (cells.length) {
       const cell = cells[0];
       isShowTable = true;
-      console.log("cell", nodeRef);
       openNodeForm(cell, nodeRef, isShowTable);
       // }
     }
@@ -647,21 +644,47 @@ const saveFlowData = () => {
   formDataParam.cells = JSON.stringify(commonData.graph.toJSON().cells)
   let processFlowDetailList = []
   cellData?.map((item, index, arr) => {
+    console.log(item, index, arr, 'map')
+    let objData = {}
     if (index < arr.length - 1) {
-      let objData = {
-        processId: item.data.id,
-        processSort: index,
-        processCode: item.data.processCode,
-        flowChartId: item.id,
-        sopUrl: [{
-          // id: item.data.id,
-          fileTitle: item.data.file.name,
-          fileUrl: item.data.fileUrl,
-          fileType: 2,
-          fileSuffix: '.pdf'
-        }]
+      if (item.data.file) {
+        objData = {
+          processId: item.data.id,
+          processSort: index,
+          processCode: item.data.processCode,
+          flowChartId: item.id,
+          sopUrl: [{
+            // id: item.data.id,
+            fileTitle: item.data?.file.name,
+            fileUrl: item.data?.fileUrl,
+            fileType: 2,
+            fileSuffix: '.pdf'
+          }]
 
+        }
+      } else {
+        objData = {
+          processId: item.data.id,
+          processSort: index,
+          processCode: item.data.processCode,
+          flowChartId: item.id,
+          // sopUrl:item.data.sopUrl?[{
+          //   fileTitle: item.data?.sopUrl[0].fileTitle,
+          //   fileUrl: item.data?.sopUrl[0].fileUrl,
+          //   fileType: 2,
+          //   fileSuffix: '.pdf'
+          // }] : null
+        }
+        if(item.data && item.data.sopUrl){
+          objData.sopUrl = [{
+            fileTitle: item.data?.sopUrl[0].fileTitle,
+            fileUrl: item.data?.sopUrl[0].fileUrl,
+            fileType: 2,
+            fileSuffix: '.pdf'
+          }]
+        }
       }
+
       processFlowDetailList.push(objData)
     }
 

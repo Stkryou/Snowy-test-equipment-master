@@ -83,9 +83,9 @@
 				<template v-else-if="column.dataIndex === 'productionType'">
 					{{ $TOOL.dictTypeData('PRODUCTION_TYPE', record.productionType) }}
 				</template>
-				<template v-else-if="column.dataIndex === 'processType'">
+				<!-- <template v-else-if="column.dataIndex === 'processType'">
 					{{ $TOOL.dictTypeData('TECHNOLOGY_TYPE', record.processType) }}
-				</template>
+				</template> -->
 				<template v-if="column.dataIndex === 'action'">
 					<a-space>
 						<a @click="toFlow(record)" v-if="hasPerm('processFlow')">流程</a>
@@ -134,6 +134,16 @@ const columns = [
             return index + 1
         }
     },
+	{
+		title:'物料代码',
+		dataIndex:'materialCode',
+		align:'center'
+	},
+	{
+		title:'物料名称',
+		dataIndex:'materialName',
+		align:'center'
+	},
     {
         title: '工艺流程编码',
         dataIndex: 'flowCode',

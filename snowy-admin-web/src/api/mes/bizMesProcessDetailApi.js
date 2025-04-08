@@ -16,5 +16,9 @@ export default {
     // 根据工艺流程明细获取esop
     getEsop(data) {
         return request('getEsopByProcessDetailId', data,'get')
+    },
+    // 获取工艺流程明细表列表
+    getProcessFlowDetailList(data) {
+        return request('list', data,'get')
     }
 }

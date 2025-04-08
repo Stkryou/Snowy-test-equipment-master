@@ -56,4 +56,8 @@ public class WarehouseReceiptDetailEditParam {
     @Schema(description = "扩展信息")
     private String extJson;
 
+    /** 订单明细ID */
+    @Schema(description = "订单明细ID")
+    private String orderDetailId;
+
 }

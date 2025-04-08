@@ -13,6 +13,7 @@
 package vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service;
 
 import cn.hutool.json.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.entity.QmsQualityManagmentInspectionItem;
@@ -83,5 +84,7 @@ public interface QmsQualityManagmentInspectionItemService extends IService<QmsQu
      * 模板导入
      */
     JSONObject parseQmsItemModel(QmsQualityManagmentInspectionItemAddParam param, int i, String modelId);
+
+    List<QmsQualityManagmentInspectionItem> getList(Wrapper<QmsQualityManagmentInspectionItem> queryWrapper);
 
 }

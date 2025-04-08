@@ -19,6 +19,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import vip.xiaonuo.common.pojo.CommonEntity;
+import vip.xiaonuo.mes.modular.projectorder.entity.BizProjectOrder;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -42,6 +43,11 @@ public class WmsOutwardReceipt extends CommonEntity {
     /** 出库单据 */
     @Schema(description = "出库单据")
     private String billId;
+
+
+    @Schema(description = "销售订单id")
+    @Trans(type = TransType.SIMPLE, target = BizProjectOrder.class, fields = {"orderName", "contractCode"})
+    private String orderId;
 
     /** 客户id */
     @Schema(description = "客户id")

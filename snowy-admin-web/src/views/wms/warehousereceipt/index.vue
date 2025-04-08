@@ -57,6 +57,10 @@
                     <xn-batch-button v-if="hasPerm('wmsOutwardReceiptBatchInput')" buttonName="批量审核"
                         icon="ClockCircleOutlined" :selectedRowKeys="selectedRowKeys"
                         @batchCallBack="wmsOutwardReceiptBatchInput" :disabledFlag="disabledFlag" />
+                    <a-button type="primary" @click="orderFormRef.onOpen()" v-if="hasPerm('wmsWarehouseReceiptAdd')">
+                        <template #icon><plus-outlined /></template>
+                        订单引入
+                    </a-button>
                 </a-space>
             </template>
             <template #bodyCell="{ column, record }">
@@ -94,6 +98,7 @@
         </s-table>
     </a-card>
     <Form ref="formRef" @successful="tableRef.refresh(true)" />
+    <OrderForm ref="orderFormRef" @successful="tableRef.refresh(true)" />
     <formDetail ref="formDetailRef" />
 </template>
 
@@ -103,6 +108,7 @@ import tool from '@/utils/tool'
 import srmSupplierApi from '@/api/srm/srmSupplierApi'
 import { cloneDeep } from 'lodash-es'
 import Form from './form.vue'
+import OrderForm from './orderform.vue'
 import formDetail from "./formdetail.vue"
 import wmsWarehouseReceiptApi from '@/api/wms/wmsWarehouseReceiptApi'
 const searchFormState = ref({})
@@ -110,6 +116,7 @@ const searchFormRef = ref()
 const tableRef = ref()
 const formRef = ref()
 const formDetailRef = ref()
+const orderFormRef = ref()
 const supplierList = ref([])
 const disabledFlag = ref(false);//可删除/審核标志位
 const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }

@@ -13,10 +13,14 @@
 package vip.xiaonuo.mes.modular.processflow.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import vip.xiaonuo.common.pojo.CommonEntity;
+import vip.xiaonuo.mes.modular.materialcategory.entity.MaterialCategory;
+import vip.xiaonuo.mes.modular.materialinfo.entity.MaterialInfo;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -43,6 +47,7 @@ public class ProcessFlow extends CommonEntity {
 
     /** 物料ID */
     @Schema(description = "物料ID")
+    @Trans(type = TransType.SIMPLE, target = MaterialInfo.class, fields = {"materialCode", "materialName"})
     private String materialId;
 
     /** 工艺流程编码 */

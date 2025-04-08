@@ -63,7 +63,7 @@
 </template>
 
 <script setup name="module">
-	import { ref, reactive, computed, onMounted } from 'vue'
+	import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 	import Form from './form.vue'
 	import moduleApi from '@/api/sys/resource/moduleApi'
 	import { message } from 'ant-design-vue'
@@ -209,7 +209,6 @@
 								})
 							})
 							.catch((error) => {
-								console.error('获取数据失败:', error)
 								message.error('获取数据失败，请稍后重试')
 							})
 							.finally(() => {
@@ -235,7 +234,6 @@
 								resolve(res.records)
 							})
 							.catch((error) => {
-								console.error('导出数据获取失败:', error)
 								message.error('导出数据获取失败，请稍后重试')
 								resolve([])
 							})
@@ -305,7 +303,6 @@
 
 	// 生命周期钩子
 	onMounted(() => {
-		refreshTable()
 		window.addEventListener('resize', handleResize)
 	})
 	onUnmounted(() => {

@@ -21,7 +21,7 @@
 		</div>
 		<template #footer>
 			<a-button style="margin-right: 8px" @click="onClose">关闭</a-button>
-			<a-button type="primary" @click="onSubmit" :loading="submitLoading">保存</a-button>
+			<!-- <a-button type="primary" @click="onSubmit" :loading="submitLoading">保存</a-button> -->
 		</template>
 	</xn-form-container>
 </template>
@@ -32,8 +32,8 @@ import * as pdfjsLib from 'pdfjs-dist/build/pdf';
 import 'pdfjs-dist/web/pdf_viewer.css';
 
 // PDF 配置
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-	'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/build/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc = "/build/pdf.worker.min.js"
+	// 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/build/pdf.worker.min.js';
 
 const open = ref(false)
 const emit = defineEmits({ successful: null })
@@ -67,7 +67,8 @@ const loadPDF = async (url) => {
 		console.log(formData.value.fileUrl, 'url')
 		const loadingTask = pdfjsLib.getDocument({
 			url: formData.value.fileUrl,
-			cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/cmaps/',
+			// cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/cmaps/',
+			cMapUrl:'/cmaps/',
 			cMapPacked: true
 		});
 

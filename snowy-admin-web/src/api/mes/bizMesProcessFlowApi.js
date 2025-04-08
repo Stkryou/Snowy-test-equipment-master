@@ -24,5 +24,9 @@ export default {
 	// 获取工艺流程表详情
 	bizMesProcessFlowDetail(data) {
 		return request('detail', data, 'get')
+	},
+	// 获取工艺流程表列表
+	bizMesProcessFlowList(data) {
+		return request('list', data, 'get')
 	}
 }

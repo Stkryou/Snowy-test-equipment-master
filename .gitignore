@@ -33,3 +33,4 @@ tmp/
 !**/src/main/resources/lib/*.jar
 !**/allatori/**
 snowy-admin-web/dist.zip
+**/__MACOSX/*

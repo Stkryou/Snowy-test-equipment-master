@@ -1,0 +1,110 @@
+<template>
+	<!-- #ifdef WEB -->
+	<!-- <web-view :src="pdfUrl"></web-view> -->
+	<div ref="viewer"></div>
+	<!-- #endif -->
+	<!-- #ifdef APP-ANDROID -->
+	<view v-if="scrollView && !swipeHorizontal">
+		<scroll-view 
+			scroll-y="true" 
+			direction="vertical" 
+			@scroll="scroll" 
+			:scroll-top="top"
+			style="flex: 1; position: absolute;z-index: 1; left: 0; right: 0; top: 0; bottom: 0;">
+			<view :style="{height: height + 'px'}"></view>
+		</scroll-view>
+		<native-view style="flex: 1;" @init="onviewinit" @load="handleLoad" @fail="handleFail" @pageChanged="pageChanged" @progress="handProgress"></native-view>
+	</view>
+	<native-view v-else @init="onviewinit" @load="handleLoad" @fail="handleFail" @pageChanged="pageChanged"></native-view>
+	<!-- #endif -->
+	<!-- #ifdef APP-IOS -->
+	<native-view @init="onviewinit" @load="handleLoad" @fail="handleFail" @pageChanged="pageChanged"></native-view>
+	<!-- #endif -->
+</template>
+<script setup lang="uts">
+	import { LimePDF } from "@/uni_modules/lime-pdf";
+	import { PDFProps } from './type';
+	let limePDF : LimePDF | null = null
+	//声明属性
+	const props = withDefaults(defineProps<PDFProps>(),{
+		swipeHorizontal: false,
+		scrollView: false,
+		page: 0
+	})
+	// #ifdef WEB
+	const viewer = ref<Element|null>(null)
+	onMounted(()=>{
+		if(viewer.value == null) return 
+		limePDF = new LimePDF(viewer.value);
+	})
+	
+	// #endif
+	//声明事件
+	const emit = defineEmits(['load','fail','pageChanged'])
+	const height = ref(0)
+	const top = ref(0)
+	const pixelRatio = uni.getWindowInfo().pixelRatio// ?? 1
+	//声明方法
+	function render(path : string, page: number, swipeHorizontal: boolean, password: string) {
+		limePDF?.render(path, page, swipeHorizontal, password, props.scrollView)
+	}
+	function jumpTo(page:number) {
+		limePDF?.jumpTo(page)
+	}
+	function handleLoad(e:UniNativeViewEvent) {
+		// #ifndef APP-IOS
+		const h = (e.detail.getNumber('pageHeight') ?? 0) / pixelRatio
+		const p = e.detail.getNumber('pageCount') ?? 0
+		height.value = h * (p + 1)
+		// #endif
+		emit('load', e.detail)
+	}
+	
+	function handProgress(e: UniNativeViewEvent) {
+		const y = (e.detail.getNumber('y') ?? 0);
+		top.value = Math.abs(y / pixelRatio)
+	}
+	function scroll(e: UniScrollEvent){
+		top.value = e.detail.scrollTop
+		limePDF?.moveTo(0, e.detail.scrollTop * -1 * pixelRatio)
+	}
+	
+	function handleFail(e:UniNativeViewEvent) {
+		emit('fail', e.detail)
+	}
+	function pageChanged(e:UniNativeViewEvent) {
+		emit('pageChanged', e.detail)
+	}
+	//native-view初始化时触发此方法
+	function onviewinit(e : UniNativeViewInitEvent) {
+		//获取UniNativeViewElement 传递给NativeButton对象
+		limePDF = new LimePDF(e.detail.element);
+		if(props.url == null) return
+		render(
+			props.url!, 
+			props.page,
+			props.swipeHorizontal,
+			props.password ?? '')
+	}
+
+	function onUnmounted() {
+		// iOS平台需要主动释放 uts 实例
+		limePDF?.destroy()
+	}
+	//监听属性变化
+	watchEffect(() => {
+		render(
+			props.url??'', 
+			props.page,
+			props.swipeHorizontal,
+			props.password ?? ''
+		)
+	})
+	
+	defineExpose({
+		jumpTo,
+		render
+	})
+	
+</script>
+

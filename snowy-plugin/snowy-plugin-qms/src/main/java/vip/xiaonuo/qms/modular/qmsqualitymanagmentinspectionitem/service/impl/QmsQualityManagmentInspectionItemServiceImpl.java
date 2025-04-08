@@ -18,6 +18,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -162,5 +163,9 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
                 return JSONUtil.createObj().set("success", false).set("index", i + 1).set("msg", "数据导入异常");
             }
         }
+    }
+
+    public List<QmsQualityManagmentInspectionItem> getList(Wrapper<QmsQualityManagmentInspectionItem> queryWrapper){
+        return this.getBaseMapper().getList(queryWrapper);
     }
 }

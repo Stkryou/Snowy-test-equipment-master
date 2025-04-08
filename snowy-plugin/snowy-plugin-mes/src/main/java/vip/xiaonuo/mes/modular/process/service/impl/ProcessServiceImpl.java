@@ -14,6 +14,7 @@ package vip.xiaonuo.mes.modular.process.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -22,6 +23,8 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.mes.modular.mesfile.entity.BizMesFile;
+import vip.xiaonuo.mes.modular.mesfile.service.BizMesFileService;
 import vip.xiaonuo.mes.modular.process.param.*;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
@@ -32,6 +35,7 @@ import vip.xiaonuo.mes.modular.process.mapper.ProcessMapper;
 import vip.xiaonuo.mes.modular.process.service.ProcessService;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 工序表Service接口实现类
@@ -44,6 +48,9 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
     @Resource
     private MesAutoinsService mesAutoinsService;
+
+    @Resource
+    BizMesFileService bizMesFileService;
 
     @Override
     public Page<Process> page(ProcessPageParam processPageParam) {
@@ -64,7 +71,9 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         } else {
             queryWrapper.lambda().orderByAsc(Process::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<Process> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        page.getRecords().stream().forEach(x-> extracted(x));
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -73,6 +82,16 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         Process process = BeanUtil.toBean(processAddParam, Process.class);
         process.setProcessCode(mesAutoinsService.getAutoIns("PR",false));
         this.save(process);
+        if(processAddParam.getIfCommon()){
+            BizMesFile sopUrl = processAddParam.getSopUrl().get(0);
+            sopUrl.setParentId(process.getId());
+            sopUrl.setParentId(process.getId());
+            sopUrl.setFileTitle(sopUrl.getFileTitle());
+            sopUrl.setFileUrl(sopUrl.getFileUrl());
+            sopUrl.setFileType(2);
+            sopUrl.setFileSuffix(sopUrl.getFileSuffix());
+            bizMesFileService.save(sopUrl);
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -81,6 +100,16 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         Process process = this.queryEntity(processEditParam.getId());
         BeanUtil.copyProperties(processEditParam, process);
         this.updateById(process);
+        if(processEditParam.getIfCommon()){
+            BizMesFile sopUrl = processEditParam.getSopUrl().get(0);
+            sopUrl.setParentId(process.getId());
+            sopUrl.setFileTitle(sopUrl.getFileTitle());
+            sopUrl.setFileUrl(sopUrl.getFileUrl());
+            sopUrl.setFileType(2);
+            sopUrl.setFileSuffix(sopUrl.getFileSuffix());
+            bizMesFileService.remove(new QueryWrapper<BizMesFile>().lambda().eq(BizMesFile::getParentId, processEditParam.getId()));
+            bizMesFileService.save(sopUrl);
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -92,7 +121,9 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
     @Override
     public Process detail(ProcessIdParam processIdParam) {
-        return this.queryEntity(processIdParam.getId());
+        Process process = this.queryEntity(processIdParam.getId());
+        extracted(process);
+        return process;
     }
 
     @Override
@@ -108,6 +139,13 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     public List<Process> list(){
         QueryWrapper<Process> queryWrapper = new QueryWrapper<>();
         queryWrapper.lambda().eq(Process::getEnabled, true);
-        return this.list(queryWrapper);
+        List<Process> list = this.list(queryWrapper);
+        list.stream().forEach(x-> extracted(x));
+        return list;
+    }
+
+    private void extracted(Process x) {
+        BizMesFile esopFile = bizMesFileService.getOne(new QueryWrapper<BizMesFile>().lambda().eq(BizMesFile::getParentId, x.getId()).orderByDesc(BizMesFile::getId).last("limit 1"), true);
+        Optional.ofNullable(esopFile).ifPresent(y-> x.setSopUrl(ListUtil.of(y)));
     }
 }

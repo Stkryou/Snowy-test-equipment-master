@@ -30,6 +30,8 @@ import vip.xiaonuo.mes.modular.mesfile.entity.BizMesFile;
 import vip.xiaonuo.mes.modular.mesfile.service.BizMesFileService;
 import vip.xiaonuo.mes.modular.mesrelation.enums.BizMesRelationCategoryEnum;
 import vip.xiaonuo.mes.modular.mesrelation.service.BizMesRelationService;
+import vip.xiaonuo.mes.modular.process.entity.Process;
+import vip.xiaonuo.mes.modular.process.service.ProcessService;
 import vip.xiaonuo.mes.modular.processflow.entity.ProcessFlow;
 import vip.xiaonuo.mes.modular.processflow.service.ProcessFlowService;
 import vip.xiaonuo.mes.modular.processflowdetail.entity.ProcessFlowDetail;
@@ -38,6 +40,7 @@ import vip.xiaonuo.mes.modular.processflowdetail.param.*;
 import vip.xiaonuo.mes.modular.processflowdetail.service.ProcessFlowDetailService;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -58,6 +61,10 @@ public class ProcessFlowDetailServiceImpl extends ServiceImpl<ProcessFlowDetailM
 
     @Resource
     ProcessFlowService processFlowService;
+
+    @Resource
+    ProcessService processService;
+
 
     @Override
     public Page<ProcessFlowDetail> page(ProcessFlowDetailPageParam processFlowDetailPageParam) {
@@ -116,8 +123,15 @@ public class ProcessFlowDetailServiceImpl extends ServiceImpl<ProcessFlowDetailM
     }
 
     @Override
-    public List<BizMesFile> getEsopByProcessDetailId(String flowChatId) {
-        return bizMesFileService.list(new QueryWrapper<BizMesFile>().lambda().eq(BizMesFile::getParentId,flowChatId).orderByDesc(BizMesFile::getId).last("limit 1"));
+    public List<BizMesFile> getEsopByProcessDetailId(String flowChatId,String processId) {
+        List<BizMesFile> list = bizMesFileService.list(new QueryWrapper<BizMesFile>().lambda().eq(BizMesFile::getParentId, flowChatId).orderByDesc(BizMesFile::getId).last("limit 1"));
+        if(CollUtil.isEmpty(list)) {
+            Process process = processService.queryEntity(processId);
+            if(ObjectUtil.isNotNull(process) && process.getIfCommon()) {
+                return bizMesFileService.list(new QueryWrapper<BizMesFile>().lambda().eq(BizMesFile::getParentId, processId));
+            }
+        }
+        return list;
     }
 
     @Override
@@ -153,6 +167,7 @@ public class ProcessFlowDetailServiceImpl extends ServiceImpl<ProcessFlowDetailM
             queryWrapper.lambda().like(ProcessFlowDetail::getProcessCode, processFlowDetailPageParam.getProcessCode());
         }
         queryWrapper.lambda().orderByAsc(ProcessFlowDetail::getProcessSort);
+        List<ProcessFlowDetail> list = this.list(queryWrapper);
         return this.list(queryWrapper);
     }
 }
