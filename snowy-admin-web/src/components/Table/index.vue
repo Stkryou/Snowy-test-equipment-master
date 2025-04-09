@@ -79,8 +79,8 @@
 								typeof props.alert === 'boolean' && props.alert
 									? clearSelected()
 									: props.alert.clear && typeof props.alert.clear === 'function'
-									  ? props.alert.clear()
-									  : null
+										? props.alert.clear()
+										: null
 							)
 						"
 					>
@@ -93,6 +93,7 @@
 
 		<!-- 表格 -->
 		<a-table
+			:scroll="{ x: 'max-content' }"
 			v-bind="{ ...renderTableProps }"
 			:loading="data.localLoading"
 			@change="loadData"
@@ -449,7 +450,7 @@
 								updateSelect(selectedRowKeys, selectedRows)
 								typeof props[k].onChange !== 'undefined' && props[k].onChange(selectedRowKeys, selectedRows)
 							}
-					  }
+						}
 					: null
 				return
 			}

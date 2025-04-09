@@ -12,7 +12,15 @@
 				</a-upload-dragger>
 			</a-spin>
 		</div>
-		<a-alert v-if="impAlertStatus" type="info" :show-icon="false" banner closable @close="onImpClose" class="mt-3">
+		<a-alert
+			v-if="impAlertStatus && impResultData.msg == null"
+			type="info"
+			:show-icon="false"
+			banner
+			closable
+			@close="onImpClose"
+			class="mt-3"
+		>
 			<template #description>
 				<p>导入总数：{{ impResultData.totalCount }} 条</p>
 				<p>导入成功：{{ impResultData.successCount }} 条</p>
@@ -22,18 +30,39 @@
 				</div>
 			</template>
 		</a-alert>
+		<a-alert
+			v-if="impAlertStatus && impResultData.msg != null"
+			type="info"
+			:show-icon="false"
+			banner
+			closable
+			@close="onImpClose"
+			class="mt-4"
+		>
+			<template #description>
+				<p>{{ impResultData.msg }}</p>
+				<div class="mt-2" style="text-align: right">
+					<a-button type="primary" @click="duplicateImport" style="margin-right: 8px"> 重新导入 </a-button>
+					<a-button @click="onClose"> 取消 </a-button>
+				</div>
+			</template>
+		</a-alert>
 	</xn-form-container>
 </template>
 
 <script setup name="userImpExp">
 	import { message } from 'ant-design-vue'
 	import qualityManagementInspectionDefModelApi from '@/api/qms/qualityManagementInspectionDefModelApi'
+	import qualityManagmentInspectionItemApi from '@/api/qms/qualityManagmentInspectionItemApi'
 	import downloadUtil from '@/utils/downloadUtil'
+
 
 	const impUploadLoading = ref(false)
 	const impAlertStatus = ref(false)
 	const impResultData = ref({})
 	const impResultErrorDataSource = ref([])
+	const importedExcelData = ref(null)
+	const modelId = ref(null)
 	const impAccept = [
 		{
 			extension: '.xls',
@@ -70,6 +99,14 @@
 		return qualityManagementInspectionDefModelApi
 			.qualityManagementInspectionDefModelParse(fileData)
 			.then((res) => {
+
+				//保存表格数据和模板ID，以便待会儿使用
+				importedExcelData.value = data;
+				if(res.modelID){
+					console.log("test:", res.modelID);
+					modelId.value = res.modelID;
+				}
+
 				impAlertStatus.value = true
 				impResultData.value = res
 				impResultErrorDataSource.value = res.errorDetail
@@ -77,7 +114,7 @@
 				emit('importSuccess', res.data)
 			})
 			.finally(() => {
-				impUploadLoading.value = false
+				impUploadLoading.value = false;
 			})
 	}
 	// 关闭导入提示
@@ -115,6 +152,42 @@
 	defineExpose({
 		onOpen
 	})
+
+	//确认重新导入
+	const duplicateImport = async () => {
+		if (!importedExcelData.value) {
+	   message.error("请先上传文件");
+	   return;
+	 }
+
+	 try {
+	   impUploadLoading.value = true;
+
+	   // 复用之前上传的文件数据
+	   const fileData = new FormData();
+	   fileData.append('file', importedExcelData.value.file); // 注意这里使用.file获取原始文件对象
+	   fileData.append('modelId', modelId.value);
+
+	   // 调用不同的API接口（带modelId参数）
+	   const res = await qualityManagmentInspectionItemApi.qualityManagmentDuplicateImport(
+	     fileData
+	   );
+
+	   // 更新导入结果展示
+	   impAlertStatus.value = true;
+	   impResultData.value = res;
+	   impResultErrorDataSource.value = res.errorDetail || [];
+
+	   // 可以触发成功事件（根据需要取消注释）
+	   // emit('importSuccess', res.data);
+
+	   message.success('重新导入成功');
+	 } catch (error) {
+	   message.error('重新导入失败: ' + (error.message || '未知错误'));
+	 } finally {
+	   impUploadLoading.value = false;
+	 }
+	}
 </script>
 <style scoped>
 	.xn-color-red {

@@ -87,9 +87,19 @@
 			align: 'center'
 		},
 		{
-			title: '扩展信息',
-			dataIndex: 'extJson',
-			align: 'center'
+			title: '产品编号',
+			dataIndex: 'productNumber',
+			align:'center'
+		},
+		{
+			title: '产品名称',
+			dataIndex: 'productName',
+			align:'center'
+		},
+		{
+			title: '规格型号',
+			dataIndex: 'productSpecification',
+			align:'center'
 		}
 	]
 	// 操作栏通过权限判断是否显示
@@ -154,10 +164,11 @@
 	const handleImportSuccess = (data) => {
 		// 假设 loadData 函数返回的数据结构中有 records 字段存储表格数据
 		loadData({}).then((res) => {
-			const newData = [...res.records, ...data]
-			// 这里需要根据实际情况更新表格数据源
-			// 假设 tableRef.value 有更新数据源的方法，这里简单模拟
-			tableRef.value.setDataSource(newData)
+			// const newData = [...res.records, ...data];
+			// // 这里需要根据实际情况更新表格数据源
+			// // 假设 tableRef.value 有更新数据源的方法，这里简单模拟
+			// tableRef.value.setDataSource(newData);
+			tableRef.value.clearRefresh(true);
 		})
 	}
 </script>

@@ -28,4 +28,6 @@ import java.util.List;
  **/
 public interface QmsQualityManagmentInspectionItemMapper extends BaseMapper<QmsQualityManagmentInspectionItem> {
     List<QmsQualityManagmentInspectionItem> getList(@Param(Constants.WRAPPER) Wrapper queryWrapper);
+
+    void rf(@Param(Constants.WRAPPER) Wrapper queryWrapper);
 }

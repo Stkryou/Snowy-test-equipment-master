@@ -14,8 +14,20 @@
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
-					<a-form-item label="扩展信息：" name="extJson">
-						<a-input v-model:value="formData.extJson" placeholder="请输入扩展信息" allow-clear />
+					<a-form-item label="产品编码：" name="productNumber">
+						<a-input v-model:value="formData.productNumber" placeholder="请输入产品编码" allow-clear />
+					</a-form-item>
+				</a-col>
+			</a-row>
+			<a-row :gutter="16">
+				<a-col :span="12">
+					<a-form-item label="产品名称：" name="productName">
+						<a-input v-model:value="formData.productName" placeholder="请输入产品名称" allow-clear />
+					</a-form-item>
+				</a-col>
+				<a-col :span="12">
+					<a-form-item label="规格型号：" name="productSpecification">
+						<a-input v-model:value="formData.productSpecification" placeholder="请输入规格型号" allow-clear />
 					</a-form-item>
 				</a-col>
 			</a-row>
@@ -55,7 +67,10 @@
 	}
 	// 默认要校验的
 	const formRules = {
-		moudleName: [required('请输入模版名称')]
+		moudleName: [required('请输入模版名称')],
+		productName: [required('请输入产品名称')],
+		productNumber: [required('请输入产品编码')],
+		productSpecification: [required('请输入规格型号')]
 	}
 	// 验证并提交数据
 	const onSubmit = () => {

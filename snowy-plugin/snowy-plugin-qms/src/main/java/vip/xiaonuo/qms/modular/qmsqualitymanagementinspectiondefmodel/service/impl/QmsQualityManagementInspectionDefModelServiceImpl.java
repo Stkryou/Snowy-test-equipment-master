@@ -22,6 +22,7 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.enums.CellExtraTypeEnum;
+import com.alibaba.excel.read.metadata.ReadSheet;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -43,9 +44,12 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.service.Qm
 
 import java.io.File;
 import java.util.List;
+import java.util.Map;
 
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualityManagmentInspectionItemAddParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.QmsQualityManagmentInspectionItemService;
+
+import javax.swing.text.html.HTMLDocument;
 
 /**
  * 质量管理_质检定义_模版Service接口实现类
@@ -116,14 +120,18 @@ public class QmsQualityManagementInspectionDefModelServiceImpl extends ServiceIm
     public JSONObject parseDefModel(MultipartFile file) {
         int successCount = 0;
         int errorCount = 0;
+        JSONArray errorDetail = JSONUtil.createArray();
         File tempFile = null;
         try {
-            //生成模板
-            QmsQualityManagementInspectionDefModel qmsQualityManagementInspectionDefModel = new QmsQualityManagementInspectionDefModel();
-            qmsQualityManagementInspectionDefModel.setMoudleName(file.getOriginalFilename().substring(0, file.getOriginalFilename().lastIndexOf(".")));
-            this.saveOrUpdate(qmsQualityManagementInspectionDefModel);
+            QmsQualityManagementInspectionDefModel qmsQualityManagementInspectionDefModel = null;
+            String modelName = file.getOriginalFilename().substring(0, file.getOriginalFilename().lastIndexOf("."));
 
-            JSONArray errorDetail = JSONUtil.createArray();
+            //模板是否存在
+            QueryWrapper<QmsQualityManagementInspectionDefModel> qw = new QueryWrapper<QmsQualityManagementInspectionDefModel>().checkSqlInjection();
+            qmsQualityManagementInspectionDefModel = this.getOne(qw.lambda().eq(QmsQualityManagementInspectionDefModel::getMoudleName, modelName));
+            if(qmsQualityManagementInspectionDefModel != null){
+                return JSONUtil.createObj().set("success", false).set("msg", "模板已存在").set("modelID", qmsQualityManagementInspectionDefModel.getId());
+            }
             // 创建临时文件
             tempFile = FileUtil.writeBytes(file.getBytes(), FileUtil.file(FileUtil.getTmpDir() +
                     FileUtil.FILE_SEPARATOR + "qmsQualityManagmentInspectionItemTemplate.xlsx"));
@@ -135,8 +143,29 @@ public class QmsQualityManagementInspectionDefModelServiceImpl extends ServiceIm
                     .sheet(0)
                     .headRowNumber(1)
                     .doReadSync();
+
+
+            QmsQualityManagmentInspectionItemAddParam temp = qmsQualityManagmentInspectionItemAddParamList.get(0);
+            String productNumber = temp.getProdectNumber();
+            String prodcutName = temp.getProductName();
+            String productSpecification = temp.getProductSpecification();
+
+            if(ObjectUtil.hasEmpty(prodcutName, productNumber, productSpecification, modelName)) {
+                return JSONUtil.createObj().set("success", false).set("msg", "模板必填字段存在空值，产品名称、产品编码、规格型号为必填");
+            }
+
+            //生成模板
+            qmsQualityManagementInspectionDefModel = new QmsQualityManagementInspectionDefModel();
+            qmsQualityManagementInspectionDefModel.setMoudleName(modelName);
+            qmsQualityManagementInspectionDefModel.setProductNumber(productNumber);
+            qmsQualityManagementInspectionDefModel.setProductName(prodcutName);
+            qmsQualityManagementInspectionDefModel.setProductSpecification(productSpecification);
+
+            this.saveOrUpdate(qmsQualityManagementInspectionDefModel);
+
+            //生成质检明细
             for (int i = 0; i < qmsQualityManagmentInspectionItemAddParamList.size(); i++) {
-                JSONObject jsonObject = qmsQualityManagmentInspectionItemService.parseQmsItemModel(qmsQualityManagmentInspectionItemAddParamList.get(i), i, qmsQualityManagementInspectionDefModel.getId());
+                JSONObject jsonObject = qmsQualityManagmentInspectionItemService.parseQmsItemModel(qmsQualityManagmentInspectionItemAddParamList.get(i), i, qmsQualityManagementInspectionDefModel);
                 if(jsonObject.getBool("success")) {
                     successCount += 1;
                 } else {
@@ -151,8 +180,8 @@ public class QmsQualityManagementInspectionDefModelServiceImpl extends ServiceIm
                     .set("errorDetail", errorDetail);
         } catch (Exception e) {
             e.printStackTrace();
-            log.error(">>> 质量管理模板失败：", e);
-            throw new CommonException("质量管理模板失败");
+            log.error(">>> 质量管理模板导入失败：", e);
+            throw new CommonException("质量管理模板导入失败");
         }finally {
             FileUtil.del(tempFile);
         }

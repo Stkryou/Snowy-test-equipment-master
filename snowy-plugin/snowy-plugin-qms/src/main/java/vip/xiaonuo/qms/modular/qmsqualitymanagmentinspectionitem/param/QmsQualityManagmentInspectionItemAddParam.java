@@ -28,28 +28,45 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.util.Parse
 @Setter
 public class QmsQualityManagmentInspectionItemAddParam {
 
+    /** 产品编码 **/
+    @ExcelProperty(value = "产品编码")
+    private String prodectNumber;
+
+    /** 产品名称 **/
+    @ExcelProperty(value = "产品名称")
+    private String productName;
+
+    /** 规格型号 **/
+    @ExcelProperty(value = "规格型号")
+    private String productSpecification;
+
     /** 工序名称 */
-    @ExcelProperty(value = "工序名称", index = 0)
+    @ExcelProperty(value = "工序名称")
     @Schema(description = "工序名称")
     private String processName;
 
     /** 质检计划名称 */
-    @ExcelProperty(value = "质检计划", index = 4)
+    @ExcelProperty(value = "质检计划")
     @Schema(description = "质检计划名称")
     private String inspectionName;
 
     /** 质检项目名称 */
-    @ExcelProperty(value = "质检项目", index = 5)
+    @ExcelProperty(value = "质检项目")
     @Schema(description = "质检项目名称")
     private String projectName;
 
+    /** 标准值 */
+    @ExcelProperty(value = "标准值")
+    @Schema(description = "标准值")
+    private String targetValue;
+
     /** 上控制限 */
-    @ExcelProperty(value = "上控制限", converter = ParseExcelConverter.class)
+    @ExcelProperty(value = "上控制限"/**converter = ParseExcelConverter.class**/)
     @Schema(description = "上控制限")
     private Double limitUp;
 
     /** 下控制限 */
-    @ExcelProperty(value = "下控制限", converter = ParseExcelConverter.class)
+    @ExcelProperty(value = "下控制限")
     @Schema(description = "下控制限")
     private Double limitDown;
 
@@ -59,12 +76,12 @@ public class QmsQualityManagmentInspectionItemAddParam {
     private String abbreviation;
 
     /** 判定结果 */
-    @ExcelProperty("判定结果")
-    @Schema(description = "判定结果")
+    @ExcelProperty("判断结果")
+    @Schema(description = "判断结果")
     private String judgmentResult;
 
     /** 图片是否上传 */
-    @ExcelProperty(value = "是否图片上传", index = 11)
+    @ExcelProperty("是否图片上传")
     @Schema(description = "图片是否上传")
     private String isImageUpload;
 
@@ -73,9 +90,29 @@ public class QmsQualityManagmentInspectionItemAddParam {
     @Schema(description = "检测工具")
     private String checkTool;
 
+    /** 首检数量 */
+    @ExcelProperty("首检数量")
+    @Schema(description = "首检数量")
+    private String firstCheckNum;
+
+    /** 巡检数量 */
+    @ExcelProperty("巡检数量")
+    @Schema(description = "巡检数量")
+    private String partRolCheckNum;
+
+    /** 自检数量 */
+    @ExcelProperty("自检数量")
+    @Schema(description = "自检数量")
+    private String selfCheckNum;
+
+    /** 末检数量 */
+    @ExcelProperty("末检数量")
+    @Schema(description = "末检数量")
+    private String finalCheckNum;
+
     /** 是否显示SPC */
     @ExcelProperty("显示SPC")
-    @Schema(description = "是否显示SPC")
+    @Schema(description = "显示SPC")
     private String showSpc;
 
     /** 模板ID */

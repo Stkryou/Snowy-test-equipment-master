@@ -32,4 +32,9 @@ public class QmsQualityManagmentInspectionItemIdParam {
     @Schema(description = "主键")
     @NotBlank(message = "id不能为空")
     private String id;
+
+    /** 模板ID */
+    @Schema(description = "模板ID")
+    @NotBlank(message = "模板ID不能为空")
+    private String modelId;
 }
