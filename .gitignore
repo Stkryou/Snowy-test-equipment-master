@@ -34,3 +34,6 @@ tmp/
 !**/allatori/**
 snowy-admin-web/dist.zip
 **/__MACOSX/*
+
+### .env ###
+/snowy-admin-web/.env.development
