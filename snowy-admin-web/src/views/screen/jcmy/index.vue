@@ -58,16 +58,16 @@
 					<div class="cicle6"></div>
 					<div class="cicle7"></div>
 					<div class="cicle8">
-						<span>共赢</span>
+						<span>诚信</span>
 					</div>
 					<div class="cicle9">
-						<span>创新</span>
-					</div>
-					<div class="cicle10">
 						<span>高效</span>
 					</div>
+					<div class="cicle10">
+						<span>绿色</span>
+					</div>
 					<div class="cicle11">
-						<span>诚信</span>
+						<span>和谐</span>
 					</div>
 				</div>
 			</div>
@@ -82,18 +82,9 @@
 
 <script setup>
 	import ScreenHeader from './components/screenHeader.vue'
-	import DashboardContentLeft from './components/DashboardContentLeft.vue'
-	import DashboardContentRight from './components/DashboardContentRight.vue'
-	import PublicBorderBox from './components/publicBorderBox.vue'
 	import bizReportApi from '@/api/biz/bizReportApi'
 	import bizEquipmentReportApi from '@/api/biz/bizEquipmentReportApi'
 	import bizEquipmentInspectionTaskApi from '@/api/biz/bizEquipmentInspectionTaskApi'
-	import EchartsLinear from './components/EchartsLinear.vue'
-	import EchartsLine from './components/EchartsLine.vue'
-	import EchartsPie from './components/EchartsPie.vue'
-	import EchartsTable from './components/EchartsTable.vue'
-	import EchartsFunnel from './components/EchartsFunnel.vue'
-	import dayjs from 'dayjs'
 	const container = ref(null)
 	const isFullscreen = ref(false)
 	// 月度签约总额对比
