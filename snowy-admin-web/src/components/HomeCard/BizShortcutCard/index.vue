@@ -41,9 +41,17 @@
 			})
 	}
 	const leaveFor = (url = '/') => {
-		router.replace({
-			path: url
-		})
+		console.log('url', url)
+		// 判断是否是外部链接
+		if (url.startsWith('http://') || url.startsWith('https://')) {
+			// 外部链接在新窗口打开
+			window.open(url, '_blank')
+		} else {
+			// 内部路由链接使用路由跳转
+			router.replace({
+				path: url
+			})
+		}
 	}
 </script>
 

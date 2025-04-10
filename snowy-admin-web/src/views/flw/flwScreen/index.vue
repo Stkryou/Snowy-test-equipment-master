@@ -44,11 +44,6 @@
 			<dv-decoration-2 style="height: 5px" />
 			<ScreenHeader />
 
-			<!-- 快捷方式 -->
-			<div class="menuContent">
-				<biz-shortcut-card class="kjfsBox" />
-			</div>
-
 			<div class="main">
 				<div class="aimBox">
 					<div class="sphere">
@@ -77,35 +72,10 @@
 				</div>
 			</div>
 
-			<!-- 数据展示 -->
-			<!-- <div class="dashboard-content">
-				<DashboardContentRight :width="'100%'" :data="dataRight" />
-			</div> -->
-			<!-- 图标展示 -->
-			<!-- <div class="dashboard-content">
-				<PublicBorderBox :width="'49%'" :height="data1.height" :title="'设备故障维修工时'" :data="data1.data">
-					<template #content>
-						<EchartsLinear :type="'odd'" :data="equipmentHours" />
-					</template>
-				</PublicBorderBox>
-				<PublicBorderBox :width="'49%'" :height="data1.height" :title="'设备故障排行'" :data="data1.data">
-					<template #content>
-						<EchartsPie :data="pieData" />
-					</template>
-				</PublicBorderBox>
+			<!-- 快捷方式 -->
+			<div class="menuContent">
+				<biz-shortcut-card class="kjfsBox" />
 			</div>
-			<div class="dashboard-content">
-				<PublicBorderBox :width="'49%'" :height="data1.height" :title="'设备巡检任务'">
-					<template #content>
-						<EchartsTable :headers="equipmentPollingColumns" :data="equipmentPollingData" />
-					</template>
-				</PublicBorderBox>
-				<PublicBorderBox :width="'49%'" :height="data1.height" :title="'设备维修时间'">
-					<template #content>
-						<EchartsTable :headers="repairColumns" :data="repairFormatData" />
-					</template>
-				</PublicBorderBox>
-			</div> -->
 		</div>
 	</div>
 </template>
@@ -384,9 +354,13 @@
 		padding-left: 10px;
 	}
 	.menuContent {
+		/* 移除顶部内边距 */
+		/* padding-top: 200px; */
 		width: 100%;
 		height: auto;
 		position: absolute;
+		bottom: 0; /* 添加底部定位 */
+		padding-bottom: 20px; /* 添加底部内边距 */
 		z-index: 1000; /* 添加高z-index确保在顶层 */
 		pointer-events: auto; /* 确保能接收点击事件 */
 		.kjfsBox {

@@ -1,6 +1,13 @@
 <template>
 	<div class="header-title">
-		<div class="header-left-space"></div>
+		<div class="header-left-space">
+			<img
+				style="width: 180px; height: auto"
+				class="header-title-left"
+				src="../../../../assets/images/flw/ltlogo.jpg"
+				alt="logo"
+			/>
+		</div>
 		<span class="title">数字化平台</span>
 		<div class="header-title-right">
 			<span>{{ dayjs().format('YYYY-MM-DD HH:mm:ss') }}</span>
