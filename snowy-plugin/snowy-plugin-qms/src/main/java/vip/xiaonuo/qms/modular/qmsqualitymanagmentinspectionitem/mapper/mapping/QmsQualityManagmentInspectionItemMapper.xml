@@ -12,11 +12,20 @@
     </select>
 
     <delete id="rf">
-        delete from BIZ_QUALITY_MANAGMENT_INSPECTION_ITEM
+        DELETE FROM BIZ_QUALITY_MANAGMENT_INSPECTION_ITEM
         <where>
-            <if test="ew.sqlSegment != null and ew.sqlSegment !=''">
-                ${ew.sqlSegment}
+            1 = 1
+            <if test="ew.sqlSegment !=null and ew.sqlSegment !=''">
+                and ${ew.sqlSegment}
             </if>
         </where>
+    </delete>
+
+    <delete id="rfList" parameterType="java.util.List">
+        DELETE FROM BIZ_QUALITY_MANAGMENT_INSPECTION_ITEM
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
     </delete>
 </mapper>

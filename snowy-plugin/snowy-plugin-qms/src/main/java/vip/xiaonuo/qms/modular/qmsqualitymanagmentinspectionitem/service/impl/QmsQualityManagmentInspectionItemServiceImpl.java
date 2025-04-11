@@ -109,7 +109,7 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
     @Override
     public void delete(List<QmsQualityManagmentInspectionItemIdParam> qmsQualityManagmentInspectionItemIdParamList) {
         // 执行删除
-        this.removeByIds(CollStreamUtil.toList(qmsQualityManagmentInspectionItemIdParamList, QmsQualityManagmentInspectionItemIdParam::getId));
+        this.getBaseMapper().rfList(CollStreamUtil.toList(qmsQualityManagmentInspectionItemIdParamList, QmsQualityManagmentInspectionItemIdParam::getId));
     }
 
     @Override
@@ -204,7 +204,7 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
                     FileUtil.FILE_SEPARATOR + "qmsQualityManagmentInspectionItemTemplate.xlsx"));
 
             //删除原有的内容-假删
-            remove(new QueryWrapper<QmsQualityManagmentInspectionItem>().lambda().eq(QmsQualityManagmentInspectionItem::getModelId, modelId));
+//            remove(new QueryWrapper<QmsQualityManagmentInspectionItem>().lambda().eq(QmsQualityManagmentInspectionItem::getModelId, modelId));
             //真删
             this.getBaseMapper().rf(new QueryWrapper<QmsQualityManagmentInspectionItem>().lambda().eq(QmsQualityManagmentInspectionItem::getModelId, modelId));
 

@@ -12,8 +12,13 @@
  */
 package vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.toolkit.Constants;
+import org.apache.ibatis.annotations.Param;
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.entity.QmsQualityManagementInspectionDefModel;
+
+import java.util.List;
 
 /**
  * 质量管理_质检定义_模版Mapper接口
@@ -22,4 +27,5 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.entity.Qms
  * @date  2025/03/25 09:46
  **/
 public interface QmsQualityManagementInspectionDefModelMapper extends BaseMapper<QmsQualityManagementInspectionDefModel> {
+    void rfList(@Param("ids") List<String>  ids);
 }

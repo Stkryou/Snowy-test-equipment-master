@@ -12,9 +12,11 @@
  */
 package vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.service.impl;
 
+import cn.afterturn.easypoi.cache.manager.POICacheManager;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONArray;
@@ -25,6 +27,7 @@ import com.alibaba.excel.enums.CellExtraTypeEnum;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +35,8 @@ import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.common.util.CommonDownloadUtil;
+import vip.xiaonuo.common.util.CommonResponseUtil;
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.entity.QmsQualityManagementInspectionDefModel;
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.util.ParseExcelListener;
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.mapper.QmsQualityManagementInspectionDefModelMapper;
@@ -42,10 +47,15 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.param.QmsQ
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.service.QmsQualityManagementInspectionDefModelService;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.http.HttpResponse;
 import java.util.List;
 
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.entity.QmsQualityManagmentInspectionItem;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualityManagmentInspectionItemAddParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.QmsQualityManagmentInspectionItemService;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.impl.QmsQualityManagmentInspectionItemServiceImpl;
 
 /**
  * 质量管理_质检定义_模版Service接口实现类
@@ -57,7 +67,7 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.QmsQual
 public class QmsQualityManagementInspectionDefModelServiceImpl extends ServiceImpl<QmsQualityManagementInspectionDefModelMapper, QmsQualityManagementInspectionDefModel> implements QmsQualityManagementInspectionDefModelService {
 
     @Autowired
-    private QmsQualityManagmentInspectionItemService qmsQualityManagmentInspectionItemService;
+    private QmsQualityManagmentInspectionItemServiceImpl qmsQualityManagmentInspectionItemService;
 
     @Override
     public Page<QmsQualityManagementInspectionDefModel> page(QmsQualityManagementInspectionDefModelPageParam qmsQualityManagementInspectionDefModelPageParam) {
@@ -93,8 +103,11 @@ public class QmsQualityManagementInspectionDefModelServiceImpl extends ServiceIm
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void delete(List<QmsQualityManagementInspectionDefModelIdParam> qmsQualityManagementInspectionDefModelIdParamList) {
-        // 执行删除
-        this.removeByIds(CollStreamUtil.toList(qmsQualityManagementInspectionDefModelIdParamList, QmsQualityManagementInspectionDefModelIdParam::getId));
+        // 执行删除先删除明细-然后模板
+        for(QmsQualityManagementInspectionDefModelIdParam list: qmsQualityManagementInspectionDefModelIdParamList){
+            qmsQualityManagmentInspectionItemService.getBaseMapper().rf(new QueryWrapper<QmsQualityManagmentInspectionItem>().lambda().eq(QmsQualityManagmentInspectionItem::getModelId, list.getId()));
+        }
+        this.getBaseMapper().rfList(CollStreamUtil.toList(qmsQualityManagementInspectionDefModelIdParamList, QmsQualityManagementInspectionDefModelIdParam::getId));
     }
 
     @Override
@@ -180,6 +193,17 @@ public class QmsQualityManagementInspectionDefModelServiceImpl extends ServiceIm
             throw new CommonException("质量管理模板导入失败");
         }finally {
             FileUtil.del(tempFile);
+        }
+    }
+
+    public void getQmsModTemplate(HttpServletResponse response) throws IOException {
+        try {
+            InputStream inputStream = POICacheManager.getFile("qmsQualityManagmentInspectionItemTemplate.xlsx");
+            byte[] bytes = IoUtil.readBytes(inputStream);
+            CommonDownloadUtil.download("质检定义导入模板.xlsx", bytes, response);
+        } catch (Exception e) {
+            log.error(">>> 下载质检定义导入模板失败：", e);
+            CommonResponseUtil.renderError(response, "下载质检定义导入模板失败");
         }
     }
 

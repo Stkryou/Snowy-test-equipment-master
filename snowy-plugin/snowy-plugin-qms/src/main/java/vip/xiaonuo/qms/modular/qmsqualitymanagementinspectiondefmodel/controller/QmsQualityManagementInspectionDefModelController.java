@@ -15,8 +15,11 @@ package vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.controlle
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -32,6 +35,8 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.service.Qm
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -128,6 +133,20 @@ public class QmsQualityManagementInspectionDefModelController {
     @PostMapping("/qms/qmsqualitymanagementinspectiondefmodel/parse")
     public CommonResult<JSONObject> parseDefModel(@RequestPart("file") MultipartFile file){
         return CommonResult.data(qmsQualityManagementInspectionDefModelService.parseDefModel(file));
+    }
+
+    /**
+     * 下载用户导入模板
+     *
+     * @author gouyu
+     * @date 2022/4/24 20:00
+     */
+    @ApiOperationSupport(order = 15)
+    @Operation(summary = "下载质检定义导入模版")
+    @CommonLog("下载质检定义导入模版")
+    @GetMapping(value = "/qms/qmsqualitymanagementinspectiondefmodel/getQmsModTemplate", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public void getQmsModTemplate(HttpServletResponse response) throws IOException {
+        qmsQualityManagementInspectionDefModelService.getQmsModTemplate(response);
     }
 
 
