@@ -81,8 +81,9 @@
 	.title {
 		height: 45px;
 		border-bottom: 1px solid #57c6f8;
-		display: flex;
 		align-items: center;
+		display: flex;
+
 		padding-left: 10px;
 	}
 	.mg-l-5 {

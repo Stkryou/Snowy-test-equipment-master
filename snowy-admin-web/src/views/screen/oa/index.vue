@@ -119,7 +119,7 @@
 
 	// const tableColumns = ['合同名称', '合同编号', '合同类型', '总金额（元）', '签订时间']
 	// const repairColumns = ['工单编号', '故障时间', '故障描述', '处理人', '处理时间']
-	// let formatTableData = ref([])
+	let formatTableData = ref([])
 	// let repairFormatData = ref([])
 
 	// const tableCoulumns = [
@@ -251,8 +251,8 @@
 			dataLeft.value[1].value = res.businessCount
 			dataLeft.value[2].value = res.contractCount
 			dataLeft.value[3].value = res.projectCount
-			dataLeft.value[4].value = res.totalContractAmount
-			dataLeft.value[5].value = res.clueCount
+			//dataLeft.value[4].value = res.totalContractAmount
+			//dataLeft.value[5].value = res.clueCount
 			dataRight.value[0].value = res.equipmentCount
 			dataRight.value[1].value = res.inspectionCount
 			dataRight.value[2].value = res.repairCount
@@ -262,7 +262,7 @@
 			linearData.value = res.monthlySigningAmount
 			lineData.value = res.quarterlySigningAmount
 			yearData.value = res.annualSigningAmount
-			// pieData.value = res.faultRank
+			pieData.value = res.faultRank
 			tableData.value = res.contractList
 			// repairData.value = res.repairTime
 			conversionData.value = res.businessConversionRate
@@ -330,8 +330,8 @@
 			padding: 20px;
 			box-sizing: border-box;
 			display: flex;
-			justify-content: space-between;
 			align-items: center;
+			justify-content: space-between;
 		}
 	}
 

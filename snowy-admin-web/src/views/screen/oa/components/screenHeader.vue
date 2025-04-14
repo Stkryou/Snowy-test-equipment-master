@@ -19,8 +19,9 @@
 		height: 60px;
 		background-color: #021722;
 		display: flex;
-		justify-content: space-between;
 		align-items: center;
+		justify-content: space-between;
+
 		padding: 0 60px 0 20px;
 		box-sizing: border-box;
 		background-image: url('/img/top1.png');

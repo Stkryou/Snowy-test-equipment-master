@@ -91,7 +91,6 @@
 		// const data1 = []
 		// const data2 = []
 		// const xData1 = []
-		// const xData2 = []
 
 		props.data.forEach((item, index) => {
 			if (props.type !== 'odd') {

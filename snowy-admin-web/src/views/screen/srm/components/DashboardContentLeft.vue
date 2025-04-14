@@ -34,8 +34,9 @@
 			background-color: rgba(10, 175, 246, 0.27);
 			display: flex;
 			flex-direction: column;
-			justify-content: center;
+
 			align-items: center;
+			justify-content: center;
 			border-right: 4px solid;
 			row-gap: 10px;
 			font-weight: 700;

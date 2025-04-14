@@ -36,8 +36,8 @@
 			flex-direction: column;
 			justify-content: center;
 			align-items: center;
-			border-right: 4px solid;
 			row-gap: 10px;
+			border-right: 4px solid;
 			font-weight: 700;
 			border-radius: 6px 0 0 6px;
 			.value {

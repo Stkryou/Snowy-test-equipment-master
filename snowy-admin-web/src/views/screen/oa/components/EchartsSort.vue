@@ -98,6 +98,7 @@
 		// const xData2 = []
 
 		props.data.forEach((item, index) => {
+			if (item.name === '2024年' || '2025年') return // 跳过年份
 			if (props.type !== 'odd') {
 				chartOption.value.series[index].name = item.name
 				chartOption.value.legend.data[index] = item.name

@@ -34,8 +34,8 @@
 			flex-direction: column;
 			justify-content: space-between;
 			align-items: center;
-			row-gap: 10px;
 			font-weight: 700;
+			row-gap: 10px;
 			color: #ffffff;
 			font-size: 14px;
 			background-image: url('/img/guangzhu.png');

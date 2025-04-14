@@ -23,9 +23,9 @@
 	const chartOption = ref({
 		grid: {
 			top: '25%',
+			bottom: '15%',
 			left: '14%',
-			right: '10%',
-			bottom: '15%'
+			right: '10%'
 		},
 		tooltip: {
 			trigger: 'axis',

@@ -19,7 +19,7 @@
 		header: ['序号', '申请部门', '物资名称', '规格型号', '采购类型', '单位', '数量', '预算单位', '预算总额'],
 		headerHeight: 40,
 		rowHeight: 30,
-		colWidth: [80, 200, 300, 300, 150, 80, 80, 150, 250],
+		colWidth: [75, 200, 300, 300, 150, 80, 80, 150, 250],
 		data: props.data,
 		headerStyle: 'background: #1E2D45; color: #fff; font-weight: bold;',
 		rowStyle: 'color: #333; border-bottom: 1px solid #eee;',

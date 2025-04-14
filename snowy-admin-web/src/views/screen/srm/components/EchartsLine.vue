@@ -146,8 +146,8 @@
 
 <style scoped lang="less">
 	.chart {
-		height: calc(100% - 40px);
 		width: 100%;
+		height: calc(100% - 40px);
 	}
 
 	.chart-template {

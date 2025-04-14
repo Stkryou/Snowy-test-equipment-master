@@ -25,8 +25,8 @@
 		height: 100px;
 		display: flex;
 		justify-content: space-around;
-		align-items: center;
 		column-gap: 20px;
+		align-items: center;
 		.content-right-item {
 			flex: 1;
 			height: 100px;

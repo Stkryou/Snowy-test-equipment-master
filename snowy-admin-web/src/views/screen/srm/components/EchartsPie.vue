@@ -79,7 +79,7 @@
 
 <style scoped>
 	.chart {
-		height: 86%;
 		width: 90%;
+		height: 86%;
 	}
 </style>
