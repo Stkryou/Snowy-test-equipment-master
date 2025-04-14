@@ -41,6 +41,21 @@ public class QmsQualityManagementInspectionDefModelEditParam {
     @NotBlank(message = "moudleName不能为空")
     private String moudleName;
 
+    /** 产品编码 */
+    @Schema(description = "产品编码", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotBlank(message = "moudleName不能为空")
+    private String productNumber;
+
+    /** 产品名称 */
+    @Schema(description = "产品名称", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotBlank(message = "moudleName不能为空")
+    private String productName;
+
+    /** 规格型号 */
+    @Schema(description = "规格型号", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotBlank(message = "moudleName不能为空")
+    private String productSpecification;
+
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;

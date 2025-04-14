@@ -14,19 +14,28 @@ package vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.enums.CellExtraTypeEnum;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.entity.QmsQualityManagementInspectionDefModel;
+import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.service.QmsQualityManagementInspectionDefModelService;
+import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.util.ParseExcelListener;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.entity.QmsQualityManagmentInspectionItem;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.mapper.QmsQualityManagmentInspectionItemMapper;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualityManagmentInspectionItemAddParam;
@@ -35,6 +44,7 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualit
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualityManagmentInspectionItemPageParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.QmsQualityManagmentInspectionItemService;
 
+import java.io.File;
 import java.util.List;
 
 /**
@@ -46,6 +56,8 @@ import java.util.List;
 @Service
 public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<QmsQualityManagmentInspectionItemMapper, QmsQualityManagmentInspectionItem> implements QmsQualityManagmentInspectionItemService {
 
+    @Autowired
+    private QmsQualityManagementInspectionDefModelService qmsQualityManagementInspectionDefModelService;
 
     @Override
     public Page<QmsQualityManagmentInspectionItem> page(QmsQualityManagmentInspectionItemPageParam qmsQualityManagmentInspectionItemPageParam) {
@@ -97,7 +109,7 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
     @Override
     public void delete(List<QmsQualityManagmentInspectionItemIdParam> qmsQualityManagmentInspectionItemIdParamList) {
         // 执行删除
-        this.removeByIds(CollStreamUtil.toList(qmsQualityManagmentInspectionItemIdParamList, QmsQualityManagmentInspectionItemIdParam::getId));
+        this.getBaseMapper().rfList(CollStreamUtil.toList(qmsQualityManagmentInspectionItemIdParamList, QmsQualityManagmentInspectionItemIdParam::getId));
     }
 
     @Override
@@ -115,7 +127,7 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
     }
 
     @Override
-    public JSONObject parseQmsItemModel(QmsQualityManagmentInspectionItemAddParam qmsQualityManagmentInspectionItemAddParam, int i, String modelId) {
+    public JSONObject parseQmsItemModel(QmsQualityManagmentInspectionItemAddParam qmsQualityManagmentInspectionItemAddParam, int i, QmsQualityManagementInspectionDefModel qmsModel) {
         //工序名称
         String processName = qmsQualityManagmentInspectionItemAddParam.getProcessName();
         //质检计划名称
@@ -125,7 +137,7 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
 
         // 校验必填参数
         if(ObjectUtil.hasEmpty(processName, inspectionName, projectName)) {
-            return JSONUtil.createObj().set("index", i + 1).set("success", false).set("msg", "必填字段存在空值");
+            return JSONUtil.createObj().set("index", i + 1).set("success", false).set("msg", "质检项必填字段存在空值，工序名称、质检计划名称、质检项目名称必填");
         } else {
             try {
 
@@ -136,6 +148,8 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
                 qmsQualityManagmentInspectionItem.setInspectionName(inspectionName);
                 qmsQualityManagmentInspectionItem.setProjectName(projectName);
 
+                //标准值
+                qmsQualityManagmentInspectionItem.setTargetValue(qmsQualityManagmentInspectionItemAddParam.getTargetValue());
                 //上控制限
                 qmsQualityManagmentInspectionItem.setLimitUp(qmsQualityManagmentInspectionItemAddParam.getLimitUp());
                 //下控制限
@@ -146,12 +160,20 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
                 qmsQualityManagmentInspectionItem.setJudgmentResult(qmsQualityManagmentInspectionItemAddParam.getJudgmentResult());
                 //图片是否上传
                 qmsQualityManagmentInspectionItem.setIsImageUpload(qmsQualityManagmentInspectionItemAddParam.getIsImageUpload());
+                //首检数量
+                qmsQualityManagmentInspectionItem.setFirstCheckNum(qmsQualityManagmentInspectionItemAddParam.getFirstCheckNum());
+                //巡检数量
+                qmsQualityManagmentInspectionItem.setPartRolCheckNum(qmsQualityManagmentInspectionItemAddParam.getPartRolCheckNum());
+                //自检数量
+                qmsQualityManagmentInspectionItem.setSelfCheckNum(qmsQualityManagmentInspectionItemAddParam.getSelfCheckNum());
+                //末检数量
+                qmsQualityManagmentInspectionItem.setFinalCheckNum(qmsQualityManagmentInspectionItemAddParam.getFinalCheckNum());
                 //检测工具
                 qmsQualityManagmentInspectionItem.setCheckTool(qmsQualityManagmentInspectionItemAddParam.getCheckTool());
                 //显示SPC
                 qmsQualityManagmentInspectionItem.setShowSpc(qmsQualityManagmentInspectionItemAddParam.getShowSpc());
                 //模板ID
-                qmsQualityManagmentInspectionItem.setModelId(modelId);
+                qmsQualityManagmentInspectionItem.setModelId(qmsModel.getId());
 
 
                 this.saveOrUpdate(qmsQualityManagmentInspectionItem);
@@ -167,5 +189,53 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
 
     public List<QmsQualityManagmentInspectionItem> getList(Wrapper<QmsQualityManagmentInspectionItem> queryWrapper){
         return this.getBaseMapper().getList(queryWrapper);
+    }
+
+    public JSONObject duplicateImport(MultipartFile file, String modelId){
+        QueryWrapper<QmsQualityManagementInspectionDefModel> qw = new QueryWrapper<QmsQualityManagementInspectionDefModel>().eq("id", modelId);
+        QmsQualityManagementInspectionDefModel qmsModel =  qmsQualityManagementInspectionDefModelService.getBaseMapper().selectOne(qw);
+        int successCount = 0;
+        int errorCount = 0;
+        File tempFile = null;
+        try{
+            JSONArray errorDetail = JSONUtil.createArray();
+            // 创建临时文件
+            tempFile = FileUtil.writeBytes(file.getBytes(), FileUtil.file(FileUtil.getTmpDir() +
+                    FileUtil.FILE_SEPARATOR + "qmsQualityManagmentInspectionItemTemplate.xlsx"));
+
+            //删除原有的内容-假删
+//            remove(new QueryWrapper<QmsQualityManagmentInspectionItem>().lambda().eq(QmsQualityManagmentInspectionItem::getModelId, modelId));
+            //真删
+            this.getBaseMapper().rf(new QueryWrapper<QmsQualityManagmentInspectionItem>().lambda().eq(QmsQualityManagmentInspectionItem::getModelId, modelId));
+
+            // 读取excel
+            List<QmsQualityManagmentInspectionItemAddParam>  qmsQualityManagmentInspectionItemAddParamList =  EasyExcel.read(tempFile).head(QmsQualityManagmentInspectionItemAddParam.class)
+                    .registerReadListener(new ParseExcelListener()) //注册监听器
+                    .extraRead(CellExtraTypeEnum.MERGE) //合并单元格的处理
+                    .sheet(0)
+                    .headRowNumber(1)
+                    .doReadSync();
+            for (int i = 0; i < qmsQualityManagmentInspectionItemAddParamList.size(); i++) {
+                JSONObject jsonObject = parseQmsItemModel(qmsQualityManagmentInspectionItemAddParamList.get(i), i, qmsModel);
+                if(jsonObject.getBool("success")) {
+                    successCount += 1;
+                } else {
+                    errorCount += 1;
+                    errorDetail.add(jsonObject);
+                }
+            }
+            JSONObject jsonObject = JSONUtil.createObj()
+                    .set("totalCount", qmsQualityManagmentInspectionItemAddParamList.size())
+                    .set("successCount", successCount)
+                    .set("errorCount", errorCount)
+                    .set("errorDetail", errorDetail);
+
+            return jsonObject;
+        }catch(Exception e) {
+            e.printStackTrace();
+            throw new CommonException("质量管理模板导入失败");
+        }finally {
+            FileUtil.del(tempFile);
+        }
     }
 }

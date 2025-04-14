@@ -16,6 +16,10 @@ import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.multipart.MultipartFile;
+import vip.xiaonuo.common.pojo.CommonResult;
+import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.entity.QmsQualityManagementInspectionDefModel;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.entity.QmsQualityManagmentInspectionItem;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualityManagmentInspectionItemAddParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualityManagmentInspectionItemEditParam;
@@ -83,8 +87,10 @@ public interface QmsQualityManagmentInspectionItemService extends IService<QmsQu
     /**
      * 模板导入
      */
-    JSONObject parseQmsItemModel(QmsQualityManagmentInspectionItemAddParam param, int i, String modelId);
+    JSONObject parseQmsItemModel(QmsQualityManagmentInspectionItemAddParam param, int i, QmsQualityManagementInspectionDefModel qmsModel);
 
     List<QmsQualityManagmentInspectionItem> getList(Wrapper<QmsQualityManagmentInspectionItem> queryWrapper);
+
+    JSONObject duplicateImport(MultipartFile file, String modelId);
 
 }

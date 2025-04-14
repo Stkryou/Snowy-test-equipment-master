@@ -41,7 +41,6 @@ import vip.xiaonuo.common.util.CommonResponseUtil;
 import vip.xiaonuo.equipment.modular.equipmentcategory.entity.BizEquipmentCategory;
 import vip.xiaonuo.equipment.modular.equipmentcategory.param.BizEquipmentImportParam;
 import vip.xiaonuo.equipment.modular.equipmentcategory.service.BizEquipmentCategoryService;
-import vip.xiaonuo.equipment.modular.equipmentcategory.service.impl.BizEquipmentCategoryServiceImpl;
 import vip.xiaonuo.equipment.modular.equipmentparameter.entity.BizEquipmentParameter;
 import vip.xiaonuo.equipment.modular.equipmentparameter.service.BizEquipmentParameterService;
 import vip.xiaonuo.equipment.modular.equipmentrelation.enums.BizEquipmentRelationCategoryEnum;
@@ -287,11 +286,13 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
                 //设备制造商
                 bizEquipmentBasicInfo.setEquipmentManufacturer(bizEquipmentImportParam.getEquipmentManufacturer());
                 //位置
-                bizEquipmentBasicInfo.setPosition(bizEquipmentImportParam.getPosition());
+//                bizEquipmentBasicInfo.setPosition(bizEquipmentImportParam.getPosition());
                 //启用时间
                 bizEquipmentBasicInfo.setEnableTime(bizEquipmentImportParam.getEnableTime());
                 //使用年限
                 bizEquipmentBasicInfo.setUsefulLife(bizEquipmentImportParam.getUsefulLife());
+                //购买时间
+                bizEquipmentBasicInfo.setBuyTime(bizEquipmentImportParam.getBuyTime());
                 //出厂时间
                 bizEquipmentBasicInfo.setOutFactoryTime(bizEquipmentImportParam.getOutFactoryTime());
                 //管理等级

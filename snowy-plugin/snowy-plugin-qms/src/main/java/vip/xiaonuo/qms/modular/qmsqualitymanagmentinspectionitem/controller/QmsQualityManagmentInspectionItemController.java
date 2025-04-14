@@ -13,16 +13,25 @@
 package vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.enums.CellExtraTypeEnum;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.annotation.CommonLog;
+import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.pojo.CommonResult;
+import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.entity.QmsQualityManagementInspectionDefModel;
+import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.util.ParseExcelListener;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.entity.QmsQualityManagmentInspectionItem;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualityManagmentInspectionItemAddParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualityManagmentInspectionItemEditParam;
@@ -33,6 +42,8 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.QmsQual
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+
+import java.io.File;
 import java.util.List;
 
 /**
@@ -119,6 +130,19 @@ public class QmsQualityManagmentInspectionItemController {
     @GetMapping("/qms/qualitymanagmentinspectionitem/detail")
     public CommonResult<QmsQualityManagmentInspectionItem> detail(@Valid QmsQualityManagmentInspectionItemIdParam qmsQualityManagmentInspectionItemIdParam) {
         return CommonResult.data(qmsQualityManagmentInspectionItemService.detail(qmsQualityManagmentInspectionItemIdParam));
+    }
+
+    /**
+     * 导入质检模板明细
+     *
+     * @author zhangp
+     * @date  2025/04/07 16:38
+     */
+    @Operation(summary = "导入质检模板明细")
+    @SaCheckPermission("/qms/qualitymanagmentinspectionitem/duplicateImport")
+    @PostMapping("/qms/qualitymanagmentinspectionitem/duplicateImport")
+    public CommonResult<JSONObject> duplicateImport(@RequestPart("file") MultipartFile file , String modelId) {
+        return CommonResult.data(qmsQualityManagmentInspectionItemService.duplicateImport(file, modelId));
     }
 
 }

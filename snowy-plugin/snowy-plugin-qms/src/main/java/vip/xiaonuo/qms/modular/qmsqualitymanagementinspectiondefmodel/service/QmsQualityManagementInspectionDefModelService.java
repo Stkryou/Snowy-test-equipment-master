@@ -15,6 +15,7 @@ package vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.service;
 import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.entity.QmsQualityManagementInspectionDefModel;
@@ -23,6 +24,8 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.param.QmsQ
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.param.QmsQualityManagementInspectionDefModelIdParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.param.QmsQualityManagementInspectionDefModelPageParam;
 
+import java.io.IOException;
+import java.net.http.HttpResponse;
 import java.util.List;
 
 /**
@@ -83,4 +86,9 @@ public interface QmsQualityManagementInspectionDefModelService extends IService<
 
     JSONObject parseDefModel(MultipartFile file);
 
+    /**
+     * 获取模板
+     * @param response
+     */
+    void getQmsModTemplate(HttpServletResponse response) throws IOException;
 }

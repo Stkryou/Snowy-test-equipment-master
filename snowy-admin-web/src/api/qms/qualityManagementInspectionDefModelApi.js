@@ -27,5 +27,9 @@ export default {
 	//模板定义解析_质检定义_模版
 	qualityManagementInspectionDefModelParse(data) {
 		return request('parse', data, 'post')
+	},
+	//下载导入模版
+	getQmsModTemplate(data) {
+		return request('getQmsModTemplate', data, 'get', { responseType: 'blob' })
 	}
 }

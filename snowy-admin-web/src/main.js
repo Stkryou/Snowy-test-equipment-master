@@ -9,6 +9,7 @@ import VxeUITable from 'vxe-table'
 import 'vxe-table/lib/style.css'
 import '@/assets/font/iconfont.css'
 import '@/assets/font/iconfont.js'
+import "./assets/icons/mobile/custom/iconfont.js"
 import VxeUI from 'vxe-pc-ui'
 import 'vxe-pc-ui/lib/style.css'
 import VxeUIPluginExportXLSX from '@vxe-ui/plugin-export-xlsx'

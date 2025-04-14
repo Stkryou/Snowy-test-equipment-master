@@ -1,11 +1,5 @@
 <template>
-	<xn-form-container
-		:title="formData.id ? '编辑质量管理_质检定义_模版' : '增加质量管理_质检定义_模版'"
-		:width="700"
-		v-model:open="open"
-		:destroy-on-close="true"
-		@close="onClose"
-	>
+	<xn-form-container :title="getFormTitle()" :width="700" v-model:open="open" :destroy-on-close="true" @close="onClose">
 		<a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal">
 			<a-row :gutter="16">
 				<a-col :span="12">
@@ -14,8 +8,20 @@
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
-					<a-form-item label="扩展信息：" name="extJson">
-						<a-input v-model:value="formData.extJson" placeholder="请输入扩展信息" allow-clear />
+					<a-form-item label="产品编码：" name="productNumber">
+						<a-input v-model:value="formData.productNumber" placeholder="请输入产品编码" allow-clear />
+					</a-form-item>
+				</a-col>
+			</a-row>
+			<a-row :gutter="16">
+				<a-col :span="12">
+					<a-form-item label="产品名称：" name="productName">
+						<a-input v-model:value="formData.productName" placeholder="请输入产品名称" allow-clear />
+					</a-form-item>
+				</a-col>
+				<a-col :span="12">
+					<a-form-item label="规格型号：" name="productSpecification">
+						<a-input v-model:value="formData.productSpecification" placeholder="请输入规格型号" allow-clear />
 					</a-form-item>
 				</a-col>
 			</a-row>
@@ -40,7 +46,7 @@
 	const submitLoading = ref(false)
 
 	// 打开抽屉
-	const onOpen = (record) => {
+	const openForm = (record) => {
 		open.value = true
 		if (record) {
 			let recordData = cloneDeep(record)
@@ -55,8 +61,17 @@
 	}
 	// 默认要校验的
 	const formRules = {
-		moudleName: [required('请输入模版名称')]
+		moudleName: [required('请输入模版名称')],
+		productName: [required('请输入产品名称')],
+		productNumber: [required('请输入产品编码')],
+		productSpecification: [required('请输入规格型号')]
 	}
+
+	// 获取表单标题
+	const getFormTitle = () => {
+		return formData.id ? '编辑质检模版' : '新增质检模版'
+	}
+
 	// 验证并提交数据
 	const onSubmit = () => {
 		formRef.value.validate().then(() => {
@@ -75,6 +90,6 @@
 	}
 	// 抛出函数
 	defineExpose({
-		onOpen
+		openForm
 	})
 </script>
