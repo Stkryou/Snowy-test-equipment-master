@@ -4,6 +4,7 @@
 		:open="deleteVisible"
 		@openChange="deleteVisibleChange"
 		@confirm="deleteBatch"
+		:disabled='isDeleteFlag'
 	>
 		<a-button danger>
 			<template #icon><delete-outlined /></template>
@@ -24,10 +25,18 @@
 		selectedRowKeys: {
 			type: Array,
 			default: () => []
-		}
+		},
+		isDeleteFlag: {
+		type: Boolean,
+		default: false
+	}
 	})
 	// 参数校验
 	const deleteVisibleChange = () => {
+		if (props.isDeleteFlag) {
+		deleteVisible.value = false
+		return false
+	}
 		if (deleteVisible.value) {
 			deleteVisible.value = false
 			return false
