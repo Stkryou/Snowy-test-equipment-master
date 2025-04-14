@@ -14,8 +14,21 @@ export const required = (message, trigger = ['blur', 'change']) => ({
 	trigger
 })
 
+/**
+ * 最大长度验证规则
+ * @param {number} max 最大长度
+ * @param {string} message 错误提示信息
+ * @param {string|array} trigger 触发方式
+ * @returns {object} 验证规则对象
+ */
+export const maxLength = (max, message = `长度不能超过${max}个字符`, trigger = ['blur', 'change']) => ({
+	max,
+	message,
+	trigger
+})
+
 // 常用正则规则大全：https://any86.github.io/any-rule/
-// 表单上面使用参照菜单管理的 title 字段，例如：-> title: [required('请输入菜单名称'), rules.horizontalChart]
+// 表单上面使用参照菜单管理的 title 字段，例如：-> title: [required('请输入菜单名称'), rules.horizontalChart, maxLength(20)]
 export const rules = {
 	phone: {
 		pattern: /^(13[0-9]|14[579]|15[0-3,5-9]|16[6]|17[0135678]|18[0-9]|19[89])\d{8}$/,
@@ -50,15 +63,15 @@ export const rules = {
 	},
 	horizontalChart: {
 		pattern: /^[^-]*$/,
-		message: '不可包含横杠 “-”'
+		message: '不可包含横杠 "-"'
 	},
 	initialNotBackslashChart: {
 		pattern: /^(?!\/)[\s\S]*$/,
-		message: '首字母不可出现反斜杠 “/”'
+		message: '首字母不可出现反斜杠 "/"'
 	},
 	initialYesBackslashChart: {
 		pattern: /^\/[^/].*$/,
-		message: '首字母必须是反斜杠 “/”'
+		message: '首字母必须是反斜杠 "/"'
 	},
 	mustBeLetters: {
 		pattern: /^[a-zA-Z]+$/,
