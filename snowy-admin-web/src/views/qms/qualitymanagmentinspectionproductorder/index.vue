@@ -90,17 +90,20 @@
 		</s-table>
 	</a-card>
 	<Form ref="formRef" @successful="tableRef.refresh(true)" />
+	<Formzjzx ref="formzjzxRef" @successful="tableRef.refresh(true)" />
 </template>
 
 <script setup name="qualitymanagmentinspectionproductorder">
 	import tool from '@/utils/tool'
 	import { cloneDeep } from 'lodash-es'
 	import Form from './form.vue'
+	import Formzjzx from './formzjzx.vue'
 	import qualityManagmentInspectionProductOrderApi from '@/api/qms/qualityManagmentInspectionProductOrderApi'
 	const searchFormState = ref({})
 	const searchFormRef = ref()
 	const tableRef = ref()
 	const formRef = ref()
+	const formzjzxRef = ref()
 	const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 	const columns = [
 		{
@@ -172,6 +175,7 @@
 	//执行检查
 	const generateInspectionTask = (record, type) => {
 		console.log(record, type)
+		formzjzxRef.value.onOpen(record, type)
 	}
 
 	const selectedRowKeys = ref([])

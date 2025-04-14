@@ -1,6 +1,6 @@
 <template>
 	<xn-form-container
-		:title="formData.id ? '编辑生成任务' : '新增生成任务'"
+		:title="formData.id ? '编辑生产任务' : '新增生产任务'"
 		:width="800"
 		v-model:open="open"
 		:destroy-on-close="true"
