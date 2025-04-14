@@ -30,4 +30,6 @@ public interface QmsQualityManagmentInspectionItemMapper extends BaseMapper<QmsQ
     List<QmsQualityManagmentInspectionItem> getList(@Param(Constants.WRAPPER) Wrapper queryWrapper);
 
     void rf(@Param(Constants.WRAPPER) Wrapper queryWrapper);
+
+    void rfList(@Param("ids") List<String> ids);
 }

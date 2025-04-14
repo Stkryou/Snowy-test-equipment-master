@@ -1,123 +1,155 @@
 <template>
 	<a-card :bordered="false">
-		<a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
+		<!-- 搜索表单 -->
+		<a-form ref="searchFormRef" :model="searchFormState" class="ant-advanced-search-form">
 			<a-row :gutter="24">
 				<a-col :span="6">
-					<a-form-item label="工序名称" name="processName">
-						<a-input v-model:value="searchFormState.processName" placeholder="请输入工序名称" />
-					</a-form-item>
-				</a-col>
-				<a-col :span="6">
-					<a-form-item label="质检计划名称" name="inspectionName">
-						<a-input v-model:value="searchFormState.inspectionName" placeholder="请输入质检计划名称" />
-					</a-form-item>
-				</a-col>
-				<a-col :span="6">
 					<a-form-item label="质检项目名称" name="projectName">
-						<a-input v-model:value="searchFormState.projectName" placeholder="请输入质检项目名称" />
-					</a-form-item>
-				</a-col>
-				<a-col :span="6" v-show="advanced">
-					<a-form-item label="判定结果" name="judgmentResult">
-						<a-input v-model:value="searchFormState.judgmentResult" placeholder="请输入判定结果" />
-					</a-form-item>
-				</a-col>
-				<a-col :span="6" v-show="advanced">
-					<a-form-item label="图片是否上传" name="isImageUpload">
-						<a-input v-model:value="searchFormState.isImageUpload" placeholder="请输入图片是否上传" />
-					</a-form-item>
-				</a-col>
-				<a-col :span="6" v-show="advanced">
-					<a-form-item label="模板ID" name="modelId">
-						<a-input v-model:value="searchFormState.modelId" placeholder="请输入模板ID" />
+						<a-input v-model:value="searchFormState.projectName" placeholder="请输入质检项目名称" allow-clear />
 					</a-form-item>
 				</a-col>
 				<a-col :span="6">
-					<a-button type="primary" @click="tableRef.refresh(true)">查询</a-button>
-					<a-button style="margin: 0 8px" @click="reset">重置</a-button>
-					<a @click="toggleAdvanced" style="margin-left: 8px">
-						{{ advanced ? '收起' : '展开' }}
-						<component :is="advanced ? 'up-outlined' : 'down-outlined'" />
-					</a>
+					<a-form-item>
+						<a-space>
+							<a-button type="primary" @click="handleSearch">
+								<template #icon><search-outlined /></template>
+								查询
+							</a-button>
+							<a-button @click="reset">
+								<template #icon><reload-outlined /></template>
+								重置
+							</a-button>
+						</a-space>
+					</a-form-item>
 				</a-col>
 			</a-row>
 		</a-form>
+
+		<!-- 表格 -->
 		<s-table
 			ref="tableRef"
 			:columns="columns"
 			:data="loadData"
-			:alert="options.alert.show"
+			:alert="tableOptions.alert.show"
 			bordered
-			:row-key="(record) => record.id"
+			row-key="id"
 			:tool-config="toolConfig"
-			:row-selection="options.rowSelection"
+			:row-selection="tableOptions.rowSelection"
+			:scroll="{ x: 'max-content' }"
 		>
-			<template #operator class="table-operator">
+			<!-- 表格顶部操作区 -->
+			<template #operator>
 				<a-space>
-					<a-button type="primary" @click="formRef.onOpen()" v-if="hasPerm('qualityManagmentInspectionItemAdd')">
+					<!-- <a-button type="primary" @click="formRef.onOpen()" v-if="hasPerm('qualityManagmentInspectionItemAdd')">
 						<template #icon><plus-outlined /></template>
 						新增
-					</a-button>
-					<xn-batch-button
+					</a-button> -->
+					<a-button
+						danger
+						:disabled="selectedRowKeys.length === 0"
 						v-if="hasPerm('qualityManagmentInspectionItemBatchDelete')"
-						buttonName="批量删除"
-						icon="DeleteOutlined"
-						:selectedRowKeys="selectedRowKeys"
-						@batchCallBack="deleteBatchQualityManagmentInspectionItem"
-					/>
+						@click="deleteBatchQualityManagmentInspectionItem"
+					>
+						<template #icon><delete-outlined /></template>
+						批量删除({{ selectedRowKeys.length }})
+					</a-button>
 				</a-space>
 			</template>
+
 			<template #bodyCell="{ column, record }">
 				<template v-if="column.dataIndex === 'action'">
 					<a-space>
-						<a @click="formRef.onOpen(record)" v-if="hasPerm('qualityManagmentInspectionItemEdit')">编辑</a>
+						<a-button
+							type="link"
+							@click="formRef.openForm(record)"
+							v-if="hasPerm('qualityManagmentInspectionItemEdit')"
+						>
+							编辑
+						</a-button>
 						<a-divider
 							type="vertical"
 							v-if="hasPerm(['qualityManagmentInspectionItemEdit', 'qualityManagmentInspectionItemDelete'], 'and')"
 						/>
-						<a-popconfirm title="确定要删除吗？" @confirm="deleteQualityManagmentInspectionItem(record)">
-							<a-button type="link" danger size="small" v-if="hasPerm('qualityManagmentInspectionItemDelete')"
-								>删除</a-button
-							>
+						<a-popconfirm
+							title="确定要删除此质检项目吗？"
+							@confirm="deleteQualityManagmentInspectionItem(record)"
+							ok-text="确定"
+							cancel-text="取消"
+							v-if="hasPerm('qualityManagmentInspectionItemDelete')"
+						>
+							<a-button type="link" danger size="small"> 删除 </a-button>
 						</a-popconfirm>
 					</a-space>
 				</template>
 			</template>
 		</s-table>
 	</a-card>
-	<Form ref="formRef" @successful="tableRef.refresh(true)" />
+	<Form ref="formRef" @successful="onFormSuccess" />
 </template>
 
 <script setup name="qualitymanagmentinspectionitem">
+	import { ref } from 'vue'
 	import tool from '@/utils/tool'
 	import { cloneDeep } from 'lodash-es'
 	import Form from './form.vue'
 	import qualityManagmentInspectionItemApi from '@/api/qms/qualityManagmentInspectionItemApi'
+	import { SearchOutlined, ReloadOutlined, PlusOutlined, DeleteOutlined } from '@ant-design/icons-vue'
+
+	// 搜索表单状态
 	const searchFormState = ref({})
 	const searchFormRef = ref()
 	const tableRef = ref()
 	const formRef = ref()
-	const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 
-	// 查询区域显示更多控制
-	const advanced = ref(false)
-	const toggleAdvanced = () => {
-		advanced.value = !advanced.value
+	// 表格工具配置
+	const toolConfig = {
+		refresh: true,
+		height: true,
+		columnSetting: true,
+		striped: false
 	}
+
+	// 选中行数据
+	const selectedRowKeys = ref([])
+
+	// 表格列定义
 	const columns = [
+		{
+			title: '产品编码',
+			dataIndex: 'prodectNumber',
+			align: 'center',
+			fixed: 'left'
+		},
+		{
+			title: '产品名称',
+			dataIndex: 'productName',
+			align: 'center',
+			fixed: 'left'
+		},
+		{
+			title: '规格型号',
+			dataIndex: 'productSpecification',
+			align: 'center',
+			fixed: 'left'
+		},
 		{
 			title: '工序名称',
 			dataIndex: 'processName',
 			align: 'center'
 		},
 		{
-			title: '质检计划名称',
+			title: '质检计划',
 			dataIndex: 'inspectionName',
 			align: 'center'
 		},
 		{
-			title: '质检项目名称',
+			title: '质检项目',
 			dataIndex: 'projectName',
+			align: 'center'
+		},
+		{
+			title: '标准值',
+			dataIndex: 'targetValue',
 			align: 'center'
 		},
 		{
@@ -151,46 +183,54 @@
 			align: 'center'
 		},
 		{
-			title: '是否显示SPC',
-			dataIndex: 'showSpc',
+			title: '首检数量',
+			dataIndex: 'firstCheckNum',
 			align: 'center'
 		},
 		{
-			title: '模板ID',
-			dataIndex: 'modelId',
+			title: '巡检数量',
+			dataIndex: 'partRolCheckNum',
 			align: 'center'
 		},
 		{
-			title: '扩展信息',
-			dataIndex: 'extJson',
+			title: '自检数量',
+			dataIndex: 'selfCheckNum',
+			align: 'center'
+		},
+		{
+			title: '末检数量',
+			dataIndex: 'finalCheckNum',
 			align: 'center'
 		}
 	]
-	// 操作栏通过权限判断是否显示
+
+	// 动态添加操作列
 	if (hasPerm(['qualityManagmentInspectionItemEdit', 'qualityManagmentInspectionItemDelete'])) {
 		columns.push({
 			title: '操作',
 			dataIndex: 'action',
 			align: 'center',
-			width: '150px'
+			width: '150px',
+			fixed: 'right'
 		})
 	}
-	const selectedRowKeys = ref([])
-	// 列表选择配置
-	const options = {
-		// columns数字类型字段加入 needTotal: true 可以勾选自动算账
+
+	// 表格选择配置
+	const tableOptions = {
 		alert: {
 			show: true,
 			clear: () => {
-				selectedRowKeys.value = ref([])
+				selectedRowKeys.value = []
 			}
 		},
 		rowSelection: {
-			onChange: (selectedRowKey, selectedRows) => {
+			onChange: (selectedRowKey) => {
 				selectedRowKeys.value = selectedRowKey
 			}
 		}
 	}
+
+	// 加载表格数据
 	const loadData = (parameter) => {
 		const searchFormParam = cloneDeep(searchFormState.value)
 		if (searchFormParam) {
@@ -202,24 +242,34 @@
 				return data
 			})
 	}
-	// 重置
+
+	// 搜索处理
+	const handleSearch = () => {
+		tableRef.value.refresh(true)
+	}
+
+	// 表单提交成功回调
+	const onFormSuccess = () => {
+		tableRef.value.refresh(true)
+	}
+
+	// 重置表单
 	const reset = () => {
 		searchFormRef.value.resetFields()
 		tableRef.value.refresh(true)
 	}
-	// 删除
+
+	// 删除单条记录
 	const deleteQualityManagmentInspectionItem = (record) => {
-		let params = [
-			{
-				id: record.id
-			}
-		]
+		const params = [{ id: record.id }]
 		qualityManagmentInspectionItemApi.qualityManagmentInspectionItemDelete(params).then(() => {
 			tableRef.value.refresh(true)
 		})
 	}
-	// 批量删除
-	const deleteBatchQualityManagmentInspectionItem = (params) => {
+
+	// 批量删除记录
+	const deleteBatchQualityManagmentInspectionItem = () => {
+		const params = selectedRowKeys.value.map((id) => ({ id }))
 		qualityManagmentInspectionItemApi.qualityManagmentInspectionItemDelete(params).then(() => {
 			tableRef.value.clearRefreshSelected()
 		})
