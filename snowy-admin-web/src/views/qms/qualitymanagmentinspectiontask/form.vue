@@ -1,7 +1,7 @@
 <template>
 	<xn-form-container
 		:title="formData.id ? '编辑质量管理_任务执行_模块管理' : '增加质量管理_任务执行_模块管理'"
-		:width="700"
+		:width="800"
 		v-model:open="open"
 		:destroy-on-close="true"
 		@close="onClose"
