@@ -11,7 +11,7 @@
                 </a-col>
                 <a-col :span="8">
                     <a-form-item label="供应商：" name="supplierName">
-                        <a-input v-model:value="formData.supplierName" placeholder="请选择供应商" readonly>
+                        <a-input v-model:value="formData.supplierName" @click="supplierFormRef.onOpen(formData)"  placeholder="请选择供应商" readonly>
                             <template #suffix>
                                 <a-tooltip title="点击查看供应商">
                                     <SearchOutlined style="color: rgba(0, 0, 0, 0.45)"
