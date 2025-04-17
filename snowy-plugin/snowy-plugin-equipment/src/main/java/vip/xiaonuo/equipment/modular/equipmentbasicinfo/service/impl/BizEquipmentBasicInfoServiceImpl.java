@@ -150,6 +150,11 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void delete(List<BizEquipmentBasicInfoIdParam> equipmentEquipmentBasicInfoIdParamList) {
+        List<String> relationObjectIdListByTargetIdListAndCategory = equipmentEquipmentRelationService.getRelationObjectIdListByTargetIdListAndCategory(CollStreamUtil.toList(equipmentEquipmentBasicInfoIdParamList, BizEquipmentBasicInfoIdParam::getId), BizEquipmentRelationCategoryEnum.STAFF_TO_EQUIPMENT.getValue());
+        if (CollUtil.isNotEmpty(relationObjectIdListByTargetIdListAndCategory)){
+            throw new CommonException("设备信息存在关联人员，无法删除");
+        }
+
         // 执行删除
         this.removeByIds(CollStreamUtil.toList(equipmentEquipmentBasicInfoIdParamList, BizEquipmentBasicInfoIdParam::getId));
     }

@@ -102,7 +102,9 @@ public class BizEquipmentStaffServiceImpl extends ServiceImpl<BizEquipmentStaffM
         BeanUtil.copyProperties(equipmentEquipmentStaffEditParam, equipmentEquipmentStaff);
         this.updateById(equipmentEquipmentStaff);
         if (CollUtil.isNotEmpty(equipmentEquipmentStaffEditParam.getEquipmentInfoIds())){
-            equipmentEquipmentRelationService.saveRelationBatchWithClear(equipmentEquipmentStaff.getStaffId(),equipmentEquipmentStaffEditParam.getEquipmentInfoIds(), BizEquipmentRelationCategoryEnum.STAFF_TO_EQUIPMENT.getValue());
+            List<BizEquipmentBasicInfo> bizEquipmentBasicInfos = bizEquipmentBasicInfoService.list(new QueryWrapper<BizEquipmentBasicInfo>().lambda().in(BizEquipmentBasicInfo::getId, equipmentEquipmentStaffEditParam.getEquipmentInfoIds()));
+
+            equipmentEquipmentRelationService.saveRelationBatchWithClear(equipmentEquipmentStaff.getStaffId(),CollStreamUtil.toList(bizEquipmentBasicInfos, BizEquipmentBasicInfo::getId), BizEquipmentRelationCategoryEnum.STAFF_TO_EQUIPMENT.getValue());
         }
     }
 

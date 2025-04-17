@@ -14,11 +14,13 @@ package vip.xiaonuo.mes.modular.financepaying.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -31,6 +33,8 @@ import vip.xiaonuo.mes.modular.financepaying.param.FinancePayingEditParam;
 import vip.xiaonuo.mes.modular.financepaying.param.FinancePayingIdParam;
 import vip.xiaonuo.mes.modular.financepaying.param.FinancePayingPageParam;
 import vip.xiaonuo.mes.modular.financepaying.service.FinancePayingService;
+import vip.xiaonuo.mes.modular.smaterial.entity.WmsMaterial;
+import vip.xiaonuo.mes.modular.smaterial.service.WmsMaterialService;
 
 import java.util.List;
 
@@ -42,6 +46,10 @@ import java.util.List;
  **/
 @Service
 public class FinancePayingServiceImpl extends ServiceImpl<FinancePayingMapper, FinancePaying> implements FinancePayingService {
+
+
+    @Resource
+    private WmsMaterialService materialService;
 
 
     @Override
@@ -62,6 +70,17 @@ public class FinancePayingServiceImpl extends ServiceImpl<FinancePayingMapper, F
                     StrUtil.toUnderlineCase(financePayingPageParam.getSortField()));
         } else {
             queryWrapper.lambda().orderByAsc(FinancePaying::getId);
+        }
+        if (ObjectUtil.isNotEmpty(financePayingPageParam.getOrderName())){
+            queryWrapper.and(i -> i.apply("EXISTS (SELECT 1 FROM BIZ_WMS_PCH_ORDER E WHERE E.ID = BIZ_FINANCE_PAYING.ORDER_ID AND E.DELETE_FLAG = 'NOT_DELETE' AND E.ORDER_NAME LIKE "+"'%"+financePayingPageParam.getOrderName().trim()+"%')"));
+        }
+        if (ObjectUtil.isNotEmpty(financePayingPageParam.getMaterialName())){
+            List<WmsMaterial> list = materialService.list(new QueryWrapper<WmsMaterial>().lambda().like(WmsMaterial::getMaterialName, financePayingPageParam.getMaterialName()));
+            if (CollUtil.isNotEmpty(list)){
+                queryWrapper.lambda().in(FinancePaying::getMaterialId, CollStreamUtil.toList(list, WmsMaterial::getId));
+            }else {
+                return new Page<>();
+            }
         }
         return this.page(CommonPageRequest.defaultPage(), queryWrapper);
     }

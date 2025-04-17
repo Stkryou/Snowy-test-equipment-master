@@ -52,6 +52,9 @@ public class FinancePayingPageParam {
     @Schema(description = "订单ID")
     private String orderId;
 
+    @Schema(description = "订单名称")
+    private String orderName;
+
     /** 订单明细ID */
     @Schema(description = "订单明细ID")
     private String orderDetailId;
@@ -59,5 +62,8 @@ public class FinancePayingPageParam {
     /** 物料ID */
     @Schema(description = "物料ID")
     private String materialId;
+
+    @Schema(description = "物料名称")
+    private String materialName;
 
 }
