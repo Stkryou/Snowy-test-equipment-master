@@ -118,4 +118,7 @@ public class QmsQualityManagmentInspectionItemPageParam {
     @Schema(description = "模板ID")
     private String modelId;
 
+    /** 质检类型 **/
+    private String checkType;
+
 }

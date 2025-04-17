@@ -59,6 +59,7 @@ public class QmsQualityManagmentInspectionProductOrderController {
     @SaCheckPermission("/qms/qualitymanagmentinspectionproductorder/page")
     @GetMapping("/qms/qualitymanagmentinspectionproductorder/page")
     public CommonResult<Page<QmsQualityManagmentInspectionProductOrder>> page(QmsQualityManagmentInspectionProductOrderPageParam qmsQualityManagmentInspectionProductOrderPageParam) {
+
         return CommonResult.data(qmsQualityManagmentInspectionProductOrderService.page(qmsQualityManagmentInspectionProductOrderPageParam));
     }
 

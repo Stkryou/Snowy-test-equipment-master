@@ -14,6 +14,7 @@ package vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.mapper
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.entity.QmsQualityManagmentInspectionProductOrder;
+import vip.xiaonuo.sys.api.SysUserApi;
 
 /**
  * 质检产品工单Mapper接口

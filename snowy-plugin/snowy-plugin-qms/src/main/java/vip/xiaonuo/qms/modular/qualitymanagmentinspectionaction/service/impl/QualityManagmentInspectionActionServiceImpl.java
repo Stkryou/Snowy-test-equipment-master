@@ -118,6 +118,7 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
     @Transactional
     public CommonResult<String> generateTask(JSONObject params){
 
+
         //工单号与模板号
         String productOrderId = params.getStr("id");
         String modelId = params.getStr("modelId");
@@ -146,6 +147,12 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
             }
             if (ObjectUtil.isEmpty(productOrder)) {
                 return CommonResult.error("该工单不存在，请检查后再试");
+            }
+
+            //获取质检清单
+            QueryWrapper<QualityManagmentInspectionAction> actionQw = new QueryWrapper<QualityManagmentInspectionAction>().eq("PRODUCT_ID", productOrderId).eq("ACTION_TYPE", checkType);
+            if(ObjectUtil.isNotEmpty(this.getOne(actionQw.last("LIMIT 1")))){
+                return CommonResult.error("该生产任务的质检清单已经生成，请不要重复点击");
             }
 
             QualityManagmentInspectionAction action = new QualityManagmentInspectionAction();

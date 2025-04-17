@@ -43,6 +43,7 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualit
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualityManagmentInspectionItemIdParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualityManagmentInspectionItemPageParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.QmsQualityManagmentInspectionItemService;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.constants.QmsQualityManagmentInspectionConstants;
 
 import java.io.File;
 import java.util.List;
@@ -71,6 +72,19 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
 //        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getInspectionName())) {
 //            queryWrapper.lambda().like(QmsQualityManagmentInspectionItem::getInspectionName, qmsQualityManagmentInspectionItemPageParam.getInspectionName());
 //        }
+        //质检类型
+        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getCheckType())){
+            String checkType = qmsQualityManagmentInspectionItemPageParam.getCheckType();
+            if(checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_FIRST)){
+                queryWrapper.lambda().isNotNull(QmsQualityManagmentInspectionItem::getFirstCheckNum);
+            }else if(checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_PATROL)){
+                queryWrapper.lambda().isNotNull(QmsQualityManagmentInspectionItem::getPartRolCheckNum);
+            }else if(checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_SELF)){
+                queryWrapper.lambda().isNotNull(QmsQualityManagmentInspectionItem::getSelfCheckNum);
+            }else{
+                queryWrapper.lambda().isNotNull(QmsQualityManagmentInspectionItem::getFinalCheckNum);
+            }
+        }
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getProjectName())) {
             queryWrapper.lambda().like(QmsQualityManagmentInspectionItem::getProjectName, qmsQualityManagmentInspectionItemPageParam.getProjectName());
         }
@@ -84,11 +98,11 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getModelId())) {
             queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getModelId, qmsQualityManagmentInspectionItemPageParam.getModelId());
         }
-//        if(ObjectUtil.isAllNotEmpty(qmsQualityManagmentInspectionItemPageParam.getSortField(), qmsQualityManagmentInspectionItemPageParam.getSortOrder())) {
-//            CommonSortOrderEnum.validate(qmsQualityManagmentInspectionItemPageParam.getSortOrder());
-//            queryWrapper.orderBy(true, qmsQualityManagmentInspectionItemPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
-//                    StrUtil.toUnderlineCase(qmsQualityManagmentInspectionItemPageParam.getSortField()));
-//        }
+        if(ObjectUtil.isAllNotEmpty(qmsQualityManagmentInspectionItemPageParam.getSortField(), qmsQualityManagmentInspectionItemPageParam.getSortOrder())) {
+            CommonSortOrderEnum.validate(qmsQualityManagmentInspectionItemPageParam.getSortOrder());
+            queryWrapper.orderBy(true, qmsQualityManagmentInspectionItemPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
+                    StrUtil.toUnderlineCase(qmsQualityManagmentInspectionItemPageParam.getSortField()));
+        }
         else {
             queryWrapper.lambda().orderByAsc(QmsQualityManagmentInspectionItem::getId);
         }

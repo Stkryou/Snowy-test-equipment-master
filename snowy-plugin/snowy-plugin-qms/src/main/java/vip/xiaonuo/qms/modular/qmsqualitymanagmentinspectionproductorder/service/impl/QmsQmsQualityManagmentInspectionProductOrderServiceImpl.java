@@ -16,9 +16,11 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -31,8 +33,12 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.param.Q
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.param.QmsQualityManagmentInspectionProductOrderIdParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.param.QmsQualityManagmentInspectionProductOrderPageParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.service.QmsQualityManagmentInspectionProductOrderService;
+import vip.xiaonuo.sys.api.SysUserApi;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * 质检产品工单Service接口实现类
@@ -43,6 +49,8 @@ import java.util.List;
 @Service
 public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends ServiceImpl<QmsQualityManagmentInspectionProductOrderMapper, QmsQualityManagmentInspectionProductOrder> implements QmsQualityManagmentInspectionProductOrderService {
 
+    @Autowired
+    SysUserApi sysUserApi;
 
     @Override
     public Page<QmsQualityManagmentInspectionProductOrder> page(QmsQualityManagmentInspectionProductOrderPageParam qmsQualityManagmentInspectionProductOrderPageParam) {
@@ -60,7 +68,26 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
         } else {
             queryWrapper.lambda().orderByAsc(QmsQualityManagmentInspectionProductOrder::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        //批量获取userId
+
+        Page<QmsQualityManagmentInspectionProductOrder> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        List<String> ids = page.getRecords().stream()
+                .map(QmsQualityManagmentInspectionProductOrder::getCreateUser)
+                .filter(ObjectUtil::isNotEmpty)
+                .distinct()
+                .collect(Collectors.toList());
+
+        //批量查询用户信息
+        List<JSONObject> jsonObjectList = sysUserApi.getUserListByIdListWithoutException(ids);
+        Map<Object, Object> userNameMap = jsonObjectList
+                .stream()
+                .collect(Collectors.toMap(jsonObject -> jsonObject.get("id"), jsonObject -> jsonObject.get("name")));
+
+        //填充数据
+        page.getRecords().forEach(order ->
+                order.setCreateUserName((String)(Optional.ofNullable(userNameMap.get(order.getCreateUser())).orElse("未知用户"))));
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
