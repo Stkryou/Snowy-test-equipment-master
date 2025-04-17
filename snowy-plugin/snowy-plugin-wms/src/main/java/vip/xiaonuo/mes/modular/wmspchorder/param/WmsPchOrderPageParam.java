@@ -56,6 +56,9 @@ public class WmsPchOrderPageParam {
     @Schema(description = "供应商ID")
     private String supplierId;
 
+    @Schema(description = "供应商名称")
+    private String supplierName;
+
     /** 合同ID */
     @Schema(description = "合同ID")
     private String concartId;

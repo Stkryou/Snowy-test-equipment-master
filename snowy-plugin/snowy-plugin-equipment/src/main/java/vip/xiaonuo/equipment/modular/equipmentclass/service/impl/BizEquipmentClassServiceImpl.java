@@ -40,6 +40,8 @@ import vip.xiaonuo.equipment.modular.equipmentclass.param.BizEquipmentClassEditP
 import vip.xiaonuo.equipment.modular.equipmentclass.param.BizEquipmentClassIdParam;
 import vip.xiaonuo.equipment.modular.equipmentclass.param.BizEquipmentClassPageParam;
 import vip.xiaonuo.equipment.modular.equipmentclass.service.BizEquipmentClassService;
+import vip.xiaonuo.equipment.modular.equipmentstaff.entity.BizEquipmentStaff;
+import vip.xiaonuo.equipment.modular.equipmentstaff.service.BizEquipmentStaffService;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -58,6 +60,9 @@ public class BizEquipmentClassServiceImpl extends ServiceImpl<BizEquipmentClassM
 
     @Resource
     private BizUserApi bizUserApi;
+
+    @Resource
+    private BizEquipmentStaffService bizEquipmentStaffService;
 
 
     @Override
@@ -100,7 +105,8 @@ public class BizEquipmentClassServiceImpl extends ServiceImpl<BizEquipmentClassM
         BizEquipmentClass equipmentEquipmentClass = BeanUtil.toBean(equipmentEquipmentClassAddParam, BizEquipmentClass.class);
         this.save(equipmentEquipmentClass);
         if (CollUtil.isNotEmpty(equipmentEquipmentClassAddParam.getUserIdList())){
-            equipmentEquipmentRelationService.saveRelationBatchWithAppend(equipmentEquipmentClass.getId(),equipmentEquipmentClassAddParam.getUserIdList(), BizEquipmentRelationCategoryEnum.CLASS_TO_USER.getValue());
+            List<String> distinctUserIds = new ArrayList<>(new LinkedHashSet<>(equipmentEquipmentClassAddParam.getUserIdList()));
+            equipmentEquipmentRelationService.saveRelationBatchWithAppend(equipmentEquipmentClass.getId(),distinctUserIds, BizEquipmentRelationCategoryEnum.CLASS_TO_USER.getValue());
         }
     }
 
@@ -111,7 +117,8 @@ public class BizEquipmentClassServiceImpl extends ServiceImpl<BizEquipmentClassM
         BeanUtil.copyProperties(equipmentEquipmentClassEditParam, equipmentEquipmentClass);
         this.updateById(equipmentEquipmentClass);
         if (CollUtil.isNotEmpty(equipmentEquipmentClassEditParam.getUserIdList())){
-            equipmentEquipmentRelationService.saveRelationBatchWithAppend(equipmentEquipmentClass.getId(),equipmentEquipmentClassEditParam.getUserIdList(), BizEquipmentRelationCategoryEnum.CLASS_TO_USER.getValue());
+            List<BizEquipmentStaff> list = bizEquipmentStaffService.list(new QueryWrapper<BizEquipmentStaff>().lambda().in(BizEquipmentStaff::getStaffId, equipmentEquipmentClassEditParam.getUserIdList()));
+            equipmentEquipmentRelationService.saveRelationBatchWithClear(equipmentEquipmentClass.getId(),CollStreamUtil.toList(list, BizEquipmentStaff::getStaffId), BizEquipmentRelationCategoryEnum.CLASS_TO_USER.getValue());
         }
     }
 

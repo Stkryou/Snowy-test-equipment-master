@@ -27,6 +27,8 @@ import vip.xiaonuo.biz.api.BizAutoinsApi;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.mes.modular.supplier.entity.WmsSupplier;
+import vip.xiaonuo.mes.modular.supplier.service.WmsSupplierService;
 import vip.xiaonuo. mes.modular.wmspchorder.entity.WmsPchOrder;
 import vip.xiaonuo. mes.modular.wmspchorder.mapper.WmsPchOrderMapper;
 import vip.xiaonuo. mes.modular.wmspchorder.param.WmsPchOrderAddParam;
@@ -53,6 +55,9 @@ public class WmsPchOrderServiceImpl extends ServiceImpl<WmsPchOrderMapper, WmsPc
 
     @Resource
     WmsPchOrderDetailService wmsPchOrderDetailService;
+
+    @Resource
+    private WmsSupplierService wmsSupplierService;
 
     @Override
     public Page<WmsPchOrder> page(WmsPchOrderPageParam wmsPchOrderPageParam) {
@@ -89,6 +94,10 @@ public class WmsPchOrderServiceImpl extends ServiceImpl<WmsPchOrderMapper, WmsPc
         if(ObjectUtil.equal(wmsPchOrderPageParam.getFilter(),true)){
             queryWrapper.and(i -> i.apply("EXISTS (SELECT 1 FROM BIZ_WMS_PCH_ORDER_DETAIL D WHERE D.ORDER_ID = BIZ_WMS_PCH_ORDER.ID AND D.QTY - IFNULL(D.RECEIVED_QTY,0) > 0 AND D.DELETE_FLAG = 'NOT_DELETE')"));
         }
+        if (ObjectUtil.isNotEmpty(wmsPchOrderPageParam.getSupplierName())){
+            queryWrapper.and(i -> i.apply("EXISTS (SELECT 1 FROM BIZ_SRM_SUPPLIER E WHERE E.ID = BIZ_WMS_PCH_ORDER.SUPPLIER_ID AND E.DELETE_FLAG = 'NOT_DELETE' AND E.SUPPLIER_NAME LIKE "+"'%"+wmsPchOrderPageParam.getSupplierName().trim()+"%')"));
+        }
+
         return this.page(CommonPageRequest.defaultPage(), queryWrapper);
     }
 
