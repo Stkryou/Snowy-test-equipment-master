@@ -1,11 +1,5 @@
 <template>
-	<xn-form-container
-		:title="formData.id ? '编辑质检计划项' : '新增质检计划项'"
-		:width="700"
-		v-model:open="open"
-		:destroy-on-close="true"
-		@close="onClose"
-	>
+	<xn-form-container :title="formTitle" :width="700" v-model:open="open" :destroy-on-close="true" @close="onClose">
 		<a-form ref="formRef" :model="formData" :rules="formRules" layout="vertical">
 			<a-row :gutter="16">
 				<a-col :span="12">
@@ -35,6 +29,8 @@
 							style="width: 100%"
 							placeholder="请输入上控制限"
 							:precision="2"
+							:min="0"
+							:max="999999"
 							allow-clear
 						/>
 					</a-form-item>
@@ -46,6 +42,8 @@
 							style="width: 100%"
 							placeholder="请输入下控制限"
 							:precision="2"
+							:min="0"
+							:max="999999"
 							allow-clear
 						/>
 					</a-form-item>
@@ -122,13 +120,13 @@
 		</a-form>
 		<template #footer>
 			<a-button style="margin-right: 8px" @click="onClose">取消</a-button>
-			<a-button type="primary" @click="onSubmit" :loading="submitLoading">保存</a-button>
+			<a-button type="primary" @click="onSubmit" :loading="submitLoading">{{ submitButtonText }}</a-button>
 		</template>
 	</xn-form-container>
 </template>
 
 <script setup name="qualityManagmentInspectionItemForm">
-	import { ref, reactive } from 'vue'
+	import { ref, reactive, computed } from 'vue'
 	import { cloneDeep } from 'lodash-es'
 	import { required } from '@/utils/formRules'
 	import { Form, message } from 'ant-design-vue'
@@ -143,6 +141,12 @@
 	// 表单数据
 	const formData = ref({})
 
+	// 计算属性：表单标题
+	const formTitle = computed(() => (formData.value.id ? '编辑质检计划项' : '新增质检计划项'))
+
+	// 计算属性：提交按钮文本
+	const submitButtonText = computed(() => (submitLoading.value ? '保存中...' : '保存'))
+
 	// 打开抽屉
 	const openForm = (record) => {
 		open.value = true
@@ -154,8 +158,19 @@
 
 	// 关闭抽屉
 	const onClose = () => {
-		formRef.value.resetFields()
-		formData.value = {}
+		formRef.value?.resetFields()
+		formData.value = {
+			processName: '',
+			inspectionName: '',
+			projectName: '',
+			targetValue: '',
+			limitUp: undefined,
+			limitDown: undefined,
+			abbreviation: '',
+			judgmentResult: undefined,
+			isImageUpload: false,
+			checkTool: ''
+		}
 		open.value = false
 	}
 
@@ -176,6 +191,9 @@
 				.then(() => {
 					onClose()
 					emit('successful')
+				})
+				.catch((error) => {
+					message.error(error.message || '保存失败')
 				})
 				.finally(() => {
 					submitLoading.value = false

@@ -39,6 +39,10 @@ public class QmsQualityManagmentInspectionTask {
     @Schema(description = "生产工单ID")
     private String processOrderId;
 
+    /** 任务清单ID */
+    @Schema(description = "质检清单ID")
+    private String actionId;
+
     /** 产品编码 */
     @Schema(description = "产品编码")
     private String productNumber;

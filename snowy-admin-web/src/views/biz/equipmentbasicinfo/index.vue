@@ -390,7 +390,7 @@
 				refreshTable()
 			})
 			.catch(() => {
-				message.error('删除失败')
+				
 			})
 	}
 
@@ -404,7 +404,7 @@
 				refreshTable()
 			})
 			.catch(() => {
-				message.error('批量删除失败')
+			
 			})
 	}
 

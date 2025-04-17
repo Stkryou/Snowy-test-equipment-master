@@ -73,11 +73,15 @@ public class QmsQualityManagmentInspectionTaskServiceImpl extends ServiceImpl<Qm
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionTaskPageParam.getModelId())) {
             queryWrapper.lambda().eq(QmsQualityManagmentInspectionTask::getModelId, qmsQualityManagmentInspectionTaskPageParam.getModelId());
         }
+        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionTaskPageParam.getActionId())){
+            queryWrapper.lambda().eq(QmsQualityManagmentInspectionTask::getActionId, qmsQualityManagmentInspectionTaskPageParam.getActionId());
+        }
         if(ObjectUtil.isAllNotEmpty(qmsQualityManagmentInspectionTaskPageParam.getSortField(), qmsQualityManagmentInspectionTaskPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(qmsQualityManagmentInspectionTaskPageParam.getSortOrder());
             queryWrapper.orderBy(true, qmsQualityManagmentInspectionTaskPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
                     StrUtil.toUnderlineCase(qmsQualityManagmentInspectionTaskPageParam.getSortField()));
-        } else {
+        }
+        else {
             queryWrapper.lambda().orderByAsc(QmsQualityManagmentInspectionTask::getId);
         }
         return this.page(CommonPageRequest.defaultPage(), queryWrapper);
@@ -92,10 +96,12 @@ public class QmsQualityManagmentInspectionTaskServiceImpl extends ServiceImpl<Qm
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void edit(QmsQualityManagmentInspectionTaskEditParam qmsQualityManagmentInspectionTaskEditParam) {
-        QmsQualityManagmentInspectionTask qmsQualityManagmentInspectionTask = this.queryEntity(qmsQualityManagmentInspectionTaskEditParam.getId());
-        BeanUtil.copyProperties(qmsQualityManagmentInspectionTaskEditParam, qmsQualityManagmentInspectionTask);
-        this.updateById(qmsQualityManagmentInspectionTask);
+    public void edit(List<QmsQualityManagmentInspectionTaskEditParam> editParamList) {
+        for(QmsQualityManagmentInspectionTaskEditParam task: editParamList){
+            QmsQualityManagmentInspectionTask inspectionTask = this.queryEntity(task.getId());
+            BeanUtil.copyProperties(task, inspectionTask);
+            this.updateById(inspectionTask);
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -120,54 +126,26 @@ public class QmsQualityManagmentInspectionTaskServiceImpl extends ServiceImpl<Qm
     }
 
     @Override
-    public CommonResult<String> generateTask(JSONObject params) {
-        //工单号与模板号
-        String processOrderId = params.getStr("processOrderId");
-        String modelId = params.getStr("modelId");
-        String checkType = params.getStr("checkType");
+    public void generateTask(List<QmsQualityManagmentInspectionItem> qmsItemList, QmsQualityManagmentInspectionProductOrder product, String checkType, String actionId) {
 
-        if(ObjectUtil.isAllNotEmpty(processOrderId, modelId)){
-
-        }else{
-            //有参数值为空
-            return CommonResult.error("参数不能为空");
-        }
         //生成质检任务
         try{
-            //获取质检定义明细
-            QueryWrapper<QmsQualityManagmentInspectionItem> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionItem>().checkSqlInjection();
-            queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getModelId, modelId);
-            System.out.println(queryWrapper.getSqlSegment());
-            System.out.println(queryWrapper.getParamNameValuePairs());
-            List<QmsQualityManagmentInspectionItem> qmsQualityManagmentInspectionItemList = qmsQualityManagmentInspectionItemService.getBaseMapper().selectList(queryWrapper);
-
-            //获取产品工单详情
-            QueryWrapper<QmsQualityManagmentInspectionProductOrder> qw = new QueryWrapper<QmsQualityManagmentInspectionProductOrder>().checkSqlInjection();
-            qw.lambda().eq(QmsQualityManagmentInspectionProductOrder::getProcessId, processOrderId);
-            QmsQualityManagmentInspectionProductOrder productOrder = qmsQualityManagmentInspectionProductOrderService.getOne(qw);
-            System.out.println(qw.getSqlSegment());
-
-            if(ObjectUtil.isEmpty(qmsQualityManagmentInspectionItemList)){
-                return CommonResult.error("该质检定义模块不存在，请导入后再试");
-            }
-            if(ObjectUtil.isEmpty(productOrder)){
-                return CommonResult.error("该工单不存在，请检查后再试");
-            }
-
             //遍历item,生成执行任务
-            qmsQualityManagmentInspectionItemList.forEach(item -> {
+            qmsItemList.forEach(item -> {
                 QmsQualityManagmentInspectionTask qmsQualityManagmentInspectionTask = new QmsQualityManagmentInspectionTask();
 
                 //模板ID
-                qmsQualityManagmentInspectionTask.setModelId(modelId);
+                qmsQualityManagmentInspectionTask.setModelId(product.getModelId());
                 //生产工单ID
-                qmsQualityManagmentInspectionTask.setProcessOrderId(processOrderId);
+                qmsQualityManagmentInspectionTask.setProcessOrderId(product.getId());
+                //质检清单ID
+                qmsQualityManagmentInspectionTask.setActionId(actionId);
                 //产品名称
-                qmsQualityManagmentInspectionTask.setProductName(productOrder.getProcessName());
+                qmsQualityManagmentInspectionTask.setProductName(product.getProductName());
                 //产品规格
-                qmsQualityManagmentInspectionTask.setProductSpecification(productOrder.getProductSpecification());
+                qmsQualityManagmentInspectionTask.setProductSpecification(product.getProductSpecification());
                 //产品编码
-                qmsQualityManagmentInspectionTask.setProductNumber(productOrder.getProductNumber());
+                qmsQualityManagmentInspectionTask.setProductNumber(product.getProductNumber());
 
                 //工序名称
                 qmsQualityManagmentInspectionTask.setProcessName(item.getProcessName());
@@ -193,35 +171,28 @@ public class QmsQualityManagmentInspectionTaskServiceImpl extends ServiceImpl<Qm
                 //首检-质检类型
                 if(checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_FIRST)){
                     qmsQualityManagmentInspectionTask.setQualityCheckTypeFirst((checkType));
-                    qmsQualityManagmentInspectionTask.setIsRequiredFirst(params.getStr("isRequired"));
-                    qmsQualityManagmentInspectionTask.setSampleQuanityFirst(params.getStr("sampleQuanity"));
-                    qmsQualityManagmentInspectionTask.setTriggerTypeFirst(params.getStr("triggerType"));
-                    qmsQualityManagmentInspectionTask.setIntervalTimeFirst(params.getStr("intervalTime"));
+//                    qmsQualityManagmentInspectionTask.setIsRequiredFirst(params.getStr("isRequired"));
+//                    qmsQualityManagmentInspectionTask.setSampleQuanityFirst(params.getStr("sampleQuanity"));
+//                    qmsQualityManagmentInspectionTask.setTriggerTypeFirst(params.getStr("triggerType"));
+//                    qmsQualityManagmentInspectionTask.setIntervalTimeFirst(params.getStr("intervalTime"));
                 }else if(checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_PATROL)){
                     qmsQualityManagmentInspectionTask.setQualityCheckTypePatrol((checkType));
-                    qmsQualityManagmentInspectionTask.setIsRequiredPatrol(params.getStr("isRequired"));
-                    qmsQualityManagmentInspectionTask.setSampleQuanityPatrol(params.getStr("sampleQuanity"));
-                    qmsQualityManagmentInspectionTask.setTriggerTypePatrol(params.getStr("triggerType"));
-                    qmsQualityManagmentInspectionTask.setIntervalTimePatrol(params.getStr("intervalTime"));
                 }else if(checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_SELF)){
                     qmsQualityManagmentInspectionTask.setQualityCheckTypeSelf((checkType));
-                    qmsQualityManagmentInspectionTask.setIsRequiredSelf(params.getStr("isRequired"));
-                    qmsQualityManagmentInspectionTask.setSampleQuanitySelf(params.getStr("sampleQuanity"));
-                    qmsQualityManagmentInspectionTask.setTriggerTypeSelf(params.getStr("triggerType"));
-                    qmsQualityManagmentInspectionTask.setIntervalTimeSelf(params.getStr("intervalTime"));
                 }else if(checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_FINAL)) {
                     qmsQualityManagmentInspectionTask.setQualityCheckTypeFinal((checkType));
-                    qmsQualityManagmentInspectionTask.setIsRequiredFinal(params.getStr("isRequired"));
-                    qmsQualityManagmentInspectionTask.setSampleQuanityFinal(params.getStr("sampleQuanity"));
-                    qmsQualityManagmentInspectionTask.setTriggerTypeFinal(params.getStr("triggerType"));
-                    qmsQualityManagmentInspectionTask.setIntervalTimeFinal(params.getStr("intervalTime"));
                 }
-
               this.saveOrUpdate(qmsQualityManagmentInspectionTask);
             });
         }catch (Exception e){
             e.printStackTrace();
+            throw new CommonException("质检任务明细生成失败");
         }
+    }
+
+    public CommonResult<String> qmsTaskbuild(String checkType){
+
+
         return CommonResult.ok("质检任务生成成功");
     }
 }

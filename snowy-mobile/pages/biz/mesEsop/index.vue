@@ -43,39 +43,37 @@
 		</uni-popup> -->
 
 		<uni-popup ref="processRef" :is-mask-click="true" type="center" @mask-click="processVisible = false">
-    <view class="process-dialog">
-        <view class="dialog-content">
-            <view class="dialog-header">
-                <text class="dialog-title">{{ selectedMaterial?.materialName }} - 工艺流程</text>
-                <uni-icons type="close" size="24" color="#999" @click="processRef.close()" />
-            </view>
-            <scroll-view scroll-y class="process-list">
-                <!-- 下拉选择器 -->
-                <view class="dropdown-container">
-                    <view class="dropdown-header" @click="isOpen = !isOpen">
-                        <text>{{ selectedProcess?.flowName || '请选择工艺流程' }}</text>
-                        <uni-icons :type="isOpen ? 'arrowup' : 'arrowdown'" size="20" color="#666" />
-                    </view>
-                    <view v-show="isOpen" class="dropdown-list">
-                        <view v-for="process in processList" :key="process.id" 
-                             class="dropdown-item"
-                             @click="handleProcessSelect(process)">
-                            {{ process.flowName }}
-                        </view>
-                    </view>
-                </view>
-
-                <!-- 工艺流程明细列表 -->
-                <view v-if="detailList.length" class="detail-section">
-                    <view class="detail-title">流程明细：</view>
-					<view  class="dropdown-list">
-					    <view v-for="(detail,index) in detailList" :key="detail.id" 
-					         class="dropdown-item"
-					         @click="handleDetailClick(detail)">
-					        {{index+1}} ）{{ detail.processCode }}
-					    </view>
+			<view class="process-dialog">
+				<view class="dialog-content">
+					<view class="dialog-header">
+						<text class="dialog-title">{{ selectedMaterial?.materialName }} - 工艺流程</text>
+						<uni-icons type="close" size="24" color="#999" @click="processRef.close()" />
 					</view>
-                    <!-- <view v-for="detail in detailList" :key="detail.id" 
+					<scroll-view scroll-y class="process-list">
+						<!-- 下拉选择器 -->
+						<view class="dropdown-container">
+							<view class="dropdown-header" @click="isOpen = !isOpen">
+								<text>{{ selectedProcess?.flowName || '请选择工艺流程' }}</text>
+								<uni-icons :type="isOpen ? 'arrowup' : 'arrowdown'" size="20" color="#666" />
+							</view>
+							<view v-show="isOpen" class="dropdown-list">
+								<view v-for="process in processList" :key="process.id" class="dropdown-item"
+									@click="handleProcessSelect(process)">
+									{{ process.flowName }}
+								</view>
+							</view>
+						</view>
+
+						<!-- 工艺流程明细列表 -->
+						<view v-if="detailList.length" class="detail-section">
+							<view class="detail-title">流程明细：</view>
+							<view class="dropdown-list">
+								<view v-for="(detail,index) in detailList" :key="detail.id" class="dropdown-item"
+									@click="handleDetailClick(detail)">
+									{{index+1}} ）{{ detail.processCode }}
+								</view>
+							</view>
+							<!-- <view v-for="detail in detailList" :key="detail.id" 
                           class="detail-item"
                           @click="handleDetailClick(detail)">
                         <view class="detail-info">
@@ -84,11 +82,11 @@
                         </view>
                         <view class="download-btn">下载</view>
                     </view> -->
-                </view>
-            </scroll-view>
-        </view>
-    </view>
-</uni-popup>
+						</view>
+					</scroll-view>
+				</view>
+			</view>
+		</uni-popup>
 
 		<!-- 工艺流程明细弹框 -->
 		<uni-popup ref="detailRef" type="center" :is-mask-click="true">
@@ -324,32 +322,32 @@
 	}
 
 	// 更新弹框
-	
-// 	const processList = ref([])
-// const selectedMaterial = ref(null)
-// const processRef = ref()
-// const isOpen = ref(false)
-// const detailList = ref([]) // 保留明细数据
-// const selectedProcess = ref(null) // 当前选中的工艺流程
 
-// 新增下拉选择处理
-const handleProcessSelect = async (process) => {
-    selectedProcess.value = process
-    isOpen.value = false
-    try {
-        const res = await bizMaterialinfoApi.processflowdetailList({
-            flowCode: process.flowCode
-        })
-        detailList.value = res
-    } catch (e) {
-        uni.showToast({
-            title: '获取明细失败',
-            icon: 'none'
-        })
-    }
-}
+	// 	const processList = ref([])
+	// const selectedMaterial = ref(null)
+	// const processRef = ref()
+	// const isOpen = ref(false)
+	// const detailList = ref([]) // 保留明细数据
+	// const selectedProcess = ref(null) // 当前选中的工艺流程
 
-	
+	// 新增下拉选择处理
+	const handleProcessSelect = async (process) => {
+		selectedProcess.value = process
+		isOpen.value = false
+		try {
+			const res = await bizMaterialinfoApi.processflowdetailList({
+				flowCode: process.flowCode
+			})
+			detailList.value = res
+		} catch (e) {
+			uni.showToast({
+				title: '获取明细失败',
+				icon: 'none'
+			})
+		}
+	}
+
+
 
 
 
@@ -519,44 +517,44 @@ const handleProcessSelect = async (process) => {
 	}
 
 	.dropdown-container {
-    margin: 20rpx 0;
-    border: 1rpx solid #eee;
-    border-radius: 8rpx;
-}
+		margin: 20rpx 0;
+		border: 1rpx solid #eee;
+		border-radius: 8rpx;
+	}
 
-.dropdown-header {
-    padding: 24rpx;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #f8f8f8;
-}
+	.dropdown-header {
+		padding: 24rpx;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		background-color: #f8f8f8;
+	}
 
-.dropdown-list {
-    max-height: 400rpx;
-    overflow-y: auto;
-}
+	.dropdown-list {
+		max-height: 400rpx;
+		overflow-y: auto;
+	}
 
-.dropdown-item {
-    padding: 24rpx;
-    border-top: 1rpx solid #eee;
-    /* transition: background 0.2s; */
-}
+	.dropdown-item {
+		padding: 24rpx;
+		border-top: 1rpx solid #eee;
+		/* transition: background 0.2s; */
+	}
 
-.dropdown-item:active {
-    background-color: #f5f5f5;
-}
+	.dropdown-item:active {
+		background-color: #f5f5f5;
+	}
 
-/* 调整明细区域样式 */
-.detail-section {
-    margin-top: 40rpx;
-}
+	/* 调整明细区域样式 */
+	.detail-section {
+		margin-top: 40rpx;
+	}
 
-.detail-title {
-    font-size: 28rpx;
-    color: #666;
-    padding: 16rpx 0;
-    border-bottom: 1rpx solid #eee;
-    margin-bottom: 20rpx;
-}
+	.detail-title {
+		font-size: 28rpx;
+		color: #666;
+		padding: 16rpx 0;
+		border-bottom: 1rpx solid #eee;
+		margin-bottom: 20rpx;
+	}
 </style>

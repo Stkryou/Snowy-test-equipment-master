@@ -30,7 +30,7 @@
 			<a-form-item label="班组人员：" name="userIdList" >
 				<a-select v-model:value="formData.userIdList" placeholder="请选择班组人员" mode="multiple" show-search
                 optionFilterProp="label">
-                    <a-select-option v-for="item in userInfoList" :value="item.id" :label="item.name">{{item.name}}</a-select-option>
+                    <a-select-option v-for="item in userInfoList" :value="item.staffId" :label="item.staffName">{{item.staffName}}</a-select-option>
 
 				
 				</a-select>
@@ -47,8 +47,8 @@
 	import { cloneDeep } from 'lodash-es'
 	import { required } from '@/utils/formRules'
 	import bizEquipmentClassApi from '@/api/biz/bizEquipmentClassApi'
-	import bizUserApi from '@/api/biz/bizUserApi'
-
+	// import bizUserApi from '@/api/biz/bizUserApi'
+import bizEquipmentStaffApi from '@/api/biz/bizEquipmentStaffApi'
 	// 抽屉状态
 	const open = ref(false)
 	const emit = defineEmits({ successful: null })
@@ -59,8 +59,8 @@
 	const userInfoList = ref([])
 	// 打开抽屉
 	const getUsers = () => {
-		bizUserApi.userSelector().then((res) => {
-			userInfoList.value = res.records
+		bizEquipmentStaffApi.bizEquipmentStaffList().then((res) => {
+			userInfoList.value = res
 		})
 	}
 
@@ -72,6 +72,7 @@
 			formData.value = Object.assign({}, recordData)
 			formData.value.classStatus = formData.value.classStatus == 1 ? true : false
 			formData.value.classType = formData.value.classType == 0 ? '0' : '1'
+			formData.value.userIdList=record.userList.map((item)=>item.id)
 		}
 	}
 	// 关闭抽屉
@@ -85,7 +86,7 @@
         className:[{required:true, message:'请输入班组名称', trigger:['blur', 'change']}],
         classStatus:[{required:true, message:'请选择班组状态', trigger:['blur', 'change']}],
         classType:[{required:true, message:'请选择班组类型', trigger:['blur', 'change']}],
-        userIdList:[{required:true, message:'请选择班组人员', trigger:['blur', 'change']}]
+        // userIdList:[{required:true, message:'请选择班组人员', trigger:['blur', 'change']}]
     }
 	// 验证并提交数据
 	const onSubmit = () => {

@@ -28,7 +28,7 @@
 		<!-- 表格 -->
 		<s-table
 			ref="tableRef"
-			:columns="columns"
+			:columns="tableColumns"
 			:data="loadData"
 			:alert="tableOptions.alert.show"
 			bordered
@@ -88,12 +88,13 @@
 </template>
 
 <script setup name="qualitymanagmentinspectionitem">
-	import { ref } from 'vue'
+	import { ref, computed } from 'vue'
 	import tool from '@/utils/tool'
 	import { cloneDeep } from 'lodash-es'
 	import Form from './form.vue'
 	import qualityManagmentInspectionItemApi from '@/api/qms/qualityManagmentInspectionItemApi'
-	import { SearchOutlined, ReloadOutlined, PlusOutlined, DeleteOutlined } from '@ant-design/icons-vue'
+	import { SearchOutlined, ReloadOutlined, DeleteOutlined } from '@ant-design/icons-vue'
+	import { debounce } from 'lodash-es'
 
 	// 搜索表单状态
 	const searchFormState = ref({})
@@ -112,11 +113,11 @@
 	// 选中行数据
 	const selectedRowKeys = ref([])
 
-	// 表格列定义
-	const columns = [
+	// 基础列定义
+	const baseColumns = [
 		{
 			title: '产品编码',
-			dataIndex: 'prodectNumber',
+			dataIndex: 'productNumber',
 			align: 'center',
 			fixed: 'left'
 		},
@@ -204,16 +205,20 @@
 		}
 	]
 
-	// 动态添加操作列
-	if (hasPerm(['qualityManagmentInspectionItemEdit', 'qualityManagmentInspectionItemDelete'])) {
-		columns.push({
-			title: '操作',
-			dataIndex: 'action',
-			align: 'center',
-			width: '150px',
-			fixed: 'right'
-		})
-	}
+	// 动态计算表格列
+	const tableColumns = computed(() => {
+		const columns = [...baseColumns]
+		if (hasPerm(['qualityManagmentInspectionItemEdit', 'qualityManagmentInspectionItemDelete'])) {
+			columns.push({
+				title: '操作',
+				dataIndex: 'action',
+				align: 'center',
+				width: '150px',
+				fixed: 'right'
+			})
+		}
+		return columns
+	})
 
 	// 表格选择配置
 	const tableOptions = {
@@ -231,47 +236,57 @@
 	}
 
 	// 加载表格数据
-	const loadData = (parameter) => {
+	const loadData = async (parameter) => {
 		const searchFormParam = cloneDeep(searchFormState.value)
 		if (searchFormParam) {
 			tool.trim(searchFormParam)
 		}
-		return qualityManagmentInspectionItemApi
-			.qualityManagmentInspectionItemPage(Object.assign(parameter, searchFormParam))
-			.then((data) => {
-				return data
-			})
+		try {
+			const data = await qualityManagmentInspectionItemApi.qualityManagmentInspectionItemPage(
+				Object.assign(parameter, searchFormParam)
+			)
+			return data
+		} catch (error) {
+			console.error('加载数据失败:', error)
+			return { data: [], total: 0 }
+		}
 	}
 
-	// 搜索处理
-	const handleSearch = () => {
-		tableRef.value.refresh(true)
-	}
+	// 搜索处理（添加防抖）
+	const handleSearch = debounce(() => {
+		tableRef.value?.refresh(true)
+	}, 300)
 
 	// 表单提交成功回调
 	const onFormSuccess = () => {
-		tableRef.value.refresh(true)
+		tableRef.value?.refresh(true)
 	}
 
 	// 重置表单
 	const reset = () => {
-		searchFormRef.value.resetFields()
-		tableRef.value.refresh(true)
+		searchFormRef.value?.resetFields()
+		tableRef.value?.refresh(true)
 	}
 
 	// 删除单条记录
-	const deleteQualityManagmentInspectionItem = (record) => {
-		const params = [{ id: record.id }]
-		qualityManagmentInspectionItemApi.qualityManagmentInspectionItemDelete(params).then(() => {
-			tableRef.value.refresh(true)
-		})
+	const deleteQualityManagmentInspectionItem = async (record) => {
+		try {
+			const params = [{ id: record.id }]
+			await qualityManagmentInspectionItemApi.qualityManagmentInspectionItemDelete(params)
+			tableRef.value?.refresh(true)
+		} catch (error) {
+			console.error('删除失败:', error)
+		}
 	}
 
 	// 批量删除记录
-	const deleteBatchQualityManagmentInspectionItem = () => {
-		const params = selectedRowKeys.value.map((id) => ({ id }))
-		qualityManagmentInspectionItemApi.qualityManagmentInspectionItemDelete(params).then(() => {
-			tableRef.value.clearRefreshSelected()
-		})
+	const deleteBatchQualityManagmentInspectionItem = async () => {
+		try {
+			const params = selectedRowKeys.value.map((id) => ({ id }))
+			await qualityManagmentInspectionItemApi.qualityManagmentInspectionItemDelete(params)
+			tableRef.value?.clearRefreshSelected()
+		} catch (error) {
+			console.error('批量删除失败:', error)
+		}
 	}
 </script>

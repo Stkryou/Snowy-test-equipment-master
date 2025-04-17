@@ -88,7 +88,7 @@ const changeMaterial = () => {
 const changeFlow = (data) => {
 	console.log(data)
 	// processId.value = data.id;
-	getFlowCode(data.flowCode)
+	getFlowCode(data.target.value)
 }
 
 // 获取工序id

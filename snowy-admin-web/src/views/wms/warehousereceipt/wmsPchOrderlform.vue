@@ -47,6 +47,9 @@
                 <template v-if="column.dataIndex === 'enterpriseProperty'">
                     {{ $TOOL.dictTypeData('ENTERPRISE_PROPERTY', record.enterpriseProperty) }}
                 </template>
+                <template v-if="column.dataIndex==='status'">
+                    {{record.status==1?'是':'否'}}
+                </template>
 
             </template>
         </s-table>

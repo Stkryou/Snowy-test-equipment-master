@@ -3,13 +3,18 @@
 		<a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
 			<a-row :gutter="24">
 				<a-col :span="6">
-					<a-form-item label="产品编码" name="productNumber">
-						<a-input v-model:value="searchFormState.productNumber" placeholder="请输入产品编码" />
+					<a-form-item label="生产任务名称" name="productTaskName">
+						<a-input v-model:value="searchFormState.productTaskName" placeholder="请输入生产任务名称" allow-clear />
 					</a-form-item>
 				</a-col>
 				<a-col :span="6">
 					<a-form-item label="产品名称" name="productName">
-						<a-input v-model:value="searchFormState.productName" placeholder="请输入产品名称" />
+						<a-input v-model:value="searchFormState.productName" placeholder="请输入产品名称" allow-clear />
+					</a-form-item>
+				</a-col>
+				<a-col :span="6">
+					<a-form-item label="生产车间" name="workshop">
+						<a-input v-model:value="searchFormState.workshop" placeholder="请输入生产车间" />
 					</a-form-item>
 				</a-col>
 				<a-col :span="6">
@@ -28,7 +33,7 @@
 			:tool-config="toolConfig"
 			:row-selection="options.rowSelection"
 		>
-			<template #operator class="table-operator">
+			<template #operator>
 				<a-space>
 					<a-button
 						type="primary"
@@ -50,7 +55,14 @@
 			<template #bodyCell="{ column, record }">
 				<template v-if="column.dataIndex === 'action'">
 					<a-space>
-						<a @click="formRef.onOpen(record)" v-if="hasPerm('qualityManagmentInspectionProductOrderEdit')">编辑</a>
+						<a-button
+							type="link"
+							@click="formRef.onOpen(record)"
+							v-if="hasPerm('qualityManagmentInspectionProductOrderEdit')"
+						>
+							<template #icon><edit-outlined /></template>
+							编辑
+						</a-button>
 						<a-divider
 							type="vertical"
 							v-if="
@@ -61,29 +73,49 @@
 							"
 						/>
 						<a-popconfirm title="确定要删除吗？" @confirm="deleteQualityManagmentInspectionProductOrder(record)">
-							<a-button type="link" danger size="small" v-if="hasPerm('qualityManagmentInspectionProductOrderDelete')"
-								>删除</a-button
-							>
+							<a-button type="link" danger size="small" v-if="hasPerm('qualityManagmentInspectionProductOrderDelete')">
+								<template #icon><delete-outlined /></template>
+								删除
+							</a-button>
 						</a-popconfirm>
 					</a-space>
+				</template>
+				<template v-if="column.dataIndex === 'generateInspectionTask'">
+					<a-button type="link" size="small" @click="generateInspectionTask(record, '首检')">首检</a-button>
+					<a-button type="link" size="small" @click="generateInspectionTask(record, '巡检')">巡检</a-button>
+					<a-button type="link" size="small" @click="generateInspectionTask(record, '末检')">末检</a-button>
+					<a-button type="link" size="small" @click="generateInspectionTask(record, '自检')">自检</a-button>
 				</template>
 			</template>
 		</s-table>
 	</a-card>
 	<Form ref="formRef" @successful="tableRef.refresh(true)" />
+	<Formzjzx ref="formzjzxRef" @successful="tableRef.refresh(true)" />
 </template>
 
 <script setup name="qualitymanagmentinspectionproductorder">
 	import tool from '@/utils/tool'
 	import { cloneDeep } from 'lodash-es'
 	import Form from './form.vue'
+	import Formzjzx from './formzjzx.vue'
+	import {ref, computed} from 'vue'
 	import qualityManagmentInspectionProductOrderApi from '@/api/qms/qualityManagmentInspectionProductOrderApi'
 	const searchFormState = ref({})
 	const searchFormRef = ref()
 	const tableRef = ref()
 	const formRef = ref()
+	const formzjzxRef = ref()
 	const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
+	// 列配置对象（key为dataIndex，value为显示状态）
+	const columnVisibility = ref({
+		modelId: false,    // 控制modelId列显示
+	})
 	const columns = [
+		{
+			title: '生产任务名称',
+			dataIndex: 'productTaskName',
+			align: 'center'
+		},
 		{
 			title: '产品编码',
 			dataIndex: 'productNumber',
@@ -100,45 +132,41 @@
 			align: 'center'
 		},
 		{
+			title: '生产车间',
+			dataIndex: 'workshop',
+			align: 'center'
+		},
+		{
 			title: '生产线',
 			dataIndex: 'productLine',
 			align: 'center'
 		},
 		{
-			title: '计划数',
+			title: '计划数量',
 			dataIndex: 'plannedQuantity',
 			align: 'center'
 		},
 		{
-			title: '产出数',
-			dataIndex: 'outputQuantity',
+			title: '任务状态',
+			dataIndex: 'taskStatus',
 			align: 'center'
 		},
 		{
-			title: '报废数',
-			dataIndex: 'scrapQusntity',
+			title: '创建时间',
+			dataIndex: 'createTime',
 			align: 'center'
 		},
 		{
-			title: '返修数',
-			dataIndex: 'calledQuantity',
+			title: '创建人',
+			dataIndex: 'createUserName',
 			align: 'center'
 		},
 		{
-			title: '工艺ID',
-			dataIndex: 'processId',
-			align: 'center'
+			title: '生成检查任务',
+			dataIndex: 'generateInspectionTask',
+			align: 'center',
+			width: '200px'
 		},
-		{
-			title: '工艺名称',
-			dataIndex: 'processName',
-			align: 'center'
-		},
-		{
-			title: '扩展信息',
-			dataIndex: 'extJson',
-			align: 'center'
-		}
 	]
 	// 操作栏通过权限判断是否显示
 	if (hasPerm(['qualityManagmentInspectionProductOrderEdit', 'qualityManagmentInspectionProductOrderDelete'])) {
@@ -149,6 +177,23 @@
 			width: '150px'
 		})
 	}
+	// 动态计算可见列
+	const visibleColumns = computed(() => {
+		return allColumns.value.filter(column => {
+			// 根据columnVisibility动态判断
+			return columnVisibility.value[column.dataIndex] !== false
+		})
+	})
+	// 切换列显示的方法
+	const toggleColumn = (dataIndex) => {
+		columnVisibility.value[dataIndex] = !columnVisibility.value[dataIndex]
+	}
+	//执行检查
+	const generateInspectionTask = (record, checkType) => {
+		console.log(record, checkType)
+		formzjzxRef.value.onOpen(record, checkType)
+	}
+
 	const selectedRowKeys = ref([])
 	// 列表选择配置
 	const options = {
@@ -199,3 +244,12 @@
 		})
 	}
 </script>
+
+<style>
+/* 关键样式 */
+.hidden-column {
+  visibility: hidden !important; /* 隐藏元素但保留空间 */
+  opacity: 0 !important; /* 完全透明 */
+  pointer-events: none !important; /* 禁用交互（可选） */
+}
+</style>

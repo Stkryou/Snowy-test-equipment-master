@@ -17,6 +17,8 @@ import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import vip.xiaonuo.common.pojo.CommonResult;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.entity.QmsQualityManagmentInspectionItem;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.entity.QmsQualityManagmentInspectionProductOrder;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.entity.QmsQualityManagmentInspectionTask;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.param.QmsQualityManagmentInspectionTaskAddParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.param.QmsQualityManagmentInspectionTaskEditParam;
@@ -55,7 +57,7 @@ public interface QmsQualityManagmentInspectionTaskService extends IService<QmsQu
      * @author zhangp
      * @date  2025/03/26 14:51
      */
-    void edit(QmsQualityManagmentInspectionTaskEditParam qmsQualityManagmentInspectionTaskEditParam);
+    void edit(List<QmsQualityManagmentInspectionTaskEditParam> qmsQualityManagmentInspectionTaskEditParam);
 
     /**
      * 删除质量管理_任务执行_模块管理
@@ -84,6 +86,6 @@ public interface QmsQualityManagmentInspectionTaskService extends IService<QmsQu
     /**
      * 批量生成task
      */
-    CommonResult<String> generateTask(JSONObject params);
+    void generateTask(List<QmsQualityManagmentInspectionItem> qmsItemList, QmsQualityManagmentInspectionProductOrder product, String CheckType, String actionId);
 
 }

@@ -3,8 +3,8 @@
         <a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
             <a-row :gutter="24">
                 <a-col :span="6">
-                    <a-form-item label="订单名称" name="orderId">
-                        <a-input v-model:value="searchFormState.orderId" placeholder="请输入订单名称" />
+                    <a-form-item label="订单名称" name="orderName">
+                        <a-input v-model:value="searchFormState.orderName" placeholder="请输入订单名称" />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">

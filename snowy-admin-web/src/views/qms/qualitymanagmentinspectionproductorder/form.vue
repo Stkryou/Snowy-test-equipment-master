@@ -1,123 +1,169 @@
 <template>
 	<xn-form-container
-		:title="formData.id ? '编辑质检产品工单' : '增加质检产品工单'"
-		:width="700"
+		:title="formData.id ? '编辑生产任务' : '新增生产任务'"
+		:width="800"
 		v-model:open="open"
 		:destroy-on-close="true"
 		@close="onClose"
 	>
-		<a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal">
-			<a-row :gutter="16">
+		<a-form ref="formRef" :model="formData" :rules="formRules" layout="vertical">
+			<a-row :gutter="24">
 				<a-col :span="12">
-					<a-form-item label="产品编码：" name="productNumber">
-						<a-input v-model:value="formData.productNumber" placeholder="请输入产品编码" allow-clear />
+					<a-form-item label="生产任务名称" name="taskName">
+						<a-input v-model:value="formData.taskName" placeholder="请输入生产任务名称" allow-clear :maxLength="50" />
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
-					<a-form-item label="产品名称：" name="productName">
-						<a-input v-model:value="formData.productName" placeholder="请输入产品名称" allow-clear />
+					<a-form-item label="产品编码" name="productNumber">
+						<a-input v-model:value="formData.productNumber" placeholder="请输入产品编码" allow-clear :maxLength="30" />
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
-					<a-form-item label="规格型号：" name="productSpecification">
-						<a-input v-model:value="formData.productSpecification" placeholder="请输入规格型号" allow-clear />
+					<a-form-item label="产品名称" name="productName">
+						<a-input v-model:value="formData.productName" placeholder="请输入产品名称" allow-clear :maxLength="100" />
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
-					<a-form-item label="生产线：" name="productLine">
-						<a-input v-model:value="formData.productLine" placeholder="请输入生产线" allow-clear />
+					<a-form-item label="规格型号" name="productSpecification">
+						<a-input
+							v-model:value="formData.productSpecification"
+							placeholder="请输入规格型号"
+							allow-clear
+							:maxLength="50"
+						/>
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
-					<a-form-item label="计划数：" name="plannedQuantity">
-						<a-input v-model:value="formData.plannedQuantity" placeholder="请输入计划数" allow-clear />
+					<a-form-item label="生产车间" name="workshop">
+						<a-input v-model:value="formData.workshop" placeholder="请输入生产车间" allow-clear :maxLength="50" />
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
-					<a-form-item label="产出数：" name="outputQuantity">
-						<a-input v-model:value="formData.outputQuantity" placeholder="请输入产出数" allow-clear />
+					<a-form-item label="生产线" name="productLine">
+						<a-input v-model:value="formData.productLine" placeholder="请输入生产线" allow-clear :maxLength="50" />
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
-					<a-form-item label="报废数：" name="scrapQusntity">
-						<a-input v-model:value="formData.scrapQusntity" placeholder="请输入报废数" allow-clear />
+					<a-form-item label="计划数量" name="plannedQuantity">
+						<a-input-number
+							v-model:value="formData.plannedQuantity"
+							placeholder="请输入计划数量"
+							:min="0"
+							:precision="0"
+							style="width: 100%"
+						/>
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
-					<a-form-item label="返修数：" name="calledQuantity">
-						<a-input v-model:value="formData.calledQuantity" placeholder="请输入返修数" allow-clear />
-					</a-form-item>
-				</a-col>
-				<a-col :span="12">
-					<a-form-item label="工艺ID：" name="processId">
-						<a-input v-model:value="formData.processId" placeholder="请输入工艺ID" allow-clear />
-					</a-form-item>
-				</a-col>
-				<a-col :span="12">
-					<a-form-item label="工艺名称：" name="processName">
-						<a-input v-model:value="formData.processName" placeholder="请输入工艺名称" allow-clear />
-					</a-form-item>
-				</a-col>
-				<a-col :span="12">
-					<a-form-item label="扩展信息：" name="extJson">
-						<a-input v-model:value="formData.extJson" placeholder="请输入扩展信息" allow-clear />
+					<a-form-item label="任务状态" name="taskStatus">
+						<a-input v-model:value="formData.taskStatus" placeholder="请输入任务状态" allow-clear :maxLength="50" />
 					</a-form-item>
 				</a-col>
 			</a-row>
 		</a-form>
 		<template #footer>
 			<a-button style="margin-right: 8px" @click="onClose">关闭</a-button>
-			<a-button type="primary" @click="onSubmit" :loading="submitLoading">保存</a-button>
+			<a-button type="primary" @click="onSubmit" :loading="submitLoading">{{ submitButtonText }}</a-button>
 		</template>
 	</xn-form-container>
 </template>
 
 <script setup name="qualityManagmentInspectionProductOrderForm">
+	import { ref, computed } from 'vue'
 	import { cloneDeep } from 'lodash-es'
-	import { required } from '@/utils/formRules'
+	import { required, maxLength } from '@/utils/formRules'
+	import { message } from 'ant-design-vue'
 	import qualityManagmentInspectionProductOrderApi from '@/api/qms/qualityManagmentInspectionProductOrderApi'
+
+	// 定义表单数据类型
+	/**
+	 * @typedef {Object} FormData
+	 * @property {string} [id] - 工单ID
+	 * @property {string} taskName - 生产任务名称
+	 * @property {string} productNumber - 产品编码
+	 * @property {string} productName - 产品名称
+	 * @property {string} productSpecification - 规格型号
+	 * @property {string} workshop - 生产车间
+	 * @property {string} productLine - 生产线
+	 * @property {number} plannedQuantity - 计划数量
+	 */
+
 	// 抽屉状态
 	const open = ref(false)
-	const emit = defineEmits({ successful: null })
+	const emit = defineEmits(['successful'])
 	const formRef = ref()
+
 	// 表单数据
+	/** @type {import('vue').Ref<FormData>} */
 	const formData = ref({})
 	const submitLoading = ref(false)
 
+	// 表单验证规则
+	const formRules = {
+		taskName: [required('请输入生产任务名称'), maxLength(50)],
+		productNumber: [required('请输入产品编码'), maxLength(30)],
+		productName: [required('请输入产品名称'), maxLength(100)],
+		productSpecification: [required('请输入规格型号'), maxLength(50)],
+		workshop: [required('请输入生产车间'), maxLength(50)],
+		productLine: [required('请输入生产线'), maxLength(50)],
+		plannedQuantity: [required('请输入计划数量')],
+		taskStatus: [required('请输入任务状态'), maxLength(50)]
+	}
+
 	// 打开抽屉
-	const onOpen = (record) => {
+	const onOpen = async (record) => {
 		open.value = true
-		if (record) {
-			let recordData = cloneDeep(record)
-			formData.value = Object.assign({}, recordData)
+		if (record?.id) {
+			try {
+				const detail = await qualityManagmentInspectionProductOrderApi.qualityManagmentInspectionProductOrderDetail({
+					id: record.id
+				})
+				formData.value = cloneDeep(detail)
+			} catch (error) {
+				console.error('获取详情失败:', error)
+			}
+		} else {
+			formData.value = {}
 		}
 	}
+
 	// 关闭抽屉
 	const onClose = () => {
-		formRef.value.resetFields()
+		formRef.value?.resetFields()
 		formData.value = {}
 		open.value = false
 	}
-	// 默认要校验的
-	const formRules = {}
+
 	// 验证并提交数据
 	const onSubmit = () => {
 		formRef.value.validate().then(() => {
 			submitLoading.value = true
 			const formDataParam = cloneDeep(formData.value)
 			qualityManagmentInspectionProductOrderApi
-				.qualityManagmentInspectionProductOrderSubmitForm(formDataParam, formDataParam.id)
+				.qualityManagmentInspectionProductOrderSubmitForm(formDataParam, !!formDataParam.id)
 				.then(() => {
 					onClose()
 					emit('successful')
+				})
+				.catch((error) => {
+					message.error(error.message || '保存失败')
 				})
 				.finally(() => {
 					submitLoading.value = false
 				})
 		})
 	}
+
 	// 抛出函数
 	defineExpose({
 		onOpen
 	})
+
+	const submitButtonText = computed(() => (submitLoading.value ? '保存中...' : '保存'))
 </script>
+
+<style scoped>
+	.ant-form-item {
+		margin-bottom: 24px;
+	}
+</style>

@@ -21,8 +21,8 @@ export default {
 	bizEquipmentStaffDelete(data) {
 		return request('delete', data)
 	},
-	// 获取设备人员信息详情
-	bizEquipmentStaffDetail(data) {
-		return request('detail', data, 'get')
+	// 获取设备人员列表
+	bizEquipmentStaffList(data) {
+		return request('list', data, 'get')
 	}
 }

@@ -118,7 +118,6 @@ const loadPDF = async (url) => {
 };
 
 const getEsop = (data) => {
-    console.log(data)
     sopUrl.value = data;
     loadPDF(data[0].fileUrl)
     startTimer()
@@ -150,6 +149,20 @@ const renderPage = async () => {
     }).promise;
 };
 
+const zoomIn = () => {
+    scale.value = Math.min(2, scale.value + 0.5);
+    renderPage();
+};
+
+const zoomOut = () => {
+    scale.value = Math.max(0.5, scale.value - 0.5);
+    renderPage();
+};
+
+const resetZoom = () => {
+    scale.value = 1.5;
+    renderPage();
+};
 
 // 分页控制
 const prevPage = () => {

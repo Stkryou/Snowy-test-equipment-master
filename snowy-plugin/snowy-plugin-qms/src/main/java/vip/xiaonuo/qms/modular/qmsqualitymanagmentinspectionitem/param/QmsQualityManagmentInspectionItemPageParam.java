@@ -46,6 +46,18 @@ public class QmsQualityManagmentInspectionItemPageParam {
     @Schema(description = "关键词")
     private String searchKey;
 
+    /** 模版名称 */
+    private String moudleName;
+
+    /** 产品编码 */
+    private String productNumber;
+
+    /** 产品名称 */
+    private String productName;
+
+    /** 规格型号 */
+    private String productSpecification;
+
     /** 工序名称 */
     @Schema(description = "工序名称")
     private String processName;
@@ -62,9 +74,29 @@ public class QmsQualityManagmentInspectionItemPageParam {
     @Schema(description = "标准值")
     private String targetValue;
 
+    /** 上控制限 */
+    @Schema(description = "上控制限")
+    private Double limitUp;
+
+    /** 下控制限 */
+    @Schema(description = "下控制限")
+    private Double limitDown;
+
+    /** 单位 */
+    @Schema(description = "单位")
+    private String abbreviation;
+
     /** 判定结果 */
     @Schema(description = "判定结果")
     private String judgmentResult;
+
+    /** 图片是否上传 */
+    @Schema(description = "图片是否上传")
+    private String isImageUpload;
+
+    /** 检测工具 */
+    @Schema(description = "检测工具")
+    private String checkTool;
 
     /** 首检数量 */
     @Schema(description = "首检数量")
@@ -81,10 +113,6 @@ public class QmsQualityManagmentInspectionItemPageParam {
     /** 末检数量 */
     @Schema(description = "末检数量")
     private String finalCheckNum;
-
-    /** 图片是否上传 */
-    @Schema(description = "图片是否上传")
-    private String isImageUpload;
 
     /** 模板ID */
     @Schema(description = "模板ID")

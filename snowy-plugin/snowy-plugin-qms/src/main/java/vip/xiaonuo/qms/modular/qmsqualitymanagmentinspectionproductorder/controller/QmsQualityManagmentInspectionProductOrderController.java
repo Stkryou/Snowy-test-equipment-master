@@ -121,4 +121,14 @@ public class QmsQualityManagmentInspectionProductOrderController {
         return CommonResult.data(qmsQualityManagmentInspectionProductOrderService.detail(qmsQualityManagmentInspectionProductOrderIdParam));
     }
 
+    /**
+     * 创建生产任务
+     */
+    @Operation(summary = "创建生产任务")
+    @SaCheckPermission("/qms/qualitymanagmentinspectionproductorder/createTask")
+    @GetMapping("/qms/qualitymanagmentinspectionproductorder/createTask")
+    public CommonResult<String> createTask(){
+        return null;
+    }
+
 }

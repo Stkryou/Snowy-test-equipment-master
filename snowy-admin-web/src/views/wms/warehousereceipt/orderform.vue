@@ -5,7 +5,7 @@
 
             <a-row :gutter="24">
                 <a-col :span="6"> <a-form-item label="选择订单：" name="orderId">
-                    <a-input v-model:value="formData.orderId" placeholder="请选择采购订单" readonly>
+                    <a-input v-model:value="formData.orderId" @click="wmsPchOrderFormRef.onOpen(formData)" placeholder="请选择采购订单" readonly>
                             <template #suffix>
                                 <a-tooltip title="点击查看订单">
                                     <SearchOutlined style="color: rgba(0, 0, 0, 0.45)"

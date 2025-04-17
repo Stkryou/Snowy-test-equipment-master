@@ -30,6 +30,18 @@ import java.util.Date;
 @TableName("BIZ_QUALITY_MANAGMENT_INSPECTION_ITEM")
 public class QmsQualityManagmentInspectionItem {
 
+    /** 产品编码 */
+    @TableField(exist = false)
+    private String productNumber;
+
+    /** 产品名称 */
+    @TableField(exist = false)
+    private String productName;
+
+    /** 规格型号 */
+    @TableField(exist = false)
+    private String productSpecification;
+
     /** 主键 */
     @TableId
     @Schema(description = "主键")

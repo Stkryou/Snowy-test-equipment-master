@@ -14,8 +14,8 @@ export default {
 		return request('page', data, 'get')
 	},
 	// 提交质量管理_任务执行_模块管理表单 edit为true时为编辑，默认为新增
-	bizQualityManagmentInspectionTaskSubmitForm(data, edit = false) {
-		return request(edit ? 'edit' : 'add', data)
+	bizQualityManagmentInspectionTaskSubmitForm(data) {
+		return request('edit', data, 'post')
 	},
 	// 删除质量管理_任务执行_模块管理
 	bizQualityManagmentInspectionTaskDelete(data) {
@@ -26,7 +26,7 @@ export default {
 		return request('detail', data, 'get')
 	},
 	//批量生成任务
-	qualitymanagmentInspectionTaskGenerate(data) {
-		return request('generate', data, 'post')
-	}
+	// qualitymanagmentInspectionTaskGenerate(data) {
+	// 	return request('generate', data, 'post')
+	// }
 }
