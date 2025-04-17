@@ -50,6 +50,10 @@ public class QmsQualityManagmentInspectionTaskPageParam {
     @Schema(description = "生产工单ID")
     private String processOrderId;
 
+    /** 任务清单ID */
+    @Schema(description = "质检清单ID")
+    private String actionId;
+
     /** 产品名称 */
     @Schema(description = "产品名称")
     private String productName;

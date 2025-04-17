@@ -89,8 +89,8 @@ public class QmsQualityManagmentInspectionTaskController {
     @CommonLog("编辑质量管理_任务执行")
     @SaCheckPermission("/qms/qualitymanagmentinspectiontask/edit")
     @PostMapping("/qms/qualitymanagmentinspectiontask/edit")
-    public CommonResult<String> edit(@RequestBody @Valid QmsQualityManagmentInspectionTaskEditParam qmsQualityManagmentInspectionTaskEditParam) {
-        qmsQualityManagmentInspectionTaskService.edit(qmsQualityManagmentInspectionTaskEditParam);
+    public CommonResult<String> edit(@RequestBody @Valid List<QmsQualityManagmentInspectionTaskEditParam> qmsQualityManagmentInspectionTaskEditParamList) {
+        qmsQualityManagmentInspectionTaskService.edit(qmsQualityManagmentInspectionTaskEditParamList);
         return CommonResult.ok();
     }
 
@@ -126,13 +126,13 @@ public class QmsQualityManagmentInspectionTaskController {
     /**
      * 批量生成质检任务
      */
-    @Operation(summary = "批量生成质量管理_任务")
-    @SaCheckPermission("/qms/qualitymanagmentinspectiontask/generate")
-    @PostMapping("/qms/qualitymanagmentinspectiontask/generate")
-    public CommonResult<String> generateTask(@RequestBody() JSONObject params){
-        return qmsQualityManagmentInspectionTaskService.generateTask(params);
-
-    }
+//    @Operation(summary = "批量生成质量管理_任务")
+//    @SaCheckPermission("/qms/qualitymanagmentinspectiontask/generate")
+//    @PostMapping("/qms/qualitymanagmentinspectiontask/generate")
+//    public CommonResult<String> generateTask(@RequestBody() JSONObject params){
+//        return qmsQualityManagmentInspectionTaskService.generateTask(params);
+//
+//    }
 
 
 }

@@ -117,7 +117,7 @@
 	const baseColumns = [
 		{
 			title: '产品编码',
-			dataIndex: 'prodectNumber',
+			dataIndex: 'productNumber',
 			align: 'center',
 			fixed: 'left'
 		},

@@ -3,13 +3,13 @@
 		<a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal">
 			<a-row :gutter="16">
 				<a-col :span="12">
-					<a-form-item label="质检类型" name="inspectionType">
-						<a-input v-model:value="formData.inspectionType" disabled />
+					<a-form-item label="质检类型" name="checkType">
+						<a-input v-model:value="formData.checkType" disabled />
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
-					<a-form-item label="生产工单" name="processOrderId">
-						<a-input v-model:value="formData.processOrderId" disabled />
+					<a-form-item label="生产工单" name="id">
+						<a-input v-model:value="formData.id" disabled />
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
@@ -51,7 +51,7 @@
 <script setup name="bizQualityManagmentInspectionTaskForm">
 	import { cloneDeep } from 'lodash-es'
 	import { required } from '@/utils/formRules'
-	import qmsQualityManagmentInspectionTaskApi from '@/api/qms/qmsQualityManagmentInspectionTaskApi'
+	import qualityManagmentInspectionActionApi from '@/api/qms/qualityManagmentInspectionActionApi'
 	// 抽屉状态
 	const open = ref(false)
 	const emit = defineEmits({ successful: null })
@@ -61,13 +61,13 @@
 	const submitLoading = ref(false)
 
 	// 打开抽屉
-	const onOpen = (record, type) => {
+	const onOpen = (record, checkType) => {
 		open.value = true
 		if (record) {
 			let recordData = cloneDeep(record)
 			formData.value = {
 				...recordData,
-				inspectionType: type
+				checkType: checkType,
 			}
 		}
 	}
@@ -79,15 +79,15 @@
 	}
 	// 默认要校验的
 	const formRules = {
-		inspectionResult: [{ required: true, message: '请选择质检结果' }]
+		// inspectionResult: [{ required: true, message: '请选择质检结果' }]
 	}
 	// 验证并提交数据
 	const onSubmit = () => {
 		formRef.value.validate().then(() => {
 			submitLoading.value = true
 			const formDataParam = cloneDeep(formData.value)
-			qmsQualityManagmentInspectionTaskApi
-				.bizQualityManagmentInspectionTaskSubmitForm(formDataParam, formDataParam.id)
+			qualityManagmentInspectionActionApi
+				.qulityManagmentInspectionActionGenerateTask(formDataParam)
 				.then(() => {
 					onClose()
 					emit('successful')

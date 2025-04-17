@@ -46,6 +46,9 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.QmsQual
 
 import java.io.File;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * 质检明细小项表Service接口实现类
@@ -62,32 +65,60 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
     @Override
     public Page<QmsQualityManagmentInspectionItem> page(QmsQualityManagmentInspectionItemPageParam qmsQualityManagmentInspectionItemPageParam) {
         QueryWrapper<QmsQualityManagmentInspectionItem> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionItem>().checkSqlInjection();
-        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getProcessName())) {
-            queryWrapper.lambda().like(QmsQualityManagmentInspectionItem::getProcessName, qmsQualityManagmentInspectionItemPageParam.getProcessName());
-        }
-        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getInspectionName())) {
-            queryWrapper.lambda().like(QmsQualityManagmentInspectionItem::getInspectionName, qmsQualityManagmentInspectionItemPageParam.getInspectionName());
-        }
+//        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getProcessName())) {
+//            queryWrapper.lambda().like(QmsQualityManagmentInspectionItem::getProcessName, qmsQualityManagmentInspectionItemPageParam.getProcessName());
+//        }
+//        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getInspectionName())) {
+//            queryWrapper.lambda().like(QmsQualityManagmentInspectionItem::getInspectionName, qmsQualityManagmentInspectionItemPageParam.getInspectionName());
+//        }
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getProjectName())) {
             queryWrapper.lambda().like(QmsQualityManagmentInspectionItem::getProjectName, qmsQualityManagmentInspectionItemPageParam.getProjectName());
         }
-        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getJudgmentResult())) {
-            queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getJudgmentResult, qmsQualityManagmentInspectionItemPageParam.getJudgmentResult());
-        }
-        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getIsImageUpload())) {
-            queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getIsImageUpload, qmsQualityManagmentInspectionItemPageParam.getIsImageUpload());
-        }
+//        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getJudgmentResult())) {
+//            queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getJudgmentResult, qmsQualityManagmentInspectionItemPageParam.getJudgmentResult());
+//        }
+//        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getIsImageUpload())) {
+//            queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getIsImageUpload, qmsQualityManagmentInspectionItemPageParam.getIsImageUpload());
+//        }
+        //模板Id
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getModelId())) {
             queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getModelId, qmsQualityManagmentInspectionItemPageParam.getModelId());
         }
-        if(ObjectUtil.isAllNotEmpty(qmsQualityManagmentInspectionItemPageParam.getSortField(), qmsQualityManagmentInspectionItemPageParam.getSortOrder())) {
-            CommonSortOrderEnum.validate(qmsQualityManagmentInspectionItemPageParam.getSortOrder());
-            queryWrapper.orderBy(true, qmsQualityManagmentInspectionItemPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
-                    StrUtil.toUnderlineCase(qmsQualityManagmentInspectionItemPageParam.getSortField()));
-        } else {
+//        if(ObjectUtil.isAllNotEmpty(qmsQualityManagmentInspectionItemPageParam.getSortField(), qmsQualityManagmentInspectionItemPageParam.getSortOrder())) {
+//            CommonSortOrderEnum.validate(qmsQualityManagmentInspectionItemPageParam.getSortOrder());
+//            queryWrapper.orderBy(true, qmsQualityManagmentInspectionItemPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
+//                    StrUtil.toUnderlineCase(qmsQualityManagmentInspectionItemPageParam.getSortField()));
+//        }
+        else {
             queryWrapper.lambda().orderByAsc(QmsQualityManagmentInspectionItem::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        //执行分页查询
+        Page<QmsQualityManagmentInspectionItem>  pageResult= this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        List<QmsQualityManagmentInspectionItem> records = pageResult.getRecords();
+        if(records.isEmpty()){
+            return pageResult;
+        }
+
+        //提取所有modelId
+        List<String> modelIdList = records.stream().map(QmsQualityManagmentInspectionItem::getModelId).collect(Collectors.toList());
+
+        //批量查询模板表
+        List<QmsQualityManagementInspectionDefModel>  models = qmsQualityManagementInspectionDefModelService.listByIds(modelIdList);
+        Map<String, QmsQualityManagementInspectionDefModel> modelMap = models.stream().collect(Collectors.toMap(QmsQualityManagementInspectionDefModel::getId, Function.identity()));
+
+        //将产品信息插入到明细
+        records.forEach(item -> {
+            QmsQualityManagementInspectionDefModel model = modelMap.get(item.getModelId());
+            if(model != null){
+                item.setProductName(model.getProductName());
+                item.setProductNumber(model.getProductNumber());
+                item.setProductSpecification(model.getProductSpecification());
+            }
+        });
+
+        return pageResult;
     }
 
     @Transactional(rollbackFor = Exception.class)

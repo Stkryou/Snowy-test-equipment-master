@@ -3,8 +3,8 @@
 		<a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
 			<a-row :gutter="24">
 				<a-col :span="6">
-					<a-form-item label="生产任务名称" name="taskName">
-						<a-input v-model:value="searchFormState.taskName" placeholder="请输入生产任务名称" allow-clear />
+					<a-form-item label="生产任务名称" name="productTaskName">
+						<a-input v-model:value="searchFormState.productTaskName" placeholder="请输入生产任务名称" allow-clear />
 					</a-form-item>
 				</a-col>
 				<a-col :span="6">
@@ -98,6 +98,7 @@
 	import { cloneDeep } from 'lodash-es'
 	import Form from './form.vue'
 	import Formzjzx from './formzjzx.vue'
+	import {ref, computed} from 'vue'
 	import qualityManagmentInspectionProductOrderApi from '@/api/qms/qualityManagmentInspectionProductOrderApi'
 	const searchFormState = ref({})
 	const searchFormRef = ref()
@@ -105,10 +106,14 @@
 	const formRef = ref()
 	const formzjzxRef = ref()
 	const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
+	// 列配置对象（key为dataIndex，value为显示状态）
+	const columnVisibility = ref({
+		modelId: false,    // 控制modelId列显示
+	})
 	const columns = [
 		{
 			title: '生产任务名称',
-			dataIndex: 'taskName',
+			dataIndex: 'productTaskName',
 			align: 'center'
 		},
 		{
@@ -161,7 +166,7 @@
 			dataIndex: 'generateInspectionTask',
 			align: 'center',
 			width: '200px'
-		}
+		},
 	]
 	// 操作栏通过权限判断是否显示
 	if (hasPerm(['qualityManagmentInspectionProductOrderEdit', 'qualityManagmentInspectionProductOrderDelete'])) {
@@ -172,10 +177,21 @@
 			width: '150px'
 		})
 	}
+	// 动态计算可见列
+	const visibleColumns = computed(() => {
+		return allColumns.value.filter(column => {
+			// 根据columnVisibility动态判断
+			return columnVisibility.value[column.dataIndex] !== false
+		})
+	})
+	// 切换列显示的方法
+	const toggleColumn = (dataIndex) => {
+		columnVisibility.value[dataIndex] = !columnVisibility.value[dataIndex]
+	}
 	//执行检查
-	const generateInspectionTask = (record, type) => {
-		console.log(record, type)
-		formzjzxRef.value.onOpen(record, type)
+	const generateInspectionTask = (record, checkType) => {
+		console.log(record, checkType)
+		formzjzxRef.value.onOpen(record, checkType)
 	}
 
 	const selectedRowKeys = ref([])
@@ -228,3 +244,12 @@
 		})
 	}
 </script>
+
+<style>
+/* 关键样式 */
+.hidden-column {
+  visibility: hidden !important; /* 隐藏元素但保留空间 */
+  opacity: 0 !important; /* 完全透明 */
+  pointer-events: none !important; /* 禁用交互（可选） */
+}
+</style>

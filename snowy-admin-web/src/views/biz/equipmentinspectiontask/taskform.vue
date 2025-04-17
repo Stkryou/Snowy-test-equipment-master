@@ -24,7 +24,7 @@
                     <!-- <template v-if="!record.resultPhotoList"> -->
                         <a-upload v-if="!record.resultPhotoList" list-type="picture-card"
                             :custom-request="e => customRequest(e, record.id)" :show-upload-list="false">
-                            
+
                             上传附件
                         </a-upload>
                         <span v-else>

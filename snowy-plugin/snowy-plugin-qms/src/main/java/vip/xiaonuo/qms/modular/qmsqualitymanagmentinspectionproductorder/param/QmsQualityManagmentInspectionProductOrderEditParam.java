@@ -33,6 +33,10 @@ public class QmsQualityManagmentInspectionProductOrderEditParam {
     @NotBlank(message = "id不能为空")
     private String id;
 
+    /** 生产任务名称 */
+    @Schema(description = "生产任务名称")
+    private String productTaskName;
+
     /** 产品编码 */
     @Schema(description = "产品编码")
     private String productNumber;
@@ -72,6 +76,10 @@ public class QmsQualityManagmentInspectionProductOrderEditParam {
     /** 工艺名称 */
     @Schema(description = "工艺名称")
     private String processName;
+
+    /** 模板ID */
+    @Schema(description = "模板ID")
+    private String modelId;
 
     /** 扩展信息 */
     @Schema(description = "扩展信息")
