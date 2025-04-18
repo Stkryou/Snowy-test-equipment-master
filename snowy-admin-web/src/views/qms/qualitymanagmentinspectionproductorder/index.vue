@@ -31,7 +31,6 @@
 			bordered
 			:row-key="(record) => record.id"
 			:tool-config="toolConfig"
-			:row-selection="options.rowSelection"
 		>
 			<template #operator>
 				<a-space>
@@ -43,13 +42,13 @@
 						<template #icon><plus-outlined /></template>
 						新增
 					</a-button>
-					<xn-batch-button
+					<!-- <xn-batch-button
 						v-if="hasPerm('qualityManagmentInspectionProductOrderBatchDelete')"
 						buttonName="批量删除"
 						icon="DeleteOutlined"
 						:selectedRowKeys="selectedRowKeys"
 						@batchCallBack="deleteBatchQualityManagmentInspectionProductOrder"
-					/>
+					/> -->
 				</a-space>
 			</template>
 			<template #bodyCell="{ column, record }">
@@ -60,7 +59,6 @@
 							@click="formRef.onOpen(record)"
 							v-if="hasPerm('qualityManagmentInspectionProductOrderEdit')"
 						>
-							<template #icon><edit-outlined /></template>
 							编辑
 						</a-button>
 						<a-divider
@@ -74,7 +72,6 @@
 						/>
 						<a-popconfirm title="确定要删除吗？" @confirm="deleteQualityManagmentInspectionProductOrder(record)">
 							<a-button type="link" danger size="small" v-if="hasPerm('qualityManagmentInspectionProductOrderDelete')">
-								<template #icon><delete-outlined /></template>
 								删除
 							</a-button>
 						</a-popconfirm>
@@ -98,7 +95,7 @@
 	import { cloneDeep } from 'lodash-es'
 	import Form from './form.vue'
 	import Formzjzx from './formzjzx.vue'
-	import {ref, computed} from 'vue'
+	import { ref, computed } from 'vue'
 	import qualityManagmentInspectionProductOrderApi from '@/api/qms/qualityManagmentInspectionProductOrderApi'
 	const searchFormState = ref({})
 	const searchFormRef = ref()
@@ -108,13 +105,14 @@
 	const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 	// 列配置对象（key为dataIndex，value为显示状态）
 	const columnVisibility = ref({
-		modelId: false,    // 控制modelId列显示
+		modelId: false // 控制modelId列显示
 	})
 	const columns = [
 		{
 			title: '生产任务名称',
 			dataIndex: 'productTaskName',
-			align: 'center'
+			align: 'center',
+			fixed: 'left'
 		},
 		{
 			title: '产品编码',
@@ -166,7 +164,7 @@
 			dataIndex: 'generateInspectionTask',
 			align: 'center',
 			width: '200px'
-		},
+		}
 	]
 	// 操作栏通过权限判断是否显示
 	if (hasPerm(['qualityManagmentInspectionProductOrderEdit', 'qualityManagmentInspectionProductOrderDelete'])) {
@@ -174,12 +172,13 @@
 			title: '操作',
 			dataIndex: 'action',
 			align: 'center',
-			width: '150px'
+			width: '150px',
+			fixed: 'right'
 		})
 	}
 	// 动态计算可见列
 	const visibleColumns = computed(() => {
-		return allColumns.value.filter(column => {
+		return allColumns.value.filter((column) => {
 			// 根据columnVisibility动态判断
 			return columnVisibility.value[column.dataIndex] !== false
 		})
@@ -199,7 +198,7 @@
 	const options = {
 		// columns数字类型字段加入 needTotal: true 可以勾选自动算账
 		alert: {
-			show: true,
+			show: false,
 			clear: () => {
 				selectedRowKeys.value = ref([])
 			}
@@ -246,10 +245,10 @@
 </script>
 
 <style>
-/* 关键样式 */
-.hidden-column {
-  visibility: hidden !important; /* 隐藏元素但保留空间 */
-  opacity: 0 !important; /* 完全透明 */
-  pointer-events: none !important; /* 禁用交互（可选） */
-}
+	/* 关键样式 */
+	.hidden-column {
+		visibility: hidden !important; /* 隐藏元素但保留空间 */
+		opacity: 0 !important; /* 完全透明 */
+		pointer-events: none !important; /* 禁用交互（可选） */
+	}
 </style>

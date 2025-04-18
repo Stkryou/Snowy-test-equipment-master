@@ -26,7 +26,7 @@ export default {
 		return request('detail', data, 'get')
 	},
 	//生成质检任务清单与明细
-	qulityManagmentInspectionActionGenerateTask(data){
+	qulityManagmentInspectionActionGenerateTask(data) {
 		return request('generate', data, 'post')
 	}
 }
