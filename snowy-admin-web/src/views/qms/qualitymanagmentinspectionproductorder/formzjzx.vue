@@ -26,7 +26,7 @@
 							<a-input v-model:value="formData.productName" disabled />
 						</a-form-item>
 					</a-col>
-					<a-col :span="12">
+					<!-- <a-col :span="12">
 						<a-form-item label="质检结果" name="inspectionResult">
 							<a-select v-model:value="formData.inspectionResult" placeholder="请选择质检结果">
 								<a-select-option value="qualified">合格</a-select-option>
@@ -38,7 +38,7 @@
 						<a-form-item label="质检备注" name="inspectionRemark">
 							<a-input v-model:value="formData.inspectionRemark" placeholder="请输入质检备注" :rows="4" />
 						</a-form-item>
-					</a-col>
+					</a-col> -->
 				</a-row>
 			</a-card>
 			<a-card class="custom-card">

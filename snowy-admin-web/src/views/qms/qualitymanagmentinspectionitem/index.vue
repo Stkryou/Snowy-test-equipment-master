@@ -4,8 +4,13 @@
 		<a-form ref="searchFormRef" :model="searchFormState" class="ant-advanced-search-form">
 			<a-row :gutter="24">
 				<a-col :span="6">
-					<a-form-item label="质检项目名称" name="projectName">
-						<a-input v-model:value="searchFormState.projectName" placeholder="请输入质检项目名称" allow-clear />
+					<a-form-item label="产品编码" name="productNumber">
+						<a-input v-model:value="searchFormState.productNumber" placeholder="请输入产品编码" allow-clear />
+					</a-form-item>
+				</a-col>
+				<a-col :span="6">
+					<a-form-item label="产品名称" name="productName">
+						<a-input v-model:value="searchFormState.productName" placeholder="请输入产品名称" allow-clear />
 					</a-form-item>
 				</a-col>
 				<a-col :span="6">

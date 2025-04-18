@@ -26,7 +26,6 @@
 			bordered
 			:row-key="(record) => record.id"
 			:tool-config="toolConfig"
-			:row-selection="options.rowSelection"
 		>
 			<template #operator>
 				<a-space class="table-operator">
@@ -55,24 +54,28 @@
 			</template>
 		</s-table>
 	</a-card>
-	<Form ref="formRef" @successful="tableRef.refresh(true)" />
+
 	<Taskform ref="taskformRef" @successful="tableRef.refresh(true)" />
 </template>
 
 <script setup name="qualitymanagmentinspectionaction">
 	import tool from '@/utils/tool'
 	import { cloneDeep } from 'lodash-es'
-	import Form from './form.vue'
-	import Taskform from './taskform.vue'
+	import Taskform from './components/taskform.vue'
 	import { ref } from 'vue'
 	import qualityManagmentInspectionActionApi from '@/api/qms/qualityManagmentInspectionActionApi'
 	const searchFormState = ref({})
 	const searchFormRef = ref()
 	const tableRef = ref()
-	const formRef = ref()
+
 	const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 	const taskformRef = ref()
 	const columns = [
+		{
+			title: '清单类型',
+			dataIndex: 'actionType',
+			align: 'center'
+		},
 		{
 			title: '执行检查',
 			dataIndex: 'executeCheck',
@@ -83,11 +86,7 @@
 			dataIndex: 'actionName',
 			align: 'center'
 		},
-		{
-			title: '清单类型',
-			dataIndex: 'actionType',
-			align: 'center'
-		},
+
 		{
 			title: '创建人',
 			dataIndex: 'createUserName',
@@ -105,14 +104,9 @@
 	const options = {
 		// columns数字类型字段加入 needTotal: true 可以勾选自动算账
 		alert: {
-			show: true,
+			show: false,
 			clear: () => {
 				selectedRowKeys.value = ref([])
-			}
-		},
-		rowSelection: {
-			onChange: (selectedRowKey, selectedRows) => {
-				selectedRowKeys.value = selectedRowKey
 			}
 		}
 	}
