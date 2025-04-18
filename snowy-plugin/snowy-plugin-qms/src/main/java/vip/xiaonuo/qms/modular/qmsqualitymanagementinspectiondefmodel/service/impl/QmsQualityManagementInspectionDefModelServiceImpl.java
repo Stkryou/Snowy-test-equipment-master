@@ -73,7 +73,7 @@ public class QmsQualityManagementInspectionDefModelServiceImpl extends ServiceIm
     public Page<QmsQualityManagementInspectionDefModel> page(QmsQualityManagementInspectionDefModelPageParam qmsQualityManagementInspectionDefModelPageParam) {
         QueryWrapper<QmsQualityManagementInspectionDefModel> queryWrapper = new QueryWrapper<QmsQualityManagementInspectionDefModel>().checkSqlInjection();
         if(ObjectUtil.isNotEmpty(qmsQualityManagementInspectionDefModelPageParam.getMoudleName())) {
-            queryWrapper.lambda().like(QmsQualityManagementInspectionDefModel::getMoudleName, qmsQualityManagementInspectionDefModelPageParam.getMoudleName());
+            queryWrapper.lambda().eq(QmsQualityManagementInspectionDefModel::getMoudleName, qmsQualityManagementInspectionDefModelPageParam.getMoudleName());
         }
         if(ObjectUtil.isAllNotEmpty(qmsQualityManagementInspectionDefModelPageParam.getSortField(), qmsQualityManagementInspectionDefModelPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(qmsQualityManagementInspectionDefModelPageParam.getSortOrder());

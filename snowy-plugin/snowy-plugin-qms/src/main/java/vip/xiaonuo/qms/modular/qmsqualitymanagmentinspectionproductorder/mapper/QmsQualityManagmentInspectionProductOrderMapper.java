@@ -16,6 +16,8 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.entity.QmsQualityManagmentInspectionProductOrder;
 import vip.xiaonuo.sys.api.SysUserApi;
 
+import java.util.List;
+
 /**
  * 质检产品工单Mapper接口
  *
@@ -23,4 +25,6 @@ import vip.xiaonuo.sys.api.SysUserApi;
  * @date  2025/03/26 14:35
  **/
 public interface QmsQualityManagmentInspectionProductOrderMapper extends BaseMapper<QmsQualityManagmentInspectionProductOrder> {
+    List<String> getTaskCodeList();
+
 }

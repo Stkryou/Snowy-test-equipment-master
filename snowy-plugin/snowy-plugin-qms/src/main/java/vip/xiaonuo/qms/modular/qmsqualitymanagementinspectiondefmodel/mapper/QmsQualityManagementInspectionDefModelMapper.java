@@ -17,6 +17,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.toolkit.Constants;
 import org.apache.ibatis.annotations.Param;
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.entity.QmsQualityManagementInspectionDefModel;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.entity.QmsQualityManagmentInspectionProductOrder;
 
 import java.util.List;
 
@@ -28,4 +29,6 @@ import java.util.List;
  **/
 public interface QmsQualityManagementInspectionDefModelMapper extends BaseMapper<QmsQualityManagementInspectionDefModel> {
     void rfList(@Param("ids") List<String>  ids);
+
+    String getIdByProductNumber(@Param("PRODUCT_NUMBER") String productNumber);
 }

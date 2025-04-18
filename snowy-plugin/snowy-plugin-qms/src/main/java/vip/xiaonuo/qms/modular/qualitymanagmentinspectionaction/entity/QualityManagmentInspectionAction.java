@@ -71,6 +71,11 @@ public class QualityManagmentInspectionAction {
     @TableField(fill = FieldFill.INSERT)
     private String createUser;
 
+    /** 创建用户 */
+    @Schema(description = "创建人")
+    @TableField(exist = false)
+    private String createUserName;
+
     /** 更新时间 */
     @Schema(description = "更新时间")
     @TableField(fill = FieldFill.UPDATE)

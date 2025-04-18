@@ -173,6 +173,14 @@ public class QmsQualityManagmentInspectionTaskEditParam {
     @Schema(description = "间隔时间4")
     private String intervalTimeFinal;
 
+    /** 质检结果 */
+    @Schema(description ="质检结果")
+    private String qualityCheckResult;
+
+    /** 质检结果 */
+    @Schema(description ="质检结果数值")
+    private String qualityCheckResultValue;
+
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;

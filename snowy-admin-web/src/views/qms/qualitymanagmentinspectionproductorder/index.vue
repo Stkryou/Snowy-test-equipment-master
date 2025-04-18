@@ -146,7 +146,7 @@
 		},
 		{
 			title: '任务状态',
-			dataIndex: 'taskStatus',
+			dataIndex: 'taskState',
 			align: 'center'
 		},
 		{

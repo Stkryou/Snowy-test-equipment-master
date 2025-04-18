@@ -42,6 +42,11 @@ public class QmsQualityManagmentInspectionProductOrderAddParam {
     @Schema(description = "规格型号")
     private String productSpecification;
 
+    /** 车间代码 */
+    @Schema(description = "车间代码")
+    private String workshop;
+
+
     /** 生产线 */
     @Schema(description = "生产线")
     private Integer productLine;
@@ -50,32 +55,36 @@ public class QmsQualityManagmentInspectionProductOrderAddParam {
     @Schema(description = "计划数")
     private Integer plannedQuantity;
 
+    /** 生产状态 */
+    @Schema(description = "生产状态")
+    private String taskState;
+
     /** 产出数 */
-    @Schema(description = "产出数")
-    private Integer outputQuantity;
-
-    /** 报废数 */
-    @Schema(description = "报废数")
-    private Integer scrapQusntity;
-
-    /** 返修数 */
-    @Schema(description = "返修数")
-    private Integer calledQuantity;
+//    @Schema(description = "产出数")
+//    private Integer outputQuantity;
+//
+//    /** 报废数 */
+//    @Schema(description = "报废数")
+//    private Integer scrapQusntity;
+//
+//    /** 返修数 */
+//    @Schema(description = "返修数")
+//    private Integer calledQuantity;
 
     /** 工艺ID */
-    @Schema(description = "工艺ID")
-    private String processId;
-
-    /** 工艺名称 */
-    @Schema(description = "工艺名称")
-    private String processName;
-
-    /** 模板ID */
-    @Schema(description = "模板ID")
-    private String modelId;
-
-    /** 扩展信息 */
-    @Schema(description = "扩展信息")
-    private String extJson;
+//    @Schema(description = "工艺ID")
+//    private String processId;
+//
+//    /** 工艺名称 */
+//    @Schema(description = "工艺名称")
+//    private String processName;
+//
+//    /** 模板ID */
+//    @Schema(description = "模板ID")
+//    private String modelId;
+//
+//    /** 扩展信息 */
+//    @Schema(description = "扩展信息")
+//    private String extJson;
 
 }

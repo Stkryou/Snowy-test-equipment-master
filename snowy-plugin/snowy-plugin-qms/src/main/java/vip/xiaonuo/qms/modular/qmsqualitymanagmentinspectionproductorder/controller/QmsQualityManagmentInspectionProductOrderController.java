@@ -128,8 +128,8 @@ public class QmsQualityManagmentInspectionProductOrderController {
     @Operation(summary = "创建生产任务")
     @SaCheckPermission("/qms/qualitymanagmentinspectionproductorder/createTask")
     @GetMapping("/qms/qualitymanagmentinspectionproductorder/createTask")
-    public CommonResult<String> createTask(){
-        return null;
+    public void createTask(){
+
     }
 
 }

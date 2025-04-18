@@ -55,11 +55,17 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
     @Override
     public Page<QmsQualityManagmentInspectionProductOrder> page(QmsQualityManagmentInspectionProductOrderPageParam qmsQualityManagmentInspectionProductOrderPageParam) {
         QueryWrapper<QmsQualityManagmentInspectionProductOrder> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionProductOrder>().checkSqlInjection();
+        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getProductTaskName())) {
+            queryWrapper.lambda().eq(QmsQualityManagmentInspectionProductOrder::getProductTaskName, qmsQualityManagmentInspectionProductOrderPageParam.getProductTaskName());
+        }
+        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getWorkshop())) {
+            queryWrapper.lambda().eq(QmsQualityManagmentInspectionProductOrder::getWorkshop, qmsQualityManagmentInspectionProductOrderPageParam.getWorkshop());
+        }
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getProductNumber())) {
             queryWrapper.lambda().eq(QmsQualityManagmentInspectionProductOrder::getProductNumber, qmsQualityManagmentInspectionProductOrderPageParam.getProductNumber());
         }
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getProductName())) {
-            queryWrapper.lambda().like(QmsQualityManagmentInspectionProductOrder::getProductName, qmsQualityManagmentInspectionProductOrderPageParam.getProductName());
+            queryWrapper.lambda().eq(QmsQualityManagmentInspectionProductOrder::getProductName, qmsQualityManagmentInspectionProductOrderPageParam.getProductName());
         }
         if(ObjectUtil.isAllNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getSortField(), qmsQualityManagmentInspectionProductOrderPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(qmsQualityManagmentInspectionProductOrderPageParam.getSortOrder());
@@ -72,21 +78,21 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
 
         Page<QmsQualityManagmentInspectionProductOrder> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
 
-        List<String> ids = page.getRecords().stream()
-                .map(QmsQualityManagmentInspectionProductOrder::getCreateUser)
-                .filter(ObjectUtil::isNotEmpty)
-                .distinct()
-                .collect(Collectors.toList());
-
-        //批量查询用户信息
-        List<JSONObject> jsonObjectList = sysUserApi.getUserListByIdListWithoutException(ids);
-        Map<Object, Object> userNameMap = jsonObjectList
-                .stream()
-                .collect(Collectors.toMap(jsonObject -> jsonObject.get("id"), jsonObject -> jsonObject.get("name")));
-
-        //填充数据
-        page.getRecords().forEach(order ->
-                order.setCreateUserName((String)(Optional.ofNullable(userNameMap.get(order.getCreateUser())).orElse("未知用户"))));
+//        List<String> ids = page.getRecords().stream()
+//                .map(QmsQualityManagmentInspectionProductOrder::getCreateUser)
+//                .filter(ObjectUtil::isNotEmpty)
+//                .distinct()
+//                .collect(Collectors.toList());
+//
+//        //批量查询用户信息
+//        List<JSONObject> jsonObjectList = sysUserApi.getUserListByIdListWithoutException(ids);
+//        Map<Object, Object> userNameMap = jsonObjectList
+//                .stream()
+//                .collect(Collectors.toMap(jsonObject -> jsonObject.get("id"), jsonObject -> jsonObject.get("name")));
+//
+//        //填充数据
+//        page.getRecords().forEach(order ->
+//                order.setCreateUserName((String)(Optional.ofNullable(userNameMap.get(order.getCreateUser())).orElse("未知用户"))));
         return page;
     }
 

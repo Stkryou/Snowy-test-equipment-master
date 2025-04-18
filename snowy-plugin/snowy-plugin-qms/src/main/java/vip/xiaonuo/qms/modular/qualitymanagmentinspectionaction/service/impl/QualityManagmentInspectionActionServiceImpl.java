@@ -31,6 +31,7 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.entity.QmsQuali
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.QmsQualityManagmentInspectionItemService;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.entity.QmsQualityManagmentInspectionProductOrder;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.service.QmsQualityManagmentInspectionProductOrderService;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.constants.QmsQualityManagmentInspectionConstants;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.service.QmsQualityManagmentInspectionTaskService;
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.entity.QualityManagmentInspectionAction;
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.mapper.QualityManagmentInspectionActionMapper;
@@ -39,8 +40,12 @@ import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.param.QualityMan
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.param.QualityManagmentInspectionActionIdParam;
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.param.QualityManagmentInspectionActionPageParam;
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.service.QualityManagmentInspectionActionService;
+import vip.xiaonuo.sys.api.SysUserApi;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * 质检任务清单Service接口实现类
@@ -60,6 +65,9 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
     @Autowired
     private QmsQualityManagmentInspectionProductOrderService qmsProductService;
 
+    @Autowired
+    private SysUserApi sysUserApi;
+
     @Override
     public Page<QualityManagmentInspectionAction> page(QualityManagmentInspectionActionPageParam qualityManagmentInspectionActionPageParam) {
         QueryWrapper<QualityManagmentInspectionAction> queryWrapper = new QueryWrapper<QualityManagmentInspectionAction>().checkSqlInjection();
@@ -76,7 +84,29 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
         } else {
             queryWrapper.lambda().orderByAsc(QualityManagmentInspectionAction::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        //批量获取userId
+
+        Page<QualityManagmentInspectionAction> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        List<String> ids = page.getRecords().stream()
+                .map(QualityManagmentInspectionAction::getCreateUser)
+                .filter(ObjectUtil::isNotEmpty)
+                .distinct()
+                .collect(Collectors.toList());
+
+        //批量查询用户信息
+        if(ObjectUtil.isNotEmpty(ids)){
+            List<JSONObject> jsonObjectList = sysUserApi.getUserListByIdListWithoutException(ids);
+            Map<Object, Object> userNameMap = jsonObjectList
+                    .stream()
+                    .collect(Collectors.toMap(jsonObject -> jsonObject.get("id"), jsonObject -> jsonObject.get("name")));
+
+            //填充数据
+            page.getRecords().forEach(order ->
+                    order.setCreateUserName((String)(Optional.ofNullable(userNameMap.get(order.getCreateUser())).orElse("未知用户"))));
+        }
+
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -124,6 +154,7 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
         String modelId = params.getStr("modelId");
         String checkType = params.getStr("checkType");
         String productName = params.getStr("productName");
+        String itemIdArr[] = params.getJSONArray("selectedRowKeys").toArray(new String[0]);
 
         if(ObjectUtil.isAllNotEmpty(productOrderId, checkType, modelId)){
 
@@ -134,9 +165,17 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
 
         try {
             //获取质检定义明细
-            QueryWrapper<QmsQualityManagmentInspectionItem> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionItem>().checkSqlInjection();
-            queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getModelId, modelId);
-            List<QmsQualityManagmentInspectionItem> qmsItemList = qmsItemService.getBaseMapper().selectList(queryWrapper);
+            List<QmsQualityManagmentInspectionItem> qmsItemList = null;
+            if (checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_SELF)) {
+                QueryWrapper<QmsQualityManagmentInspectionItem> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionItem>().checkSqlInjection();
+                queryWrapper.in("id", itemIdArr);
+                qmsItemList = qmsItemService.getBaseMapper().selectList(queryWrapper);
+            }else{
+                QueryWrapper<QmsQualityManagmentInspectionItem> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionItem>().checkSqlInjection();
+                queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getModelId, modelId);
+                qmsItemList = qmsItemService.getBaseMapper().selectList(queryWrapper);
+            }
+
 
             //获取产品工单详情
             QueryWrapper<QmsQualityManagmentInspectionProductOrder> qw = new QueryWrapper<QmsQualityManagmentInspectionProductOrder>().eq("ID", productOrderId);
@@ -151,14 +190,18 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
 
             //获取质检清单
             QueryWrapper<QualityManagmentInspectionAction> actionQw = new QueryWrapper<QualityManagmentInspectionAction>().eq("PRODUCT_ID", productOrderId).eq("ACTION_TYPE", checkType);
-            if(ObjectUtil.isNotEmpty(this.getOne(actionQw.last("LIMIT 1")))){
+            if(ObjectUtil.isNotEmpty(this.getOne(actionQw.last("LIMIT 1"))) && !checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_SELF)){
                 return CommonResult.error("该生产任务的质检清单已经生成，请不要重复点击");
             }
 
             QualityManagmentInspectionAction action = new QualityManagmentInspectionAction();
 
             //清单名称
-            action.setActionName(productName + checkType + "清单");
+            String actionName = productName + checkType;
+            if(checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_SELF)){
+                actionName += itemIdArr.length + "工序" ;
+            }
+            action.setActionName(actionName + "清单");
             //生产任务id
             action.setProductId(productOrderId);
             //清单类型

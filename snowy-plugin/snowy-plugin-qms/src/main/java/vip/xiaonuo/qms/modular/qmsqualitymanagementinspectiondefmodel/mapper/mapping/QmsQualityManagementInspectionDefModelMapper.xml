@@ -8,4 +8,13 @@
             #{id}
         </foreach>
     </delete>
+
+    <select id="getIdByProductNumber" resultType="java.lang.String">
+        SELECT id  from BIZ_QUALITY_MANAGEMENT_INSPECTION_DEF_MODEL
+        <where>
+            <if test="PRODUCT_NUMBER != null and PRODUCT_NUMBER != ''">
+                PRODUCT_NUMBER = #{PRODUCT_NUMBER}
+            </if>
+        </where>
+    </select>
 </mapper>

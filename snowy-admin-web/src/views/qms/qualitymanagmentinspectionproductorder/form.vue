@@ -55,8 +55,8 @@
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
-					<a-form-item label="任务状态" name="taskStatus">
-						<a-input v-model:value="formData.taskStatus" placeholder="请输入任务状态" allow-clear :maxLength="50" />
+					<a-form-item label="任务状态" name="taskState">
+						<a-input v-model:value="formData.taskState" placeholder="请输入任务状态" allow-clear :maxLength="50" />
 					</a-form-item>
 				</a-col>
 			</a-row>
@@ -86,6 +86,7 @@
 	 * @property {string} workshop - 生产车间
 	 * @property {string} productLine - 生产线
 	 * @property {number} plannedQuantity - 计划数量
+	 * @property {String} taskState - 生产状态
 	 */
 
 	// 抽屉状态
@@ -107,7 +108,7 @@
 		workshop: [required('请输入生产车间'), maxLength(50)],
 		productLine: [required('请输入生产线'), maxLength(50)],
 		plannedQuantity: [required('请输入计划数量')],
-		taskStatus: [required('请输入任务状态'), maxLength(50)]
+		taskState: [required('请输入任务状态'), maxLength(50)]
 	}
 
 	// 打开抽屉

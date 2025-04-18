@@ -17,6 +17,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 /**
@@ -35,6 +38,10 @@ public class QmsQualityManagmentInspectionProductOrder {
     @Schema(description = "主键")
     private String id;
 
+    /** 生产任务编号 */
+    @Schema(description = "生产任务编号")
+    private String taskCode;
+
     /** 生产任务名称 */
     @Schema(description = "生产任务名称")
     private String productTaskName;
@@ -51,25 +58,29 @@ public class QmsQualityManagmentInspectionProductOrder {
     @Schema(description = "规格型号")
     private String productSpecification;
 
+    /** 车间代码 */
+    @Schema(description = "车间代码")
+    private String workshop;
+
     /** 生产线 */
     @Schema(description = "生产线")
-    private Integer productLine;
+    private Double productLine;
 
     /** 计划数 */
     @Schema(description = "计划数")
-    private Integer plannedQuantity;
+    private Double plannedQuantity;
 
-    /** 产出数 */
-    @Schema(description = "产出数")
-    private Integer outputQuantity;
+//    /** 产出数 */
+//    @Schema(description = "产出数")
+//    private Integer outputQuantity;
+//
+//    /** 报废数 */
+//    @Schema(description = "报废数")
+//    private Integer scrapQusntity;
 
-    /** 报废数 */
-    @Schema(description = "报废数")
-    private Integer scrapQusntity;
-
-    /** 返修数 */
-    @Schema(description = "返修数")
-    private Integer calledQuantity;
+    /** 生产状态 */
+    @Schema(description = "生产状态")
+    private String taskState;
 
     /** 工艺ID */
     @Schema(description = "工艺ID")
@@ -100,15 +111,16 @@ public class QmsQualityManagmentInspectionProductOrder {
     /** 创建时间 */
     @Schema(description = "创建时间")
     @TableField(fill = FieldFill.INSERT)
-    private Date createTime;
+    private LocalDateTime createTime;
 
     /** 创建用户 */
     @Schema(description = "创建用户")
     @TableField(fill = FieldFill.INSERT)
     private String createUser;
 
-    /** 创建用户 */
-    @TableField(exist = false)
+    /** 创建用户姓名 */
+    @Schema(description = "创建用户姓名")
+    @TableField(fill = FieldFill.INSERT)
     private String createUserName;
 
     /** 更新时间 */

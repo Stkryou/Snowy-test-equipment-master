@@ -23,6 +23,7 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.enums.CellExtraTypeEnum;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -66,12 +67,30 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
     @Override
     public Page<QmsQualityManagmentInspectionItem> page(QmsQualityManagmentInspectionItemPageParam qmsQualityManagmentInspectionItemPageParam) {
         QueryWrapper<QmsQualityManagmentInspectionItem> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionItem>().checkSqlInjection();
-//        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getProcessName())) {
-//            queryWrapper.lambda().like(QmsQualityManagmentInspectionItem::getProcessName, qmsQualityManagmentInspectionItemPageParam.getProcessName());
-//        }
-//        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getInspectionName())) {
-//            queryWrapper.lambda().like(QmsQualityManagmentInspectionItem::getInspectionName, qmsQualityManagmentInspectionItemPageParam.getInspectionName());
-//        }
+        //产品名称
+        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getProductName())) {
+            QueryWrapper<QmsQualityManagementInspectionDefModel> query = new QueryWrapper<QmsQualityManagementInspectionDefModel>().checkSqlInjection();
+            QmsQualityManagementInspectionDefModel model = qmsQualityManagementInspectionDefModelService.getOne(query.lambda().eq(QmsQualityManagementInspectionDefModel::getProductName,
+                    qmsQualityManagmentInspectionItemPageParam.getProductName()));
+            if(ObjectUtil.isNotEmpty(model)) {
+                queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getModelId, model.getId());
+            }else{
+                queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getModelId, qmsQualityManagmentInspectionItemPageParam.getProductName());
+            }
+        }
+        //产品编码
+        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getProductNumber())) {
+            QueryWrapper<QmsQualityManagementInspectionDefModel> query = new QueryWrapper<QmsQualityManagementInspectionDefModel>().checkSqlInjection();
+            QmsQualityManagementInspectionDefModel model = qmsQualityManagementInspectionDefModelService.getOne(query.lambda().eq(QmsQualityManagementInspectionDefModel::getProductNumber,
+                    qmsQualityManagmentInspectionItemPageParam.getProductNumber()));
+            if(ObjectUtil.isNotEmpty(model)) {
+                queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getModelId, model.getId());
+            }else{
+                queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getModelId, qmsQualityManagmentInspectionItemPageParam.getProductNumber());
+            }
+        }
+
+
         //质检类型
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getCheckType())){
             String checkType = qmsQualityManagmentInspectionItemPageParam.getCheckType();
@@ -88,12 +107,7 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getProjectName())) {
             queryWrapper.lambda().like(QmsQualityManagmentInspectionItem::getProjectName, qmsQualityManagmentInspectionItemPageParam.getProjectName());
         }
-//        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getJudgmentResult())) {
-//            queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getJudgmentResult, qmsQualityManagmentInspectionItemPageParam.getJudgmentResult());
-//        }
-//        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getIsImageUpload())) {
-//            queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getIsImageUpload, qmsQualityManagmentInspectionItemPageParam.getIsImageUpload());
-//        }
+
         //模板Id
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getModelId())) {
             queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getModelId, qmsQualityManagmentInspectionItemPageParam.getModelId());

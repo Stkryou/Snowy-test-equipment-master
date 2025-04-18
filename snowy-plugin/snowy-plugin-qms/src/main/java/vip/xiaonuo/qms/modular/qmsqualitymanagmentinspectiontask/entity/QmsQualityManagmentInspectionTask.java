@@ -179,6 +179,14 @@ public class QmsQualityManagmentInspectionTask {
     @Schema(description = "间隔时间4")
     private String intervalTimeFinal;
 
+    /** 质检结果 */
+    @Schema(description ="质检结果")
+    private String qualityCheckResult;
+
+    /** 质检结果 */
+    @Schema(description ="质检结果数值")
+    private String qualityCheckResultValue;
+
     /** 租户id */
     @Schema(description = "租户id")
     private String tenantId;
