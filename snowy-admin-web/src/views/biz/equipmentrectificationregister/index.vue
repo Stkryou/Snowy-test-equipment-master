@@ -60,6 +60,16 @@
             align:'center',
             width:'60px'
         },
+		{
+			title: '标题',
+            dataIndex: 'title',
+            align:'center'
+		},
+		{
+			title: '整改点类型',
+            dataIndex: 'type',
+            align:'center'
+		},
         {
             title: '点检结果',
             dataIndex: 'equipmentResultId',
@@ -70,6 +80,21 @@
             dataIndex: 'rectificationStatus',
             align:'center'
         },
+		{
+			title:'整改等级',
+			dataIndex:'level',
+			align:'center'
+		},
+		{
+			title:'登记时间',
+			dataIndex:'createTime',
+			align:'center'
+		},
+		{
+			title:'登记人',
+			dataIndex:'createUserName',
+			align:'center'
+		}
     ]
     // 操作栏通过权限判断是否显示
     if (hasPerm(['bizEquipmentRectificationRegisterEdit', 'bizEquipmentRectificationRegisterDelete'])) {

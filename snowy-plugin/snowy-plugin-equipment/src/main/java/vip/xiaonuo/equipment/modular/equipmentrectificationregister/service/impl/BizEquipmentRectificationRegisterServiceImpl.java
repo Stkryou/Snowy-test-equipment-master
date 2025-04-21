@@ -16,9 +16,11 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -31,8 +33,12 @@ import vip.xiaonuo.equipment.modular.equipmentrectificationregister.param.BizEqu
 import vip.xiaonuo.equipment.modular.equipmentrectificationregister.param.BizEquipmentRectificationRegisterIdParam;
 import vip.xiaonuo.equipment.modular.equipmentrectificationregister.param.BizEquipmentRectificationRegisterPageParam;
 import vip.xiaonuo.equipment.modular.equipmentrectificationregister.service.BizEquipmentRectificationRegisterService;
+import vip.xiaonuo.sys.api.SysUserApi;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * 整改登记Service接口实现类
@@ -43,6 +49,8 @@ import java.util.List;
 @Service
 public class BizEquipmentRectificationRegisterServiceImpl extends ServiceImpl<BizEquipmentRectificationRegisterMapper, BizEquipmentRectificationRegister> implements BizEquipmentRectificationRegisterService {
 
+    @Autowired
+    private SysUserApi sysUserApi;
 
     @Override
     public Page<BizEquipmentRectificationRegister> page(BizEquipmentRectificationRegisterPageParam bizEquipmentRectificationRegisterPageParam) {
@@ -54,7 +62,26 @@ public class BizEquipmentRectificationRegisterServiceImpl extends ServiceImpl<Bi
         } else {
             queryWrapper.lambda().orderByAsc(BizEquipmentRectificationRegister::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<BizEquipmentRectificationRegister> page =  this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        //用户id转换用户名称
+        List<String> ids = page.getRecords().stream()
+                .map(BizEquipmentRectificationRegister::getCreateUser)
+                .filter(ObjectUtil::isNotEmpty)
+                .distinct()
+                .collect(Collectors.toList());
+
+        //批量查询用户信息
+        List<JSONObject> jsonObjectList = sysUserApi.getUserListByIdListWithoutException(ids);
+        Map<Object, Object> userNameMap = jsonObjectList
+                .stream()
+                .collect(Collectors.toMap(jsonObject -> jsonObject.get("id"), jsonObject -> jsonObject.get("name")));
+
+        //填充数据
+        page.getRecords().forEach(order ->
+                order.setCreateUserName((String)(Optional.ofNullable(userNameMap.get(order.getCreateUser())).orElse("未知用户"))));
+
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)

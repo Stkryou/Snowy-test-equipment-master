@@ -7,10 +7,26 @@
         @close="onClose"
     >
         <a-form ref="formRef" :model="formData" :rules="formRules" layout="vertical">
+			<a-form-item label="整改标题：" name="title">
+                <a-input v-model:value="formData.title" placeholder="请输入标题名称" allow-clear />
+            </a-form-item>
             <a-form-item label="点检结果：" name="equipmentResultId">
                 <a-textarea v-model:value="formData.equipmentResultId" placeholder="请输入点检结果" allow-clear />
             </a-form-item>
-            <a-form-item label="整改状态：" name="rectificationStatus">
+			<a-form-item label="整改等级：" name="level">
+  				<a-select v-model:value="formData.level">
+    			<a-select-option value="紧急">紧急</a-select-option>
+    			<a-select-option value="优先">优先</a-select-option>
+				<a-select-option value="常规">常规</a-select-option>
+  				</a-select>
+			</a-form-item>
+			<a-form-item label="整改点类型：" name="type">
+  				<a-select v-model:value="formData.type">
+    			<a-select-option value="设备点">设备点</a-select-option>
+    			<a-select-option value="非设备点">非设备点</a-select-option>
+  				</a-select>
+			</a-form-item>
+			<a-form-item label="整改状态：" name="rectificationStatus">
                 <a-radio-group v-model:value="formData.rectificationStatus">
                     <a-radio :value="0">待整改</a-radio>
                     <a-radio :value="1">已整改</a-radio>

@@ -39,6 +39,18 @@ public class BizEquipmentRectificationRegister {
     @Schema(description = "点检结果")
     private String equipmentResultId;
 
+    /** 标题名称 */
+    @Schema(description = "点标题名称检结果")
+    private String title;
+
+    /** 整改点类型 */
+    @Schema(description = "整改点类型")
+    private String type;
+
+    /** 整改等级 */
+    @Schema(description = "整改等级")
+    private String level;
+
     /** 整改状态(0:待整改 1;已整改 ) */
     @Schema(description = "整改状态(0:待整改 1;已整改 )")
     private Integer rectificationStatus;
@@ -66,6 +78,11 @@ public class BizEquipmentRectificationRegister {
     @Schema(description = "创建用户")
     @TableField(fill = FieldFill.INSERT)
     private String createUser;
+
+    /** 创建用户姓名 */
+    @Schema(description = "创建用户姓名")
+    @TableField(exist = false)
+    private String createUserName;
 
     /** 更新时间 */
     @Schema(description = "更新时间")
