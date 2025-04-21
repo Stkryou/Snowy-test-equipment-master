@@ -27,6 +27,9 @@
 		<p v-else-if="noTitleKey === 'otherConfig'">
 			<other-config />
 		</p>
+		<p v-else-if="noTitleKey === 'screenConfig'">
+			<ScreenConfig />
+		</p>
 	</a-card>
 </template>
 
@@ -38,6 +41,7 @@
 	import ThirdConfig from './thirdConfig/index.vue'
 	import PayConfig from './payConfig/index.vue'
 	import otherConfig from './otherConfig/index.vue'
+	import ScreenConfig from './screenConfig.vue'
 	const key = ref('sysConfig')
 	const noTitleKey = ref('sysConfig')
 
@@ -69,6 +73,10 @@
 		{
 			key: 'otherConfig',
 			tab: '其他配置'
+		},
+		{
+			key: 'screenConfig',
+			tab: '大屏配置'
 		}
 	]
 

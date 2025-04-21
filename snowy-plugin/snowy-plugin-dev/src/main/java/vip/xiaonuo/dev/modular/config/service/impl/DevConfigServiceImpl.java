@@ -195,9 +195,24 @@ public class DevConfigServiceImpl extends ServiceImpl<DevConfigMapper, DevConfig
     @Override
     public void editBatch(List<DevConfigBatchParam> devConfigBatchParamList) {
         devConfigBatchParamList.forEach(devConfigBatchParam -> {
-            this.update(new LambdaUpdateWrapper<DevConfig>()
-                    .eq(DevConfig::getConfigKey, devConfigBatchParam.getConfigKey())
-                    .set(DevConfig::getConfigValue, devConfigBatchParam.getConfigValue()));
+            // 检查配置项是否存在
+            DevConfig existingConfig = this.getOne(new LambdaQueryWrapper<DevConfig>()
+                    .eq(DevConfig::getConfigKey, devConfigBatchParam.getConfigKey()));
+            
+            if (existingConfig != null) {
+                // 配置项存在，执行更新操作
+                this.update(new LambdaUpdateWrapper<DevConfig>()
+                        .eq(DevConfig::getConfigKey, devConfigBatchParam.getConfigKey())
+                        .set(DevConfig::getConfigValue, devConfigBatchParam.getConfigValue()));
+            } else {
+                // 配置项不存在，执行添加操作
+                DevConfig newConfig = new DevConfig();
+                newConfig.setConfigKey(devConfigBatchParam.getConfigKey());
+                newConfig.setConfigValue(devConfigBatchParam.getConfigValue());
+                newConfig.setCategory(DevConfigCategoryEnum.BIZ_DEFINE.getValue());
+                this.save(newConfig);
+            }
+            
             // 移除对应的缓存
             commonCacheOperator.remove(CONFIG_CACHE_KEY + tenApi.getCurrentTenDomain() + ":" + devConfigBatchParam.getConfigKey());
         });

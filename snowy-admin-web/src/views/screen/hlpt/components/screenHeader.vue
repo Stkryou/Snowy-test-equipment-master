@@ -10,14 +10,33 @@
 		</div>
 		<span class="title">数字化平台</span>
 		<div class="header-title-right">
-			<span>{{ dayjs().format('YYYY-MM-DD HH:mm:ss') }}</span>
+			<span>{{ currentTime }}</span>
 		</div>
 	</div>
 </template>
 <script setup>
+	import { ref, onMounted, onUnmounted } from 'vue'
 	import dayjs from 'dayjs'
 	import tool from '@/utils/tool'
+
 	const userInfo = tool.data.get('USER_INFO')
+	const currentTime = ref(dayjs().format('YYYY-MM-DD HH:mm:ss'))
+
+	let timer = null
+
+	const updateTime = () => {
+		currentTime.value = dayjs().format('YYYY-MM-DD HH:mm:ss')
+	}
+
+	onMounted(() => {
+		timer = setInterval(updateTime, 1000)
+	})
+
+	onUnmounted(() => {
+		if (timer) {
+			clearInterval(timer)
+		}
+	})
 </script>
 <style scoped lang="less">
 	.header-title {
