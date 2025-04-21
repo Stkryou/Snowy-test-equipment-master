@@ -28,8 +28,6 @@
 						</a-col>
 						<a-col :span="8">
 							<a-form-item label="设备分类：" name="equipmentCategoryId">
-								<!-- <a-input v-model:value="formData.equipmentCategoryId" placeholder="请输入设备分类"
-                                    allow-clear /> -->
 								<a-select
 									v-model:value="formData.equipmentCategoryId"
 									placeholder="请选择设备分类"
@@ -41,6 +39,36 @@
 					</a-row>
 					<a-row :gutter="24">
 						<a-col :span="8">
+							<a-form-item label="设备状态：" name="status">
+								<a-select v-model:value="formData.status" placeholder="请选择设备状态">
+									<a-select-option value="在用">在用</a-select-option>
+									<a-select-option value="闲置">闲置</a-select-option>
+								</a-select>
+							</a-form-item>
+						</a-col>
+						<a-col :span="8">
+							<a-form-item label="设备供应商：" name="equipmentSupplier">
+								<a-input v-model:value="formData.equipmentSupplier" placeholder="请输入设备供应商" allow-clear />
+							</a-form-item>
+						</a-col>
+						<a-col :span="8">
+							<a-form-item label="购买时间：" name="buyTime">
+								<a-date-picker
+									v-model:value="formData.buyTime"
+									value-format="YYYY-MM-DD HH:mm:ss"
+									placeholder="请选择购买时间"
+									style="width: 100%"
+								/>
+							</a-form-item>
+						</a-col>
+					</a-row>
+					<a-row :gutter="24">
+						<a-col :span="8">
+							<a-form-item label="设备规格：" name="equipmentSpecification">
+								<a-input v-model:value="formData.equipmentSpecification" placeholder="请输入设备规格" allow-clear />
+							</a-form-item>
+						</a-col>
+						<a-col :span="8">
 							<a-form-item label="管理等级：" name="managementLevel">
 								<a-input v-model:value="formData.managementLevel" placeholder="请输入管理等级" allow-clear />
 							</a-form-item>
@@ -50,22 +78,8 @@
 								<a-input v-model:value="formData.ascription" placeholder="请输入归属组织" allow-clear />
 							</a-form-item>
 						</a-col>
-						<a-col :span="8">
-							<a-form-item label="设备规格：" name="equipmentSpecification">
-								<a-input v-model:value="formData.equipmentSpecification" placeholder="请输入设备规格" allow-clear />
-							</a-form-item>
-						</a-col>
 					</a-row>
 					<a-row :gutter="24">
-						<a-col :span="8">
-							<a-form-item label="设备状态：" name="status">
-								<!-- <a-input v-model:value="formData.status" placeholder="请输入设备状态" allow-clear /> -->
-								<a-select v-model:value="formData.status" placeholder="请选择设备状态">
-									<a-select-option value="在用">在用</a-select-option>
-									<a-select-option value="闲置">闲置</a-select-option>
-								</a-select>
-							</a-form-item>
-						</a-col>
 						<a-col :span="8" v-if="!formData.id">
 							<a-form-item label="设备制造商：" name="equipmentManufacturer">
 								<a-input v-model:value="formData.equipmentManufacturer" placeholder="请输入设备制造商" allow-clear />
@@ -81,29 +95,12 @@
 								/>
 							</a-form-item>
 						</a-col>
-					</a-row>
-					<a-row :gutter="24">
 						<a-col :span="8">
 							<a-form-item label="出厂时间：" name="outFactoryTime">
 								<a-date-picker
 									v-model:value="formData.outFactoryTime"
 									value-format="YYYY-MM-DD HH:mm:ss"
 									placeholder="请选择出厂时间"
-									style="width: 100%"
-								/>
-							</a-form-item>
-						</a-col>
-						<a-col :span="8">
-							<a-form-item label="设备供应商：" name="equipmentSupplier">
-								<a-input v-model:value="formData.equipmentSupplier" placeholder="请输入设备制造商" allow-clear />
-							</a-form-item>
-						</a-col>
-						<a-col :span="8">
-							<a-form-item label="购买时间：" name="buyTime">
-								<a-date-picker
-									v-model:value="formData.buyTime"
-									value-format="YYYY-MM-DD HH:mm:ss"
-									placeholder="请选择购买时间"
 									style="width: 100%"
 								/>
 							</a-form-item>
@@ -266,15 +263,8 @@
 	const formRules = {
 		equipmentName: [{ required: true, message: '请输入设备名称', trigger: 'blur' }],
 		equipmentCategoryId: [{ required: true, message: '请选择设备分类', trigger: 'blur' }],
-		managementLevel: [{ required: true, message: '请输入管理等级', trigger: 'blur' }],
-		ascription: [{ required: true, message: '请输入归属组织', trigger: 'blur' }],
-		equipmentSpecification: [{ required: true, message: '请输入设备规格', trigger: 'blur' }],
 		status: [{ required: true, message: '请输入设备状态', trigger: 'blur' }],
-		equipmentManufacturer: [{ required: true, message: '请输入设备制造商', trigger: 'blur' }],
-		usefulLife: [{ required: true, message: '请输入使用年限', trigger: 'blur' }],
-		outFactoryTime: [{ required: true, message: '请选择出厂时间', trigger: 'blur' }],
 		buyTime: [{ required: true, message: '请选择购买时间', trigger: 'blur' }],
-		enableTime: [{ required: true, message: '请选择启用时间', trigger: 'blur' }],
 		equipmentSupplier: [{ required: true, message: '请输入设备供应商', trigger: 'blur' }]
 	}
 	// 验证并提交数据
@@ -303,13 +293,6 @@
 					value: item.id
 				}
 			})
-			// formRules.equipmentCategoryId = [required(), { type: 'array', required: true, message: '请选择设备分类' }]
-			// setTimeout(()=>{
-			//     formRef.value.setFieldsValue({
-			//     equipmentCategoryId: categoryList
-			// })
-			// },1000)
-			// formData.value.equipmentCategoryId = categoryList[0].value
 			categoryData.value = categoryList
 		})
 	}

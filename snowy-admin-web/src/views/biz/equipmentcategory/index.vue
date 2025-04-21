@@ -10,8 +10,8 @@
 			:tool-config="toolConfig"
 			:row-selection="options.rowSelection"
 		>
-			<template #operator class="table-operator">
-				<a-space>
+			<template #operator>
+				<a-space class="table-operator">
 					<a-button type="primary" @click="formRef.onOpen()" v-if="hasPerm('bizEquipmentCategoryAdd')">
 						<template #icon><plus-outlined /></template>
 						新增
@@ -52,10 +52,6 @@
 	const formRef = ref()
 	const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 	const columns = [
-		{
-			title: '分类编号',
-			dataIndex: 'categoryNumber'
-		},
 		{
 			title: '名称',
 			dataIndex: 'categoryName'

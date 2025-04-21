@@ -27,12 +27,23 @@
 					<a-select-option value="3">维修</a-select-option>
 				</a-select>
 			</a-form-item>
-			<a-form-item label="班组人员：" name="userIdList" >
-				<a-select v-model:value="formData.userIdList" placeholder="请选择班组人员" mode="multiple" show-search
-                optionFilterProp="label">
-                    <a-select-option v-for="item in userInfoList" :value="item.staffId" :label="item.staffName">{{item.staffName}}</a-select-option>
-
-				
+			<a-form-item label="班组人员：" name="userIdList">
+				<a-select
+					v-model:value="formData.userIdList"
+					placeholder="请选择班组人员"
+					mode="multiple"
+					show-search
+					:default-open="true"
+					:filter-option="(input, option) => option.label.toLowerCase().indexOf(input.toLowerCase()) >= 0"
+					optionFilterProp="label"
+				>
+					<a-select-option
+						v-for="item in userInfoList"
+						:key="item.staffId"
+						:value="item.staffId"
+						:label="item.staffName"
+						>{{ item.staffName }}</a-select-option
+					>
 				</a-select>
 			</a-form-item>
 		</a-form>
@@ -48,7 +59,7 @@
 	import { required } from '@/utils/formRules'
 	import bizEquipmentClassApi from '@/api/biz/bizEquipmentClassApi'
 	// import bizUserApi from '@/api/biz/bizUserApi'
-import bizEquipmentStaffApi from '@/api/biz/bizEquipmentStaffApi'
+	import bizEquipmentStaffApi from '@/api/biz/bizEquipmentStaffApi'
 	// 抽屉状态
 	const open = ref(false)
 	const emit = defineEmits({ successful: null })
@@ -72,7 +83,7 @@ import bizEquipmentStaffApi from '@/api/biz/bizEquipmentStaffApi'
 			formData.value = Object.assign({}, recordData)
 			formData.value.classStatus = formData.value.classStatus == 1 ? true : false
 			formData.value.classType = formData.value.classType == 0 ? '0' : '1'
-			formData.value.userIdList=record.userList.map((item)=>item.id)
+			formData.value.userIdList = record.userList.map((item) => item.id)
 		}
 	}
 	// 关闭抽屉
@@ -83,11 +94,11 @@ import bizEquipmentStaffApi from '@/api/biz/bizEquipmentStaffApi'
 	}
 	// 默认要校验的
 	const formRules = {
-        className:[{required:true, message:'请输入班组名称', trigger:['blur', 'change']}],
-        classStatus:[{required:true, message:'请选择班组状态', trigger:['blur', 'change']}],
-        classType:[{required:true, message:'请选择班组类型', trigger:['blur', 'change']}],
-        // userIdList:[{required:true, message:'请选择班组人员', trigger:['blur', 'change']}]
-    }
+		className: [{ required: true, message: '请输入班组名称', trigger: ['blur', 'change'] }],
+		classStatus: [{ required: true, message: '请选择班组状态', trigger: ['blur', 'change'] }],
+		classType: [{ required: true, message: '请选择班组类型', trigger: ['blur', 'change'] }]
+		// userIdList:[{required:true, message:'请选择班组人员', trigger:['blur', 'change']}]
+	}
 	// 验证并提交数据
 	const onSubmit = () => {
 		formRef.value.validate().then(() => {

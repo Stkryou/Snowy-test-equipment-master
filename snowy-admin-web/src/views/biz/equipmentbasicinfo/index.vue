@@ -53,13 +53,13 @@
 						<template #icon><import-outlined /></template>
 						<span>{{ $t('common.imports') }}</span>
 					</a-button>
-					<xn-batch-button
+					<!-- <xn-batch-button
 						v-if="hasPerm('bizEquipmentBasicInfoBatchDelete')"
 						buttonName="批量删除"
 						icon="DeleteOutlined"
 						:selectedRowKeys="selectedRowKeys"
 						@batchCallBack="deleteBatchBizEquipmentBasicInfo"
-					/>
+					/> -->
 				</a-space>
 			</template>
 
@@ -169,7 +169,7 @@
 				field: 'equipmentName',
 				align: 'center',
 				fixed: 'left',
-				width: 200
+				minWidth: 200
 			},
 			{
 				title: '设备编号',
@@ -389,9 +389,7 @@
 				message.success('删除成功')
 				refreshTable()
 			})
-			.catch(() => {
-				
-			})
+			.catch(() => {})
 	}
 
 	const deleteBatchBizEquipmentBasicInfo = (params) => {
@@ -403,9 +401,7 @@
 				selectedRows.value = []
 				refreshTable()
 			})
-			.catch(() => {
-			
-			})
+			.catch(() => {})
 	}
 
 	// 重置

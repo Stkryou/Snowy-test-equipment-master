@@ -17,13 +17,9 @@
 			<a-form-item label="类型名称：" name="categoryName">
 				<a-input v-model:value="formData.categoryName" placeholder="请输入类型名称" allow-clear />
 			</a-form-item>
-			<a-form-item label="分类编号：" name="categoryNumber">
-				<a-input v-model:value="formData.categoryNumber" placeholder="请输入分类编号" allow-clear />
-			</a-form-item>
+
 			<a-form-item label="排序号" name="sortCode">
 				<a-input-number v-model:value="formData.sortCode"></a-input-number>
-
-				<!-- <a-input v-model:value="formData.sortCode" placeholder="请输入排序码" allow-clear /> -->
 			</a-form-item>
 			<a-form-item label="备注：" name="notes">
 				<a-textarea v-model:value="formData.notes" placeholder="请输入备注" allow-clear />
@@ -65,7 +61,6 @@
 	// 默认要校验的
 	const formRules = {
 		categoryName: [{ required, message: '请输入类型名称', trigger: 'blur' }],
-		categoryNumber: [{ required, message: '请输入分类编号', trigger: 'blur' }],
 		sortCode: [{ required, message: '请输入排序码', trigger: 'blur' }]
 	}
 	// 验证并提交数据
