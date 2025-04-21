@@ -37,4 +37,10 @@ public class DevConfigBatchParam {
     @NotBlank(message = "configValue不能为空")
     private String configValue;
 
+    /** 配置分类 */
+    @Schema(description = "配置分类")
+    @NotBlank(message = "category不能为空")
+    private String category;
+
+
 }

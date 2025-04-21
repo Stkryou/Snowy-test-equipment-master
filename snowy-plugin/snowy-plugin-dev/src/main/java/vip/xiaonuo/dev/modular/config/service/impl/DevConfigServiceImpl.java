@@ -203,13 +203,14 @@ public class DevConfigServiceImpl extends ServiceImpl<DevConfigMapper, DevConfig
                 // 配置项存在，执行更新操作
                 this.update(new LambdaUpdateWrapper<DevConfig>()
                         .eq(DevConfig::getConfigKey, devConfigBatchParam.getConfigKey())
-                        .set(DevConfig::getConfigValue, devConfigBatchParam.getConfigValue()));
+                        .set(DevConfig::getConfigValue, devConfigBatchParam.getConfigValue())
+                       );
             } else {
                 // 配置项不存在，执行添加操作
                 DevConfig newConfig = new DevConfig();
                 newConfig.setConfigKey(devConfigBatchParam.getConfigKey());
                 newConfig.setConfigValue(devConfigBatchParam.getConfigValue());
-                newConfig.setCategory(DevConfigCategoryEnum.BIZ_DEFINE.getValue());
+                newConfig.setCategory(devConfigBatchParam.getCategory());
                 this.save(newConfig);
             }
             
