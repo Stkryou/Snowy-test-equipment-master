@@ -45,10 +45,9 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
     @Override
     public void action(String extJson) {
         log.info("质检计划导入执行第" + n + "次");
-        // 设置目标租户ID
-        String aimTenId = "";
 
-
+        //源国科技
+        String tenantId = "1899294321018982401";
 
         // 目标 API 地址
         String url = "http://47.94.74.147:8403/MESAPI/Task/GetTaskByTime";
@@ -87,7 +86,7 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
                     });
                 }
 
-                add(targetList, aimTenId);
+                add(targetList, tenantId);
             }else{
                 throw new RuntimeException("质检管理-拉取生成任务失败");
             }
@@ -98,7 +97,7 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
         }
     }
 
-    private void add(List<LinkedHashMap<String, Object>> jsonObjects, String aimTenId){
+    private void add(List<LinkedHashMap<String, Object>> jsonObjects, String tenantId){
         jsonObjects.stream().forEach(item -> {
             QmsQualityManagmentInspectionProductOrder productOrder = new QmsQualityManagmentInspectionProductOrder();
             //生产生任务编号
@@ -134,8 +133,10 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
             //模板ID-通过产品编码即产品id获取，因为产品id和模板是一对一关系
             String modelId = qmsModelService.getBaseMapper().getIdByProductNumber(productOrder.getProductNumber());
             productOrder.setModelId(modelId);
-              // 设置租户ID
-              productOrder.setTenantId(aimTenId);
+            /**
+             * 源国科技-租户id
+             */
+            productOrder.setTenantId(tenantId);
             qmsProductService.saveOrUpdate(productOrder);
         });
     }

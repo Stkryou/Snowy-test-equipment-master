@@ -33,6 +33,9 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.param.Q
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.param.QmsQualityManagmentInspectionProductOrderIdParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.param.QmsQualityManagmentInspectionProductOrderPageParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.service.QmsQualityManagmentInspectionProductOrderService;
+import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.param.QualityManagmentInspectionActionIdParam;
+import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.service.QualityManagmentInspectionActionService;
+import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.service.impl.QualityManagmentInspectionActionServiceImpl;
 import vip.xiaonuo.sys.api.SysUserApi;
 
 import java.util.List;
@@ -51,6 +54,12 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
 
     @Autowired
     SysUserApi sysUserApi;
+
+    @Autowired
+    private QualityManagmentInspectionActionServiceImpl qmsActionImplService;
+
+    @Autowired
+    private QualityManagmentInspectionActionService qmsActionService;
 
     @Override
     public Page<QmsQualityManagmentInspectionProductOrder> page(QmsQualityManagmentInspectionProductOrderPageParam qmsQualityManagmentInspectionProductOrderPageParam) {
@@ -115,6 +124,11 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
     @Override
     public void delete(List<QmsQualityManagmentInspectionProductOrderIdParam> qmsQualityManagmentInspectionProductOrderIdParamList) {
         // 执行删除
+        for(QmsQualityManagmentInspectionProductOrderIdParam item: qmsQualityManagmentInspectionProductOrderIdParamList){
+            QueryWrapper<QualityManagmentInspectionActionIdParam> queryWrapper = new QueryWrapper<QualityManagmentInspectionActionIdParam>().checkSqlInjection();
+            List<QualityManagmentInspectionActionIdParam> itemIdList = qmsActionImplService.getBaseMapper().listByProductId(queryWrapper.eq("PRODUCT_ID", item.getId()));
+            qmsActionService.delete(itemIdList);
+        };
         this.removeByIds(CollStreamUtil.toList(qmsQualityManagmentInspectionProductOrderIdParamList, QmsQualityManagmentInspectionProductOrderIdParam::getId));
     }
 
