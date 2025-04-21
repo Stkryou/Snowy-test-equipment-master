@@ -32,7 +32,9 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.QmsQual
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.entity.QmsQualityManagmentInspectionProductOrder;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.service.QmsQualityManagmentInspectionProductOrderService;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.constants.QmsQualityManagmentInspectionConstants;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.param.QmsQualityManagmentInspectionTaskIdParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.service.QmsQualityManagmentInspectionTaskService;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.service.impl.QmsQualityManagmentInspectionTaskServiceImpl;
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.entity.QualityManagmentInspectionAction;
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.mapper.QualityManagmentInspectionActionMapper;
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.param.QualityManagmentInspectionActionAddParam;
@@ -67,6 +69,9 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
 
     @Autowired
     private SysUserApi sysUserApi;
+
+    @Autowired
+    private QmsQualityManagmentInspectionTaskServiceImpl qmsTaskImplService;
 
     @Override
     public Page<QualityManagmentInspectionAction> page(QualityManagmentInspectionActionPageParam qualityManagmentInspectionActionPageParam) {
@@ -128,6 +133,11 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
     @Override
     public void delete(List<QualityManagmentInspectionActionIdParam> qualityManagmentInspectionActionIdParamList) {
         // 执行删除
+        for(QualityManagmentInspectionActionIdParam item: qualityManagmentInspectionActionIdParamList){
+            QueryWrapper<QmsQualityManagmentInspectionTaskIdParam> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionTaskIdParam>().checkSqlInjection();
+            List<QmsQualityManagmentInspectionTaskIdParam> itemIdList = qmsTaskImplService.getBaseMapper().listByActionID(queryWrapper.eq("ACTION_ID", item.getId()));
+             qmsTaskService.delete(itemIdList);
+        }
         this.removeByIds(CollStreamUtil.toList(qualityManagmentInspectionActionIdParamList, QualityManagmentInspectionActionIdParam::getId));
     }
 

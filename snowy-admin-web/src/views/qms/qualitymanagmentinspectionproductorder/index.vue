@@ -92,6 +92,7 @@
 
 <script setup name="qualitymanagmentinspectionproductorder">
 	import tool from '@/utils/tool'
+	import dayjs from 'dayjs'
 	import { cloneDeep } from 'lodash-es'
 	import Form from './form.vue'
 	import Formzjzx from './formzjzx.vue'
@@ -152,7 +153,10 @@
 		{
 			title: '创建时间',
 			dataIndex: 'createTime',
-			align: 'center'
+			align: 'center',
+			customRender: ({ text }) => {
+				return dayjs(text).format('YY-MM-DD HH:mm:ss');
+			}
 		},
 		{
 			title: '创建人',

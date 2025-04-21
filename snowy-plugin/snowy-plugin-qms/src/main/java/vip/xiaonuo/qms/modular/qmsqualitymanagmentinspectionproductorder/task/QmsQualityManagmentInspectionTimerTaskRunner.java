@@ -56,8 +56,8 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
             // 向后推12小时（加12小时）
             LocalDateTime timeTo = now.plusHours(12);
             // 向前推12小时（减12小时）
-//            LocalDateTime timeFrom = now.minusHours(12);
-            LocalDateTime timeFrom = LocalDateTime.of(2025, 2, 15, 0, 0, 0);
+            LocalDateTime timeFrom = now.minusHours(12);
+//            LocalDateTime timeFrom = LocalDateTime.of(2025, 2, 15, 0, 0, 0);
             System.out.println(timeFrom);
             requestBody.put("timeFrom", timeFrom);
             requestBody.put("timeTo", timeTo);
@@ -132,6 +132,10 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
             productOrder.setModelId(modelId);
             qmsProductService.saveOrUpdate(productOrder);
         });
+    }
+
+    public void moniPost(String url , String port){
+
     }
 
 }

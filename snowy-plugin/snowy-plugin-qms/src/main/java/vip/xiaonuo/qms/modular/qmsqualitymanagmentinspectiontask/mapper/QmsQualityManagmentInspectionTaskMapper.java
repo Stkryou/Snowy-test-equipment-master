@@ -12,8 +12,14 @@
  */
 package vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.toolkit.Constants;
+import org.apache.ibatis.annotations.Param;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.entity.QmsQualityManagmentInspectionTask;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.param.QmsQualityManagmentInspectionTaskIdParam;
+
+import java.util.List;
 
 /**
  * 质量管理_任务执行_模块管理Mapper接口
@@ -22,4 +28,8 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.entity.QmsQuali
  * @date  2025/03/26 14:51
  **/
 public interface QmsQualityManagmentInspectionTaskMapper extends BaseMapper<QmsQualityManagmentInspectionTask> {
+    /**
+     * 根据actionID获取task
+     */
+    List<QmsQualityManagmentInspectionTaskIdParam> listByActionID(@Param(Constants.WRAPPER) QueryWrapper<QmsQualityManagmentInspectionTaskIdParam> action_id);
 }

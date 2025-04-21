@@ -14,8 +14,11 @@ package vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.service;
 
 import cn.hutool.json.JSON;
 import cn.hutool.json.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Constants;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.apache.ibatis.annotations.Param;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.entity.QmsQualityManagmentInspectionItem;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.entity.QmsQualityManagmentInspectionProductOrder;
@@ -87,5 +90,4 @@ public interface QmsQualityManagmentInspectionTaskService extends IService<QmsQu
      * 批量生成task
      */
     void generateTask(List<QmsQualityManagmentInspectionItem> qmsItemList, QmsQualityManagmentInspectionProductOrder product, String CheckType, String actionId);
-
 }
