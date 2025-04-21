@@ -40,7 +40,6 @@
 					</svg>
 				</span>
 			</div>
-			<!-- 原有内容保持不变 -->
 			<dv-decoration-2 style="height: 5px" />
 			<ScreenHeader />
 
@@ -57,22 +56,12 @@
 					<div class="cicle5"></div>
 					<div class="cicle6"></div>
 					<div class="cicle7"></div>
-					<div class="cicle8">
-						<span>共赢</span>
-					</div>
-					<div class="cicle9">
-						<span>创新</span>
-					</div>
-					<div class="cicle10">
-						<span>高效</span>
-					</div>
-					<div class="cicle11">
-						<span>诚信</span>
+					<div v-for="(value, index) in cultureValues" :key="index" :class="`cicle${index + 8}`">
+						<span>{{ value }}</span>
 					</div>
 				</div>
 			</div>
 
-			<!-- 快捷方式 -->
 			<div class="menuContent">
 				<biz-shortcut-card class="kjfsBox" />
 			</div>
@@ -82,90 +71,38 @@
 
 <script setup>
 	import ScreenHeader from './components/screenHeader.vue'
-	import bizReportApi from '@/api/biz/bizReportApi'
 	import bizEquipmentReportApi from '@/api/biz/bizEquipmentReportApi'
 	import bizEquipmentInspectionTaskApi from '@/api/biz/bizEquipmentInspectionTaskApi'
+	import configApi from '@/api/dev/configApi'
 
-	import dayjs from 'dayjs'
 	const container = ref(null)
 	const isFullscreen = ref(false)
-	// 月度签约总额对比
-	const linearData = ref([])
-	// 季度签约总额对比
-	const lineData = ref([])
-	// 年度签约总额对比
-	const yearData = ref([])
-	// 设备故障排行
-	const pieData = ref([])
-	// 合同签订列表
-	const tableData = ref([])
-	// 设备维修时间列表
-	const repairData = ref([])
-	// 商机转化率
-	const conversionData = ref([])
-
-	// 设备故障维修工时
 	const equipmentHours = ref([])
-	// 设备巡检任务
-	let equipmentPollingData = ref([])
-	const equipmentPollingColumns = ['任务编号', '计划名称', '任务类型', '任务状态', '开始时间', '结束时间']
+	const equipmentPollingData = ref([])
+	const cultureValues = ref([])
 
-	const tableColumns = ['合同名称', '合同编号', '合同类型', '总金额（元）', '签订时间']
-	const repairColumns = ['工单编号', '故障时间', '故障描述', '处理人', '处理时间']
-	let formatTableData = ref([])
-	let repairFormatData = ref([])
-
-	const dataLeft = ref([
-		{ label: '客户数量', value: 568, color: '#FE7E01' },
-		{ label: '商机数量', value: 345, color: '#26E175' },
-		{ label: '合同数量', value: 234, color: '#22C0D5' },
-		{ label: '项目数量', value: 123, color: '#9776FF' },
-		{ label: '合同金额（万元）', value: 45, color: '#10CCC9' },
-		{ label: '线索数量', value: 34, color: '#CFE106' }
-	])
-
-	const dataRight = ref([
-		{ label: '设备总数', value: 20, color: '#FE7E01' },
-		{ label: '待点检数', value: 0, color: '#26E175' },
-		{ label: '待维修数', value: 2, color: '#22C0D5' },
-		{ label: '待处理工单数', value: 5, color: '#9776FF' },
-		{ label: '维修中设备数', value: 3, color: '#10CCC9' },
-		{ label: '待处理报修数', value: 8, color: '#CFE106' }
-	])
-
-	const data1 = ref({
-		width: '300px',
-		height: '390px',
-		title: '123',
-		data: {
-			grid: {
-				top: '25%',
-				left: '10%',
-				right: '10%',
-				bottom: '15%'
-			},
-			tooltip: {
-				trigger: 'axis',
-				backgroundColor: 'rgba(0,0,0,0.7)'
-			},
-			xAxis: {
-				type: 'category',
-				axisLabel: { color: '#fff' },
-				axisLine: { lineStyle: { color: '#4A90E2' } }
-			},
-			yAxis: {
-				type: 'value',
-				axisLabel: { color: '#fff' },
-				splitLine: { lineStyle: { color: 'rgba(255,255,255,0.2)' } }
-			},
-			series: [
-				{
-					type: 'bar',
-					data: [10, 20, 30, 40, 50, 60, 70]
+	// 获取大屏配置
+	const getScreenConfig = async () => {
+		try {
+			const data = await configApi.configList({ category: 'SYS_SCREEN' })
+			if (data?.length) {
+				const configMap = new Map(data.map((item) => [item.configKey, item.configValue]))
+				const cultureStr = configMap.get('SNOWY_SCREEN_CULTURE')
+				if (cultureStr) {
+					// 解析企业文化字符串，格式为：[共赢]、[创新]、[高效]、[诚信]
+					const matches = cultureStr.match(/\[(.*?)\]/g)
+					if (matches && matches.length > 0) {
+						cultureValues.value = matches.map((item) => item.slice(1, -1))
+					} else {
+						// 如果没有匹配到方括号格式，尝试按逗号分割
+						cultureValues.value = cultureStr.split(',').map((item) => item.trim())
+					}
 				}
-			]
+			}
+		} catch (error) {
+			console.error('获取大屏配置失败:', error)
 		}
-	})
+	}
 
 	// 切换全屏状态
 	const toggleFullscreen = () => {
@@ -184,10 +121,52 @@
 		isFullscreen.value = !!document.fullscreenElement
 	}
 
+	// 获取设备故障维修工时数据
+	const getReportData = () => {
+		bizEquipmentReportApi.getHomeReportData().then((res) => {
+			if (res.repairHour) {
+				equipmentHours.value = res.repairHour.name.map((item, index) => ({
+					name: item,
+					value: res.repairHour.value[index]
+				}))
+			}
+		})
+	}
+
+	// 获取设备巡检任务数据
+	const getEquipmentPollingData = () => {
+		const taskTypeMap = {
+			0: '巡检',
+			1: '点检'
+		}
+		const taskStatusMap = {
+			0: '待开始',
+			1: '进行中',
+			2: '完成',
+			3: '作废',
+			4: '超期'
+		}
+
+		bizEquipmentInspectionTaskApi.bizEquipmentInspectionTaskPage({ taskType: '0,1' }).then((data) => {
+			if (data?.records?.length) {
+				equipmentPollingData.value = data.records.map((item) => [
+					item.taskNumber,
+					item.scheduleName,
+					taskTypeMap[item.taskType] || item.taskType,
+					taskStatusMap[item.taskStatus] || item.taskStatus,
+					item.startTime,
+					item.endTime
+				])
+			} else {
+				equipmentPollingData.value = []
+			}
+		})
+	}
+
 	onMounted(() => {
 		document.addEventListener('fullscreenchange', fullscreenChangeHandler)
 		document.addEventListener('webkitfullscreenchange', fullscreenChangeHandler)
-		getData()
+		getScreenConfig()
 		getReportData()
 		getEquipmentPollingData()
 	})
@@ -196,109 +175,6 @@
 		document.removeEventListener('fullscreenchange', fullscreenChangeHandler)
 		document.removeEventListener('webkitfullscreenchange', fullscreenChangeHandler)
 	})
-
-	// 读取大屏数据
-	const getData = async () => {
-		const res = await bizReportApi.bizReportBigScreen()
-		console.log(res)
-		localStorage.setItem('bigScreenData', JSON.stringify(res))
-		dataLeft.value[0].value = res.customerCount
-		dataLeft.value[1].value = res.businessCount
-		dataLeft.value[2].value = res.contractCount
-		dataLeft.value[3].value = res.projectCount
-		dataLeft.value[4].value = res.totalContractAmount
-		dataLeft.value[5].value = res.clueCount
-		dataRight.value[0].value = res.equipmentCount
-		dataRight.value[1].value = res.inspectionCount
-		dataRight.value[2].value = res.repairCount
-		dataRight.value[3].value = res.workOrderCount
-		dataRight.value[4].value = res.repairingCount
-		dataRight.value[5].value = res.repairingRepairCount
-		linearData.value = res.monthlySigningAmount
-		lineData.value = res.quarterlySigningAmount
-		yearData.value = res.annualSigningAmount
-		pieData.value = res.faultRank
-		tableData.value = res.contractList
-		repairData.value = res.repairTime
-		conversionData.value = res.businessConversionRate
-		console.log(tableData.value)
-		if (tableData.value.length) {
-			tableData.value.forEach((item, index) => {
-				formatTableData.value[index] = [
-					item.contractName,
-					item.contractNumber,
-					item.contractType,
-					item.totalAmount,
-					item.signingTime
-				]
-			})
-		}
-		if (repairData.value.length) {
-			repairData.value.forEach((item, index) => {
-				repairFormatData.value[index] = [
-					item.code,
-					item.createTime,
-					item.breakDownDescription,
-					item.repairUserName,
-					item.duration
-				]
-			})
-		}
-	}
-	// 新增
-	// 设备故障维修工时
-	const getReportData = () => {
-		bizEquipmentReportApi.getHomeReportData().then((res) => {
-			console.log(res)
-			if (res.repairHour) {
-				let newArr = res.repairHour.name.map((item, index) => {
-					return { name: item, value: res.repairHour.value[index] }
-				})
-				equipmentHours.value = newArr
-				// console.log(equipmentHours.value);
-			}
-		})
-	}
-	// 设备巡检任务
-	const getEquipmentPollingData = () => {
-		let params = {
-			taskType: '0,1'
-		}
-		bizEquipmentInspectionTaskApi.bizEquipmentInspectionTaskPage(params).then((data) => {
-			console.log(data)
-			if (data && data.records.length) {
-				data.records.forEach((item, index) => {
-					if (item.taskType == '0') {
-						item.taskType = '巡检'
-					} else {
-						item.taskType = '点检'
-					}
-					if (item.taskStatus == '0') {
-						item.taskStatus = '待开始'
-					} else if (item.taskStatus == '1') {
-						item.taskStatus = '进行中'
-					} else if (item.taskStatus == '2') {
-						item.taskStatus = '完成'
-					} else if (item.taskStatus == '3') {
-						item.taskStatus = '作废'
-					} else {
-						item.taskStatus = '超期'
-					}
-					equipmentPollingData.value[index] = [
-						item.taskNumber,
-						item.scheduleName,
-						item.taskType,
-						item.taskStatus,
-						item.startTime,
-						item.endTime
-					]
-				})
-			} else {
-				equipmentPollingData.value = []
-			}
-			// console.log(equipmentPollingData.value);
-		})
-	}
 </script>
 
 <style scoped lang="less">

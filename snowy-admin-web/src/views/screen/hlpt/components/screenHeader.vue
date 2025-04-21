@@ -1,15 +1,11 @@
 <template>
 	<div class="header-title">
 		<div class="header-left-space">
-			<img
-				style="width: 180px; height: auto"
-				class="header-title-left"
-				src="../../../../assets/images/flw/ltlogo.jpg"
-				alt="logo"
-			/>
+			<img style="width: 180px; height: auto" class="header-title-left" :src="leftLogo" alt="logo" />
 		</div>
-		<span class="title">数字化平台</span>
+		<span class="title">{{ screenName }}</span>
 		<div class="header-title-right">
+			<img style="width: 100px; height: auto" class="header-title-right" :src="rightLogo" alt="logo" />
 			<span>{{ currentTime }}</span>
 		</div>
 	</div>
@@ -18,9 +14,13 @@
 	import { ref, onMounted, onUnmounted } from 'vue'
 	import dayjs from 'dayjs'
 	import tool from '@/utils/tool'
+	import configApi from '@/api/dev/configApi'
 
 	const userInfo = tool.data.get('USER_INFO')
 	const currentTime = ref(dayjs().format('YYYY-MM-DD HH:mm:ss'))
+	const leftLogo = ref('')
+	const rightLogo = ref('')
+	const screenName = ref('数字化平台')
 
 	let timer = null
 
@@ -28,8 +28,24 @@
 		currentTime.value = dayjs().format('YYYY-MM-DD HH:mm:ss')
 	}
 
+	// 获取大屏配置
+	const getScreenConfig = async () => {
+		try {
+			const data = await configApi.configList({ category: 'SYS_SCREEN' })
+			if (data?.length) {
+				const configMap = new Map(data.map((item) => [item.configKey, item.configValue]))
+				leftLogo.value = configMap.get('SNOWY_SCREENLEFT_LOGO') || ''
+				rightLogo.value = configMap.get('SNOWY_SCREENRIGHT_LOGO') || ''
+				screenName.value = configMap.get('SNOWY_SCREEN_NAME') || '数字化平台'
+			}
+		} catch (error) {
+			console.error('获取大屏配置失败:', error)
+		}
+	}
+
 	onMounted(() => {
 		timer = setInterval(updateTime, 1000)
+		getScreenConfig()
 	})
 
 	onUnmounted(() => {
@@ -69,7 +85,7 @@
 		}
 
 		.header-title-right {
-			width: 150px;
+			width: 300px;
 			text-align: right;
 		}
 	}

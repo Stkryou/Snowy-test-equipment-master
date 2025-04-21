@@ -89,12 +89,23 @@
 	const loadSpinning = ref(true)
 	const store = globalStore()
 
+	// 配置分类常量
+	const category = 'SYS_SCREEN'
+
+	// 配置键常量
+	const CONFIG_KEYS = {
+		LEFT_LOGO: 'SNOWY_SCREENLEFT_LOGO',
+		RIGHT_LOGO: 'SNOWY_SCREENRIGHT_LOGO',
+		SCREEN_NAME: 'SNOWY_SCREEN_NAME',
+		SCREEN_CULTURE: 'SNOWY_SCREEN_CULTURE'
+	}
+
 	// 表单验证规则
 	const formRules = {
-		SNOWY_SCREEN_NAME: [required('请输入大屏名称')],
-		SNOWY_SCREEN_CULTURE: [required('请输入企业文化')],
-		SNOWY_SCREENLEFT_LOGO: [required('请上传左上角LOGO')],
-		SNOWY_SCREENRIGHT_LOGO: [required('请上传右上角LOGO')]
+		[CONFIG_KEYS.SCREEN_NAME]: [required('请输入大屏名称')],
+		[CONFIG_KEYS.SCREEN_CULTURE]: [required('请输入企业文化')],
+		[CONFIG_KEYS.LEFT_LOGO]: [required('请上传左上角LOGO')],
+		[CONFIG_KEYS.RIGHT_LOGO]: [required('请上传右上角LOGO')]
 	}
 
 	// 表单标签样式
@@ -107,22 +118,30 @@
 	// 初始化数据
 	const initData = async () => {
 		try {
-			const data = await configApi.configList({ category: 'SYS_SCREEN' })
-			if (data) {
-				data.forEach((item) => {
-					if (item.configKey === 'SNOWY_SCREENLEFT_LOGO') {
-						formData.value[item.configKey] = [item.configValue]
-						leftLogoUrl.value = item.configValue
-					} else if (item.configKey === 'SNOWY_SCREENRIGHT_LOGO') {
-						formData.value[item.configKey] = [item.configValue]
-						rightLogoUrl.value = item.configValue
-					} else {
-						formData.value[item.configKey] = item.configValue
-					}
-				})
-			} else {
+			const data = await configApi.configList({ category })
+			if (!data?.length) {
 				message.warning('表单项不存在，请初始化数据库')
+				return
 			}
+
+			const configMap = new Map(data.map((item) => [item.configKey, item.configValue]))
+
+			// 处理LOGO配置
+			;[CONFIG_KEYS.LEFT_LOGO, CONFIG_KEYS.RIGHT_LOGO].forEach((key) => {
+				const value = configMap.get(key)
+				if (value) {
+					formData.value[key] = [value]
+					key === CONFIG_KEYS.LEFT_LOGO ? (leftLogoUrl.value = value) : (rightLogoUrl.value = value)
+				}
+			})
+
+			// 处理其他配置
+			;[CONFIG_KEYS.SCREEN_NAME, CONFIG_KEYS.SCREEN_CULTURE].forEach((key) => {
+				const value = configMap.get(key)
+				if (value) {
+					formData.value[key] = value
+				}
+			})
 		} catch (error) {
 			message.error('获取配置信息失败')
 		} finally {
@@ -131,25 +150,21 @@
 	}
 
 	// 处理图片上传
-	const handleLeftLogoUpload = async (data) => {
+	const handleLogoUpload = async (data, isLeft = true) => {
 		try {
 			const base64 = await getBase64(data.file)
-			leftLogoUrl.value = base64
-			formData.value.SNOWY_SCREENLEFT_LOGO = [base64]
+			const key = isLeft ? CONFIG_KEYS.LEFT_LOGO : CONFIG_KEYS.RIGHT_LOGO
+			const urlRef = isLeft ? leftLogoUrl : rightLogoUrl
+
+			urlRef.value = base64
+			formData.value[key] = [base64]
 		} catch (error) {
 			message.error('图片上传失败')
 		}
 	}
 
-	const handleRightLogoUpload = async (data) => {
-		try {
-			const base64 = await getBase64(data.file)
-			rightLogoUrl.value = base64
-			formData.value.SNOWY_SCREENRIGHT_LOGO = [base64]
-		} catch (error) {
-			message.error('图片上传失败')
-		}
-	}
+	const handleLeftLogoUpload = (data) => handleLogoUpload(data, true)
+	const handleRightLogoUpload = (data) => handleLogoUpload(data, false)
 
 	// 文件转base64
 	const getBase64 = (file) => {
@@ -170,12 +185,11 @@
 			const submitParam = cloneDeep(formData.value)
 			const param = Object.entries(submitParam).map(([configKey, configValue]) => ({
 				configKey,
-				configValue: Array.isArray(configValue) ? configValue[0] : configValue
+				configValue: Array.isArray(configValue) ? configValue[0] : configValue,
+				category: category
 			}))
 
 			await configApi.configEditForm(param)
-			tool.data.set('SNOWY_SYS_SCREEN_CONFIG', submitParam)
-			// store.setSysScreenConfig(submitParam)
 		} catch (error) {
 			message.error('保存失败')
 		} finally {
