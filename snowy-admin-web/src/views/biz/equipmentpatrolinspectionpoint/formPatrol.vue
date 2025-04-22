@@ -66,23 +66,23 @@
 		{
 			title: '设备编号',
 			dataIndex: 'equipmentNumber',
-			width: 100
+			width: 80
 		},
 		{
 			title: '设备名称',
 			dataIndex: 'equipmentName',
-			width: 200
+			minWidth: 160
 		},
 
 		{
 			title: '设备分类',
-			dataIndex: 'equipmentCategoryId',
-			width: 140
+			dataIndex: 'equipmentCategoryName',
+			width: 100
 		},
 		{
 			title: '设备规格',
 			dataIndex: 'equipmentSpecification',
-			width: 140
+			width: 160
 		},
 		{
 			title: '设备状态',

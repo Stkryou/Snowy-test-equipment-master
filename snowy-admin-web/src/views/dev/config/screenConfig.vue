@@ -3,7 +3,7 @@
 		<a-form ref="formRef" :model="formData" :rules="formRules" layout="vertical" :label-col="labelCol">
 			<a-row :gutter="24">
 				<a-col :span="6">
-					<a-form-item label="左上角LOGO：" name="SNOWY_SCREENLEFT_LOGO">
+					<a-form-item label="左上角LOGO（建议尺寸：180x50）：" name="SNOWY_SCREENLEFT_LOGO">
 						<a-upload
 							v-model:file-list="formData.SNOWY_SCREENLEFT_LOGO"
 							class="avatar-uploader"
@@ -21,7 +21,7 @@
 					</a-form-item>
 				</a-col>
 				<a-col :span="6">
-					<a-form-item label="右上角LOGO：" name="SNOWY_SCREENRIGHT_LOGO">
+					<a-form-item label="右上角LOGO（建议尺寸：180x50）：" name="SNOWY_SCREENRIGHT_LOGO">
 						<a-upload
 							v-model:file-list="formData.SNOWY_SCREENRIGHT_LOGO"
 							class="avatar-uploader"
@@ -111,7 +111,7 @@
 	// 表单标签样式
 	const labelCol = ref({
 		style: {
-			width: '120px'
+			width: '280px'
 		}
 	})
 

@@ -1,11 +1,21 @@
 <template>
 	<div class="header-title">
 		<div class="header-left-space">
-			<img style="width: 180px; height: auto" class="header-title-left" :src="leftLogo" alt="logo" />
+			<img
+				style="max-height: 50px; max-width: 180px; height: auto; width: auto"
+				class="header-title-left"
+				:src="leftLogo"
+				alt="logo"
+			/>
 		</div>
-		<span class="title">{{ screenName }}</span>
+		<div class="title" v-html="screenName"></div>
 		<div class="header-title-right">
-			<img style="width: 100px; height: auto" class="header-title-right" :src="rightLogo" alt="logo" />
+			<img
+				style="max-height: 50px; max-width: 180px; height: auto; width: auto"
+				class="header-title-right"
+				:src="rightLogo"
+				alt="logo"
+			/>
 			<span>{{ currentTime }}</span>
 		</div>
 	</div>
@@ -74,7 +84,6 @@
 
 		.header-title-left {
 			color: #10ffe2;
-			box-shadow: 0px 0px 2px 3px rgba(24, 8, 217, 1);
 		}
 
 		.title {
@@ -82,6 +91,8 @@
 			position: absolute;
 			left: 50%;
 			transform: translateX(-50%);
+			text-align: center;
+			width: 100%;
 		}
 
 		.header-title-right {
