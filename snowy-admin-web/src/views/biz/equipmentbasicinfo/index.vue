@@ -42,7 +42,6 @@
 			@checkbox-all="handleCheckboxAll"
 			@checkbox-change="handleCheckboxChange"
 		>
-			<!-- 顶部工具栏 -->
 			<template #toolbar_buttons>
 				<a-space>
 					<a-button type="primary" @click="formRef?.onOpen()" v-if="hasPerm('bizEquipmentBasicInfoAdd')">
@@ -51,40 +50,23 @@
 					</a-button>
 					<a-button @click="ImpExpRef.onOpen()">
 						<template #icon><import-outlined /></template>
-						<span>{{ $t('common.imports') }}</span>
+						<span>导入</span>
 					</a-button>
-					<!-- <xn-batch-button
-						v-if="hasPerm('bizEquipmentBasicInfoBatchDelete')"
-						buttonName="批量删除"
-						icon="DeleteOutlined"
-						:selectedRowKeys="selectedRowKeys"
-						@batchCallBack="deleteBatchBizEquipmentBasicInfo"
-					/> -->
+					<a-button @click="exportData">
+						<template #icon><export-outlined /></template>
+						<span>导出</span>
+					</a-button>
 				</a-space>
 			</template>
 			<template #qrcode="{ row }">
-  				<div class="barcode-container">
-    			<!-- 自动补充数据头并处理加载失败 -->
-    			<img
-      				:src="getImageSrc(row.equipmentQrCode)"
-      				alt="条码"
-      				@error="handleImageError"
-      				style="max-width: 100px; max-height: 50px;"
-    			/>
-  				</div>
+				<div class="barcode-container" @click="showQrCodeModal(row)">
+					<img :src="getImageSrc(row.equipmentQrCode)" alt="二维码" @error="handleImageError" class="qrcode-image" />
+				</div>
 			</template>
-
-			<!-- 自定义序号列 -->
-			<template #code="{ rowIndex }">
-				{{ rowIndex + 1 }}
-			</template>
-
-			<!-- 自定义状态列 -->
+			<template #code="{ rowIndex }">{{ rowIndex + 1 }}</template>
 			<template #status="{ row }">
-				<a-tag :color="row.status === '在用' ? 'success' : 'default'"> {{ row.status }} </a-tag>
+				<a-tag :color="row.status === '在用' ? 'success' : 'default'">{{ row.status }}</a-tag>
 			</template>
-
-			<!-- 自定义操作列 -->
 			<template #action="{ row }">
 				<a-space>
 					<a @click="formRef?.onOpen(row)" v-if="hasPerm('bizEquipmentBasicInfoEdit')">编辑</a>
@@ -101,6 +83,19 @@
 	</a-card>
 	<ImpExp ref="ImpExpRef" />
 	<Form ref="formRef" @successful="refreshTable" />
+	<a-modal v-model:open="qrCodeModalVisible" title="设备二维码" :footer="null" width="500px" :destroyOnClose="true">
+		<div class="qr-code-modal-content" ref="qrCodeContent">
+			<img
+				:src="getImageSrc(currentQrCode)"
+				alt="二维码"
+				@error="handleImageError"
+				style="width: 100%; max-width: 450px"
+			/>
+			<div style="text-align: center; margin-top: 10px" class="print-hide">
+				<a-button type="primary" @click="printQrCode">打印二维码</a-button>
+			</div>
+		</div>
+	</a-modal>
 </template>
 
 <script setup name="equipmentbasicinfo" lang="jsx">
@@ -111,10 +106,9 @@
 	import bizEquipmentBasicInfoApi from '@/api/biz/bizEquipmentBasicInfoApi'
 	import dayjs from 'dayjs'
 	import ImpExp from './equipmentImpExp.vue'
-	import { PlusOutlined } from '@ant-design/icons-vue'
+	import { PlusOutlined, ExportOutlined, ImportOutlined } from '@ant-design/icons-vue'
 	import { message } from 'ant-design-vue'
 
-	// 响应式状态
 	const searchFormState = reactive({ equipmentName: '', equipmentNumber: '', equipmentCategoryId: '' })
 	const searchFormRef = ref(null)
 	const tableRef = ref(null)
@@ -123,134 +117,59 @@
 	const selectedRowKeys = ref([])
 	const selectedRows = ref([])
 	const categoryData = ref([])
+	const qrCodeModalVisible = ref(false)
+	const currentQrCode = ref('')
+	const qrCodeContent = ref(null)
 
-	// 表格高度计算（响应式）
 	const tableHeight = computed(() => `${window.innerHeight - 130}px`)
 
-	// 获取设备分类列表
-	const getEquipmentCategoryList = () => {
+	const getEquipmentCategoryList = async () => {
 		const loadingMessage = message.loading('加载设备分类数据...', 0)
 		const router = useRouter()
 
-		return bizEquipmentCategoryApi
-			.bizEquipmentCategoryList()
-			.then((res) => {
-				// 检查设备分类列表是否为空
-				if (!res || res.length === 0) {
-					message.warning('未找到设备分类数据，请先创建设备分类')
-					// 路由跳转到设备分类页面
-					router.push('/biz/equipmentcategory')
-					return []
-				}
-
-				const categoryList = res.map((item) => ({
-					label: item.categoryName,
-					value: item.id
-				}))
-
-				categoryData.value = categoryList
-				return categoryList
-			})
-			.catch((error) => {
-				console.error('获取设备分类失败:', error)
-				message.error('获取设备分类数据失败，请稍后重试')
+		try {
+			const res = await bizEquipmentCategoryApi.bizEquipmentCategoryList()
+			if (!res?.length) {
+				message.warning('未找到设备分类数据，请先创建设备分类')
+				router.push('/biz/equipmentcategory')
 				return []
-			})
-			.finally(() => {
-				loadingMessage() // 关闭加载提示
-			})
+			}
+
+			categoryData.value = res.map(({ categoryName, id }) => ({ label: categoryName, value: id }))
+			return categoryData.value
+		} catch (error) {
+			message.error('获取设备分类数据失败，请稍后重试')
+			return []
+		} finally {
+			loadingMessage()
+		}
 	}
 
-	// 表格列定义
-	const createColumns = () => {
-		const columns = [
-			{ type: 'checkbox', width: 40, align: 'center', fixed: 'left' },
-			{
-				title: '序号',
-				field: 'code',
-				align: 'center',
-				width: 80,
-				fixed: 'left',
-				slots: {
-					default: 'code'
-				}
-			},
-			{
-				title: '设备名称',
-				field: 'equipmentName',
-				align: 'center',
-				fixed: 'left',
-				minWidth: 200
-			},
-			{
-				title: '设备编号',
-				field: 'equipmentNumber',
-				align: 'center',
-				width: 100
-			},
-			{
-				title: '设备分类',
-				field: 'equipmentCategoryName',
-				align: 'center',
-				width: 120
-			},
-			{
-				title: '设备规格',
-				field: 'equipmentSpecification',
-				align: 'center',
-				width: 180
-			},
-			{
-				title: '保管部门',
-				field: 'equipmentLaibelDept',
-				align: 'center',
-				width: 120
-			},
-			{
-				title: '责任人',
-				field: 'equipmentLaibel',
-				align: 'center',
-				width: 100
-			},
-			{
-				title: '商标',
-				field: 'equipmentManufacturer',
-				align: 'center',
-				width: 140
-			},
-			{
-				title: '条码',
-				field: 'equipmentQrCode',
-				align: 'center',
-				width: 100,
-				slot:{default: 'qrcode'}
-			},
-			{
-				title: '启用时间',
-				field: 'enableTime',
-				width: 120,
-				align: 'center',
-				formatter: ({ cellValue }) => {
-					return cellValue ? dayjs(cellValue).format('YYYY-MM-DD') : ''
-				}
-			},
-			{
-				title: '使用年限(年)',
-				field: 'usefulLife',
-				align: 'center',
-				width: 120
-			},
-			{
-				title: '设备状态',
-				field: 'status',
-				align: 'center',
-				width: 100,
-				slots: { default: 'status' }
-			}
-		]
+	const baseColumns = [
+		{ type: 'checkbox', width: 40, align: 'center', fixed: 'left' },
+		{ title: '序号', field: 'code', align: 'center', width: 80, fixed: 'left', slots: { default: 'code' } },
+		{ title: '设备名称', field: 'equipmentName', align: 'center', fixed: 'left', minWidth: 200 },
+		{ title: '设备编号', field: 'equipmentNumber', align: 'center', width: 100 },
+		{ title: '设备分类', field: 'equipmentCategoryName', align: 'center', width: 120 },
+		{ title: '设备规格', field: 'equipmentSpecification', align: 'center', width: 180 },
+		{ title: '保管部门', field: 'equipmentLaibelDept', align: 'center', width: 120 },
+		{ title: '责任人', field: 'equipmentLaibel', align: 'center', width: 100 },
+		{ title: '商标', field: 'equipmentManufacturer', align: 'center', width: 140 },
+		{ title: '二维码', field: 'equipmentQrCode', align: 'center', width: 100, slots: { default: 'qrcode' } },
+		{
+			title: '启用时间',
+			field: 'enableTime',
+			width: 120,
+			align: 'center',
+			formatter: ({ cellValue }) => (cellValue ? dayjs(cellValue).format('YYYY-MM-DD') : '')
+		},
+		{ title: '使用年限(年)', field: 'usefulLife', align: 'center', width: 120 },
+		{ title: '设备状态', field: 'status', align: 'center', width: 100, slots: { default: 'status' } }
+	]
 
-		// 如果有权限，添加操作列
-		if (typeof hasPerm === 'function' && hasPerm(['bizEquipmentBasicInfoEdit', 'bizEquipmentBasicInfoDelete'])) {
+	const createColumns = () => {
+		const columns = [...baseColumns]
+		if (hasPerm(['bizEquipmentBasicInfoEdit', 'bizEquipmentBasicInfoDelete'])) {
 			columns.push({
 				title: '操作',
 				field: 'action',
@@ -263,7 +182,6 @@
 		return columns
 	}
 
-	// VXE-Grid配置
 	const gridOptions = reactive({
 		border: true,
 		showHeaderOverflow: true,
@@ -271,23 +189,15 @@
 		keepSource: true,
 		id: 'fullEdit',
 		columns: createColumns(),
-		rowConfig: {
-			keyField: 'id',
-			isHover: true
-		},
-		checkboxConfig: {
-			highlight: true,
-			reserve: true
-		},
+		rowConfig: { keyField: 'id', isHover: true },
+		checkboxConfig: { highlight: true, reserve: true },
 		toolbarConfig: {
 			perfect: true,
 			refresh: true,
-			export: true,
+			export: false,
 			zoom: true,
 			custom: true,
-			slots: {
-				buttons: 'toolbar_buttons'
-			}
+			slots: { buttons: 'toolbar_buttons' }
 		},
 		exportConfig: {
 			filename: '设备台账列表',
@@ -297,168 +207,169 @@
 			isHeader: true,
 			useColumnTitle: true,
 			download: true,
-			modes: ['all'], //全量导出，调用queryAll方法
-			columnFilterMethod({ column }) {
-				//排除下面两个列
-				return column.field !== 'action' && column.type !== 'checkbox' && column.field !== 'code'
-			}
+			message: false,
+			modes: ['all'],
+			columnFilterMethod: ({ column }) =>
+				column.field !== 'action' && column.type !== 'checkbox' && column.field !== 'code'
 		},
-		pagerConfig: {
-			perfect: true
-		},
+		pagerConfig: { perfect: true },
 		loading: false,
 		data: [],
 		proxyConfig: {
 			seq: true,
 			ajax: {
-				//交互后端数据
 				query: ({ page }) => {
-					const params = {
-						current: page.currentPage,
-						size: page.pageSize,
-						...searchFormState
-					}
-					return new Promise((resolve) => {
-						gridOptions.loading = true
-						bizEquipmentBasicInfoApi
-							.bizEquipmentBasicInfoPage(params)
-							.then((res) => {
-								resolve({
-									page: { total: res.total },
-									result: res.records
-								})
-							})
-							.catch((error) => {
-								console.error('获取数据失败:', error)
-								message.error('获取数据失败，请稍后重试')
-							})
-							.finally(() => {
-								gridOptions.loading = false
-							})
-					})
+					gridOptions.loading = true
+					return bizEquipmentBasicInfoApi
+						.bizEquipmentBasicInfoPage({
+							current: page.currentPage,
+							size: page.pageSize,
+							...searchFormState
+						})
+						.then((res) => ({
+							page: { total: res.total },
+							result: res.records
+						}))
+						.catch(() => message.error('获取数据失败，请稍后重试'))
+						.finally(() => (gridOptions.loading = false))
 				},
-				queryAll: () => {
-					const params = {
-						current: 1,
-						size: 9999
-					}
-					return new Promise((resolve) => {
-						bizEquipmentBasicInfoApi
-							.bizEquipmentBasicInfoPage(params)
-							.then((res) => {
-								resolve(res.records)
-							})
-							.catch((error) => {
-								console.error('获取数据失败:', error)
-								message.error('获取数据失败，请稍后重试')
-							})
-					})
-				}
+				queryAll: () =>
+					bizEquipmentBasicInfoApi
+						.bizEquipmentBasicInfoPage({ current: 1, size: 9999 })
+						.then((res) => res.records)
+						.catch(() => message.error('获取数据失败，请稍后重试'))
 			}
 		}
 	})
 
-	// 选择相关方法
 	const handleCheckboxAll = ({ checked, records }) => {
-		if (checked) {
-			selectedRowKeys.value = records.map((item) => item.id)
-			selectedRows.value = records
-		} else {
-			selectedRowKeys.value = []
-			selectedRows.value = []
-		}
+		selectedRowKeys.value = checked ? records.map((item) => item.id) : []
+		selectedRows.value = checked ? records : []
 	}
 
 	const handleCheckboxChange = ({ checked, records }) => {
-		if (checked) {
-			records.forEach((record) => {
-				if (!selectedRowKeys.value.includes(record.id)) {
-					selectedRowKeys.value.push(record.id)
-					selectedRows.value.push(record)
-				}
-			})
-		} else {
-			records.forEach((record) => {
-				const index = selectedRowKeys.value.indexOf(record.id)
-				if (index > -1) {
-					selectedRowKeys.value.splice(index, 1)
-					selectedRows.value.splice(index, 1)
-				}
-			})
+		records.forEach((record) => {
+			const index = selectedRowKeys.value.indexOf(record.id)
+			if (checked && index === -1) {
+				selectedRowKeys.value.push(record.id)
+				selectedRows.value.push(record)
+			} else if (!checked && index > -1) {
+				selectedRowKeys.value.splice(index, 1)
+				selectedRows.value.splice(index, 1)
+			}
+		})
+	}
+
+	const getImageSrc = (base64Text) =>
+		base64Text ? (base64Text.startsWith('data:') ? base64Text : `data:image/png;base64,${base64Text}`) : ''
+
+	const handleImageError = (e) => {
+		e.target.src = '/default-barcode.png'
+	}
+
+	const refreshTable = () => tableRef.value?.commitProxy('query')
+
+	const deleteBizEquipmentBasicInfo = async (record) => {
+		try {
+			await bizEquipmentBasicInfoApi.bizEquipmentBasicInfoDelete([{ id: record.id }])
+			message.success('删除成功')
+			refreshTable()
+		} catch (error) {
+			message.error('删除失败')
 		}
 	}
 
-	// 处理 Base64 数据头
-	const getImageSrc = (base64Text) => {
-	  if (!base64Text) return '';
-	  // 自动补充数据头
-	  const prefix = base64Text.startsWith('data:')
-		? ''
-		: 'data:image/png;base64,';
-	  return `${prefix}${base64Text}`;
-	};
-
-	// 图片加载失败处理
-	const handleImageError = (e) => {
-	  console.error('图片加载失败:', e.target.src);
-	  e.target.src = '/default-barcode.png'; // 替换为您的默认图片路径
-	};
-
-	// 业务操作方法
-	const refreshTable = () => {
-		tableRef.value?.commitProxy('query')
-	}
-
-	const deleteBizEquipmentBasicInfo = (record) => {
-		const params = [{ id: record.id }]
-		bizEquipmentBasicInfoApi
-			.bizEquipmentBasicInfoDelete(params)
-			.then(() => {
-				message.success('删除成功')
-				refreshTable()
-			})
-			.catch(() => {})
-	}
-
-	const deleteBatchBizEquipmentBasicInfo = (params) => {
-		bizEquipmentBasicInfoApi
-			.bizEquipmentBasicInfoDelete(params)
-			.then(() => {
-				message.success('批量删除成功')
-				selectedRowKeys.value = []
-				selectedRows.value = []
-				refreshTable()
-			})
-			.catch(() => {})
-	}
-
-	// 重置
 	const reset = () => {
-		searchFormRef.value.resetFields()
-		// 确保重置后所有字段都清空
-		Object.keys(searchFormState).forEach((key) => {
-			searchFormState[key] = ''
-		})
-		console.log('Base64 Data:', text);
+		searchFormRef.value?.resetFields()
+		Object.keys(searchFormState).forEach((key) => (searchFormState[key] = ''))
 		refreshTable()
 	}
 
-	// 初始化
-	onMounted(() => {
-		// 加载设备分类数据
-		getEquipmentCategoryList()
+	const exportData = () => {
+		tableRef.value.exportData({
+			filename: '设备台账列表',
+			type: 'xlsx',
+			mode: 'all',
+			original: false,
+			message: false,
+			isHeader: true
+		})
+	}
 
-		// 加载表格数据
-		refreshTable()
+	const showQrCodeModal = (row) => {
+		currentQrCode.value = row.equipmentQrCode
+		qrCodeModalVisible.value = true
+	}
 
-		// 监听窗口大小变化，调整表格高度
-		window.addEventListener('resize', () => {})
-	})
+	const printQrCode = () => {
+		const printWindow = window.open('', '_blank')
+		const content = qrCodeContent.value.innerHTML
+		printWindow.document.write(`
+			<html>
+				<head>
+					<title>打印二维码</title>
+					<style>
+						body { 
+							display: flex; 
+							justify-content: center; 
+							align-items: center; 
+							height: 100vh; 
+							margin: 0; 
+						}
+						img { 
+							max-width: 100%; 
+							width: 400px;
+							height: auto;
+						}
+						@media print {
+							img {
+								width: 400px !important;
+								height: auto !important;
+							}
+							.print-hide {
+								display: none !important;
+							}
+						}
+					</style>
+				</head>
+				<body>
+					${content}
+				</body>
+			</html>
+		`)
+		printWindow.document.close()
+		printWindow.focus()
+		setTimeout(() => {
+			printWindow.print()
+			printWindow.close()
+		}, 1000)
+	}
+
+	onMounted(getEquipmentCategoryList)
 </script>
 
 <style lang="less" scoped>
 	.vxe-grid {
 		border-radius: 2px;
 		width: 100%;
+	}
+	.qr-code-modal-content {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding: 20px;
+	}
+	.barcode-container {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		height: 100%;
+		padding: 4px;
+		.qrcode-image {
+			width: 80px;
+			height: 80px;
+			object-fit: contain;
+			cursor: pointer;
+		}
 	}
 </style>
