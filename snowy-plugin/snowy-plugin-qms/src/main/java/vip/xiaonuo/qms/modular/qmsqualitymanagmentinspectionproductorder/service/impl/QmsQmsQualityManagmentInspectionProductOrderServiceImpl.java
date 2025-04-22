@@ -18,6 +18,10 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.TableInfo;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import com.baomidou.mybatisplus.core.toolkit.Assert;
+import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,13 +37,17 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.param.Q
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.param.QmsQualityManagmentInspectionProductOrderIdParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.param.QmsQualityManagmentInspectionProductOrderPageParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.service.QmsQualityManagmentInspectionProductOrderService;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.constants.QmsQualityManagmentInspectionConstants;
+import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.entity.QualityManagmentInspectionAction;
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.param.QualityManagmentInspectionActionIdParam;
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.service.QualityManagmentInspectionActionService;
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.service.impl.QualityManagmentInspectionActionServiceImpl;
 import vip.xiaonuo.sys.api.SysUserApi;
 
+import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -100,8 +108,8 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
 //                .collect(Collectors.toMap(jsonObject -> jsonObject.get("id"), jsonObject -> jsonObject.get("name")));
 //
 //        //填充数据
-//        page.getRecords().forEach(order ->
-//                order.setCreateUserName((String)(Optional.ofNullable(userNameMap.get(order.getCreateUser())).orElse("未知用户"))));
+        page.getRecords().forEach(order ->
+                order.setInspectionStatus(setInspectionStatus(order)));
         return page;
     }
 
@@ -144,6 +152,57 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
             throw new CommonException("质检产品工单不存在，id值为：{}", id);
         }
         return qmsQualityManagmentInspectionProductOrder;
+    }
+
+    //获取检查情况
+    /** 质检状态
+     * {
+     *     "CHECK_TYPE_FIRST":true,
+     *     "CHECK_TYPE_PATROL":true,
+     *     "CHECK_TYPE_SELF": 0,
+     *     "CHECK_TYPE_FINAL":true,
+     * }
+     * */
+    public JSONObject setInspectionStatus(QmsQualityManagmentInspectionProductOrder productOrder){
+        JSONObject result = new JSONObject();
+        result.set("CHECK_TYPE_FIRST", false);
+        result.set("CHECK_TYPE_PATROL", false);
+        result.set("CHECK_TYPE_FINAL", false);
+
+        result.set("CHECK_TYPE_SELF", new JSONObject().set("checkNumber", 0));
+        //首检
+        QueryWrapper<QualityManagmentInspectionAction> qwFirst = new QueryWrapper<QualityManagmentInspectionAction>().checkSqlInjection();
+        qwFirst.lambda().eq(QualityManagmentInspectionAction::getProductId, productOrder.getId());
+        qwFirst.lambda().eq(QualityManagmentInspectionAction::getActionType, QmsQualityManagmentInspectionConstants.CHECK_TYPE_FIRST);
+        if(qmsActionService.exists(qwFirst)){
+            result.set("CHECK_TYPE_FIRST",true);
+        }
+
+        //巡检
+        QueryWrapper<QualityManagmentInspectionAction> qwPtrol = new QueryWrapper<QualityManagmentInspectionAction>().checkSqlInjection();
+        qwPtrol.lambda().eq(QualityManagmentInspectionAction::getProductId, productOrder.getId());
+        qwPtrol.lambda().eq(QualityManagmentInspectionAction::getActionType, QmsQualityManagmentInspectionConstants.CHECK_TYPE_PATROL);
+        if(qmsActionService.exists(qwPtrol)){
+            result.set("CHECK_TYPE_PATROL",true);
+        }
+
+        //末检
+        QueryWrapper<QualityManagmentInspectionAction> qwFinal = new QueryWrapper<QualityManagmentInspectionAction>().checkSqlInjection();
+        qwFinal.lambda().eq(QualityManagmentInspectionAction::getProductId, productOrder.getId());
+        qwFinal.lambda().eq(QualityManagmentInspectionAction::getActionType, QmsQualityManagmentInspectionConstants.CHECK_TYPE_FINAL);
+        if(qmsActionService.exists(qwFinal)){
+            result.set("CHECK_TYPE_FINAL",true);
+        }
+
+        //自检
+        QueryWrapper<QualityManagmentInspectionAction> qwSelf = new QueryWrapper<QualityManagmentInspectionAction>().checkSqlInjection();
+        qwSelf.lambda().eq(QualityManagmentInspectionAction::getProductId, productOrder.getId());
+        qwSelf.lambda().eq(QualityManagmentInspectionAction::getActionType, QmsQualityManagmentInspectionConstants.CHECK_TYPE_SELF);
+        if(qmsActionService.exists(qwSelf)){
+            result.set("CHECK_TYPE_SELF",qmsActionService.count(qwSelf));
+        }
+
+        return result;
     }
 
 }

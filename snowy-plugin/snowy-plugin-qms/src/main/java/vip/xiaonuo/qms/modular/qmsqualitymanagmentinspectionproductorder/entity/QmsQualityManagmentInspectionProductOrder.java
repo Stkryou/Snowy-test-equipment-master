@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.entity;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
@@ -93,6 +94,12 @@ public class QmsQualityManagmentInspectionProductOrder {
     /** 模板ID */
     @Schema(description = "模板ID")
     private String modelId;
+
+    /** 检验状态 */
+    @Schema(description = "检验状态")
+    @TableField(exist = false)
+    private JSONObject inspectionStatus;
+
 
     /** 租户id */
     @Schema(description = "租户id")
