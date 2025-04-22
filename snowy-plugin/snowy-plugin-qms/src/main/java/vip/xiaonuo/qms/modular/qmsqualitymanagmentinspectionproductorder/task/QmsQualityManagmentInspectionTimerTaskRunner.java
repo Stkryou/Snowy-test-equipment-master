@@ -8,6 +8,7 @@ import net.bytebuddy.asm.Advice;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 import vip.xiaonuo.common.timer.CommonTimerTaskRunner;
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.entity.QmsQualityManagementInspectionDefModel;
@@ -49,6 +50,9 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
         //源国科技
         String tenantId = "1899294321018982401";
 
+        //本地
+//        String tenantId = "-1";
+
         // 目标 API 地址
         String url = "http://47.94.74.147:8403/MESAPI/Task/GetTaskByTime";
 
@@ -60,8 +64,8 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
             LocalDateTime timeTo = now.plusHours(12);
             // 向前推12小时（减12小时）
             LocalDateTime timeFrom = now.minusHours(12);
-//            LocalDateTime timeFrom = LocalDateTime.of(2025, 2, 15, 0, 0, 0);
-            System.out.println(timeFrom);
+//            LocalDateTime timeFrom = LocalDateTime.of(2025, 4, 20, 0, 0, 0);
+//            System.out.println(timeFrom);
             requestBody.put("timeFrom", timeFrom);
             requestBody.put("timeTo", timeTo);
             // 发送 Post 请求并接收 JSON 响应
@@ -80,9 +84,9 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
                 if(productArr.size() > 0){
                     productArr.stream().forEach(item -> {
                         LinkedHashMap<String, Object> productItem =  (LinkedHashMap<String, Object>)item;
-                        if(!prodcutIdList.contains(productItem.get("taskscode"))){
+//                        if(!prodcutIdList.contains(productItem.get("taskscode"))){
                             targetList.add(productItem);
-                        }
+//                        }
                     });
                 }
 
@@ -97,7 +101,7 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
         }
     }
 
-    private void add(List<LinkedHashMap<String, Object>> jsonObjects, String tenantId){
+    void add(List<LinkedHashMap<String, Object>> jsonObjects, String tenantId){
         jsonObjects.stream().forEach(item -> {
             QmsQualityManagmentInspectionProductOrder productOrder = new QmsQualityManagmentInspectionProductOrder();
             //生产生任务编号
@@ -139,10 +143,6 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
             productOrder.setTenantId(tenantId);
             qmsProductService.saveOrUpdate(productOrder);
         });
-    }
-
-    public void moniPost(String url , String port){
-
     }
 
 }

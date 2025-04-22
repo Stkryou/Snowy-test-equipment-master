@@ -18,18 +18,22 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.core.toolkit.Assert;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.entity.QmsQualityManagmentInspectionItem;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.QmsQualityManagmentInspectionItemService;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.entity.QmsQualityManagmentInspectionProductOrder;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.mapper.QmsQualityManagmentInspectionProductOrderMapper;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.param.QmsQualityManagmentInspectionProductOrderAddParam;
@@ -68,6 +72,9 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
 
     @Autowired
     private QualityManagmentInspectionActionService qmsActionService;
+
+    @Autowired
+    private QmsQualityManagmentInspectionItemService qmsItemService;
 
     @Override
     public Page<QmsQualityManagmentInspectionProductOrder> page(QmsQualityManagmentInspectionProductOrderPageParam qmsQualityManagmentInspectionProductOrderPageParam) {
@@ -168,8 +175,10 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
         result.set("CHECK_TYPE_FIRST", false);
         result.set("CHECK_TYPE_PATROL", false);
         result.set("CHECK_TYPE_FINAL", false);
+        result.set("CHECK_TYPE_SELF", 0);
 
-        result.set("CHECK_TYPE_SELF", new JSONObject().set("checkNumber", 0));
+        result.set("CHECK_TYPE_SELF_TOTAL", 0);
+
         //首检
         QueryWrapper<QualityManagmentInspectionAction> qwFirst = new QueryWrapper<QualityManagmentInspectionAction>().checkSqlInjection();
         qwFirst.lambda().eq(QualityManagmentInspectionAction::getProductId, productOrder.getId());
@@ -202,7 +211,30 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
             result.set("CHECK_TYPE_SELF",qmsActionService.count(qwSelf));
         }
 
+        //自检
+        QueryWrapper<QmsQualityManagmentInspectionItem> qwSelfTotal = new QueryWrapper<QmsQualityManagmentInspectionItem>().checkSqlInjection();
+        qwSelfTotal.lambda().eq(QmsQualityManagmentInspectionItem::getModelId, productOrder.getModelId());
+        qwSelfTotal.lambda().isNotNull(QmsQualityManagmentInspectionItem::getSelfCheckNum);
+        if(qmsItemService.exists(qwSelfTotal)){
+            result.set("CHECK_TYPE_SELF_TOTAL",qmsItemService.count(qwSelfTotal));
+        }
+
         return result;
+    }
+
+    public boolean saveOrUpdate(QmsQualityManagmentInspectionProductOrder entity) {
+        if (null == entity) {
+            return false;
+        } else {
+            TableInfo tableInfo = TableInfoHelper.getTableInfo(this.entityClass);
+            Assert.notNull(tableInfo, "error: can not execute. because can not find cache of TableInfo for entity!", new Object[0]);
+            String keyProperty = tableInfo.getKeyProperty();
+            Assert.notEmpty(keyProperty, "error: can not execute. because can not find column for id from entity!", new Object[0]);
+            Object idVal = tableInfo.getPropertyValue(entity, tableInfo.getKeyProperty());
+            return !StringUtils.checkValNull(idVal) && !Objects.isNull(this.getById((Serializable)idVal)) ?
+                    this.update(entity,new UpdateWrapper<QmsQualityManagmentInspectionProductOrder>().lambda().eq(QmsQualityManagmentInspectionProductOrder::getTaskCode, entity.getTaskCode())):
+                    this.save(entity);
+        }
     }
 
 }

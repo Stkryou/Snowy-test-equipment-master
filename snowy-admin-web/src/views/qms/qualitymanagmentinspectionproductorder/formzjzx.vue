@@ -77,6 +77,7 @@
 	const formData = ref({})
 	const submitLoading = ref(false)
 	const selectedRowKeys = ref([])
+	const tableLoaded = ref(false)
 
 	const tableRefShow = computed(() => formData.value?.checkType !== '自检')
 
@@ -113,20 +114,25 @@
 
 	const loaditemsData = async (parameter) => {
 		try {
-			return await qualityManagmentInspectionItemApi.qualityManagmentInspectionItemPage(parameter)
+			const result = await qualityManagmentInspectionItemApi.qualityManagmentInspectionItemPage(parameter)
+			tableLoaded.value = true
+			return result
 		} catch (error) {
+			tableLoaded.value = true
 			return { data: [], total: 0 }
 		}
 	}
 
-	const onOpen = (record, checkType) => {
+	const onOpen = async (record, checkType) => {
 		open.value = true
+		tableLoaded.value = false
 		if (record) {
 			formData.value = {
 				...cloneDeep(record),
 				checkType
 			}
-			loaditemsData({
+			await nextTick()
+			await loaditemsData({
 				productNumber: record.productNumber,
 				checkType
 			})

@@ -120,7 +120,13 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
         page.getRecords().forEach(item ->{
             //设备二维码
             try {
-                item.setEquipmentQrCode(CommonQrcodeUtil.generateQRCodeBase64(item, 200 ,200));
+                //减少传输数据
+                JSONObject jsObject = new JSONObject();
+                jsObject.set("equipmentNumber", item.getEquipmentNumber());
+                jsObject.set("equipmentName", item.getEquipmentName());
+                jsObject.set("equipmentCategoryId", item.getEquipmentCategoryId());
+                jsObject.set("equipmentCategoryName", item.getEquipmentCategoryName());
+                item.setEquipmentQrCode(CommonQrcodeUtil.generateQRCodeBase64(jsObject, 200 ,200));
             } catch (IOException e) {
                 e.printStackTrace();
             } catch (WriterException e) {

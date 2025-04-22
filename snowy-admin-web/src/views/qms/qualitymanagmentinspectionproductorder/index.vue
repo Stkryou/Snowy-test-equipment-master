@@ -78,11 +78,35 @@
 					</a-space>
 				</template>
 				<template v-if="column.dataIndex === 'generateInspectionTask'">
-					<a-button type="link" size="small" @click="generateInspectionTask(record, '首检')">首检</a-button>
-					<a-button type="link" size="small" @click="generateInspectionTask(record, '巡检')">巡检</a-button>
-					<a-button type="link" size="small" @click="generateInspectionTask(record, '末检')">末检</a-button>
-					<a-button type="link" size="small" @click="generateInspectionTask(record, '自检')">自检</a-button>
+					<a-button
+						type="link"
+						size="small"
+						@click="generateInspectionTask(record, '首检')"
+						:disabled=record.inspectionStatus.CHECK_TYPE_FIRST
+					>首检</a-button>
+
+					<a-button
+						type="link"
+						size="small"
+						@click="generateInspectionTask(record, '巡检')"
+						:enable=record.inspectionStatus.CHECK_TYPE_PATROL
+					>巡检</a-button>
+
+					<a-button
+						type="link"
+						size="small"
+						@click="generateInspectionTask(record, '末检')"
+						:enable=record.inspectionStatus.CHECK_TYPE_FINAL
+					>末检</a-button>
+
+					<a-button
+						type="link"
+						size="small"
+						@click="generateInspectionTask(record, '自检')"
+
+					>自检</a-button>
 				</template>
+
 			</template>
 		</s-table>
 	</a-card>
@@ -167,7 +191,8 @@
 			title: '生成检查任务',
 			dataIndex: 'generateInspectionTask',
 			align: 'center',
-			width: '200px'
+			width: '200px',
+			fixed: 'right'
 		}
 	]
 	// 操作栏通过权限判断是否显示
