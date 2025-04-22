@@ -140,6 +140,7 @@ public class BizEquipmentBasicInfo extends CommonEntity {
 
     /** 设备二维码 */
     @Schema(description = "设备二维码")
+    @TableField(exist = false)
     private String equipmentQrCode;
 
     /**

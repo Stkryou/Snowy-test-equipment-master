@@ -29,6 +29,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.google.zxing.WriterException;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -114,7 +115,21 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
             queryWrapper.lambda().in(BizEquipmentBasicInfo::getId,equipmentInfoIdList);
         }
         //search end
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<BizEquipmentBasicInfo> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        page.getRecords().forEach(item ->{
+            //设备二维码
+            try {
+                item.setEquipmentQrCode(CommonQrcodeUtil.generateQRCodeBase64(item, 200 ,200));
+            } catch (IOException e) {
+                e.printStackTrace();
+            } catch (WriterException e) {
+                e.printStackTrace();
+            }
+        });
+
+        return page;
+
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -304,8 +319,6 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
                 bizEquipmentBasicInfo.setManagementLevel(bizEquipmentImportParam.getManagementLevel());
                 //备注
                 bizEquipmentBasicInfo.setEquipmentRemark(bizEquipmentImportParam.getEquipmentRemark());
-                //设备二维码
-                bizEquipmentBasicInfo.setEquipmentQrCode(CommonQrcodeUtil.generateQRCodeBase64(bizEquipmentBasicInfo, 200 ,200));
 
                 // 保存或更新
                 this.saveOrUpdate(bizEquipmentBasicInfo);
