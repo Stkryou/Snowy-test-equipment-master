@@ -48,4 +48,21 @@ public class BizEquipmentRectificationRegisterPageParam {
     @Schema(description = "关键词")
     private String searchKey;
 
+    /** 标题名称 */
+    @Schema(description = "点标题名称检结果")
+    private String title;
+
+    /** 整改点类型 */
+    @Schema(description = "整改点类型")
+    private String type;
+
+    /** 整改状态(0:待整改 1;已整改 ) */
+    @Schema(description = "整改状态(0:待整改 1;已整改 )")
+    private Integer rectificationStatus;
+
+    /** 整改等级 */
+    @Schema(description = "整改等级")
+    private String level;
+
+
 }

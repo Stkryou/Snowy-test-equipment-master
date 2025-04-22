@@ -62,6 +62,17 @@
 					/> -->
 				</a-space>
 			</template>
+			<template #qrcode="{ row }">
+  				<div class="barcode-container">
+    			<!-- 自动补充数据头并处理加载失败 -->
+    			<img
+      				:src="getImageSrc(row.equipmentQrCode)"
+      				alt="条码"
+      				@error="handleImageError"
+      				style="max-width: 100px; max-height: 50px;"
+    			/>
+  				</div>
+			</template>
 
 			<!-- 自定义序号列 -->
 			<template #code="{ rowIndex }">
@@ -92,7 +103,7 @@
 	<Form ref="formRef" @successful="refreshTable" />
 </template>
 
-<script setup name="equipmentbasicinfo">
+<script setup name="equipmentbasicinfo" lang="jsx">
 	import { ref, reactive, computed, onMounted } from 'vue'
 	import { useRouter } from 'vue-router'
 	import Form from './form.vue'
@@ -209,9 +220,10 @@
 			},
 			{
 				title: '条码',
-				field: 'equipmentBillCode',
+				field: 'equipmentQrCode',
 				align: 'center',
-				width: 100
+				width: 100,
+				slot:{default: 'qrcode'}
 			},
 			{
 				title: '启用时间',
@@ -376,6 +388,22 @@
 		}
 	}
 
+	// 处理 Base64 数据头
+	const getImageSrc = (base64Text) => {
+	  if (!base64Text) return '';
+	  // 自动补充数据头
+	  const prefix = base64Text.startsWith('data:')
+		? ''
+		: 'data:image/png;base64,';
+	  return `${prefix}${base64Text}`;
+	};
+
+	// 图片加载失败处理
+	const handleImageError = (e) => {
+	  console.error('图片加载失败:', e.target.src);
+	  e.target.src = '/default-barcode.png'; // 替换为您的默认图片路径
+	};
+
 	// 业务操作方法
 	const refreshTable = () => {
 		tableRef.value?.commitProxy('query')
@@ -411,6 +439,7 @@
 		Object.keys(searchFormState).forEach((key) => {
 			searchFormState[key] = ''
 		})
+		console.log('Base64 Data:', text);
 		refreshTable()
 	}
 

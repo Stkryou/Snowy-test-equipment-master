@@ -55,6 +55,24 @@ public class BizEquipmentRectificationRegisterServiceImpl extends ServiceImpl<Bi
     @Override
     public Page<BizEquipmentRectificationRegister> page(BizEquipmentRectificationRegisterPageParam bizEquipmentRectificationRegisterPageParam) {
         QueryWrapper<BizEquipmentRectificationRegister> queryWrapper = new QueryWrapper<BizEquipmentRectificationRegister>().checkSqlInjection();
+
+        if(ObjectUtil.isNotEmpty(bizEquipmentRectificationRegisterPageParam.getRectificationStatus())){
+            queryWrapper.lambda().eq(BizEquipmentRectificationRegister::getRectificationStatus, bizEquipmentRectificationRegisterPageParam.getRectificationStatus());
+        }
+
+        if(ObjectUtil.isNotEmpty(bizEquipmentRectificationRegisterPageParam.getLevel())){
+            queryWrapper.lambda().eq(BizEquipmentRectificationRegister::getLevel, bizEquipmentRectificationRegisterPageParam.getLevel());
+        }
+
+        if(ObjectUtil.isNotEmpty(bizEquipmentRectificationRegisterPageParam.getType())){
+            queryWrapper.lambda().eq(BizEquipmentRectificationRegister::getType, bizEquipmentRectificationRegisterPageParam.getType());
+        }
+
+        if(ObjectUtil.isNotEmpty(bizEquipmentRectificationRegisterPageParam.getTitle())){
+            queryWrapper.lambda().eq(BizEquipmentRectificationRegister::getTitle, bizEquipmentRectificationRegisterPageParam.getTitle());
+        }
+
+
         if(ObjectUtil.isAllNotEmpty(bizEquipmentRectificationRegisterPageParam.getSortField(), bizEquipmentRectificationRegisterPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(bizEquipmentRectificationRegisterPageParam.getSortOrder());
             queryWrapper.orderBy(true, bizEquipmentRectificationRegisterPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),

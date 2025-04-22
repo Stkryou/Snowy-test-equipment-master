@@ -164,8 +164,10 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
         String modelId = params.getStr("modelId");
         String checkType = params.getStr("checkType");
         String productName = params.getStr("productName");
-        String itemIdArr[] = params.getJSONArray("selectedRowKeys").toArray(new String[0]);
-
+        String itemIdArr[] = null;
+        if(ObjectUtil.isNotEmpty(params.getJSONArray("selectedRowKeys"))){
+            itemIdArr= params.getJSONArray("selectedRowKeys").toArray(new String[0]);
+        }
         if(ObjectUtil.isAllNotEmpty(productOrderId, checkType, modelId)){
 
         }else{
@@ -176,7 +178,7 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
         try {
             //获取质检定义明细
             List<QmsQualityManagmentInspectionItem> qmsItemList = null;
-            if (checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_SELF)) {
+            if (checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_SELF) && itemIdArr.length != 0) {
                 QueryWrapper<QmsQualityManagmentInspectionItem> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionItem>().checkSqlInjection();
                 queryWrapper.in("id", itemIdArr);
                 qmsItemList = qmsItemService.getBaseMapper().selectList(queryWrapper);
