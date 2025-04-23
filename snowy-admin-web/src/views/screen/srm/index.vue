@@ -113,6 +113,7 @@
 	import EchartsTable from './components/EchartsTable.vue'
 	import EchartsFunnel from './components/EchartsFunnel.vue'
 	import dayjs from 'dayjs'
+	import bigScreenUtilApi from '@/api/srm/bigScreenUtilApi'
 	const equipmentContainer = ref(null)
 	const isFullscreen = ref(false)
 	// 月度签约总额对比
@@ -133,7 +134,7 @@
 	// 设备故障维修工时
 	const equipmentHours = ref([])
 	// 采购需求申请表
-	let purchaseRequireData = ref([
+	const purchaseRequireData = ref([
 		['1', '技术部', '电子笔', 'GX-18754', '电子用品', '支', '15', '万', '2025-4-1'],
 		['2', '信息部', '笔记本', 'GX-18764', '电子用品', '本', '25', '元', '2025-4-3'],
 		['3', '后勤部', '水桶', 'GX-13426', '日常用品', '个', '35', '元', '2025-4-2'],
@@ -243,14 +244,40 @@
 		document.addEventListener('fullscreenchange', fullscreenChangeHandler)
 		document.addEventListener('webkitfullscreenchange', fullscreenChangeHandler)
 		getData()
+		getScreenData()
 		//getReportData()
-		//getpurchaseRequireData()
+		// getpurchaseRequireData()
 	})
 
 	onUnmounted(() => {
 		document.removeEventListener('fullscreenchange', fullscreenChangeHandler)
 		document.removeEventListener('webkitfullscreenchange', fullscreenChangeHandler)
 	})
+
+	//读取大屏数据
+	const getScreenData = async () =>{
+		try{
+			const res = await bigScreenUtilApi.bigScreenGetData()
+			console.log(res)
+			purchaseRequireData.value = res.purchaseRequireData.map((item, index) => [
+				String(index),                 // 原始索引
+				item.department,               // 申请部门
+				item.materialName,     // 物资名称
+				item.specifications,     // 规格型号
+				item.purchaseType,         // 采购类型
+				item.unit,             // 单位
+				item.quantity,         //数量
+				'元',		//预算单位
+				item.applyDate        // 申请日期
+			]);
+			// dataLeft.value[0] = res.purchaseRequireData.suplierCount
+			// dataLeft.value[1] = res.purchaseRequireData.totalAmount
+			// dataLeft.value[2] = res.purchaseRequireData.contractCount
+
+		}catch(error){
+			console.error('数据请求失败:', error)
+		}
+	}
 
 	// 读取大屏数据
 	const getData = async () => {
@@ -289,6 +316,7 @@
 					]
 				})
 			}
+
 		} catch (error) {
 			console.error('数据请求失败:', error)
 		}
@@ -337,6 +365,10 @@
 	// 	const map = { 1: '设备采购', 2: '服务采购' }
 	// 	return map[type] || type || '其他类型'
 	// }
+
+	const onOpen = ()=>{
+
+	}
 </script>
 
 <style scoped lang="less">

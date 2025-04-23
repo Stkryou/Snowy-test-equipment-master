@@ -161,6 +161,9 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
 
         //工单号与模板号
         String productOrderId = params.getStr("id");
+        if(!params.containsKey("modelId")){
+            return CommonResult.error("请传入modelId");
+        }
         String modelId = params.getStr("modelId");
         String checkType = params.getStr("checkType");
         String productName = params.getStr("productName");

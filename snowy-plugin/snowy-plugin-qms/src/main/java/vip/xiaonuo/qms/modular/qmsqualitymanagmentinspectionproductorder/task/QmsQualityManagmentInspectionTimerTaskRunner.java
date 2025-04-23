@@ -73,7 +73,7 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
                     restTemplate.postForEntity(url, requestBody, JSONObject.class);
 
             //获取质检系统中生产任务的ID列表
-            List<String> prodcutIdList = qmsProductService.getBaseMapper().getTaskCodeList();
+//            List<String> prodcutIdList = qmsProductService.getBaseMapper().getTaskCodeList();
 
 
             JSONObject jsonObject = response.getBody();
