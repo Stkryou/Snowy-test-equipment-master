@@ -7,4 +7,13 @@
                 1 = 1
         </where>
     </select>
+
+    <select id="existsOrder" resultType="boolean">
+        SELECT EXISTS (
+                       SELECT 1
+                       FROM BIZ_QUALITY_MANAGMENT_INSPECTION_PRODUCT_ORDER
+                       WHERE TASK_CODE = #{taskCode}
+                            and TENANT_ID = '1899294321018982401'
+                   )
+    </select>
 </mapper>

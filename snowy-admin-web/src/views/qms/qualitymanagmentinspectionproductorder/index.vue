@@ -89,14 +89,14 @@
 						type="link"
 						size="small"
 						@click="generateInspectionTask(record, '巡检')"
-						:enable=record.inspectionStatus.CHECK_TYPE_PATROL
+						:disabled=record.inspectionStatus.CHECK_TYPE_PATROL
 					>巡检</a-button>
 
 					<a-button
 						type="link"
 						size="small"
 						@click="generateInspectionTask(record, '末检')"
-						:enable=record.inspectionStatus.CHECK_TYPE_FINAL
+						:disabled=record.inspectionStatus.CHECK_TYPE_FINAL
 					>末检</a-button>
 
 					<a-button

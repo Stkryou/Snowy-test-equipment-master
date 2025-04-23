@@ -48,12 +48,7 @@ import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.service.QualityM
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.service.impl.QualityManagmentInspectionActionServiceImpl;
 import vip.xiaonuo.sys.api.SysUserApi;
 
-import java.io.Serializable;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * 质检产品工单Service接口实现类
@@ -231,9 +226,17 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
             String keyProperty = tableInfo.getKeyProperty();
             Assert.notEmpty(keyProperty, "error: can not execute. because can not find column for id from entity!", new Object[0]);
             Object idVal = tableInfo.getPropertyValue(entity, tableInfo.getKeyProperty());
-            return !StringUtils.checkValNull(idVal) && !Objects.isNull(this.getById((Serializable)idVal)) ?
-                    this.update(entity,new UpdateWrapper<QmsQualityManagmentInspectionProductOrder>().lambda().eq(QmsQualityManagmentInspectionProductOrder::getTaskCode, entity.getTaskCode())):
+            //是否存在
+//            QueryWrapper<QmsQualityManagmentInspectionProductOrder> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionProductOrder>().checkSqlInjection();
+//            queryWrapper.lambda().eq(QmsQualityManagmentInspectionProductOrder::getTaskCode, entity.getTaskCode());
+//            boolean exists = this.getBaseMapper().selectCount(queryWrapper) > 0;
+            //写死源国
+            boolean exists = this.getBaseMapper().existsOrder(entity.getTaskCode());
+            return exists ? this.update(entity,new UpdateWrapper<QmsQualityManagmentInspectionProductOrder>().lambda().eq(QmsQualityManagmentInspectionProductOrder::getTaskCode, entity.getTaskCode())):
                     this.save(entity);
+//            return !StringUtils.checkValNull(idVal) && !Objects.isNull(this.getById((Serializable)idVal)) ?
+//                    this.update(entity,new UpdateWrapper<QmsQualityManagmentInspectionProductOrder>().lambda().eq(QmsQualityManagmentInspectionProductOrder::getTaskCode, entity.getTaskCode())):
+//                    this.save(entity);
         }
     }
 

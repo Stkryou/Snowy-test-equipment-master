@@ -13,8 +13,8 @@
 package vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Param;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.entity.QmsQualityManagmentInspectionProductOrder;
-import vip.xiaonuo.sys.api.SysUserApi;
 
 import java.util.List;
 
@@ -26,5 +26,7 @@ import java.util.List;
  **/
 public interface QmsQualityManagmentInspectionProductOrderMapper extends BaseMapper<QmsQualityManagmentInspectionProductOrder> {
     List<String> getTaskCodeList();
+
+    boolean existsOrder(@Param("taskCode") String taskCode);
 
 }

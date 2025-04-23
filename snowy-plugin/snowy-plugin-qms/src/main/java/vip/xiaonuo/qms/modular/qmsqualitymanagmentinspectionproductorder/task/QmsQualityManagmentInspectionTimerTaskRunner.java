@@ -61,9 +61,9 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
             Map<String, Object> requestBody = new HashMap<>();
             LocalDateTime now = LocalDateTime.now();
             // 向后推12小时（加12小时）
-            LocalDateTime timeTo = now.plusHours(12);
+            LocalDateTime timeTo = now;
             // 向前推12小时（减12小时）
-            LocalDateTime timeFrom = now.minusHours(12);
+            LocalDateTime timeFrom = now.minusHours(24);
 //            LocalDateTime timeFrom = LocalDateTime.of(2025, 4, 20, 0, 0, 0);
 //            System.out.println(timeFrom);
             requestBody.put("timeFrom", timeFrom);
