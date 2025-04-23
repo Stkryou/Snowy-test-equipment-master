@@ -68,6 +68,7 @@
 	import { cloneDeep } from 'lodash-es'
 	import { required } from '@/utils/formRules'
 	import { message } from 'ant-design-vue'
+	import { useRouter } from 'vue-router'
 	import qualityManagmentInspectionActionApi from '@/api/qms/qualityManagmentInspectionActionApi'
 	import qualityManagmentInspectionItemApi from '@/api/qms/qualityManagmentInspectionItemApi'
 
@@ -78,6 +79,7 @@
 	const submitLoading = ref(false)
 	const selectedRowKeys = ref([])
 	const tableLoaded = ref(false)
+	const router = useRouter()
 
 	const tableRefShow = computed(() => formData.value?.checkType !== '自检')
 
@@ -114,12 +116,34 @@
 
 	const loaditemsData = async (parameter) => {
 		try {
-			const result = await qualityManagmentInspectionItemApi.qualityManagmentInspectionItemPage(parameter)
-			tableLoaded.value = true
+			if (!formData.value?.productNumber) {
+				message.warning('请选择生产任务')
+				return { data: [], total: 0 }
+			}
+
+			tableLoaded.value = false
+			const result = await qualityManagmentInspectionItemApi.qualityManagmentInspectionItemPage({
+				...parameter,
+				productNumber: formData.value.productNumber,
+				checkType: formData.value.checkType
+			})
+
+			if (!result?.records?.length) {
+				router.push({
+					path: '/qms/qualitymanagementinspectiondefmodel'
+				})
+
+				message.warning('当前产品暂无质检项数据,请先导入质检项！')
+				open.value = false
+				return { data: [], total: 0 }
+			}
+
 			return result
 		} catch (error) {
-			tableLoaded.value = true
+			message.error(`加载质检项数据失败: ${error.message || '未知错误'}`)
 			return { data: [], total: 0 }
+		} finally {
+			tableLoaded.value = true
 		}
 	}
 
@@ -132,10 +156,6 @@
 				checkType
 			}
 			await nextTick()
-			await loaditemsData({
-				productNumber: record.productNumber,
-				checkType
-			})
 		}
 	}
 
