@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.dev.modular.config.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.github.xiaoymin.knife4j.annotations.ApiSupport;
@@ -82,6 +83,7 @@ public class DevConfigController {
      */
     @ApiOperationSupport(order = 2)
     @Operation(summary = "获取配置列表")
+    @SaCheckPermission("/dev/config/list")
     @GetMapping("/dev/config/list")
     public CommonResult<List<DevConfig>> list(DevConfigListParam devConfigListParam) {
         return CommonResult.data(devConfigService.list(devConfigListParam));
