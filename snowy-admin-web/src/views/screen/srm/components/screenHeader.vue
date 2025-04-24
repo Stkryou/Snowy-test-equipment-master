@@ -3,14 +3,44 @@
 		<div class="header-left-space"></div>
 		<span class="title">采购中心大屏</span>
 		<div class="header-title-right">
-			<span>{{ dayjs().format('YYYY-MM-DD HH:mm:ss') }}</span>
+			<span>{{ formattedTime }}</span>
 		</div>
 	</div>
 </template>
 <script setup>
 	import dayjs from 'dayjs'
 	import tool from '@/utils/tool'
+	import { ref, computed, onMounted, onUnmounted } from 'vue'
+
 	const userInfo = tool.data.get('USER_INFO')
+	const currentTime = ref(dayjs())
+
+	const formattedTime = computed(() => {
+		return currentTime.value.format('YYYY-MM-DD HH:mm:ss')
+	})
+
+	const updateTime = () => {
+		try {
+			currentTime.value = dayjs()
+		} catch (error) {
+			console.error('更新时间失败:', error)
+		}
+	}
+
+	let timer = null
+	const INTERVAL_TIME = 1000
+
+	onMounted(() => {
+		updateTime()
+		timer = setInterval(updateTime, INTERVAL_TIME)
+	})
+
+	onUnmounted(() => {
+		if (timer) {
+			clearInterval(timer)
+			timer = null
+		}
+	})
 </script>
 <style scoped lang="less">
 	.header-title {

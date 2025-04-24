@@ -77,17 +77,6 @@
 				barWidth: '35%',
 				barGap: '0%' // 新增间距控制
 			}
-			// {
-			// 	// name: '2025年',
-			// 	data: [],
-			// 	type: 'bar',
-			// 	itemStyle: {
-			// 		color: '#5386F9' // 新增颜色配置
-			// 		// borderRadius: [5, 5, 0, 0] // 可选圆角效果
-			// 	},
-			// 	barWidth: '15%',
-			// 	barGap: '0%' // 新增间距控制
-			// }
 		]
 	})
 
@@ -101,12 +90,8 @@
 	)
 
 	const chartData = () => {
-		// const data1 = []
-		// const data2 = []
-		// const xData1 = []
-		// const xData2 = []
 		props.data.forEach((item, index) => {
-			if (item.name === '2024年' || '2025年') return // 跳过年份
+			if (item.name === '2024年' || item.name === '2025年') return // 跳过年份
 			if (props.type !== 'odd') {
 				chartOption.value.series[index].name = item.name
 				chartOption.value.legend.data[inex] = item.name
@@ -121,35 +106,6 @@
 				chartOption.value.series[0].data.push(item.value)
 				chartOption.value.legend.show = false
 			}
-
-			// if (item.name == '2025年') {
-			//     chartOption.value.series[index].name = item.name
-			//     if (item.value.length) {
-			//         item.value.forEach(value => {
-			//             data2.push(value.amount)
-			//             xData2.push(value.month)
-			//         })
-			//     } else {
-			//         data2.push(item.value)
-			//     }
-
-			// } else {
-			//     chartOption.value.series[0].name = item.name
-			//     if (item.value.length) {
-			//         if (item.value.length) {
-			//             console.log(item.value, 'item.value')
-			//             item.value.forEach(value => {
-			//                 data1.push(value.amount)
-			//                 xData1.push(value.month)
-			//             })
-			//         } else {
-			//             data1.push(item.value)
-			//         }
-			//     }
-			// }
-			// chartOption.value.series[0].data = data1
-			// chartOption.value.series[1].data = data2
-			// chartOption.value.xAxis.data = xData1.concat(xData2)
 		})
 	}
 

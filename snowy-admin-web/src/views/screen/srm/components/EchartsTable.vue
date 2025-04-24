@@ -23,39 +23,20 @@
 		data: props.data,
 		headerStyle: 'background: #1E2D45; color: #fff; font-weight: bold;',
 		rowStyle: 'color: #333; border-bottom: 1px solid #eee;',
-		renderCell: (value) => ({
-			content: value,
-			attrs: { title: value } // 悬浮提示
-		})
+		renderCell: (value) => ({ content: value, attrs: { title: value } })
 	}
 
-	// 监听props变化
 	watch(
 		() => props.data,
-		() => {
-			chartData()
-		},
+		() => chartData(),
 		{ deep: true }
 	)
 
 	const chartData = () => {
-		console.log(props.data)
 		config.header = props.headers
-		console.log(props.data)
 		if (props.data.length) {
 			config.data = props.data
-			// props.data.forEach((item, index) => {
-			//     config.data[index] = [item.contractName, item.contractNumber, item.contractType, item.totalAmount, item.signingTime]
-			// })
 		}
-
-		// props.data.forEach((item,index)=>{
-		//     config.data[index]=[item.contractName,item.contractNumber,item.contractType,item.totalAmount,item.signingTime]
-		// })
-
-		// props.data.forEach((item, index) => {
-
-		// })
 	}
 
 	chartData()
