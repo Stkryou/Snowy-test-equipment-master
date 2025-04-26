@@ -32,6 +32,8 @@ import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.service.QmsQualityManagementInspectionDefModelService;
+import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.service.impl.QmsQualityManagementInspectionDefModelServiceImpl;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.entity.QmsQualityManagmentInspectionItem;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.QmsQualityManagmentInspectionItemService;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.entity.QmsQualityManagmentInspectionProductOrder;
@@ -60,7 +62,10 @@ import java.util.List;
 public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends ServiceImpl<QmsQualityManagmentInspectionProductOrderMapper, QmsQualityManagmentInspectionProductOrder> implements QmsQualityManagmentInspectionProductOrderService {
 
     @Autowired
-    SysUserApi sysUserApi;
+    private SysUserApi sysUserApi;
+
+    @Autowired
+    private QmsQualityManagementInspectionDefModelServiceImpl qmsModelServiceImpl;
 
     @Autowired
     private QualityManagmentInspectionActionServiceImpl qmsActionImplService;
@@ -75,7 +80,7 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
     public Page<QmsQualityManagmentInspectionProductOrder> page(QmsQualityManagmentInspectionProductOrderPageParam qmsQualityManagmentInspectionProductOrderPageParam) {
         QueryWrapper<QmsQualityManagmentInspectionProductOrder> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionProductOrder>().checkSqlInjection();
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getProductTaskName())) {
-            queryWrapper.lambda().eq(QmsQualityManagmentInspectionProductOrder::getProductTaskName, qmsQualityManagmentInspectionProductOrderPageParam.getProductTaskName());
+            queryWrapper.lambda().like(QmsQualityManagmentInspectionProductOrder::getProductTaskName, qmsQualityManagmentInspectionProductOrderPageParam.getProductTaskName());
         }
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getWorkshop())) {
             queryWrapper.lambda().eq(QmsQualityManagmentInspectionProductOrder::getWorkshop, qmsQualityManagmentInspectionProductOrderPageParam.getWorkshop());
@@ -84,7 +89,7 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
             queryWrapper.lambda().eq(QmsQualityManagmentInspectionProductOrder::getProductNumber, qmsQualityManagmentInspectionProductOrderPageParam.getProductNumber());
         }
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getProductName())) {
-            queryWrapper.lambda().eq(QmsQualityManagmentInspectionProductOrder::getProductName, qmsQualityManagmentInspectionProductOrderPageParam.getProductName());
+            queryWrapper.lambda().like(QmsQualityManagmentInspectionProductOrder::getProductName, qmsQualityManagmentInspectionProductOrderPageParam.getProductName());
         }
         if(ObjectUtil.isAllNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getSortField(), qmsQualityManagmentInspectionProductOrderPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(qmsQualityManagmentInspectionProductOrderPageParam.getSortOrder());
@@ -118,6 +123,8 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void add(QmsQualityManagmentInspectionProductOrderAddParam qmsQualityManagmentInspectionProductOrderAddParam) {
+        String modelId = qmsModelServiceImpl.getBaseMapper().getIdByProductNumber(qmsQualityManagmentInspectionProductOrderAddParam.getProductNumber());
+        qmsQualityManagmentInspectionProductOrderAddParam.setModelId(modelId);
         QmsQualityManagmentInspectionProductOrder qmsQualityManagmentInspectionProductOrder = BeanUtil.toBean(qmsQualityManagmentInspectionProductOrderAddParam, QmsQualityManagmentInspectionProductOrder.class);
         this.save(qmsQualityManagmentInspectionProductOrder);
     }
@@ -125,6 +132,8 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void edit(QmsQualityManagmentInspectionProductOrderEditParam qmsQualityManagmentInspectionProductOrderEditParam) {
+        String modelId = qmsModelServiceImpl.getBaseMapper().getIdByProductNumber(qmsQualityManagmentInspectionProductOrderEditParam.getProductNumber());
+        qmsQualityManagmentInspectionProductOrderEditParam.setModelId(modelId);
         QmsQualityManagmentInspectionProductOrder qmsQualityManagmentInspectionProductOrder = this.queryEntity(qmsQualityManagmentInspectionProductOrderEditParam.getId());
         BeanUtil.copyProperties(qmsQualityManagmentInspectionProductOrderEditParam, qmsQualityManagmentInspectionProductOrder);
         this.updateById(qmsQualityManagmentInspectionProductOrder);
@@ -238,6 +247,21 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
 //                    this.update(entity,new UpdateWrapper<QmsQualityManagmentInspectionProductOrder>().lambda().eq(QmsQualityManagmentInspectionProductOrder::getTaskCode, entity.getTaskCode())):
 //                    this.save(entity);
         }
+    }
+
+    public void updateModeId(){
+        QueryWrapper<QmsQualityManagmentInspectionProductOrder> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionProductOrder>().checkSqlInjection();
+        queryWrapper.lambda().orderByAsc(QmsQualityManagmentInspectionProductOrder::getId);
+
+        List<QmsQualityManagmentInspectionProductOrder> productOrderList = this.list(queryWrapper);
+
+        productOrderList.stream().forEach(item ->{
+            //模板ID-通过产品编码即产品id获取，因为产品id和模板是一对一关系
+            String modelId = qmsModelServiceImpl.getBaseMapper().getIdByProductNumber(item.getProductNumber());
+            item.setModelId(modelId);
+        });
+
+        this.updateBatchById(productOrderList);
     }
 
 }

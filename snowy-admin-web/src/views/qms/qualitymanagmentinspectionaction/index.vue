@@ -86,6 +86,11 @@
 			dataIndex: 'actionName',
 			align: 'center'
 		},
+		{
+			title: '任务清单检查结果',
+			dataIndex: 'result',
+			align: 'center'
+		},
 
 		{
 			title: '创建人',

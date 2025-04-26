@@ -78,4 +78,7 @@ public interface QmsQualityManagmentInspectionProductOrderService extends IServi
      **/
     QmsQualityManagmentInspectionProductOrder queryEntity(String id);
 
+    //更新生产任务ModelId
+    void updateModeId();
+
 }

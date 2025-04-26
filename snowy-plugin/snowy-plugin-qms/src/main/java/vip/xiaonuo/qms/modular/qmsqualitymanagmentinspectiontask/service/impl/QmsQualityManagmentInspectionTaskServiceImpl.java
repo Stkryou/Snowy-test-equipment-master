@@ -168,7 +168,7 @@ public class QmsQualityManagmentInspectionTaskServiceImpl extends ServiceImpl<Qm
                 //显示SPC
                 qmsQualityManagmentInspectionTask.setShowSpc(item.getShowSpc());
                 //质检结果
-                qmsQualityManagmentInspectionTask.setQualityCheckResult("合格");
+//                qmsQualityManagmentInspectionTask.setQualityCheckResult("合格");
 
                 //首检-质检类型
                 if(checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_FIRST)){

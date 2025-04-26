@@ -56,6 +56,8 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.entity.QmsQuali
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualityManagmentInspectionItemAddParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.QmsQualityManagmentInspectionItemService;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.impl.QmsQualityManagmentInspectionItemServiceImpl;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.service.QmsQualityManagmentInspectionProductOrderService;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.service.impl.QmsQmsQualityManagmentInspectionProductOrderServiceImpl;
 
 /**
  * 质量管理_质检定义_模版Service接口实现类
@@ -68,6 +70,9 @@ public class QmsQualityManagementInspectionDefModelServiceImpl extends ServiceIm
 
     @Autowired
     private QmsQualityManagmentInspectionItemServiceImpl qmsQualityManagmentInspectionItemService;
+
+    @Autowired
+    private QmsQualityManagmentInspectionProductOrderService qmsProductService;
 
     @Override
     public Page<QmsQualityManagementInspectionDefModel> page(QmsQualityManagementInspectionDefModelPageParam qmsQualityManagementInspectionDefModelPageParam) {
@@ -182,11 +187,16 @@ public class QmsQualityManagementInspectionDefModelServiceImpl extends ServiceIm
                     errorDetail.add(jsonObject);
                 }
             }
+
+            //更新生产生任务绑定的ModelId
+            qmsProductService.updateModeId();
+
             return JSONUtil.createObj()
                     .set("totalCount", qmsQualityManagmentInspectionItemAddParamList.size())
                     .set("successCount", successCount)
                     .set("errorCount", errorCount)
                     .set("errorDetail", errorDetail);
+
         } catch (Exception e) {
             e.printStackTrace();
             log.error(">>> 质量管理模板导入失败：", e);

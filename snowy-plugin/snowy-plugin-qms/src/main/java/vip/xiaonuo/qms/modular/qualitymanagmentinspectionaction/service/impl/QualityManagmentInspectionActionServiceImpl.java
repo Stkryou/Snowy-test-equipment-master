@@ -32,6 +32,7 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.QmsQual
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.entity.QmsQualityManagmentInspectionProductOrder;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.service.QmsQualityManagmentInspectionProductOrderService;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.constants.QmsQualityManagmentInspectionConstants;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.entity.QmsQualityManagmentInspectionTask;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.param.QmsQualityManagmentInspectionTaskIdParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.service.QmsQualityManagmentInspectionTaskService;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.service.impl.QmsQualityManagmentInspectionTaskServiceImpl;
@@ -44,6 +45,7 @@ import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.param.QualityMan
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.service.QualityManagmentInspectionActionService;
 import vip.xiaonuo.sys.api.SysUserApi;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -109,6 +111,30 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
             //填充数据
             page.getRecords().forEach(order ->
                     order.setCreateUserName((String)(Optional.ofNullable(userNameMap.get(order.getCreateUser())).orElse("未知用户"))));
+
+            //检验是否合格，并填充数据
+            page.getRecords().forEach(order ->{
+                QueryWrapper<QmsQualityManagmentInspectionTask> qw = new QueryWrapper<QmsQualityManagmentInspectionTask>().checkSqlInjection().eq("ACTION_ID", order.getId());
+                List<QmsQualityManagmentInspectionTask> taskList = qmsTaskService.getBaseMapper().selectList(qw);
+                //默认合格
+                boolean isQualified = true;
+                for(QmsQualityManagmentInspectionTask item: taskList){
+                    if(item.getQualityCheckResult() == null  && item.getQualityCheckResultValue() == null){
+                        order.setResult("未检验完成");
+                        isQualified = false;
+                        break;
+                    }else if(item.getQualityCheckResult().equals("不合格")){
+                        order.setResult("不合格");
+                        isQualified = false;
+                        break;
+                    }
+                }
+                if(isQualified){
+                    order.setResult("合格");
+                }
+
+            });
+
         }
 
         return page;
@@ -214,7 +240,19 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
             //清单名称
             String actionName = productName + checkType;
             if(checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_SELF)){
-                actionName += itemIdArr.length + "工序" ;
+
+                QueryWrapper<QmsQualityManagmentInspectionItem> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionItem>().checkSqlInjection();
+                List<String> idList = Arrays.stream(itemIdArr).toList();
+                queryWrapper.lambda().in(QmsQualityManagmentInspectionItem::getId, idList);
+                List<QmsQualityManagmentInspectionItem> taskList = qmsItemService.getBaseMapper().selectList(queryWrapper);
+                int i = 0;
+                for(QmsQualityManagmentInspectionItem item: taskList) {
+                    actionName += item.getProjectName();
+                    i++;
+                    if(i > 3){
+                        break;
+                    }
+                }
             }
             action.setActionName(actionName + "清单");
             //生产任务id

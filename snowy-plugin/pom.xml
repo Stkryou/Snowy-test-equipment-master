@@ -71,5 +71,8 @@
 
         <!--qms管理系统插件-->
         <module>snowy-plugin-qms</module>
+
+        <!-- erp资源管理插件-->
+        <module>snowy-plugin-erp</module>
     </modules>
 </project>

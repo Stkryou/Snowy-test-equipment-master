@@ -81,9 +81,9 @@ public class QmsQualityManagmentInspectionProductOrderEditParam {
 //    @Schema(description = "工艺名称")
 //    private String processName;
 //
-//    /** 模板ID */
-//    @Schema(description = "模板ID")
-//    private String modelId;
+    /** 模板ID */
+    @Schema(description = "模板ID")
+    private String modelId;
 //
 //    /** 扩展信息 */
 //    @Schema(description = "扩展信息")

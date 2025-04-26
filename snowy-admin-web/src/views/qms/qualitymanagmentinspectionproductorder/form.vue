@@ -9,8 +9,8 @@
 		<a-form ref="formRef" :model="formData" :rules="formRules" layout="vertical">
 			<a-row :gutter="24">
 				<a-col :span="12">
-					<a-form-item label="生产任务名称" name="taskName">
-						<a-input v-model:value="formData.taskName" placeholder="请输入生产任务名称" allow-clear :maxLength="50" />
+					<a-form-item label="生产任务名称" name="productTaskName">
+						<a-input v-model:value="formData.productTaskName" placeholder="请输入生产任务名称" allow-clear :maxLength="50" />
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
@@ -79,7 +79,7 @@
 	/**
 	 * @typedef {Object} FormData
 	 * @property {string} [id] - 工单ID
-	 * @property {string} taskName - 生产任务名称
+	 * @property {string} productTaskName - 生产任务名称
 	 * @property {string} productNumber - 产品编码
 	 * @property {string} productName - 产品名称
 	 * @property {string} productSpecification - 规格型号
@@ -101,7 +101,7 @@
 
 	// 表单验证规则
 	const formRules = {
-		taskName: [required('请输入生产任务名称'), maxLength(50)],
+		productTaskName: [required('请输入生产任务名称'), maxLength(50)],
 		productNumber: [required('请输入产品编码'), maxLength(30)],
 		productName: [required('请输入产品名称'), maxLength(100)],
 		productSpecification: [required('请输入规格型号'), maxLength(50)],

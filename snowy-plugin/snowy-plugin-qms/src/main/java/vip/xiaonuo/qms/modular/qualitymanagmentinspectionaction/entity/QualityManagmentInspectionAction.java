@@ -76,6 +76,11 @@ public class QualityManagmentInspectionAction {
     @TableField(exist = false)
     private String createUserName;
 
+    /** 质检结果 */
+    @Schema(description = "质检结果")
+    @TableField(exist = false)
+    private String result;
+
     /** 更新时间 */
     @Schema(description = "更新时间")
     @TableField(fill = FieldFill.UPDATE)
