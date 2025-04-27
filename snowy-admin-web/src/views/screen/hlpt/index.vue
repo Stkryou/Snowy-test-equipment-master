@@ -229,7 +229,7 @@
 		height: auto;
 		position: absolute;
 		bottom: 0; /* 添加底部定位 */
-		padding-bottom: 20px; /* 添加底部内边距 */
+		padding-bottom: 40px; /* 添加底部内边距 */
 		z-index: 1000; /* 添加高z-index确保在顶层 */
 		pointer-events: auto; /* 确保能接收点击事件 */
 		.kjfsBox {
@@ -283,7 +283,6 @@
 					top: 0;
 					width: 100%;
 					height: 100%;
-					background: url('../../../assets/images/flw/53cloud.png') no-repeat center;
 					background-size: 55%;
 					span {
 						display: block;
@@ -301,7 +300,7 @@
 				background: url('../../../assets/images/flw/circle.png') no-repeat center;
 				background-size: 100%;
 				position: absolute;
-				top: 40%;
+				top: 20%;
 				left: 50%;
 				transform-style: preserve-3d;
 				transform: translateX(-50%) rotateX(75deg);

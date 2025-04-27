@@ -2,6 +2,7 @@
 	<div class="header-title">
 		<div class="header-left-space">
 			<img
+				v-if="leftLogo"
 				style="max-height: 50px; max-width: 180px; height: auto; width: auto"
 				class="header-title-left"
 				:src="leftLogo"
@@ -11,6 +12,7 @@
 		<div class="title" v-html="screenName"></div>
 		<div class="header-title-right">
 			<img
+				v-if="rightLogo"
 				style="max-height: 50px; max-width: 180px; height: auto; width: auto"
 				class="header-title-right"
 				:src="rightLogo"

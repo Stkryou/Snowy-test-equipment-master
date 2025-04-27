@@ -6,11 +6,11 @@
 					<a-form-item label="左上角LOGO（建议尺寸：180x50）：" name="SNOWY_SCREENLEFT_LOGO">
 						<a-upload
 							v-model:file-list="formData.SNOWY_SCREENLEFT_LOGO"
-							class="avatar-uploader"
 							list-type="picture-card"
-							:show-upload-list="false"
+							:show-upload-list="true"
 							:custom-request="handleLeftLogoUpload"
 							accept="image/png, image/jpeg, image/jpg"
+							@remove="handleLeftLogoRemove"
 						>
 							<img v-if="leftLogoUrl" :src="leftLogoUrl" alt="左上角LOGO" class="uploaded-image" />
 							<div v-else class="upload-placeholder">
@@ -26,9 +26,10 @@
 							v-model:file-list="formData.SNOWY_SCREENRIGHT_LOGO"
 							class="avatar-uploader"
 							list-type="picture-card"
-							:show-upload-list="false"
+							:show-upload-list="true"
 							:custom-request="handleRightLogoUpload"
 							accept="image/png, image/jpeg, image/jpg"
+							@remove="handleRightLogoRemove"
 						>
 							<img v-if="rightLogoUrl" :src="rightLogoUrl" alt="右上角LOGO" class="uploaded-image" />
 							<div v-else class="upload-placeholder">
@@ -103,9 +104,7 @@
 	// 表单验证规则
 	const formRules = {
 		[CONFIG_KEYS.SCREEN_NAME]: [required('请输入大屏名称')],
-		[CONFIG_KEYS.SCREEN_CULTURE]: [required('请输入企业文化')],
-		[CONFIG_KEYS.LEFT_LOGO]: [required('请上传左上角LOGO')],
-		[CONFIG_KEYS.RIGHT_LOGO]: [required('请上传右上角LOGO')]
+		[CONFIG_KEYS.SCREEN_CULTURE]: [required('请输入企业文化')]
 	}
 
 	// 表单标签样式
@@ -156,10 +155,15 @@
 			const key = isLeft ? CONFIG_KEYS.LEFT_LOGO : CONFIG_KEYS.RIGHT_LOGO
 			const urlRef = isLeft ? leftLogoUrl : rightLogoUrl
 
-			urlRef.value = base64
-			formData.value[key] = [base64]
+			// 确保base64是一个有效的字符串
+			if (typeof base64 === 'string' && base64.startsWith('data:image')) {
+				urlRef.value = base64
+				formData.value[key] = [base64]
+			} else {
+				throw new Error('无效的图片格式')
+			}
 		} catch (error) {
-			message.error('图片上传失败')
+			message.error('图片上传失败：' + error.message)
 		}
 	}
 
@@ -207,6 +211,18 @@
 			SNOWY_SCREEN_CULTURE: '[共赢]、[创新]、[高效]、[诚信]'
 		}
 	}
+
+	// 处理LOGO删除
+	const handleLogoRemove = (isLeft = true) => {
+		const key = isLeft ? CONFIG_KEYS.LEFT_LOGO : CONFIG_KEYS.RIGHT_LOGO
+		const urlRef = isLeft ? leftLogoUrl : rightLogoUrl
+
+		formData.value[key] = []
+		urlRef.value = ''
+	}
+
+	const handleLeftLogoRemove = () => handleLogoRemove(true)
+	const handleRightLogoRemove = () => handleLogoRemove(false)
 
 	// 初始化
 	initData()
