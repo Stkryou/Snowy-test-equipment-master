@@ -406,8 +406,8 @@
 					top: 0;
 					width: 100%;
 					height: 100%;
-					background: url('../../../assets/images/flw/53cloud.png') no-repeat center;
-					background-size: 55%;
+					// background: url('../../../assets/images/flw/53cloud.png') no-repeat center;
+					// background-size: 55%;
 					span {
 						display: block;
 						margin-top: 40%;
@@ -424,7 +424,7 @@
 				background: url('../../../assets/images/flw/circle.png') no-repeat center;
 				background-size: 100%;
 				position: absolute;
-				top: 40%;
+				top: 20%;
 				left: 50%;
 				transform-style: preserve-3d;
 				transform: translateX(-50%) rotateX(75deg);
@@ -485,10 +485,10 @@
 				width: 80px;
 				height: 80px;
 				position: absolute;
-				top: 95%;
+				top: 55%;
 				left: 50%;
 				z-index: 100;
-				margin-left: -60px;
+				margin-left: -40px;
 				border-radius: 50%;
 				span {
 					font-family: 'LCdd';
