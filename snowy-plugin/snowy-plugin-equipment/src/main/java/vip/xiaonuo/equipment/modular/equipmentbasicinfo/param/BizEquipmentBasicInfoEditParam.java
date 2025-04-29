@@ -170,6 +170,12 @@ public class BizEquipmentBasicInfoEditParam {
     private String calibrationCertificateNumber;
 
     /**
+     * 设备条码
+     */
+    @Schema(description = "设备条码")
+    private String equipmentBillCode;
+
+    /**
      * 校准结果
      */
     @Schema(description = "校准结果")

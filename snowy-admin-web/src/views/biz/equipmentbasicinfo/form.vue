@@ -134,6 +134,11 @@
 								<a-input v-model:value="formData.equipmentRemark" placeholder="请输入设备备注" allow-clear />
 							</a-form-item>
 						</a-col>
+						<a-col :span="8">
+							<a-form-item label="设备条码：" name="equipmentBillCode">
+								<a-input v-model:value="formData.equipmentBillCode" placeholder="请输入设备条码" allow-clear />
+							</a-form-item>
+						</a-col>
 					</a-row>
 				</a-tab-pane>
 				<a-tab-pane :key="1" tab="出厂信息" v-if="formData.id">
@@ -241,7 +246,8 @@
 		equipmentSupplier: '',
 		equipmentLaibel: '',
 		equipmentLaibelDept: '',
-		equipmentRemark: ''
+		equipmentRemark: '',
+		equipmentBillCode: ''
 	})
 	const submitLoading = ref(false)
 	const categoryData = ref([])

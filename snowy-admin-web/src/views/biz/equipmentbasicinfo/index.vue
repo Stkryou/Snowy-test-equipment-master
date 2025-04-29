@@ -149,6 +149,7 @@
 		{ type: 'checkbox', width: 40, align: 'center', fixed: 'left' },
 		{ title: '序号', field: 'code', align: 'center', width: 80, fixed: 'left', slots: { default: 'code' } },
 		{ title: '设备名称', field: 'equipmentName', align: 'center', fixed: 'left', minWidth: 200 },
+		{ title: '设备条码', field: 'equipmentBillCode', align: 'center', width: 100 },
 		{ title: '设备编号', field: 'equipmentNumber', align: 'center', width: 100 },
 		{ title: '设备分类', field: 'equipmentCategoryName', align: 'center', width: 120 },
 		{ title: '设备规格', field: 'equipmentSpecification', align: 'center', width: 180 },
@@ -309,15 +310,15 @@
 				<head>
 					<title>打印二维码</title>
 					<style>
-						body { 
-							display: flex; 
-							justify-content: center; 
-							align-items: center; 
-							height: 100vh; 
-							margin: 0; 
+						body {
+							display: flex;
+							justify-content: center;
+							align-items: center;
+							height: 100vh;
+							margin: 0;
 						}
-						img { 
-							max-width: 100%; 
+						img {
+							max-width: 100%;
 							width: 400px;
 							height: auto;
 						}

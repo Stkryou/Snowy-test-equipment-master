@@ -270,6 +270,7 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
         String equipmentName = bizEquipmentImportParam.getEquipmentName();
         String equipmentCategoryName = bizEquipmentImportParam.getEquipmentCategoryName();
         String ascription = bizEquipmentImportParam.getAscription();
+        String billCode = bizEquipmentImportParam.getEquipmentBillCode();
 
         // 校验必填参数
         if(ObjectUtil.hasEmpty(equipmentName, equipmentCategoryName, ascription)) {
@@ -283,6 +284,8 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
                 bizEquipmentBasicInfo.setEquipmentNumber(this.getBaseMapper().getNewEquipmentNumber());
                 //设备名称
                 bizEquipmentBasicInfo.setEquipmentName(equipmentName);
+                //设备条码
+                bizEquipmentBasicInfo.setEquipmentBillCode(billCode);
                 //归属部门
                 bizEquipmentBasicInfo.setAscription(ascription);
                 // 查询设备分类
@@ -298,7 +301,6 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
                      */
                     bizEquipmentCategoryService.importExcelCategory(bizEquipmentImportParam);
                 }
-
                 //设备规格
                 bizEquipmentBasicInfo.setEquipmentSpecification(bizEquipmentImportParam.getEquipmentSpecification());
                 //设备状态

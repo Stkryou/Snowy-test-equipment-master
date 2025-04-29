@@ -187,6 +187,7 @@ public class BizEquipmentImportParam {
     private String equipmentSerialNumber;
 
     /** 设备条码 */
+    @ExcelProperty(value = "设备条码")
     private String equipmentBillCode;
 
     /** RFID编码 */
