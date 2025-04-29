@@ -207,6 +207,7 @@
 		height: 100vh;
 		// background-color: #0a394d;
 		background: url('../../../assets/images/flw/flwScreenBg.png') no-repeat;
+		background-size: 100% 100%;
 		overflow: hidden;
 		position: relative;
 
