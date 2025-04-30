@@ -67,4 +67,8 @@ public interface TenApi {
      * @date 2022/6/14 15:04
      **/
     String getCurrentDbsName();
+
+    void put(String tenantId);
+
+    void remove();
 }

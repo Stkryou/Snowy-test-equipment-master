@@ -4,4 +4,8 @@
     <select id="getNewEquipmentNumber" resultType="java.lang.String">
         SELECT LPAD(CAST(IFNULL(MAX(SUBSTR(EQUIPMENT_NUMBER,-6,6)),0)+1 AS SIGNED),6,0)  FROM BIZ_EQUIPMENT_BASIC_INFO  ORDER BY CREATE_TIME DESC LIMIT 1
     </select>
+
+    <select id="getEquipmentByBillCode">
+        SELECT * from BIZ_EQUIPMENT_BASIC_INFO WHERE EQUIPMENT_BILL_CODE = #{billCode} LIMIT 1;
+    </select>
 </mapper>

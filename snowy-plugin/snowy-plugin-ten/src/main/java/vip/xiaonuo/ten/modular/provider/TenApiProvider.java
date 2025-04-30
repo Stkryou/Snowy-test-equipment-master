@@ -63,4 +63,14 @@ public class TenApiProvider implements TenApi {
     public String getCurrentDbsName() {
         return tenService.getCurrentDbsName();
     }
+
+    @Override
+    public void put(String tenantId) {
+        TenContextHolder.put(tenantId);
+    }
+
+    @Override
+    public void remove(){
+        TenContextHolder.remove();
+    }
 }

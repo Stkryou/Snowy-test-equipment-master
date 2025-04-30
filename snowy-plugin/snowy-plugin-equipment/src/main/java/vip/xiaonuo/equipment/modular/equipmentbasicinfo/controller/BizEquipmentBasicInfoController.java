@@ -167,4 +167,13 @@ public class BizEquipmentBasicInfoController {
         return CommonResult.data(equipmentEquipmentBasicInfoService.importEquipment(file));
     }
 
+    /**
+     * 根据设备条码获取设备信息
+     */
+    @GetMapping("/equipment/getEquipmentByBillCode")
+    public CommonResult<BizEquipmentBasicInfo> getEquipmentByBillCode(String billCode){
+
+        return CommonResult.data(equipmentEquipmentBasicInfoService.getEquipmentByBillCode(billCode));
+    }
+
 }

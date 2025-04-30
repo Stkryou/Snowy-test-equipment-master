@@ -57,6 +57,7 @@ import vip.xiaonuo.equipment.modular.equipmentbasicinfo.param.BizEquipmentBasicI
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.param.BizEquipmentBasicInfoIdParam;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.param.BizEquipmentBasicInfoPageParam;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.service.BizEquipmentBasicInfoService;
+import vip.xiaonuo.ten.api.TenApi;
 
 import java.io.File;
 import java.io.IOException;
@@ -87,6 +88,9 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
 
     @Resource
     private BizEquipmentCategoryService bizEquipmentCategoryService;
+
+    @Autowired
+    private TenApi tenApi;
 
     @Override
     public Page<BizEquipmentBasicInfo> page(BizEquipmentBasicInfoPageParam equipmentEquipmentBasicInfoPageParam) {
@@ -337,6 +341,21 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
                 log.error(">>> 数据导入异常：", e);
                 return JSONUtil.createObj().set("success", false).set("index", i + 1).set("msg", "数据导入异常");
             }
+        }
+    }
+
+    @Override
+    public BizEquipmentBasicInfo getEquipmentByBillCode(String billCode){
+        try{
+            tenApi.put("1899294321018982401");
+            LambdaQueryWrapper<BizEquipmentBasicInfo> queryWarpper = new LambdaQueryWrapper<BizEquipmentBasicInfo>();
+            queryWarpper.eq(BizEquipmentBasicInfo::getEquipmentBillCode, billCode);
+            return this.getOne(queryWarpper);
+        }catch (Exception e){
+            e.printStackTrace();
+            throw new RuntimeException("外部访问失败");
+        }finally {
+            tenApi.remove();
         }
     }
 
