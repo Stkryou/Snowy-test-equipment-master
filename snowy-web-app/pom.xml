@@ -101,6 +101,12 @@
             <artifactId>snowy-plugin-qms</artifactId>
         </dependency>
 
+        <!--ERP进销存系统插件 -->
+        <dependency>
+            <groupId>vip.xiaonuo</groupId>
+            <artifactId>snowy-plugin-erp</artifactId>
+        </dependency>
+
         <!--仓储管理系统插件 -->
         <dependency>
             <groupId>vip.xiaonuo</groupId>

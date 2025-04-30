@@ -72,6 +72,8 @@
 
         <!-- QMS系统插件api接口 -->
         <module>snowy-plugin-qms-api</module>
+
+        <!-- ERP进销存插件api接口-->
         <module>snowy-plugin-erp-api</module>
 
     </modules>
