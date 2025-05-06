@@ -8,6 +8,11 @@
     >
         <a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal">
             <a-row :gutter="16">
+				<a-col :span="12">
+                    <a-form-item label="工序编码：" name="number">
+                        <a-input v-model:value="formData.number" placeholder="请输入工序编码" allow-clear @input="handleProductCodeInput"/>
+                    </a-form-item>
+                </a-col>
                 <a-col :span="12">
                     <a-form-item label="工序名称：" name="name">
                         <a-input v-model:value="formData.name" placeholder="请输入工序名称" allow-clear />
@@ -41,6 +46,8 @@
     import { cloneDeep } from 'lodash-es'
     import { required } from '@/utils/formRules'
     import erpBasicProcessApi from '@/api/erp/erpBasicProcessApi'
+	//工序编码前缀
+	const prefix = "GXBM"
     // 抽屉状态
     const open = ref(false)
     const emit = defineEmits({ successful: null })
@@ -82,6 +89,12 @@
                 })
         })
     }
+	const handleProductCodeInput = (e) => {
+    	const value = e.target.value;
+    	if (!formData.value.startsWith(prefix)) {
+        	formData.value.number = prefix + value.replace(prefix, '');
+    	}
+	};
     // 抛出函数
     defineExpose({
         onOpen

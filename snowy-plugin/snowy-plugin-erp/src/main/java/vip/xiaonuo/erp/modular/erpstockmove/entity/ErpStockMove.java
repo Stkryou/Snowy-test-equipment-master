@@ -27,7 +27,7 @@ import java.util.Date;
  **/
 @Getter
 @Setter
-@TableName("biz_erp_stock_move")
+@TableName("BIZ_ERP_STOCK_MOVE")
 public class ErpStockMove {
 
     /** 主键 */

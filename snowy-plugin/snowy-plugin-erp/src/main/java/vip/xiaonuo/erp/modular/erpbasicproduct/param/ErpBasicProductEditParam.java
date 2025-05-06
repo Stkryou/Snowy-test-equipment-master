@@ -36,6 +36,10 @@ public class ErpBasicProductEditParam {
     @NotBlank(message = "id不能为空")
     private String id;
 
+    /**产品编码*/
+    @Schema(description = "产品编码")
+    private String number;
+
     /** 产品属性 */
     @Schema(description = "产品属性")
     private String attribute;

@@ -27,7 +27,7 @@ import java.util.Date;
  **/
 @Getter
 @Setter
-@TableName("biz_erp_sale_order")
+@TableName("BIZ_ERP_SALE_ORDER")
 public class ErpSaleOrder {
 
     /** 主键 */

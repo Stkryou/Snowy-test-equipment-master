@@ -29,7 +29,7 @@ import java.util.Date;
  **/
 @Getter
 @Setter
-@TableName("biz_erp_basic_project_design")
+@TableName("BIZ_ERP_BASIC_PROJECT_DESIGN")
 public class ErpBasicProjectDesign {
 
     /** 主键 */

@@ -27,7 +27,7 @@ import java.util.Date;
  **/
 @Getter
 @Setter
-@TableName("biz_erp_stock_check")
+@TableName("BIZ_ERP_STOCK_CHECK")
 public class ErpStockCheck {
 
     /** 主键 */
