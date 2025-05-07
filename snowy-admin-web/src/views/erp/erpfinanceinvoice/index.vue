@@ -71,6 +71,11 @@
     const formRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
     const columns = [
+		{
+			title: '发票编码',
+            dataIndex: 'number',
+            align:'center'
+		},
         {
             title: '账款账单ID',
             dataIndex: 'paymentId',

@@ -66,6 +66,11 @@
     const formRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
     const columns = [
+		{
+			title: '付款单编码',
+			dataIndex: 'number',
+            align:'center'
+		},
         {
             title: '付款金额',
             dataIndex: 'payAmount',

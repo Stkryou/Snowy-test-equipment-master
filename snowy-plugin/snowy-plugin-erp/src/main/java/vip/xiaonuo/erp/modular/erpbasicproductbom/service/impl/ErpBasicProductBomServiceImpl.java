@@ -14,16 +14,24 @@ package vip.xiaonuo.erp.modular.erpbasicproductbom.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.erp.modular.erpbasicprocess.entity.ErpBasicProcess;
+import vip.xiaonuo.erp.modular.erpbasicprocess.param.ErpBasicProcessAddParam;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.entity.ErpBasicProductBom;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.mapper.ErpBasicProductBomMapper;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.param.ErpBasicProductBomAddParam;
@@ -32,6 +40,7 @@ import vip.xiaonuo.erp.modular.erpbasicproductbom.param.ErpBasicProductBomIdPara
 import vip.xiaonuo.erp.modular.erpbasicproductbom.param.ErpBasicProductBomPageParam;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.service.ErpBasicProductBomService;
 
+import java.io.File;
 import java.util.List;
 
 /**
@@ -94,6 +103,92 @@ public class ErpBasicProductBomServiceImpl extends ServiceImpl<ErpBasicProductBo
             throw new CommonException("ERP基础数据产品BOM表不存在，id值为：{}", id);
         }
         return erpBasicProductBom;
+    }
+
+    @Override
+    public JSONObject importBom(MultipartFile file){
+        //成功数
+        int successCount = 0;
+        //失败数
+        int errorCount = 0;
+        //错误详情
+        JSONArray errorDetail = JSONUtil.createArray();
+        //临时文件
+        File tempFile = null;
+        try{
+            // 创建临时文件
+            tempFile = FileUtil.writeBytes(file.getBytes(), FileUtil.file(FileUtil.getTmpDir() +
+                    FileUtil.FILE_SEPARATOR + "erpBomTemplate.xlsx"));
+
+            // 读取excel
+            List<ErpBasicProductBomAddParam>  bomList =  EasyExcel.read(tempFile).head(ErpBasicProductBomAddParam.class)
+                    .sheet(0)
+                    .headRowNumber(1)
+                    .doReadSync();
+
+            //导入数据
+            for (int i = 0; i < bomList.size(); i++) {
+                JSONObject jsonObject = parseFile(bomList.get(i), i);
+                if(jsonObject.getBool("success")) {
+                    successCount += 1;
+                } else {
+                    errorCount += 1;
+                    errorDetail.add(jsonObject);
+                }
+            }
+
+            return JSONUtil.createObj()
+                    .set("totalCount", bomList.size())
+                    .set("successCount", successCount)
+                    .set("errorCount", errorCount)
+                    .set("errorDetail", errorDetail);
+
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error(">>> 导入BOM表失败");
+            throw new CommonException("导入BOM表失败");
+        }finally {
+            FileUtil.del(tempFile);
+        }
+    }
+
+    private JSONObject parseFile(ErpBasicProductBomAddParam bomAddParam, int i){
+        try{
+            ErpBasicProductBom bom = new ErpBasicProductBom();
+
+            //方案设计
+            bom.setProjectDesignId(bomAddParam.getProjectDesignId());
+            //产品
+            bom.setProductId(bomAddParam.getProductId());
+            //BOM编码
+            bom.setNumber(bomAddParam.getNumber());
+            //生产工序
+            bom.setSelectedProcess(bomAddParam.getSelectedProcess());
+            //工序编码
+            bom.setProcessNumber(bomAddParam.getProcessNumber());
+            //工序名称
+            bom.setProcessName(bomAddParam.getProcessName());
+            //生产班组
+            bom.setTeam(bomAddParam.getTeam());
+            //产品名称
+            bom.setProductName(bomAddParam.getProductName());
+            //产品编码
+            bom.setProductNumber(bomAddParam.getProductNumber());
+            //客户名称
+            bom.setCustomeName(bomAddParam.getCustomeName());
+            //客户编码
+            bom.setCustomeNumber(bomAddParam.getCustomeNumber());
+            //报价单编码
+            bom.setQuotationId(bomAddParam.getQuotationId());
+
+            this.saveOrUpdate(bom);
+
+            return JSONUtil.createObj().set("success", true);
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error(">>> 数据导入异常：", e);
+            return JSONUtil.createObj().set("success", false).set("index", i + 1).set("msg", "数据导入异常");
+        }
     }
 
 }

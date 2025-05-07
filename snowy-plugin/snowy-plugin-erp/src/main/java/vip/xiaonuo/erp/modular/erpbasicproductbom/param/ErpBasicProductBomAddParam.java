@@ -12,14 +12,10 @@
  */
 package vip.xiaonuo.erp.modular.erpbasicproductbom.param;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
-
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import java.math.BigDecimal;
-import java.util.Date;
 
 /**
  * ERP基础数据产品BOM表添加参数
@@ -33,54 +29,62 @@ public class ErpBasicProductBomAddParam {
 
     /** BOM编码 */
     @Schema(description = "BOM编码")
+    @ExcelProperty("BOM编码")
     private String number;
 
     /** 方案设计ID */
     @Schema(description = "方案设计ID")
+    @ExcelProperty("选择方案设计")
     private String projectDesignId;
 
     /** 产品ID */
     @Schema(description = "产品ID")
+    @ExcelProperty("选择产品")
     private String productId;
-
-    /** BOM父级ID */
-    @Schema(description = "BOM父级ID")
-    private String bomIdParent;
 
     /** 选择生产工序 */
     @Schema(description = "选择生产工序")
+    @ExcelProperty("选择生产工序")
     private String selectedProcess;
 
     /** 工序编码 */
     @Schema(description = "工序编码")
+    @ExcelProperty("工序编码")
     private String processNumber;
 
     /** 工序名称 */
     @Schema(description = "工序名称")
+    @ExcelProperty("工序名称")
     private String processName;
 
     /** 生产班组 */
     @Schema(description = "生产班组")
+    @ExcelProperty("生产班组")
     private String team;
 
     /** 产品名称 */
     @Schema(description = "产品名称")
+    @ExcelProperty("产品名称")
     private String productName;
 
     /** 产品编码 */
     @Schema(description = "产品编码")
+    @ExcelProperty("产品编码")
     private String productNumber;
 
     /** 客户名称 */
     @Schema(description = "客户名称")
+    @ExcelProperty("客户名称")
     private String customeName;
 
     /** 客户编码 */
     @Schema(description = "客户编码")
+    @ExcelProperty("客户编码")
     private String customeNumber;
 
     /** 报价单ID */
     @Schema(description = "报价单ID")
+    @ExcelProperty("报价单编号")
     private String quotationId;
 
 }

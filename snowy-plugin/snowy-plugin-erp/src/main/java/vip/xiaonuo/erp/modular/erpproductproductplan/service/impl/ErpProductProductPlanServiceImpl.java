@@ -47,8 +47,8 @@ public class ErpProductProductPlanServiceImpl extends ServiceImpl<ErpProductProd
     @Override
     public Page<ErpProductProductPlan> page(ErpProductProductPlanPageParam erpProductProductPlanPageParam) {
         QueryWrapper<ErpProductProductPlan> queryWrapper = new QueryWrapper<ErpProductProductPlan>().checkSqlInjection();
-        if(ObjectUtil.isNotEmpty(erpProductProductPlanPageParam.getPlanNumber())) {
-            queryWrapper.lambda().eq(ErpProductProductPlan::getPlanNumber, erpProductProductPlanPageParam.getPlanNumber());
+        if(ObjectUtil.isNotEmpty(erpProductProductPlanPageParam.getNumber())) {
+            queryWrapper.lambda().eq(ErpProductProductPlan::getNumber, erpProductProductPlanPageParam.getNumber());
         }
         if(ObjectUtil.isAllNotEmpty(erpProductProductPlanPageParam.getSortField(), erpProductProductPlanPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(erpProductProductPlanPageParam.getSortOrder());

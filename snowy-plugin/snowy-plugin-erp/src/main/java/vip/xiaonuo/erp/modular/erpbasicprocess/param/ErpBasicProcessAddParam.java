@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.erp.modular.erpbasicprocess.param;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -31,20 +32,34 @@ import java.util.Date;
 @Setter
 public class ErpBasicProcessAddParam {
 
+    /** 工序编码 */
+    @Schema(description = "工序编码")
+    @ExcelProperty("工序编码")
+    private String number;
+
     /** 工序名称 */
     @Schema(description = "工序名称")
+    @ExcelProperty("工序名称")
     private String name;
+
+    /** 生成班组 */
+    @Schema(description = "生成班组")
+    @ExcelProperty("生产班组")
+    private String team;
 
     /** 班组长ID */
     @Schema(description = "班组长ID")
+    @ExcelProperty("班组长")
     private String teamLeaderId;
 
     /** 班组人数 */
     @Schema(description = "班组人数")
+    @ExcelProperty("班组人数")
     private Integer teamCount;
 
     /** 质检员ID */
     @Schema(description = "质检员ID")
+    @ExcelProperty("质检员")
     private String qualityInspectorId;
 
 }

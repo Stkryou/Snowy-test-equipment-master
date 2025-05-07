@@ -82,11 +82,6 @@
             align:'center'
         },
         {
-            title: 'BOM父级ID',
-            dataIndex: 'bomIdParent',
-            align:'center'
-        },
-        {
             title: '选择生产工序',
             dataIndex: 'selectedProcess',
             align:'center'

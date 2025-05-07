@@ -73,11 +73,11 @@ public class ErpBasicProduct {
 
     /** 成本（单价/元） */
     @Schema(description = "成本（单价/元）")
-    private Integer cost;
+    private double cost;
 
     /** 标准售价（含税） */
     @Schema(description = "标准售价（含税）")
-    private Integer price;
+    private double price;
 
     /** 产品权限 */
     @Schema(description = "产品权限")

@@ -50,6 +50,6 @@ public class ErpProductWorkReportingPageParam {
 
     /** 生产报工单编号 */
     @Schema(description = "生产报工单编号")
-    private String reportingNumber;
+    private String number;
 
 }

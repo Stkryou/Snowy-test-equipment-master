@@ -48,10 +48,6 @@ public class ErpBasicProductBomEditParam {
     @Schema(description = "产品ID")
     private String productId;
 
-    /** BOM父级ID */
-    @Schema(description = "BOM父级ID")
-    private String bomIdParent;
-
     /** 选择生产工序 */
     @Schema(description = "选择生产工序")
     private String selectedProcess;

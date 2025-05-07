@@ -41,7 +41,7 @@ public class ErpProductProductPlanAddParam {
 
     /** 客户编号 */
     @Schema(description = "客户编号")
-    private String customNumber;
+    private String number;
 
     /** 计划开始日期 */
     @Schema(description = "计划开始日期")

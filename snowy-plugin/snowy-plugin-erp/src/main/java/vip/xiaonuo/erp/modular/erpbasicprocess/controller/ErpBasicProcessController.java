@@ -13,6 +13,7 @@
 package vip.xiaonuo.erp.modular.erpbasicprocess.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.erp.modular.erpbasicprocess.entity.ErpBasicProcess;
@@ -119,6 +121,16 @@ public class ErpBasicProcessController {
     @GetMapping("/erp/erpbasicprocess/detail")
     public CommonResult<ErpBasicProcess> detail(@Valid ErpBasicProcessIdParam erpBasicProcessIdParam) {
         return CommonResult.data(erpBasicProcessService.detail(erpBasicProcessIdParam));
+    }
+
+    /**
+     * 导入ERP基础数据生产工序表
+     */
+    @Operation(summary = "获取ERP基础数据生产工序表详情")
+    @SaCheckPermission("/erp/erpbasicprocess/import")
+    @PostMapping("/erp/erpbasicprocess/import")
+    public CommonResult<JSONObject> importProcess(MultipartFile file) {
+        return CommonResult.data(erpBasicProcessService.importProcess(file));
     }
 
 }

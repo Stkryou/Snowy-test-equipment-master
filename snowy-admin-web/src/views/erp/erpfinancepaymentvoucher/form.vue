@@ -8,6 +8,11 @@
     >
         <a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal">
             <a-row :gutter="16">
+				<a-col :span="12">
+                    <a-form-item label="付款单编码：" name="number">
+                        <a-input v-model:value="formData.number" placeholder="请输入付款单编码" allow-clear @input="handleInput"/>
+                    </a-form-item>
+                </a-col>
                 <a-col :span="12">
                     <a-form-item label="付款金额：" name="payAmount">
                         <a-input v-model:value="formData.payAmount" placeholder="请输入付款金额" allow-clear />
@@ -56,6 +61,8 @@
     import { cloneDeep } from 'lodash-es'
     import { required } from '@/utils/formRules'
     import erpFinancePaymentVoucherApi from '@/api/erp/erpFinancePaymentVoucherApi'
+	//编码前缀
+	const prefix = "FK"
     // 抽屉状态
     const open = ref(false)
     const emit = defineEmits({ successful: null })
@@ -97,6 +104,12 @@
                 })
         })
     }
+	const handleInput = (e) => {
+		const value = e.target.value;
+    	if (!value.startsWith(prefix)) {
+        	formData.value.number = prefix + value.replace(prefix, '');
+    	}
+	}
     // 抛出函数
     defineExpose({
         onOpen

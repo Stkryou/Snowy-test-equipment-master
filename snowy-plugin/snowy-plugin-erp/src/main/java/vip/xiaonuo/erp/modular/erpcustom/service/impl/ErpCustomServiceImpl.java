@@ -14,13 +14,19 @@ package vip.xiaonuo.erp.modular.erpcustom.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -31,7 +37,10 @@ import vip.xiaonuo.erp.modular.erpcustom.param.ErpCustomEditParam;
 import vip.xiaonuo.erp.modular.erpcustom.param.ErpCustomIdParam;
 import vip.xiaonuo.erp.modular.erpcustom.param.ErpCustomPageParam;
 import vip.xiaonuo.erp.modular.erpcustom.service.ErpCustomService;
+import vip.xiaonuo.erp.modular.erpfinancequotation.entity.ErpFinanceQuotation;
+import vip.xiaonuo.erp.modular.erpfinancequotation.param.ErpFinanceQuotationAddParam;
 
+import java.io.File;
 import java.util.List;
 
 /**
@@ -100,6 +109,98 @@ public class ErpCustomServiceImpl extends ServiceImpl<ErpCustomMapper, ErpCustom
             throw new CommonException("ERP客户表不存在，id值为：{}", id);
         }
         return erpCustom;
+    }
+
+    @Override
+    public JSONObject importCustom(MultipartFile file){
+        //成功数
+        int successCount = 0;
+        //失败数
+        int errorCount = 0;
+        //错误详情
+        JSONArray errorDetail = JSONUtil.createArray();
+        //临时文件
+        File tempFile = null;
+        try{
+            // 创建临时文件
+            tempFile = FileUtil.writeBytes(file.getBytes(), FileUtil.file(FileUtil.getTmpDir() +
+                    FileUtil.FILE_SEPARATOR + "erpCustomTemplate.xlsx"));
+
+            // 读取excel
+            List<ErpCustomAddParam>  customList =  EasyExcel.read(tempFile).head(ErpCustomAddParam.class)
+                    .sheet(0)
+                    .headRowNumber(1)
+                    .doReadSync();
+
+            //导入数据
+            for (int i = 0; i < customList.size(); i++) {
+                JSONObject jsonObject = parseFile(customList.get(i), i);
+                if(jsonObject.getBool("success")) {
+                    successCount += 1;
+                } else {
+                    errorCount += 1;
+                    errorDetail.add(jsonObject);
+                }
+            }
+
+            return JSONUtil.createObj()
+                    .set("totalCount", customList.size())
+                    .set("successCount", successCount)
+                    .set("errorCount", errorCount)
+                    .set("errorDetail", errorDetail);
+
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error(">>> 导入客户表失败");
+            throw new CommonException("导入客户表失败");
+        }finally {
+            FileUtil.del(tempFile);
+        }
+    }
+
+    private JSONObject parseFile(ErpCustomAddParam customAddParam, int i){
+        try{
+            ErpCustom custom = new ErpCustom();
+
+            //客户名称
+            custom.setCustomName(customAddParam.getCustomName());
+            //客户分类
+            custom.setType(customAddParam.getType());
+            //客户来源
+            custom.setCustomResource(customAddParam.getCustomResource());
+            //价格等级
+            custom.setPriveLevel(customAddParam.getPriveLevel());
+            //结算周期
+            custom.setSettlementCycle(customAddParam.getSettlementCycle());
+            //客户标签
+            custom.setCustomLable(customAddParam.getCustomLable());
+            //客户所在地区
+            custom.setLocation(customAddParam.getLocation());
+            //具体地址
+            custom.setLocarionDetail(customAddParam.getLocarionDetail());
+            //发票抬头
+            custom.setInvoiceHeader(customAddParam.getInvoiceHeader());
+            //发票税号
+            custom.setTaxpayerIdentificationNumber(customAddParam.getTaxpayerIdentificationNumber());
+            //税种
+            custom.setDutyType(customAddParam.getDutyType());
+            //增值税税率
+            custom.setVatRate(customAddParam.getVatRate());
+            //开户电话
+            custom.setBankPhone(customAddParam.getBankPhone());
+            //收票邮箱
+            custom.setEmail(customAddParam.getEmail());
+            //开户行名称
+            custom.setBankName(customAddParam.getBankName());
+
+            this.saveOrUpdate(custom);
+
+            return JSONUtil.createObj().set("success", true);
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error(">>> 数据导入异常：", e);
+            return JSONUtil.createObj().set("success", false).set("index", i + 1).set("msg", "数据导入异常");
+        }
     }
 
 }

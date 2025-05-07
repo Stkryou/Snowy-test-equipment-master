@@ -12,8 +12,10 @@
  */
 package vip.xiaonuo.erp.modular.erpfinancequotation.service;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.erp.modular.erpfinancequotation.entity.ErpFinanceQuotation;
 import vip.xiaonuo.erp.modular.erpfinancequotation.param.ErpFinanceQuotationAddParam;
 import vip.xiaonuo.erp.modular.erpfinancequotation.param.ErpFinanceQuotationEditParam;
@@ -77,5 +79,7 @@ public interface ErpFinanceQuotationService extends IService<ErpFinanceQuotation
      * @date  2025/04/28 17:26
      **/
     ErpFinanceQuotation queryEntity(String id);
+
+    JSONObject importQuotation(MultipartFile file);
 
 }

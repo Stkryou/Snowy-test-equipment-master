@@ -38,7 +38,7 @@ public class ErpProductWorkReportingEditParam {
 
     /** 生产报工单编号 */
     @Schema(description = "生产报工单编号")
-    private String reportingNumber;
+    private String number;
 
     /** 生产工单ID */
     @Schema(description = "生产工单ID")

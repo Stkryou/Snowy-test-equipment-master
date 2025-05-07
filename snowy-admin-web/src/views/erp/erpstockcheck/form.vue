@@ -10,7 +10,7 @@
             <a-row :gutter="16">
                 <a-col :span="12">
                     <a-form-item label="盘点单编号：" name="number">
-                        <a-input v-model:value="formData.number" placeholder="请输入盘点单编号" allow-clear />
+                        <a-input v-model:value="formData.number" placeholder="请输入盘点单编号" allow-clear @input="handleInput"/>
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
@@ -34,13 +34,13 @@
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
-                    <a-form-item label="盘点员：" name="​​inventoryChecker">
-                        <a-input v-model:value="formData.​​inventoryChecker" placeholder="请输入盘点员" allow-clear />
+                    <a-form-item label="盘点员：" name="inventoryChecker">
+                        <a-input v-model:value="formData.inventoryChecker" placeholder="请输入盘点员" allow-clear />
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
-                    <a-form-item label="盘亏产品总数：" name="​​totalInventoryShortage">
-                        <a-input v-model:value="formData.​​totalInventoryShortage" placeholder="请输入盘亏产品总数" allow-clear />
+                    <a-form-item label="盘亏产品总数：" name="totalInventoryShortage">
+                        <a-input v-model:value="formData.totalInventoryShortage" placeholder="请输入盘亏产品总数" allow-clear />
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
@@ -49,8 +49,8 @@
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
-                    <a-form-item label="盘盈产品总数：" name="​​totalInventoryOverage">
-                        <a-input v-model:value="formData.​​totalInventoryOverage" placeholder="请输入盘盈产品总数" allow-clear />
+                    <a-form-item label="盘盈产品总数：" name="totalInventoryOverage">
+                        <a-input v-model:value="formData.totalInventoryOverage" placeholder="请输入盘盈产品总数" allow-clear />
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
@@ -71,6 +71,8 @@
     import { cloneDeep } from 'lodash-es'
     import { required } from '@/utils/formRules'
     import erpStockCheckApi from '@/api/erp/erpStockCheckApi'
+	//编码前缀
+	const prefix = "PD"
     // 抽屉状态
     const open = ref(false)
     const emit = defineEmits({ successful: null })
@@ -112,6 +114,12 @@
                 })
         })
     }
+	const handleInput = (e) => {
+		const value = e.target.value;
+    	if (!value.startsWith(prefix)) {
+        	formData.value.number = prefix + value.replace(prefix, '');
+    	}
+	}
     // 抛出函数
     defineExpose({
         onOpen

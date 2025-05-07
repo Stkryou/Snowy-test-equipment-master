@@ -13,6 +13,7 @@
 package vip.xiaonuo.erp.modular.erpbasicproductbom.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.entity.ErpBasicProductBom;
@@ -119,6 +121,16 @@ public class ErpBasicProductBomController {
     @GetMapping("/erp/erpbasicproductbom/detail")
     public CommonResult<ErpBasicProductBom> detail(@Valid ErpBasicProductBomIdParam erpBasicProductBomIdParam) {
         return CommonResult.data(erpBasicProductBomService.detail(erpBasicProductBomIdParam));
+    }
+
+    /**
+     * 导入Bom
+     */
+    @Operation(summary = "获取ERP基础数据产品BOM表详情")
+    @SaCheckPermission("/erp/erpbasicproductbom/import")
+    @PostMapping("/erp/erpbasicproductbom/import")
+    public CommonResult<JSONObject> importBom(MultipartFile file) {
+        return CommonResult.data(erpBasicProductBomService.importBom(file));
     }
 
 }

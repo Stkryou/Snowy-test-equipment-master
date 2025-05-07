@@ -12,8 +12,10 @@
  */
 package vip.xiaonuo.erp.modular.erpbasicprojectdesign.service;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.entity.ErpBasicProjectDesign;
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.param.ErpBasicProjectDesignAddParam;
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.param.ErpBasicProjectDesignEditParam;
@@ -77,5 +79,7 @@ public interface ErpBasicProjectDesignService extends IService<ErpBasicProjectDe
      * @date  2025/04/28 17:18
      **/
     ErpBasicProjectDesign queryEntity(String id);
+
+    JSONObject importProjectDesign(MultipartFile file);
 
 }

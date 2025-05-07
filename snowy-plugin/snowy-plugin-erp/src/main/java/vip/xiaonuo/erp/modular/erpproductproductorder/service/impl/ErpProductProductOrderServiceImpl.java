@@ -47,11 +47,11 @@ public class ErpProductProductOrderServiceImpl extends ServiceImpl<ErpProductPro
     @Override
     public Page<ErpProductProductOrder> page(ErpProductProductOrderPageParam erpProductProductOrderPageParam) {
         QueryWrapper<ErpProductProductOrder> queryWrapper = new QueryWrapper<ErpProductProductOrder>().checkSqlInjection();
-        if(ObjectUtil.isNotEmpty(erpProductProductOrderPageParam.getWorkOrderNumber())) {
-            queryWrapper.lambda().eq(ErpProductProductOrder::getWorkOrderNumber, erpProductProductOrderPageParam.getWorkOrderNumber());
+        if(ObjectUtil.isNotEmpty(erpProductProductOrderPageParam.getNumber())) {
+            queryWrapper.lambda().eq(ErpProductProductOrder::getNumber, erpProductProductOrderPageParam.getNumber());
         }
-        if(ObjectUtil.isNotEmpty(erpProductProductOrderPageParam.getWorkOrderName())) {
-            queryWrapper.lambda().like(ErpProductProductOrder::getWorkOrderName, erpProductProductOrderPageParam.getWorkOrderName());
+        if(ObjectUtil.isNotEmpty(erpProductProductOrderPageParam.getName())) {
+            queryWrapper.lambda().like(ErpProductProductOrder::getWorkOrderName, erpProductProductOrderPageParam.getName());
         }
         if(ObjectUtil.isNotEmpty(erpProductProductOrderPageParam.getState())) {
             queryWrapper.lambda().eq(ErpProductProductOrder::getState, erpProductProductOrderPageParam.getState());

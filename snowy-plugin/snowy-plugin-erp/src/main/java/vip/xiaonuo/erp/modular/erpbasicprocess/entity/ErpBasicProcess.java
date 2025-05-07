@@ -43,6 +43,10 @@ public class ErpBasicProcess {
     @Schema(description = "工序名称")
     private String name;
 
+    /** 生成班组 */
+    @Schema(description = "生成班组")
+    private String team;
+
     /** 班组长ID */
     @Schema(description = "班组长ID")
     private String teamLeaderId;

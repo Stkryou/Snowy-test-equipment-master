@@ -35,6 +35,10 @@ public class ErpFinanceInvoice {
     @Schema(description = "主键")
     private String id;
 
+    /** 发票编码 */
+    @Schema(description = "发票编码")
+    private String number;
+
     /** 账款账单ID */
     @Schema(description = "账款账单ID")
     private String paymentId;

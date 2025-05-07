@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.erp.modular.erpbasicproduct.param;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -31,56 +32,74 @@ import java.util.Date;
 @Setter
 public class ErpBasicProductAddParam {
 
+    /** 产品编码 */
+    @Schema(description = "产品编码")
+    @ExcelProperty("产品编码")
+    private String number;
+
     /** 产品属性 */
     @Schema(description = "产品属性")
+    @ExcelProperty("产品属性")
     private String attribute;
 
     /** 产品类型 */
     @Schema(description = "产品类型")
+    @ExcelProperty("产品类型")
     private String type;
 
     /** 产品名称 */
     @Schema(description = "产品名称")
+    @ExcelProperty("产品名称")
     private String name;
 
     /** 品牌 */
     @Schema(description = "品牌")
+    @ExcelProperty("品牌")
     private String brand;
 
     /** 规格型号 */
     @Schema(description = "规格型号")
+    @ExcelProperty("规格型号")
     private String specification;
 
     /** 单位 */
     @Schema(description = "单位")
+    @ExcelProperty("单位")
     private String unit;
 
     /** 方案设计ID */
     @Schema(description = "方案设计ID")
+    @ExcelProperty("选择方案设计")
     private String projectDesignId;
 
     /** 获取方式 */
     @Schema(description = "获取方式")
+    @ExcelProperty("获取方式")
     private String gainWay;
 
     /** 成本（单价/元） */
     @Schema(description = "成本（单价/元）")
-    private Integer cost;
+    @ExcelProperty("成本（单价/元）")
+    private double cost;
 
     /** 标准售价（含税） */
     @Schema(description = "标准售价（含税）")
-    private Integer price;
+    @ExcelProperty("标准售价(含税)/元")
+    private double price;
 
     /** 产品权限 */
     @Schema(description = "产品权限")
+    @ExcelProperty("产品权限")
     private String productPermission;
 
     /** 当前库存数 */
     @Schema(description = "当前库存数")
+    @ExcelProperty("当前库存数")
     private Integer quantity;
 
     /** 可用库存数 */
     @Schema(description = "可用库存数")
+    @ExcelProperty("可用库存数")
     private Integer enableQuantity;
 
     /** 产品备注 */

@@ -12,8 +12,10 @@
  */
 package vip.xiaonuo.erp.modular.erpbasicproductbom.service;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.entity.ErpBasicProductBom;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.param.ErpBasicProductBomAddParam;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.param.ErpBasicProductBomEditParam;
@@ -77,5 +79,7 @@ public interface ErpBasicProductBomService extends IService<ErpBasicProductBom> 
      * @date  2025/04/28 17:16
      **/
     ErpBasicProductBom queryEntity(String id);
+
+    JSONObject importBom(MultipartFile file);
 
 }

@@ -55,7 +55,7 @@
 </template>
 
 <script setup name="erpproductmaterialget">
- 
+
     import tool from '@/utils/tool'
     import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
@@ -67,17 +67,17 @@
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
     const columns = [
         {
-            title: '领料出库单编号',            
+            title: '领料出库单编号',
             dataIndex: 'stockOutId',
             align:'center'
         },
         {
-            title: '生产工单ID',            
+            title: '生产工单ID',
             dataIndex: 'productWorkOrderId',
             align:'center'
         },
         {
-            title: '出库仓库',            
+            title: '出库仓库',
             dataIndex: 'stockId',
             align:'center'
         },
