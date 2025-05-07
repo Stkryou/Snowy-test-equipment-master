@@ -2,12 +2,12 @@
 	<a-card :bordered="false">
 		<a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
 			<a-row :gutter="24">
-				<a-col :span="6">
+				<a-col :span="5">
 					<a-form-item label="出库单据" name="billId">
 						<a-input v-model:value="searchFormState.billId" placeholder="请输入出库单据" />
 					</a-form-item>
 				</a-col>
-				<a-col :span="6">
+				<a-col :span="5">
 					<a-form-item label="客户" name="customerId">
 						<a-select
 							v-model:value="searchFormState.customerId"
@@ -25,7 +25,7 @@
 						</a-select>
 					</a-form-item>
 				</a-col>
-				<a-col :span="6">
+				<a-col :span="5">
 					<a-form-item label="单据类型" name="billType">
 						<a-select
 							v-model:value="searchFormState.billType"
@@ -34,12 +34,17 @@
 						/>
 					</a-form-item>
 				</a-col>
-				<a-col :span="6" v-show="advanced">
+				<a-col :span="5" >
+                    <a-form-item label="审核人" name="auditUser">
+                        <a-input v-model:value="searchFormState.auditUser" placeholder="请输入审核人"/>
+                    </a-form-item>
+                </a-col>
+				<a-col :span="5" v-show="advanced">
 					<a-form-item label="单据日期" name="billDate">
 						<a-range-picker v-model:value="searchFormState.billDate" show-time />
 					</a-form-item>
 				</a-col>
-				<a-col :span="6">
+				<a-col :span="4">
 					<a-button type="primary" @click="tableRef.refresh(true)">查询</a-button>
 					<a-button style="margin: 0 8px" @click="reset">重置</a-button>
 					<a @click="toggleAdvanced" style="margin-left: 8px">
