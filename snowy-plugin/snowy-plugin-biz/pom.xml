@@ -66,5 +66,9 @@
             <groupId>vip.xiaonuo</groupId>
             <artifactId>snowy-plugin-equipment-api</artifactId>
         </dependency>
+        <dependency>
+            <groupId>vip.xiaonuo</groupId>
+            <artifactId>snowy-plugin-flw-api</artifactId>
+        </dependency>
     </dependencies>
 </project>
