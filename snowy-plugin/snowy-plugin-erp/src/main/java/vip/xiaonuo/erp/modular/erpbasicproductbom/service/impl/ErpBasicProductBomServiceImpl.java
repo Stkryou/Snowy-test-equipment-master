@@ -59,6 +59,9 @@ public class ErpBasicProductBomServiceImpl extends ServiceImpl<ErpBasicProductBo
         if(ObjectUtil.isNotEmpty(erpBasicProductBomPageParam.getNumber())) {
             queryWrapper.lambda().eq(ErpBasicProductBom::getNumber, erpBasicProductBomPageParam.getNumber());
         }
+        if(ObjectUtil.isNotEmpty(erpBasicProductBomPageParam.getProjectDesignId())){
+            queryWrapper.lambda().eq(ErpBasicProductBom::getProjectDesignId, erpBasicProductBomPageParam.getProjectDesignId());
+        }
         if(ObjectUtil.isAllNotEmpty(erpBasicProductBomPageParam.getSortField(), erpBasicProductBomPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(erpBasicProductBomPageParam.getSortOrder());
             queryWrapper.orderBy(true, erpBasicProductBomPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
@@ -157,7 +160,7 @@ public class ErpBasicProductBomServiceImpl extends ServiceImpl<ErpBasicProductBo
             ErpBasicProductBom bom = new ErpBasicProductBom();
 
             //方案设计
-            bom.setProjectDesignId(bomAddParam.getProjectDesignId());
+            bom.setProjectDesignName(bomAddParam.getProjectDesignName());
             //产品
             bom.setProductId(bomAddParam.getProductId());
             //BOM编码

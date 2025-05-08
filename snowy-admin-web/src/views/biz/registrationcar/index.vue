@@ -44,7 +44,7 @@
                     <a-space>
                         <!-- <a @click="formRef.onOpen(record)" v-if="hasPerm('bizRegistrationCarEdit')">编辑</a> -->
                         <!-- <a-divider type="vertical" v-if="hasPerm(['bizRegistrationCarEdit', 'bizRegistrationCarDelete'], 'and')" /> -->
-                        <a @click="returnFormRef.onOpen(record)" v-if="hasPerm('bizRegistrationCarEdit')">还车</a>
+                        <a @click="returnFormRef.onOpen(record)" v-if="hasPerm('bizRegistrationCarEdit') && !record.ifEnd">还车</a>
                         <a-divider type="vertical" v-if="hasPerm(['bizRegistrationCarEdit', 'bizRegistrationCarDelete'], 'and')" />
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteBizRegistrationCar(record)">
                             <a-button type="link" danger size="small" v-if="hasPerm('bizRegistrationCarDelete')">删除</a-button>
@@ -96,7 +96,7 @@
             dataIndex: 'carReason',
             align:'center',
         },
-        
+
         {
             title: '用车开始日期',
             dataIndex: 'carBeginDate',

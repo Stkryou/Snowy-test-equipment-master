@@ -83,7 +83,8 @@ public class BizRegistrationCarServiceImpl extends ServiceImpl<BizRegistrationCa
                             .apply("EXISTS (SELECT 1 FROM SYS_USER WHERE SYS_USER.ID = BIZ_REGISTRATION_CAR.CAR_USE_ID AND SYS_USER.NAME LIKE {0})", searchKey)
             );
         }
-        queryWrapper.lambda().eq(BizRegistrationCar::getIfEnd,0);
+        //注释，查看用车记录
+//        queryWrapper.lambda().eq(BizRegistrationCar::getIfEnd,0);
         if(ObjectUtil.isAllNotEmpty(bizRegistrationCarPageParam.getSortField(), bizRegistrationCarPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(bizRegistrationCarPageParam.getSortOrder());
             queryWrapper.orderBy(true, bizRegistrationCarPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),

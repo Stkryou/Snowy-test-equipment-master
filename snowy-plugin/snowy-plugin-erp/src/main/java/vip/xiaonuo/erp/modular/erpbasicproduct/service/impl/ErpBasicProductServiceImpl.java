@@ -24,6 +24,7 @@ import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -37,6 +38,7 @@ import vip.xiaonuo.erp.modular.erpbasicproduct.param.ErpBasicProductEditParam;
 import vip.xiaonuo.erp.modular.erpbasicproduct.param.ErpBasicProductIdParam;
 import vip.xiaonuo.erp.modular.erpbasicproduct.param.ErpBasicProductPageParam;
 import vip.xiaonuo.erp.modular.erpbasicproduct.service.ErpBasicProductService;
+import vip.xiaonuo.erp.modular.erpbasicprojectdesign.service.ErpBasicProjectDesignService;
 import vip.xiaonuo.erp.modular.erpcustom.entity.ErpCustom;
 import vip.xiaonuo.erp.modular.erpcustom.param.ErpCustomAddParam;
 
@@ -52,6 +54,8 @@ import java.util.List;
 @Service
 public class ErpBasicProductServiceImpl extends ServiceImpl<ErpBasicProductMapper, ErpBasicProduct> implements ErpBasicProductService {
 
+    @Autowired
+    private ErpBasicProjectDesignService designService;
 
     @Override
     public Page<ErpBasicProduct> page(ErpBasicProductPageParam erpBasicProductPageParam) {
@@ -65,6 +69,9 @@ public class ErpBasicProductServiceImpl extends ServiceImpl<ErpBasicProductMappe
         if(ObjectUtil.isNotEmpty(erpBasicProductPageParam.getName())) {
             queryWrapper.lambda().like(ErpBasicProduct::getName, erpBasicProductPageParam.getName());
         }
+        if(ObjectUtil.isNotEmpty(erpBasicProductPageParam.getProjectDesignId())){
+            queryWrapper.lambda().like(ErpBasicProduct::getProjectDesignId, erpBasicProductPageParam.getProjectDesignId());
+        }
         if(ObjectUtil.isAllNotEmpty(erpBasicProductPageParam.getSortField(), erpBasicProductPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(erpBasicProductPageParam.getSortOrder());
             queryWrapper.orderBy(true, erpBasicProductPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
@@ -72,7 +79,9 @@ public class ErpBasicProductServiceImpl extends ServiceImpl<ErpBasicProductMappe
         } else {
             queryWrapper.lambda().orderByAsc(ErpBasicProduct::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<ErpBasicProduct> productPage = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        return productPage;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -177,7 +186,7 @@ public class ErpBasicProductServiceImpl extends ServiceImpl<ErpBasicProductMappe
             //单位
             product.setUnit(productAddParam.getUnit());
             //选择方案设计
-            product.setProjectDesignId(productAddParam.getProjectDesignId());
+            product.setProjectDesignName(productAddParam.getProjectDesignName());
             //获取方式
             product.setGainWay(productAddParam.getGainWay());
             //成本

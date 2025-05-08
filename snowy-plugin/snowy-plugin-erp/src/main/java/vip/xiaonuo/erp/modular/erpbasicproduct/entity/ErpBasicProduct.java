@@ -67,6 +67,10 @@ public class ErpBasicProduct {
     @Schema(description = "方案设计ID")
     private String projectDesignId;
 
+    /** 方案设计名称 */
+    @Schema(description = "方案设计名称")
+    private String projectDesignName;
+
     /** 获取方式 */
     @Schema(description = "获取方式")
     private String gainWay;

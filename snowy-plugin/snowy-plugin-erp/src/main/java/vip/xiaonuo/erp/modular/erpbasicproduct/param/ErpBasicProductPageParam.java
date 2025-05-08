@@ -60,4 +60,8 @@ public class ErpBasicProductPageParam {
     @Schema(description = "产品名称")
     private String name;
 
+    /** 选择方案设计 **/
+    @Schema(description = "方案设计")
+    private String projectDesignId;
+
 }

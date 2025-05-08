@@ -112,8 +112,8 @@
             align:'center'
         },
         {
-            title: '方案设计ID',
-            dataIndex: 'projectDesignId',
+            title: '方案设计',
+            dataIndex: 'projectDesignName',
             align:'center'
         },
         {

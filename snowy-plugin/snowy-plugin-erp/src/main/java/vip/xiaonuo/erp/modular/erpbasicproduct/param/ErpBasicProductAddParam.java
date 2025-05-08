@@ -13,6 +13,7 @@
 package vip.xiaonuo.erp.modular.erpbasicproduct.param;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -69,8 +70,12 @@ public class ErpBasicProductAddParam {
 
     /** 方案设计ID */
     @Schema(description = "方案设计ID")
-    @ExcelProperty("选择方案设计")
     private String projectDesignId;
+
+    /** 方案设计名称 */
+    @Schema(description = "选择方案设计")
+    @ExcelProperty("选择方案设计")
+    private String projectDesignName;
 
     /** 获取方式 */
     @Schema(description = "获取方式")

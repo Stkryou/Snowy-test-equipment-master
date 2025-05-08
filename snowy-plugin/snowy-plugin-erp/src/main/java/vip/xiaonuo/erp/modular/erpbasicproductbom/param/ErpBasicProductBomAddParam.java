@@ -32,10 +32,10 @@ public class ErpBasicProductBomAddParam {
     @ExcelProperty("BOM编码")
     private String number;
 
-    /** 方案设计ID */
-    @Schema(description = "方案设计ID")
+    /** 方案设计名称 */
+    @Schema(description = "方案设计名称")
     @ExcelProperty("选择方案设计")
-    private String projectDesignId;
+    private String projectDesignName;
 
     /** 产品ID */
     @Schema(description = "产品ID")
@@ -86,5 +86,10 @@ public class ErpBasicProductBomAddParam {
     @Schema(description = "报价单ID")
     @ExcelProperty("报价单编号")
     private String quotationId;
+
+    /** 方案设计ID */
+    @Schema(description = "方案设计ID")
+    private String projectDesignId;
+
 
 }

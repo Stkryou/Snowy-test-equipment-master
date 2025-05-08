@@ -107,11 +107,11 @@
 			dataIndex: 'title',
 			ellipsis: true
 		},
-		{
-			title: '摘要',
-			dataIndex: 'abstractTitle',
-			width: '200px'
-		},
+		// {
+		// 	title: '摘要',
+		// 	dataIndex: 'abstractTitle',
+		// 	width: '200px'
+		// },
 		{
 			title: '办理人',
 			dataIndex: 'assignees',
@@ -142,7 +142,8 @@
 			title: '操作',
 			dataIndex: 'action',
 			align: 'center',
-			width: '100px'
+			width: '100px',
+			fixed: 'right'
 		}
 	]
 	const selectedRowKeys = ref([])

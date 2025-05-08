@@ -65,7 +65,8 @@ public class BizSealBorrowServiceImpl extends ServiceImpl<BizSealBorrowMapper, B
                             .apply("EXISTS (SELECT 1 FROM SYS_USER WHERE SYS_USER.ID = BIZ_SEAL_BORROW.BORROW_ID AND SYS_USER.NAME LIKE {0})", searchKey)
             );
         }
-        queryWrapper.and(i -> i.apply(" RETURN_TIME IS NULL"));
+        //注释掉，展示借用记录
+//        queryWrapper.and(i -> i.apply(" RETURN_TIME IS NULL"));
         if(ObjectUtil.isAllNotEmpty(bizSealBorrowPageParam.getSortField(), bizSealBorrowPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(bizSealBorrowPageParam.getSortOrder());
             queryWrapper.orderBy(true, bizSealBorrowPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
