@@ -15,15 +15,20 @@
 		>
 			<a-row :gutter="24">
 				<a-col :span="12">
-					<a-form-item label="合同：" name="contractName">
-						<a-input v-model:value="formData.contractName" placeholder="请选择合同" readonly :disabled="formData.id">
+					<a-form-item label="合同" name="contractName">
+						<a-input
+							v-model:value="formData.contractName"
+							placeholder="请选择合同"
+							:disabled="formData.id"
+							readonly
+							class="contract-input"
+						>
 							<template #suffix>
-								<a-tooltip title="点击查看合同">
-									<SearchOutlined style="color: rgba(0, 0, 0, 0.45)" @click="contractFormRef.onOpen(formData)" />
+								<a-tooltip title="点击选择合同">
+									<SearchOutlined class="contract-search-icon" @click="contractFormRef.onOpen(formData)" />
 								</a-tooltip>
 							</template>
 						</a-input>
-						<!-- <a-input v-model:value="formData.contractId" placeholder="请输入合同ID" /> -->
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
@@ -123,7 +128,7 @@
 	import tool from '@/utils/tool'
 	const paymentMethodList = ref([])
 	const paymentStatusList = ref([])
-	const contractFormRef = ''
+	const contractFormRef = ref(null)
 	// 抽屉状态
 	const open = ref(false)
 	const emit = defineEmits({ successful: null })
@@ -208,3 +213,24 @@
 		}
 	}
 </script>
+
+<style lang="less" scoped>
+	.contract-input {
+		:deep(.ant-input) {
+			cursor: pointer;
+			&:hover {
+				border-color: #40a9ff;
+			}
+		}
+	}
+
+	.contract-search-icon {
+		color: rgba(0, 0, 0, 0.45);
+		cursor: pointer;
+		transition: color 0.3s;
+
+		&:hover {
+			color: #40a9ff;
+		}
+	}
+</style>
