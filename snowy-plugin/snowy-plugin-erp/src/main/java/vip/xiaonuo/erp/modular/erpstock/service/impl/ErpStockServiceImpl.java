@@ -14,16 +14,24 @@ package vip.xiaonuo.erp.modular.erpstock.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.erp.modular.erpbasicproduct.entity.ErpBasicProduct;
+import vip.xiaonuo.erp.modular.erpbasicproduct.param.ErpBasicProductAddParam;
 import vip.xiaonuo.erp.modular.erpstock.entity.ErpStock;
 import vip.xiaonuo.erp.modular.erpstock.mapper.ErpStockMapper;
 import vip.xiaonuo.erp.modular.erpstock.param.ErpStockAddParam;
@@ -32,6 +40,7 @@ import vip.xiaonuo.erp.modular.erpstock.param.ErpStockIdParam;
 import vip.xiaonuo.erp.modular.erpstock.param.ErpStockPageParam;
 import vip.xiaonuo.erp.modular.erpstock.service.ErpStockService;
 
+import java.io.File;
 import java.util.List;
 
 /**
@@ -97,6 +106,98 @@ public class ErpStockServiceImpl extends ServiceImpl<ErpStockMapper, ErpStock> i
             throw new CommonException("ERP产品库存表不存在，id值为：{}", id);
         }
         return erpStock;
+    }
+
+    @Override
+    public JSONObject importStock(MultipartFile file){
+        //成功数
+        int successCount = 0;
+        //失败数
+        int errorCount = 0;
+        //错误详情
+        JSONArray errorDetail = JSONUtil.createArray();
+        //临时文件
+        File tempFile = null;
+        try{
+            // 创建临时文件
+            tempFile = FileUtil.writeBytes(file.getBytes(), FileUtil.file(FileUtil.getTmpDir() +
+                    FileUtil.FILE_SEPARATOR + "erpProductTemplate.xlsx"));
+
+            // 读取excel
+            List<ErpStockAddParam>  stockList =  EasyExcel.read(tempFile).head(ErpStockAddParam.class)
+                    .sheet(0)
+                    .headRowNumber(1)
+                    .doReadSync();
+
+            //导入数据
+            for (int i = 0; i < stockList.size(); i++) {
+                JSONObject jsonObject = parseFile(stockList.get(i), i);
+                if(jsonObject.getBool("success")) {
+                    successCount += 1;
+                } else {
+                    errorCount += 1;
+                    errorDetail.add(jsonObject);
+                }
+            }
+
+            return JSONUtil.createObj()
+                    .set("totalCount", stockList.size())
+                    .set("successCount", successCount)
+                    .set("errorCount", errorCount)
+                    .set("errorDetail", errorDetail);
+
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error(">>> 导入仓库表失败");
+            throw new CommonException("导入仓库表失败");
+        }finally {
+            FileUtil.del(tempFile);
+        }
+    }
+
+    private JSONObject parseFile(ErpStockAddParam stockAddParam, int i){
+        try{
+            ErpStock stock = new ErpStock();
+
+            //仓库名称
+            stock.setWarehousrName(stockAddParam.getWarehousrName());
+            //仓库编码
+            stock.setNumber(stockAddParam.getNumber());
+            //仓库地区
+            stock.setAddress(stockAddParam.getAddress());
+            //仓库性质
+            stock.setWarehousrType(stockAddParam.getWarehousrType());
+            //仓库状态
+            stock.setState(stockAddParam.getState());
+            //仓库主管
+            stock.setWarehouseAgent(stockAddParam.getWarehouseAgent());
+            //具体地址
+            stock.setAddressDetail(stockAddParam.getAddressDetail());
+            //仓库容量/立方
+            stock.setWarehousrSize(stockAddParam.getWarehousrSize());
+            //联系电话
+            stock.setPhone(stockAddParam.getPhone());
+            //备注信息
+            stock.setRemark(stockAddParam.getRemark());
+            //总入库数量
+            stock.setTotalInCount(stockAddParam.getTotalInCount());
+            //总出库数量
+            stock.setTotalOutCount(stockAddParam.getTotalOutCount());
+            //当前库存数
+            stock.setQuantity(stockAddParam.getQuantity());
+            //库存冻结数量
+            stock.setDisableQuantity(stockAddParam.getDisableQuantity());
+            //可用库存数量
+            stock.setEnableQuantity(stockAddParam.getEnableQuantity());
+
+            this.saveOrUpdate(stock);
+
+            return JSONUtil.createObj().set("success", true);
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error(">>> 数据导入异常：", e);
+            return JSONUtil.createObj().set("success", false).set("index", i + 1).set("msg", "数据导入异常");
+        }
     }
 
 }

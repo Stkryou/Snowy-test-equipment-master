@@ -14,6 +14,7 @@ package vip.xiaonuo.erp.modular.erpbasicproduct.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -21,9 +22,12 @@ import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.ExcelWriter;
+import com.alibaba.excel.write.metadata.WriteSheet;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +35,10 @@ import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.common.util.CommonDownloadUtil;
+import vip.xiaonuo.common.util.CommonExcelUtil;
+import vip.xiaonuo.common.util.CommonResponseUtil;
+import vip.xiaonuo.common.util.FieldHandler;
 import vip.xiaonuo.erp.modular.erpbasicproduct.entity.ErpBasicProduct;
 import vip.xiaonuo.erp.modular.erpbasicproduct.mapper.ErpBasicProductMapper;
 import vip.xiaonuo.erp.modular.erpbasicproduct.param.ErpBasicProductAddParam;
@@ -39,11 +47,15 @@ import vip.xiaonuo.erp.modular.erpbasicproduct.param.ErpBasicProductIdParam;
 import vip.xiaonuo.erp.modular.erpbasicproduct.param.ErpBasicProductPageParam;
 import vip.xiaonuo.erp.modular.erpbasicproduct.service.ErpBasicProductService;
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.service.ErpBasicProjectDesignService;
-import vip.xiaonuo.erp.modular.erpcustom.entity.ErpCustom;
-import vip.xiaonuo.erp.modular.erpcustom.param.ErpCustomAddParam;
 
 import java.io.File;
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * ERP基础数据产品表Service接口实现类
@@ -207,6 +219,58 @@ public class ErpBasicProductServiceImpl extends ServiceImpl<ErpBasicProductMappe
             e.printStackTrace();
             log.error(">>> 数据导入异常：", e);
             return JSONUtil.createObj().set("success", false).set("index", i + 1).set("msg", "数据导入异常");
+        }
+    }
+
+    @Override
+    public void exportProduct(HttpServletResponse response) throws IOException {
+        QueryWrapper<ErpBasicProduct> queryWrapper = new QueryWrapper<ErpBasicProduct>().checkSqlInjection();
+        queryWrapper.lambda().orderByAsc(ErpBasicProduct::getId);
+        List<ErpBasicProduct> productList = this.list(queryWrapper);
+
+        File resultFile = null;
+        //获取日期后缀生成文件名称
+        String str = LocalDateTimeUtil.now().toString();
+        String suffix = str.replaceAll("[^0-9]", "").substring(0, 14);
+        String fileName = "产品信息" + suffix + ".xlsx";
+        String encodeFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+        try{
+            // 生成临时导出文件
+//            resultFile = FileUtil.file(FileUtil.getTmpDir() + FileUtil.FILE_SEPARATOR + "产品信息"+ suffix +".xlsx");
+//            if(productList != null){
+//                try (ExcelWriter excelWriter = EasyExcel.write(resultFile, ErpBasicProduct.class).build()) {
+//                    WriteSheet writeSheet = EasyExcel.writerSheet("检验信息").build();
+//                    excelWriter.write(productList, writeSheet);
+//                }
+//                CommonDownloadUtil.download(resultFile, response);
+//            }
+            List<FieldHandler<?>> fieldHandlers = Arrays.asList(
+                    new FieldHandler<>("产品编码", product -> ((ErpBasicProduct) product).getNumber()),
+                    new FieldHandler<>("产品属性", product -> ((ErpBasicProduct) product).getAttribute()),
+                    new FieldHandler<>("产品类型", product -> ((ErpBasicProduct) product).getType()),
+                    new FieldHandler<>("产品名称", product -> ((ErpBasicProduct) product).getName()),
+                    new FieldHandler<>("品牌", product -> ((ErpBasicProduct) product).getBrand()),
+                    new FieldHandler<>("规格型号", product -> ((ErpBasicProduct) product).getSpecification()),
+                    new FieldHandler<>("单位", product -> ((ErpBasicProduct) product).getUnit()),
+                    new FieldHandler<>("方案设计ID", product -> ((ErpBasicProduct) product).getProjectDesignId()),
+                    new FieldHandler<>("选择方案设计", product -> ((ErpBasicProduct) product).getProjectDesignName()),
+                    new FieldHandler<>("获取方式", product -> ((ErpBasicProduct) product).getGainWay()),
+                    new FieldHandler<>("成本(单价/元)", product -> ((ErpBasicProduct) product).getCost()),
+                    new FieldHandler<>("标准售价(含税)/元", product -> ((ErpBasicProduct) product).getPrice()),
+                    new FieldHandler<>("产品权限", product -> ((ErpBasicProduct) product).getProductPermission()),
+                    new FieldHandler<>("当前库存数", product -> ((ErpBasicProduct) product).getQuantity()),
+                    new FieldHandler<>("可用库存数", product -> ((ErpBasicProduct) product).getEnableQuantity())
+            );
+            CommonExcelUtil excelUtil = new CommonExcelUtil();
+            excelUtil.exportToExcel(this.list(queryWrapper), encodeFileName, response, fieldHandlers);
+        }catch (Exception e){
+            log.error(">>> 导出失败：", e);
+            CommonResponseUtil.renderError(response, "导出失败");
+        }finally {
+            // 删除临时文件
+            if(ObjectUtil.isNotEmpty(resultFile)) {
+                FileUtil.del(resultFile);
+            }
         }
     }
 

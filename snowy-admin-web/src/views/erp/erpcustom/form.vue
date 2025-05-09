@@ -10,7 +10,7 @@
             <a-row :gutter="16">
                 <a-col :span="12">
                     <a-form-item label="客户编码：" name="customNumber">
-                        <a-input v-model:value="formData.customNumber" placeholder="请输入客户编码" allow-clear />
+                        <a-input v-model:value="formData.customNumber" placeholder="请输入客户编码" allow-clear @input="handleInput"/>
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
@@ -86,6 +86,8 @@
     import { cloneDeep } from 'lodash-es'
     import { required } from '@/utils/formRules'
     import erpCustomApi from '@/api/erp/erpCustomApi'
+	//编码前缀
+	const prefix = "KH"
     // 抽屉状态
     const open = ref(false)
     const emit = defineEmits({ successful: null })
@@ -127,6 +129,12 @@
                 })
         })
     }
+	const handleInput = (e) => {
+		const value = e.target.value;
+    	if (!value.startsWith(prefix)) {
+        	formData.value.customNumber = prefix + value.replace(prefix, '');
+    	}
+	}
     // 抛出函数
     defineExpose({
         onOpen

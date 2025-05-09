@@ -13,6 +13,7 @@
 package vip.xiaonuo.erp.modular.erpsaleorder.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -119,6 +120,16 @@ public class ErpSaleOrderController {
     @GetMapping("/erp/erpsaleorder/detail")
     public CommonResult<ErpSaleOrder> detail(@Valid ErpSaleOrderIdParam erpSaleOrderIdParam) {
         return CommonResult.data(erpSaleOrderService.detail(erpSaleOrderIdParam));
+    }
+
+    /**
+     * 销售订单生成生产计划
+     */
+    @Operation(summary = "销售订单生成生产计划")
+    @SaCheckPermission("/erp/erpsaleorder/toproductplan")
+    @PostMapping("/erp/erpsaleorder/toproductplan")
+    public CommonResult<JSONObject> generateProductPlan(@RequestBody @Valid ErpSaleOrder saleOrder){
+        return CommonResult.data(erpSaleOrderService.generateProductPlan(saleOrder));
     }
 
 }

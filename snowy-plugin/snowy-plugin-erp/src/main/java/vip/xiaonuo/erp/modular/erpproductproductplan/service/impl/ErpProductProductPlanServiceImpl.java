@@ -16,14 +16,20 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.erp.modular.erpproductproductorder.contanst.ErpProductProductOrderContanst;
+import vip.xiaonuo.erp.modular.erpproductproductorder.entity.ErpProductProductOrder;
+import vip.xiaonuo.erp.modular.erpproductproductorder.service.ErpProductProductOrderService;
 import vip.xiaonuo.erp.modular.erpproductproductplan.entity.ErpProductProductPlan;
 import vip.xiaonuo.erp.modular.erpproductproductplan.mapper.ErpProductProductPlanMapper;
 import vip.xiaonuo.erp.modular.erpproductproductplan.param.ErpProductProductPlanAddParam;
@@ -32,7 +38,9 @@ import vip.xiaonuo.erp.modular.erpproductproductplan.param.ErpProductProductPlan
 import vip.xiaonuo.erp.modular.erpproductproductplan.param.ErpProductProductPlanPageParam;
 import vip.xiaonuo.erp.modular.erpproductproductplan.service.ErpProductProductPlanService;
 
+import java.util.Date;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * ERP生产管理成产计划表Service接口实现类
@@ -43,6 +51,8 @@ import java.util.List;
 @Service
 public class ErpProductProductPlanServiceImpl extends ServiceImpl<ErpProductProductPlanMapper, ErpProductProductPlan> implements ErpProductProductPlanService {
 
+    @Autowired
+    private ErpProductProductOrderService productOrderService;
 
     @Override
     public Page<ErpProductProductPlan> page(ErpProductProductPlanPageParam erpProductProductPlanPageParam) {
@@ -94,6 +104,52 @@ public class ErpProductProductPlanServiceImpl extends ServiceImpl<ErpProductProd
             throw new CommonException("ERP生产管理成产计划表不存在，id值为：{}", id);
         }
         return erpProductProductPlan;
+    }
+
+    @Override
+    public JSONObject action(ErpProductProductPlan productPlan){
+        ErpProductProductOrder productOrder = new ErpProductProductOrder();
+
+        List<ErpProductProductOrder> orderList = productOrderService.list(new QueryWrapper<ErpProductProductOrder>().lambda().isNotNull(ErpProductProductOrder::getNumber));
+        List<String> numberList = null;
+
+        //检查是否已经生成
+        boolean isExists[] = {false};
+        orderList.stream().forEach(order ->{
+            numberList.add(order.getNumber());
+            if(order.getProductionPlanId().equals(productPlan.getId())){
+                isExists[0] = true;
+            }
+        });
+
+        if(isExists[0]){
+            return JSONUtil.createObj().set("error", "该生产计划已生成了工单，不要重复生成");
+        }
+
+        //生产工单编码
+        String number = "SCGD" + String.valueOf(ThreadLocalRandom.current().nextInt(10000000, 99999999 + 1));
+        while(numberList.contains(number) && numberList.size() != 0){
+            number = "SCGD" + String.valueOf(ThreadLocalRandom.current().nextInt(10000000, 99999999 + 1));
+        }
+        productOrder.setNumber(number);
+        //生产计划ID
+        productOrder.setProductionPlanId(productPlan.getId());
+        //生产工单名称
+        productOrder.setWorkOrderName(number);
+        //工单开始日期
+        productOrder.setStartDate(new Date());
+        //工单状态
+        productOrder.setState(ErpProductProductOrderContanst.PENDING_ENABLE);
+
+        try{
+            productOrderService.save(productOrder);
+        }catch (Exception e){
+            e.printStackTrace();
+            return JSONUtil.createObj().set("error", "生成失败");
+        }
+
+
+        return JSONUtil.createObj().set("sucess", "执行完成");
     }
 
 }

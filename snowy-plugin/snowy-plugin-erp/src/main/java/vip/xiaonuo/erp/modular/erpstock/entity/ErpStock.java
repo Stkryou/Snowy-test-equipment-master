@@ -53,7 +53,7 @@ public class ErpStock {
 
     /** 仓库状态 */
     @Schema(description = "仓库状态")
-    private String state;
+    private Boolean state;
 
     /** 仓库性质 */
     @Schema(description = "仓库性质")
@@ -78,6 +78,22 @@ public class ErpStock {
     /** 总出库数 */
     @Schema(description = "总出库数")
     private BigDecimal totalOutCount;
+
+    /** 当前库存数 */
+    @Schema(description = "当前库存数")
+    private BigDecimal quantity;
+
+    /** 冻结库存数 */
+    @Schema(description = "冻结库存数")
+    private BigDecimal disableQuantity;
+
+    /** 当前可用库存数量 */
+    @Schema(description = "当前可用库存数量")
+    private BigDecimal enableQuantity;
+
+    /** 备注信息 */
+    @Schema(description = "备注信息")
+    private BigDecimal remark;
 
     /** 租户id */
     @Schema(description = "租户id")

@@ -24,7 +24,7 @@ public class CommonExcelUtil<T> {
             Sheet sheet = workbook.createSheet("Sheet1");
 
             //设置响应头
-            response.setHeader("Content-Disposition", "attachment;filename=" + fileName + ".xlsx");
+            response.setHeader("Content-Disposition", "attachment;filename=" + fileName);
             response.setHeader("Access-Control-Allow-Origin", "*");
             response.setHeader("Access-Control-Expose-Headers", "Content-Disposition");
             response.setContentType("application/octet-stream;charset=UTF-8");

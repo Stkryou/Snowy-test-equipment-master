@@ -13,6 +13,7 @@
 package vip.xiaonuo.erp.modular.erpstock.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.erp.modular.erpstock.entity.ErpStock;
@@ -119,6 +121,16 @@ public class ErpStockController {
     @GetMapping("/erp/erpstock/detail")
     public CommonResult<ErpStock> detail(@Valid ErpStockIdParam erpStockIdParam) {
         return CommonResult.data(erpStockService.detail(erpStockIdParam));
+    }
+
+    /**
+     * 导入仓库表
+     */
+    @Operation(summary = "ERP导入仓库表")
+    @SaCheckPermission("/erp/erpstock/import")
+    @PostMapping("/erp/erpstock/import")
+    public CommonResult<JSONObject> importStock(MultipartFile file) {
+        return CommonResult.data(erpStockService.importStock(file));
     }
 
 }

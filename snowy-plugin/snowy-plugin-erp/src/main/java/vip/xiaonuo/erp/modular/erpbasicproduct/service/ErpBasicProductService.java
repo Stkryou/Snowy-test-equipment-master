@@ -15,6 +15,7 @@ package vip.xiaonuo.erp.modular.erpbasicproduct.service;
 import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.erp.modular.erpbasicproduct.entity.ErpBasicProduct;
 import vip.xiaonuo.erp.modular.erpbasicproduct.param.ErpBasicProductAddParam;
@@ -22,6 +23,7 @@ import vip.xiaonuo.erp.modular.erpbasicproduct.param.ErpBasicProductEditParam;
 import vip.xiaonuo.erp.modular.erpbasicproduct.param.ErpBasicProductIdParam;
 import vip.xiaonuo.erp.modular.erpbasicproduct.param.ErpBasicProductPageParam;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -80,6 +82,15 @@ public interface ErpBasicProductService extends IService<ErpBasicProduct> {
      **/
     ErpBasicProduct queryEntity(String id);
 
+    /**
+     *
+     * 导入产品信息
+     * @param file
+     * @return
+     */
     JSONObject importProduct(MultipartFile file);
+
+    //导出产品信息
+    void exportProduct(HttpServletResponse response) throws IOException;
 
 }

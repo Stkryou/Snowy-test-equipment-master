@@ -16,14 +16,19 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.erp.modular.erpproductproductplan.entity.ErpProductProductPlan;
+import vip.xiaonuo.erp.modular.erpproductproductplan.service.ErpProductProductPlanService;
 import vip.xiaonuo.erp.modular.erpsaleorder.entity.ErpSaleOrder;
 import vip.xiaonuo.erp.modular.erpsaleorder.mapper.ErpSaleOrderMapper;
 import vip.xiaonuo.erp.modular.erpsaleorder.param.ErpSaleOrderAddParam;
@@ -33,6 +38,7 @@ import vip.xiaonuo.erp.modular.erpsaleorder.param.ErpSaleOrderPageParam;
 import vip.xiaonuo.erp.modular.erpsaleorder.service.ErpSaleOrderService;
 
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * ERP销售订单表Service接口实现类
@@ -43,6 +49,9 @@ import java.util.List;
 @Service
 public class ErpSaleOrderServiceImpl extends ServiceImpl<ErpSaleOrderMapper, ErpSaleOrder> implements ErpSaleOrderService {
 
+
+    @Autowired
+    private ErpProductProductPlanService planService;
 
     @Override
     public Page<ErpSaleOrder> page(ErpSaleOrderPageParam erpSaleOrderPageParam) {
@@ -97,6 +106,48 @@ public class ErpSaleOrderServiceImpl extends ServiceImpl<ErpSaleOrderMapper, Erp
             throw new CommonException("ERP销售订单表不存在，id值为：{}", id);
         }
         return erpSaleOrder;
+    }
+
+    @Override
+    public JSONObject generateProductPlan(ErpSaleOrder saleOrder){
+        ErpProductProductPlan plan = new ErpProductProductPlan();
+
+        List<ErpProductProductPlan> planList = planService.list(new QueryWrapper<ErpProductProductPlan>().lambda().isNotNull(ErpProductProductPlan::getNumber));
+        List<String> numberList = null;
+
+        //检查是否已经生成
+        boolean isExists[] = {false};
+        planList.stream().forEach(productPlan ->{
+            numberList.add(productPlan.getNumber());
+            if(productPlan.getSaleOrderId().equals(saleOrder.getId())){
+                isExists[0] = true;
+            }
+        });
+
+        if(isExists[0]){
+            return JSONUtil.createObj().set("error", "该销售订单已生成了生产计划，不要重复生成");
+        }
+
+        //生产计划编码
+        String number = "SCJH" + String.valueOf(ThreadLocalRandom.current().nextInt(10000000, 99999999 + 1));
+        while(numberList.contains(number) && numberList.size() != 0){
+            number = "SCJH" + String.valueOf(ThreadLocalRandom.current().nextInt(10000000, 99999999 + 1));
+        }
+        plan.setNumber(number);
+        //销售订单id
+        plan.setSaleOrderId(saleOrder.getId());
+        //客户编码
+        plan.setCustomNumber(saleOrder.getCustomNumber());
+
+        try{
+            planService.save(plan);
+        }catch (Exception e){
+            e.printStackTrace();
+            return JSONUtil.createObj().set("error", "生成失败");
+        }
+
+
+        return JSONUtil.createObj().set("sucess", "生成计划生成成功");
     }
 
 }

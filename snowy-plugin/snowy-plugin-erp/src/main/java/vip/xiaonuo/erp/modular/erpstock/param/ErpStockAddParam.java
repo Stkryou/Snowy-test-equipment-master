@@ -12,6 +12,8 @@
  */
 package vip.xiaonuo.erp.modular.erpstock.param;
 
+import cn.afterturn.easypoi.excel.annotation.Excel;
+import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -33,46 +35,77 @@ public class ErpStockAddParam {
 
     /** 仓库编码 */
     @Schema(description = "仓库编码")
+    @ExcelProperty("仓库编码")
     private String number;
 
     /** 仓库名称 */
     @Schema(description = "仓库名称")
+    @ExcelProperty("仓库名称")
     private String warehousrName;
 
     /** 仓库地址 */
     @Schema(description = "仓库地址")
+    @ExcelProperty("仓库地区")
     private String address;
 
     /** 具体地址 */
     @Schema(description = "具体地址")
+    @ExcelProperty("具体地址")
     private String addressDetail;
 
     /** 仓库状态 */
     @Schema(description = "仓库状态")
-    private String state;
+    @ExcelProperty("仓库状态")
+    private Boolean state;
 
     /** 仓库性质 */
     @Schema(description = "仓库性质")
+    @ExcelProperty("仓库性质")
     private String warehousrType;
 
     /** 仓库主管 */
     @Schema(description = "仓库主管")
+    @ExcelProperty("仓库主管")
     private String warehouseAgent;
 
     /** 仓库容量/立方 */
     @Schema(description = "仓库容量/立方")
+    @ExcelProperty("仓库容量/立方")
     private String warehousrSize;
 
     /** 联系电话 */
     @Schema(description = "联系电话")
+    @ExcelProperty("联系电话")
     private String phone;
 
     /** 总入库数 */
     @Schema(description = "总入库数")
+    @ExcelProperty("总入库数量")
     private BigDecimal totalInCount;
 
     /** 总出库数 */
     @Schema(description = "总出库数")
+    @ExcelProperty("总出库数量")
     private BigDecimal totalOutCount;
+
+    /** 当前库存数 */
+    @Schema(description = "当前库存数")
+    @ExcelProperty("当前库存数")
+    private BigDecimal quantity;
+
+    /** 冻结库存数 */
+    @Schema(description = "冻结库存数")
+    @ExcelProperty("冻结库存数量")
+    private BigDecimal disableQuantity;
+
+    /** 当前可用库存数量 */
+    @Schema(description = "当前可用库存数量")
+    @ExcelProperty("当前可用库存数量")
+    private BigDecimal enableQuantity;
+
+    /** 备注信息 */
+    @Schema(description = "备注信息")
+    @ExcelProperty("备注信息")
+    private BigDecimal remark;
 
 }

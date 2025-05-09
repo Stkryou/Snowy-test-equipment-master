@@ -24,6 +24,7 @@ import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -32,6 +33,8 @@ import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.erp.modular.erpbasicprocess.entity.ErpBasicProcess;
 import vip.xiaonuo.erp.modular.erpbasicprocess.param.ErpBasicProcessAddParam;
+import vip.xiaonuo.erp.modular.erpbasicproduct.entity.ErpBasicProduct;
+import vip.xiaonuo.erp.modular.erpbasicproduct.service.ErpBasicProductService;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.entity.ErpBasicProductBom;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.mapper.ErpBasicProductBomMapper;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.param.ErpBasicProductBomAddParam;
@@ -39,8 +42,11 @@ import vip.xiaonuo.erp.modular.erpbasicproductbom.param.ErpBasicProductBomEditPa
 import vip.xiaonuo.erp.modular.erpbasicproductbom.param.ErpBasicProductBomIdParam;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.param.ErpBasicProductBomPageParam;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.service.ErpBasicProductBomService;
+import vip.xiaonuo.erp.modular.erpbasicprojectdesign.entity.ErpBasicProjectDesign;
+import vip.xiaonuo.erp.modular.erpbasicprojectdesign.service.ErpBasicProjectDesignService;
 
 import java.io.File;
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -52,6 +58,12 @@ import java.util.List;
 @Service
 public class ErpBasicProductBomServiceImpl extends ServiceImpl<ErpBasicProductBomMapper, ErpBasicProductBom> implements ErpBasicProductBomService {
 
+
+    @Autowired
+    private ErpBasicProjectDesignService designService;
+
+    @Autowired
+    private ErpBasicProductService productService;
 
     @Override
     public Page<ErpBasicProductBom> page(ErpBasicProductBomPageParam erpBasicProductBomPageParam) {

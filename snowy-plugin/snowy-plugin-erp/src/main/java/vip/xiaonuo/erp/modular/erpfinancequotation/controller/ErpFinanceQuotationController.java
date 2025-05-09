@@ -130,4 +130,16 @@ public class ErpFinanceQuotationController {
         return CommonResult.data(erpFinanceQuotationService.importQuotation(file));
     }
 
+    /**
+     * 报价单流程审批
+     */
+    @Operation(summary = "发起报价单审批流程")
+    @SaCheckPermission("/erp/erpfinancequotation/start")
+    @PostMapping("/erp/erpfinancequotation/start")
+    public CommonResult<JSONObject> start(){
+//        return CommonResult.data(erpFinanceQuotationService.start());
+        return null;
+    }
+
+
 }

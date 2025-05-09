@@ -12,8 +12,10 @@
  */
 package vip.xiaonuo.erp.modular.erpstock.service;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.erp.modular.erpstock.entity.ErpStock;
 import vip.xiaonuo.erp.modular.erpstock.param.ErpStockAddParam;
 import vip.xiaonuo.erp.modular.erpstock.param.ErpStockEditParam;
@@ -77,5 +79,10 @@ public interface ErpStockService extends IService<ErpStock> {
      * @date  2025/04/28 17:49
      **/
     ErpStock queryEntity(String id);
+
+    /**
+     * 导入仓库表
+     */
+    JSONObject importStock(MultipartFile file);
 
 }

@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.erp.modular.erpstock.param;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -54,7 +55,7 @@ public class ErpStockEditParam {
 
     /** 仓库状态 */
     @Schema(description = "仓库状态")
-    private String state;
+    private Boolean state;
 
     /** 仓库性质 */
     @Schema(description = "仓库性质")
@@ -79,5 +80,21 @@ public class ErpStockEditParam {
     /** 总出库数 */
     @Schema(description = "总出库数")
     private BigDecimal totalOutCount;
+
+    /** 当前库存数 */
+    @Schema(description = "当前库存数")
+    private BigDecimal quantity;
+
+    /** 冻结库存数 */
+    @Schema(description = "冻结库存数")
+    private BigDecimal disableQuantity;
+
+    /** 当前可用库存数量 */
+    @Schema(description = "当前可用库存数量")
+    private BigDecimal enableQuantity;
+
+    /** 备注信息 */
+    @Schema(description = "备注信息")
+    private BigDecimal remark;
 
 }

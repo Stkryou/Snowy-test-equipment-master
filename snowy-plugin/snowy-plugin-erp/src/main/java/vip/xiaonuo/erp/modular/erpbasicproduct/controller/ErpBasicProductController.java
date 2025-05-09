@@ -17,6 +17,7 @@ import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -35,6 +36,8 @@ import vip.xiaonuo.erp.modular.erpbasicproduct.service.ErpBasicProductService;
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -135,5 +138,20 @@ public class ErpBasicProductController {
     public CommonResult<JSONObject> importProduct(MultipartFile file) {
         return CommonResult.data(erpBasicProductService.importProduct(file));
     }
+
+    /**
+     * 导出ERP基础数据产品信息
+     *
+     * @author zhangp
+     * @date  2025/04/28 17:13
+     */
+    @Operation(summary = "导入产品信息")
+    @SaCheckPermission("/erp/erpbasicproduct/export")
+    @GetMapping("/erp/erpbasicproduct/export")
+    public void exportProduct(HttpServletResponse response) throws IOException {
+        erpBasicProductService.exportProduct(response);
+    }
+
+
 
 }
