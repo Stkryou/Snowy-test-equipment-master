@@ -71,6 +71,11 @@
     const formRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
     const columns = [
+		{
+			title: '对账单编码',
+            dataIndex: 'number',
+            align:'center'
+		},
         {
             title: '客户/供应商编码',
             dataIndex: 'counterpartyNumber',

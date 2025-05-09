@@ -10,7 +10,7 @@
             <a-row :gutter="16">
                 <a-col :span="12">
                     <a-form-item label="采购申请编号：" name="number">
-                        <a-input v-model:value="formData.number" placeholder="请输入采购申请编号" allow-clear />
+                        <a-input v-model:value="formData.number" placeholder="请输入采购申请编号" allow-clear @input="handleInput"/>
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
@@ -71,6 +71,8 @@
     import { cloneDeep } from 'lodash-es'
     import { required } from '@/utils/formRules'
     import erpPurchaseRequisitionApi from '@/api/erp/erpPurchaseRequisitionApi'
+	//编码前缀
+	const prefix = "CGSQ"
     // 抽屉状态
     const open = ref(false)
     const emit = defineEmits({ successful: null })
@@ -112,6 +114,12 @@
                 })
         })
     }
+	const handleInput = (e) => {
+		const value = e.target.value;
+    	if (!value.startsWith(prefix)) {
+        	formData.value.number = prefix + value.replace(prefix, '');
+    	}
+	}
     // 抛出函数
     defineExpose({
         onOpen

@@ -35,6 +35,10 @@ public class ErpFinancePaymentVoucher {
     @Schema(description = "主键")
     private String id;
 
+    /** 付款单编码 */
+    @Schema(description = "付款单编码")
+    private String number;
+
     /** 付款金额 */
     @Schema(description = "付款金额")
     private BigDecimal payAmount;

@@ -35,6 +35,10 @@ public class ErpFinanceReconcilication {
     @Schema(description = "主键")
     private String id;
 
+    /** 对账单编码 */
+    @Schema(description = "对账单编码")
+    private String number;
+
     /** 客户/供应商编码 */
     @Schema(description = "客户/供应商编码")
     private String counterpartyNumber;

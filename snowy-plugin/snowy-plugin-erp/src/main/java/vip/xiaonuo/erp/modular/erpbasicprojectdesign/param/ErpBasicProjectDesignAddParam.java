@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.erp.modular.erpbasicprojectdesign.param;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -33,18 +34,32 @@ public class ErpBasicProjectDesignAddParam {
 
     /** 方案名称 */
     @Schema(description = "方案名称")
+    @ExcelProperty("方案名称")
     private String name;
 
     /** 选择报价单ID */
     @Schema(description = "选择报价单ID")
+    @ExcelProperty("选择报价单")
     private String quotationId;
 
     /** 设计完工需求日期 */
     @Schema(description = "设计完工需求日期")
+    @ExcelProperty("设计完工需求日期")
     private Date designCompletionDate;
+
+    /** 创建用户 */
+    @Schema(description = "创建用户")
+    @ExcelProperty("创建用户")
+    private String createUser;
+
+    /** 创建时间 */
+    @Schema(description = "创建时间")
+    @ExcelProperty("创建时间")
+    private Date createTime;
 
     /** 所属部门ID */
     @Schema(description = "所属部门ID")
+    @ExcelProperty("所属部门")
     private String department;
 
 }

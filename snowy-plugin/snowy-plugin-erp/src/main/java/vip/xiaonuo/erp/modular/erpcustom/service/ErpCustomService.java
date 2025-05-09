@@ -12,8 +12,10 @@
  */
 package vip.xiaonuo.erp.modular.erpcustom.service;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.erp.modular.erpcustom.entity.ErpCustom;
 import vip.xiaonuo.erp.modular.erpcustom.param.ErpCustomAddParam;
 import vip.xiaonuo.erp.modular.erpcustom.param.ErpCustomEditParam;
@@ -78,4 +80,5 @@ public interface ErpCustomService extends IService<ErpCustom> {
      **/
     ErpCustom queryEntity(String id);
 
+    JSONObject importCustom(MultipartFile file);
 }

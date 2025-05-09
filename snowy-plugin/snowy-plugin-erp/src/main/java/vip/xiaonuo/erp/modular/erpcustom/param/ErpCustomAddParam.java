@@ -12,6 +12,8 @@
  */
 package vip.xiaonuo.erp.modular.erpcustom.param;
 
+import cn.hutool.json.JSONObject;
+import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -37,50 +39,82 @@ public class ErpCustomAddParam {
 
     /** 客户名称 */
     @Schema(description = "客户名称")
+    @ExcelProperty("客户名称")
     private String customName;
 
     /** 客户分类 */
     @Schema(description = "客户分类")
+    @ExcelProperty("客户分类")
     private String type;
 
     /** 客户来源 */
     @Schema(description = "客户来源")
+    @ExcelProperty("客户来源")
     private String customResource;
 
     /** 价格等级 */
     @Schema(description = "价格等级")
+    @ExcelProperty("价格等级")
     private String priveLevel;
 
     /** 结算周期 */
     @Schema(description = "结算周期")
+    @ExcelProperty("结算周期")
     private String settlementCycle;
 
     /** 客户标签 */
     @Schema(description = "客户标签")
+    @ExcelProperty("客户标签")
     private String customLable;
 
     /** 客户所在地区 */
     @Schema(description = "客户所在地区")
+    @ExcelProperty("客户所在地区")
     private String location;
 
     /** 具体地址 */
     @Schema(description = "具体地址")
+    @ExcelProperty("具体地址")
     private String locarionDetail;
+
+    /** 发票抬头 **/
+    @Schema(description ="发票抬头")
+    @ExcelProperty("发票抬头")
+    private String invoiceHeader;
+
+    /** 发票税号 **/
+    @Schema(description ="发票税号")
+    @ExcelProperty("发票税号")
+    private String taxpayerIdentificationNumber;
+
+    /** 税种 **/
+    @Schema(description ="税种")
+    @ExcelProperty("税种")
+    private String dutyType;
+
+    /** 增值税税率 **/
+    @Schema(description = "增值税税率")
+    @ExcelProperty("增值税税率")
+    private String vatRate;
 
     /** 开户电话 */
     @Schema(description = "开户电话")
+    @ExcelProperty("开户电话")
     private String bankPhone;
 
     /** 开户行名称 */
     @Schema(description = "开户行名称")
+    @ExcelProperty("开户银行")
     private String bankName;
 
     /** 开户账号 */
     @Schema(description = "开户账号")
+    @ExcelProperty("银行账户")
     private String bankCount;
 
     /** 开户地址 */
-    @Schema(description = "开户地址")
-    private String bankAddress;
+    @Schema(description = "收票邮箱")
+    @ExcelProperty("收票邮箱")
+    private String email;
 
 }

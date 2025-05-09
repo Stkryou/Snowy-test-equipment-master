@@ -72,18 +72,13 @@
             align:'center'
         },
         {
-            title: '方案设计ID',
-            dataIndex: 'projectDesignId',
+            title: '方案设计',
+            dataIndex: 'projectDesignName',
             align:'center'
         },
         {
             title: '产品ID',
             dataIndex: 'productId',
-            align:'center'
-        },
-        {
-            title: 'BOM父级ID',
-            dataIndex: 'bomIdParent',
             align:'center'
         },
         {

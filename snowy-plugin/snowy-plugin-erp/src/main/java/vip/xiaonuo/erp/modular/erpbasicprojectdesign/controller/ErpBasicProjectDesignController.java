@@ -13,6 +13,7 @@
 package vip.xiaonuo.erp.modular.erpbasicprojectdesign.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.entity.ErpBasicProjectDesign;
@@ -119,6 +121,16 @@ public class ErpBasicProjectDesignController {
     @GetMapping("/erp/erpbasicprojectdesign/detail")
     public CommonResult<ErpBasicProjectDesign> detail(@Valid ErpBasicProjectDesignIdParam erpBasicProjectDesignIdParam) {
         return CommonResult.data(erpBasicProjectDesignService.detail(erpBasicProjectDesignIdParam));
+    }
+
+    /**
+     * 导入ERP基础数据方案设计表信息
+     */
+    @Operation(summary = "获取ERP基础数据方案设计表详情")
+    @SaCheckPermission("/erp/erpbasicprojectdesign/import")
+    @PostMapping("/erp/erpbasicprojectdesign/import")
+    public CommonResult<JSONObject> importProjectDesign(MultipartFile file){
+        return CommonResult.data(erpBasicProjectDesignService.importProjectDesign(file));
     }
 
 }

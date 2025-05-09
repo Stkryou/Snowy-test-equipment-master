@@ -37,7 +37,7 @@ public class ErpProductProductPlan {
 
     /** 生产计划编号 */
     @Schema(description = "生产计划编号")
-    private String planNumber;
+    private String number;
 
     /** 销售订单ID */
     @Schema(description = "销售订单ID")

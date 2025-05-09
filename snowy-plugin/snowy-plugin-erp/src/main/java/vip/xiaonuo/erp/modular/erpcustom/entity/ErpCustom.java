@@ -12,6 +12,9 @@
  */
 package vip.xiaonuo.erp.modular.erpcustom.entity;
 
+import cn.afterturn.easypoi.excel.annotation.Excel;
+import cn.hutool.json.JSONObject;
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
@@ -71,6 +74,22 @@ public class ErpCustom {
     @Schema(description = "具体地址")
     private String locarionDetail;
 
+    /** 发票抬头 **/
+    @Schema(description ="发票抬头")
+    private String invoiceHeader;
+
+    /** 发票税号 **/
+    @Schema(description ="发票税号")
+    private String taxpayerIdentificationNumber;
+
+    /** 税种 **/
+    @Schema(description ="税种")
+    private String dutyType;
+
+    /** 增值税税率 **/
+    @Schema(description = "增值税税率")
+    private String vatRate;
+
     /** 开户电话 */
     @Schema(description = "开户电话")
     private String bankPhone;
@@ -84,8 +103,8 @@ public class ErpCustom {
     private String bankCount;
 
     /** 开户地址 */
-    @Schema(description = "开户地址")
-    private String bankAddress;
+    @Schema(description = "收票邮箱")
+    private String email;
 
     /** 租户id */
     @Schema(description = "租户id")

@@ -38,11 +38,11 @@ public class ErpProductProductOrderEditParam {
 
     /** 生产工单编号 */
     @Schema(description = "生产工单编号")
-    private String workOrderNumber;
+    private String number;
 
     /** 生产工单名称 */
     @Schema(description = "生产工单名称")
-    private String workOrderName;
+    private String name;
 
     /** 生产班组 */
     @Schema(description = "生产班组")

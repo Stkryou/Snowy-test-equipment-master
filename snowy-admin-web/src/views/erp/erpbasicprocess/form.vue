@@ -10,7 +10,7 @@
             <a-row :gutter="16">
 				<a-col :span="12">
                     <a-form-item label="工序编码：" name="number">
-                        <a-input v-model:value="formData.number" placeholder="请输入工序编码" allow-clear @input="handleProductCodeInput"/>
+                        <a-input v-model:value="formData.number" placeholder="请输入工序编码" allow-clear @input="handleInput"/>
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
@@ -47,7 +47,7 @@
     import { required } from '@/utils/formRules'
     import erpBasicProcessApi from '@/api/erp/erpBasicProcessApi'
 	//工序编码前缀
-	const prefix = "GXBM"
+	const prefix = "GX"
     // 抽屉状态
     const open = ref(false)
     const emit = defineEmits({ successful: null })
@@ -89,7 +89,7 @@
                 })
         })
     }
-	const handleProductCodeInput = (e) => {
+	const handleInput = (e) => {
     	const value = e.target.value;
     	if (!formData.value.startsWith(prefix)) {
         	formData.value.number = prefix + value.replace(prefix, '');

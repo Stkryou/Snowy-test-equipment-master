@@ -50,11 +50,11 @@ public class ErpProductProductOrderPageParam {
 
     /** 生产工单编号 */
     @Schema(description = "生产工单编号")
-    private String workOrderNumber;
+    private String number;
 
     /** 生产工单名称 */
     @Schema(description = "生产工单名称")
-    private String workOrderName;
+    private String name;
 
     /** 工单状态 */
     @Schema(description = "工单状态")

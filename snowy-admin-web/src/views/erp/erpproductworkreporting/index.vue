@@ -3,8 +3,8 @@
         <a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
             <a-row :gutter="24">
                 <a-col :span="6">
-                    <a-form-item label="生产报工单编号" name="reportingNumber">
-                        <a-input v-model:value="searchFormState.reportingNumber" placeholder="请输入生产报工单编号" />
+                    <a-form-item label="生产报工单编号" name="number">
+                        <a-input v-model:value="searchFormState.number" placeholder="请输入生产报工单编号" />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
@@ -68,7 +68,7 @@
     const columns = [
         {
             title: '生产报工单编号',
-            dataIndex: 'reportingNumber',
+            dataIndex: 'number',
             align:'center'
         },
         {

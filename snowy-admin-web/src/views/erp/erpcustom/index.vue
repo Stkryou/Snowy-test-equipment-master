@@ -121,6 +121,26 @@
             dataIndex: 'locarionDetail',
             align:'center'
         },
+		{
+            title: '发票抬头',
+            dataIndex: 'invoiceHeader',
+            align:'center'
+        },
+		{
+            title: '发票税号',
+            dataIndex: 'taxpayerIdentificationNumber',
+            align:'center'
+        },
+		{
+            title: '税种',
+            dataIndex: 'dutyType',
+            align:'center'
+        },
+		{
+            title: '增值税率',
+            dataIndex: 'vatRate',
+            align:'center'
+        },
         {
             title: '开户电话',
             dataIndex: 'bankPhone',
@@ -137,8 +157,8 @@
             align:'center'
         },
         {
-            title: '开户地址',
-            dataIndex: 'bankAddress',
+            title: '收票邮箱',
+            dataIndex: 'email',
             align:'center'
         },
     ]

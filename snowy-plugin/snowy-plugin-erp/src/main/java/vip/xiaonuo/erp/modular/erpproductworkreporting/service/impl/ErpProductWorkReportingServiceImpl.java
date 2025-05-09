@@ -47,8 +47,8 @@ public class ErpProductWorkReportingServiceImpl extends ServiceImpl<ErpProductWo
     @Override
     public Page<ErpProductWorkReporting> page(ErpProductWorkReportingPageParam erpProductWorkReportingPageParam) {
         QueryWrapper<ErpProductWorkReporting> queryWrapper = new QueryWrapper<ErpProductWorkReporting>().checkSqlInjection();
-        if(ObjectUtil.isNotEmpty(erpProductWorkReportingPageParam.getReportingNumber())) {
-            queryWrapper.lambda().eq(ErpProductWorkReporting::getReportingNumber, erpProductWorkReportingPageParam.getReportingNumber());
+        if(ObjectUtil.isNotEmpty(erpProductWorkReportingPageParam.getNumber())) {
+            queryWrapper.lambda().eq(ErpProductWorkReporting::getNumber, erpProductWorkReportingPageParam.getNumber());
         }
         if(ObjectUtil.isAllNotEmpty(erpProductWorkReportingPageParam.getSortField(), erpProductWorkReportingPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(erpProductWorkReportingPageParam.getSortOrder());

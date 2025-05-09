@@ -46,6 +46,7 @@ public class ErpBasicProjectDesign {
     private String quotationId;
 
     /**报价单 */
+    @TableField(exist = false)
     private ErpFinanceQuotation quotation;
 
     /** 设计完工需求日期 */

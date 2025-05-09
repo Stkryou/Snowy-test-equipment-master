@@ -98,12 +98,12 @@
         },
         {
             title: '盘点员',
-            dataIndex: '​​inventoryChecker',
+            dataIndex: 'inventoryChecker',
             align:'center'
         },
         {
             title: '盘亏产品总数',
-            dataIndex: '​​totalInventoryShortage',
+            dataIndex: 'totalInventoryShortage',
             align:'center'
         },
         {
@@ -113,7 +113,7 @@
         },
         {
             title: '盘盈产品总数',
-            dataIndex: '​​totalInventoryOverage',
+            dataIndex: 'totalInventoryOverage',
             align:'center'
         },
         {

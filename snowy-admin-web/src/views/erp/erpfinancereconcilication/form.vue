@@ -8,6 +8,11 @@
     >
         <a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal">
             <a-row :gutter="16">
+				<a-col :span="12">
+                    <a-form-item label="对账单编码：" name="number">
+                        <a-input v-model:value="formData.number" placeholder="请输入对账单编码" allow-clear @input="handleInput"/>
+                    </a-form-item>
+                </a-col>
                 <a-col :span="12">
                     <a-form-item label="客户/供应商编码：" name="counterpartyNumber">
                         <a-input v-model:value="formData.counterpartyNumber" placeholder="请输入客户/供应商编码" allow-clear />
@@ -34,12 +39,12 @@
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
-                    <a-form-item label="应收/付款金额(含税)：" name="priceIncludinTax">
+                    <a-form-item label="应收/付款金额(含税): " name="priceIncludinTax">
                         <a-input v-model:value="formData.priceIncludinTax" placeholder="请输入应收/付款金额(含税)" allow-clear />
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
-                    <a-form-item label="应收/付金额(含税)：" name="netPrice">
+                    <a-form-item label="应收/付金额(含税): " name="netPrice">
                         <a-input v-model:value="formData.netPrice" placeholder="请输入应收/付金额(含税)" allow-clear />
                     </a-form-item>
                 </a-col>
@@ -81,6 +86,8 @@
     import { cloneDeep } from 'lodash-es'
     import { required } from '@/utils/formRules'
     import erpFinanceReconcilicationApi from '@/api/erp/erpFinanceReconcilicationApi'
+	//编码前缀
+	const prefix = "DZ"
     // 抽屉状态
     const open = ref(false)
     const emit = defineEmits({ successful: null })
@@ -122,6 +129,12 @@
                 })
         })
     }
+	const handleInput = (e) => {
+		const value = e.target.value;
+    	if (!value.startsWith(prefix)) {
+        	formData.value.number = prefix + value.replace(prefix, '');
+    	}
+	}
     // 抛出函数
     defineExpose({
         onOpen

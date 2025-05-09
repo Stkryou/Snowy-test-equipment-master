@@ -24,7 +24,7 @@
                 <a-input v-model:value="formData.phone" placeholder="请输入电话" allow-clear />
             </a-form-item>
             <a-form-item label="手机号：" name="mobilePhone">
-                <a-input v-model:value="formData.mobilePhone" placeholder="请输入手机号" allow-clear />
+                <a-input v-model:value="formData.mobilePhone" placeholder="请输入手机号" allow-clear/>
             </a-form-item>
             <a-form-item label="职位：" name="position">
                 <a-input v-model:value="formData.position" placeholder="请输入职位" allow-clear />
@@ -72,11 +72,26 @@
         formData.value = {}
         open.value = false
     }
+	 // 手机号验证规则
+	 const validateMobilePhone = (rule, value, callback) => {
+        if (!value) {
+            return callback(new Error('请输入手机号'))
+        }
+        // 手机号正则表达式
+        const reg = /^1[3-9]\d{9}$/
+        if (reg.test(value)) {
+            callback()
+        } else {
+            callback(new Error('请输入正确的手机号格式'))
+        }
+    }
     // 默认要校验的
     const formRules = {
         name:[{required,message:'请输入姓名',trigger:'blur'}],
         sex:[{required,message:'请选择性别',trigger:'blur'}],
-        mobilePhone:[{required,message:'请输入手机号',trigger:'blur'}],
+        mobilePhone:[{required,message:'请输入手机号',trigger:'blur'},
+			{ validator: validateMobilePhone, trigger: 'blur' }
+		],
     }
     // 验证并提交数据
     const onSubmit = () => {

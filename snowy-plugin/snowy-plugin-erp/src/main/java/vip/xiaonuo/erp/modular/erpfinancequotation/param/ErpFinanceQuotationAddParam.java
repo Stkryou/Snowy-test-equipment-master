@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.erp.modular.erpfinancequotation.param;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -33,42 +34,52 @@ public class ErpFinanceQuotationAddParam {
 
     /** 报价单编码 */
     @Schema(description = "报价单编码")
+    @ExcelProperty("报价单编号")
     private String number;
 
     /** 客户编码 */
     @Schema(description = "客户编码")
+    @ExcelProperty("选择客户")
     private String customNumber;
 
     /** 出库仓库 */
     @Schema(description = "出库仓库")
+    @ExcelProperty("出库仓库")
     private String outboundWarehouse;
 
     /** 报价日期 */
     @Schema(description = "报价日期")
+    @ExcelProperty("报价日期")
     private Date quatationDate;
 
     /** 销售原价总额 */
     @Schema(description = "销售原价总额")
+    @ExcelProperty("销售原价总额(含税)/元")
     private BigDecimal totalOriginalPrice;
 
     /** 优惠金额 */
     @Schema(description = "优惠金额")
+    @ExcelProperty("优惠金额/元")
     private BigDecimal discountAmount;
 
     /** 整单折扣率 */
     @Schema(description = "整单折扣率")
+    @ExcelProperty("整单折扣率%")
     private String discountRate;
 
     /** 销售订单金额（含税） */
     @Schema(description = "销售订单金额（含税）")
+    @ExcelProperty("销售订单金额(含税)/元")
     private BigDecimal agreedTotalPrice;
 
     /** 报价毛利率 */
     @Schema(description = "报价毛利率")
+    @ExcelProperty("报价毛利率%")
     private String quotationGrossMargin;
 
     /** 成本总价 */
     @Schema(description = "成本总价")
+    @ExcelProperty("成本总价")
     private BigDecimal totalCost;
 
 }

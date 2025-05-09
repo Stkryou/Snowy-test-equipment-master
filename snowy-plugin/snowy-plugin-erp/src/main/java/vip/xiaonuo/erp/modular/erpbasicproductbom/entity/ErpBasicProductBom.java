@@ -43,13 +43,13 @@ public class ErpBasicProductBom {
     @Schema(description = "方案设计ID")
     private String projectDesignId;
 
+    /** 方案设计ID */
+    @Schema(description = "方案设计名称")
+    private String projectDesignName;
+
     /** 产品ID */
     @Schema(description = "产品ID")
     private String productId;
-
-    /** BOM父级ID */
-    @Schema(description = "BOM父级ID")
-    private String bomIdParent;
 
     /** 选择生产工序 */
     @Schema(description = "选择生产工序")

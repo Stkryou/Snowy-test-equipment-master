@@ -12,8 +12,10 @@
  */
 package vip.xiaonuo.erp.modular.erpbasicprocess.service;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.erp.modular.erpbasicprocess.entity.ErpBasicProcess;
 import vip.xiaonuo.erp.modular.erpbasicprocess.param.ErpBasicProcessAddParam;
 import vip.xiaonuo.erp.modular.erpbasicprocess.param.ErpBasicProcessEditParam;
@@ -77,5 +79,7 @@ public interface ErpBasicProcessService extends IService<ErpBasicProcess> {
      * @date  2025/04/28 17:10
      **/
     ErpBasicProcess queryEntity(String id);
+
+    JSONObject importProcess(MultipartFile file);
 
 }

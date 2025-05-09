@@ -52,4 +52,8 @@ public class ErpBasicProductBomPageParam {
     @Schema(description = "BOM编码")
     private String number;
 
+    /** 方案设计 **/
+    @Schema(description = "方案设计")
+    private String projectDesignId;
+
 }

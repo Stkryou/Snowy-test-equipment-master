@@ -82,6 +82,11 @@
             align:'center'
         },
         {
+            title: '生产班组',
+            dataIndex: 'team',
+            align:'center'
+        },
+        {
             title: '班组长ID',
             dataIndex: 'teamLeaderId',
             align:'center'
