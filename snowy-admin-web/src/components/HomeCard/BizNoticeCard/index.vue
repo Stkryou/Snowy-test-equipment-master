@@ -1,5 +1,5 @@
 <template>
-	<a-card :bordered="false" :title="title" :loading="apiLoading">
+	<a-card :bordered="false" :title="title" :loading="apiLoading" class="notice-card-fixed-height">
 		<template #extra><a @click="leaveFor('/biz/notice')">更多</a></template>
 		<a-table
 			:columns="columns"
@@ -85,5 +85,20 @@
 <style scoped>
 	:deep(.ant-card-body) {
 		padding-top: 0 !important;
+	}
+	.notice-card-fixed-height {
+		height: 160px;
+		display: flex;
+		flex-direction: column;
+	}
+	.notice-card-fixed-height :deep(.ant-card-body) {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+	}
+	.notice-card-fixed-height :deep(.ant-table-wrapper) {
+		flex: 1;
+		overflow: auto;
 	}
 </style>

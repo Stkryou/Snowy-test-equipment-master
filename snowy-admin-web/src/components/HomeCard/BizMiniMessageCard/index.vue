@@ -122,6 +122,7 @@
 
 <style scoped>
 	.index-message-list {
+		height: 160px;
 		overflow: auto;
 	}
 	:deep(.ant-card-body) {
