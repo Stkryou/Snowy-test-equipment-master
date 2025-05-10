@@ -43,6 +43,10 @@ public class ErpSaleOrderAddParam {
     @Schema(description = "客户编号")
     private String customNumber;
 
+    /** 方案设计ID **/
+    @Schema(description = "方案设计ID")
+    private String designID;
+
     /** 出口仓库 */
     @Schema(description = "出口仓库")
     private String outboundWarehouse;

@@ -133,4 +133,13 @@ public class ErpStockController {
         return CommonResult.data(erpStockService.importStock(file));
     }
 
+    /**
+     * Erp仓库列表
+     */
+    @Operation(summary = "ERP仓库列表")
+    @SaCheckPermission("/erp/erpstock/list")
+    @GetMapping("/erp/erpstock/list")
+    public CommonResult<List<ErpStock>> erpStockList() {
+        return CommonResult.data(erpStockService.erpStockList());
+    }
 }

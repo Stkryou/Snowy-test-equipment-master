@@ -39,6 +39,10 @@ public class ErpProductProductPlanAddParam {
     @Schema(description = "销售订单ID")
     private String saleOrderId;
 
+    /** 销售订单名称 */
+    @Schema(description = "销售订单名称")
+    private String saleOrderName;
+
     /** 客户编号 */
     @Schema(description = "客户编号")
     private String number;

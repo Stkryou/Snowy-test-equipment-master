@@ -141,5 +141,16 @@ public class ErpFinanceQuotationController {
         return null;
     }
 
+    /**
+     * 报价单列表
+     */
+    @Operation(summary = "报价单列表")
+    @SaCheckPermission("/erp/erpfinancequotation/list")
+    @GetMapping("/erp/erpfinancequotation/list")
+    public CommonResult<List<ErpFinanceQuotation>> quotationList(){
+        return CommonResult.data(erpFinanceQuotationService.quotationList());
+    }
+
+
 
 }

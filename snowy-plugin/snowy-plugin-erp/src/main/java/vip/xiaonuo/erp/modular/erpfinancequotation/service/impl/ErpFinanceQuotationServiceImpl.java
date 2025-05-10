@@ -198,4 +198,12 @@ public class ErpFinanceQuotationServiceImpl extends ServiceImpl<ErpFinanceQuotat
         }
     }
 
+    @Override
+    public List<ErpFinanceQuotation> quotationList(){
+        QueryWrapper<ErpFinanceQuotation> queryWrapper = new QueryWrapper<ErpFinanceQuotation>().checkSqlInjection();
+        queryWrapper.lambda().orderByAsc(ErpFinanceQuotation::getId);
+
+        return this.list(queryWrapper);
+    }
+
 }

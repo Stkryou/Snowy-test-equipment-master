@@ -37,9 +37,10 @@ import vip.xiaonuo.erp.modular.erpproductproductplan.param.ErpProductProductPlan
 import vip.xiaonuo.erp.modular.erpproductproductplan.param.ErpProductProductPlanIdParam;
 import vip.xiaonuo.erp.modular.erpproductproductplan.param.ErpProductProductPlanPageParam;
 import vip.xiaonuo.erp.modular.erpproductproductplan.service.ErpProductProductPlanService;
+import vip.xiaonuo.erp.modular.erpstock.entity.ErpStock;
+import vip.xiaonuo.erp.modular.erpstock.service.ErpStockService;
 
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -54,6 +55,9 @@ public class ErpProductProductPlanServiceImpl extends ServiceImpl<ErpProductProd
     @Autowired
     private ErpProductProductOrderService productOrderService;
 
+    @Autowired
+    private ErpStockService stockService;
+
     @Override
     public Page<ErpProductProductPlan> page(ErpProductProductPlanPageParam erpProductProductPlanPageParam) {
         QueryWrapper<ErpProductProductPlan> queryWrapper = new QueryWrapper<ErpProductProductPlan>().checkSqlInjection();
@@ -67,7 +71,25 @@ public class ErpProductProductPlanServiceImpl extends ServiceImpl<ErpProductProd
         } else {
             queryWrapper.lambda().orderByAsc(ErpProductProductPlan::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<ErpProductProductPlan> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        List<ErpStock> stockList = stockService.list(new QueryWrapper<ErpStock>().lambda().isNotNull(ErpStock::getId));
+
+        HashMap<String, String> hash = new HashMap<>();
+
+        stockList.stream().forEach(item ->{
+            if(!hash.containsKey(item.getId())){
+                hash.put(item.getId(), item.getWarehousrName());
+            }
+        });
+
+        page.getRecords().stream().forEach(item ->{
+            if(hash.containsKey(item.getStockId())){
+                item.setStockName(hash.get(item.getStockId()));
+            }
+        });
+
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -111,7 +133,7 @@ public class ErpProductProductPlanServiceImpl extends ServiceImpl<ErpProductProd
         ErpProductProductOrder productOrder = new ErpProductProductOrder();
 
         List<ErpProductProductOrder> orderList = productOrderService.list(new QueryWrapper<ErpProductProductOrder>().lambda().isNotNull(ErpProductProductOrder::getNumber));
-        List<String> numberList = null;
+        List<String> numberList = new ArrayList<>();
 
         //检查是否已经生成
         boolean isExists[] = {false};
@@ -128,7 +150,7 @@ public class ErpProductProductPlanServiceImpl extends ServiceImpl<ErpProductProd
 
         //生产工单编码
         String number = "SCGD" + String.valueOf(ThreadLocalRandom.current().nextInt(10000000, 99999999 + 1));
-        while(numberList.contains(number) && numberList.size() != 0){
+        while(numberList.size() != 0 && numberList.contains(number)){
             number = "SCGD" + String.valueOf(ThreadLocalRandom.current().nextInt(10000000, 99999999 + 1));
         }
         productOrder.setNumber(number);

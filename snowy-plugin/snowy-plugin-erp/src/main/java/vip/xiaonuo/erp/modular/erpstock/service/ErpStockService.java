@@ -85,4 +85,10 @@ public interface ErpStockService extends IService<ErpStock> {
      */
     JSONObject importStock(MultipartFile file);
 
+    /**
+     * 仓库列表
+     * @return
+     */
+    List<ErpStock> erpStockList();
+
 }

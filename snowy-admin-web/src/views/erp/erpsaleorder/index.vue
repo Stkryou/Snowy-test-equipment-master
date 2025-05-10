@@ -81,6 +81,11 @@
             dataIndex: 'name',
             align:'center'
         },
+		{
+            title: '方案设计名称',
+            dataIndex: 'designName',
+            align:'center'
+        },
         {
             title: '客户编号',
             dataIndex: 'customNumber',
@@ -88,7 +93,7 @@
         },
         {
             title: '出口仓库',
-            dataIndex: 'outboundWarehouse',
+            dataIndex: 'outboundWarehouseName',
             align:'center'
         },
         {

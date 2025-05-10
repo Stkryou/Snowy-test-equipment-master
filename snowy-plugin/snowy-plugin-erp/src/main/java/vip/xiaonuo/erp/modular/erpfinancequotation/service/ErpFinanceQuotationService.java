@@ -82,4 +82,6 @@ public interface ErpFinanceQuotationService extends IService<ErpFinanceQuotation
 
     JSONObject importQuotation(MultipartFile file);
 
+    List<ErpFinanceQuotation> quotationList();
+
 }

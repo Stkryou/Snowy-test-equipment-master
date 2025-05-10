@@ -43,6 +43,10 @@ public class ErpProductProductPlan {
     @Schema(description = "销售订单ID")
     private String saleOrderId;
 
+    /** 销售订单名称 */
+    @Schema(description = "销售订单名称")
+    private String saleOrderName;
+
     /** 客户编号 */
     @Schema(description = "客户编号")
     private String customNumber;
@@ -58,6 +62,10 @@ public class ErpProductProductPlan {
     /** 领料仓库 */
     @Schema(description = "领料仓库")
     private String stockId;
+
+    /** 领料仓库名称 */
+    @TableField(exist = false)
+    private String stockName;
 
     /** 租户id */
     @Schema(description = "租户id")

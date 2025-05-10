@@ -47,9 +47,21 @@ public class ErpSaleOrder {
     @Schema(description = "客户编号")
     private String customNumber;
 
+    /** 方案设计ID **/
+    @Schema(description = "方案设计ID")
+    private String designId;
+
+    /** 方案设计名称 **/
+    @TableField(exist = false)
+    private String designName;
+
     /** 出口仓库 */
     @Schema(description = "出口仓库")
     private String outboundWarehouse;
+
+    /** 出口仓库 */
+    @TableField(exist = false)
+    private String outboundWarehouseName;
 
     /** 订单签订日期 */
     @Schema(description = "订单签订日期")

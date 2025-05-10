@@ -24,5 +24,9 @@ export default {
 	// 获取ERP产品库存表详情
 	erpStockDetail(data) {
 		return request('detail', data, 'get')
+	},
+	//获取ERP仓库列表
+	erpStockList(){
+		return request('list', '', 'get')
 	}
 }

@@ -24,5 +24,9 @@ export default {
 	// 获取ERP财务报价单表详情
 	erpFinanceQuotationDetail(data) {
 		return request('detail', data, 'get')
+	},
+	//获取ERP报价单列表
+	erpFinanceQuotationList(){
+		return request('list', '', 'get')
 	}
 }

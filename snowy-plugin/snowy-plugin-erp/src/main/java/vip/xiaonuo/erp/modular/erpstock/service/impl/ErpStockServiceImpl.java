@@ -200,4 +200,12 @@ public class ErpStockServiceImpl extends ServiceImpl<ErpStockMapper, ErpStock> i
         }
     }
 
+    @Override
+    public List<ErpStock> erpStockList(){
+        QueryWrapper<ErpStock> queryWrapper = new QueryWrapper<ErpStock>().checkSqlInjection();
+        queryWrapper.lambda().orderByAsc(ErpStock::getId);
+
+        return this.list(queryWrapper);
+    }
+
 }

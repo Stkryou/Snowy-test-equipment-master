@@ -14,8 +14,14 @@
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
-                    <a-form-item label="选择报价单ID：" name="quotationId">
-                        <a-input v-model:value="formData.quotationId" placeholder="请输入选择报价单ID" allow-clear />
+                    <a-form-item label="选择报价单" name="quotationId">
+                        <a-select v-model:value="formData.quotationId" placeholder="请选择报价单" show-search
+							:default-open="true"
+							:filter-option="(input, option) => option.label.toLowerCase().indexOf(input.toLowerCase()) >= 0"
+							optionFilterProp="label">
+							<a-select-option v-for="item in quotationInfoList" :key="item.id" :value="item.id"
+								:label="item.number">{{ item.number }}</a-select-option>
+						</a-select>
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
@@ -41,6 +47,7 @@
     import { cloneDeep } from 'lodash-es'
     import { required } from '@/utils/formRules'
     import erpBasicProjectDesignApi from '@/api/erp/erpBasicProjectDesignApi'
+	import erpFinanceQuotationApi from '@/api/erp/erpFinanceQuotationApi'
     // 抽屉状态
     const open = ref(false)
     const emit = defineEmits({ successful: null })
@@ -48,10 +55,18 @@
     // 表单数据
     const formData = ref({})
     const submitLoading = ref(false)
+	const quotationInfoList = ref([])
+
+	const getQuotationInfo = () =>{
+		erpFinanceQuotationApi.erpFinanceQuotationList().then((res) =>{
+			quotationInfoList.value = res
+		})
+	}
 
     // 打开抽屉
     const onOpen = (record) => {
         open.value = true
+		getQuotationInfo()
         if (record) {
             let recordData = cloneDeep(record)
             formData.value = Object.assign({}, recordData)

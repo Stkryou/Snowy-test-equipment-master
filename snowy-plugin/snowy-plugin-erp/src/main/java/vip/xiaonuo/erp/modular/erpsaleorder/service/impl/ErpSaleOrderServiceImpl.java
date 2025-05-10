@@ -27,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.erp.modular.erpbasicprojectdesign.entity.ErpBasicProjectDesign;
+import vip.xiaonuo.erp.modular.erpbasicprojectdesign.service.ErpBasicProjectDesignService;
 import vip.xiaonuo.erp.modular.erpproductproductplan.entity.ErpProductProductPlan;
 import vip.xiaonuo.erp.modular.erpproductproductplan.service.ErpProductProductPlanService;
 import vip.xiaonuo.erp.modular.erpsaleorder.entity.ErpSaleOrder;
@@ -36,7 +38,12 @@ import vip.xiaonuo.erp.modular.erpsaleorder.param.ErpSaleOrderEditParam;
 import vip.xiaonuo.erp.modular.erpsaleorder.param.ErpSaleOrderIdParam;
 import vip.xiaonuo.erp.modular.erpsaleorder.param.ErpSaleOrderPageParam;
 import vip.xiaonuo.erp.modular.erpsaleorder.service.ErpSaleOrderService;
+import vip.xiaonuo.erp.modular.erpstock.entity.ErpStock;
+import vip.xiaonuo.erp.modular.erpstock.service.ErpStockService;
 
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -52,6 +59,12 @@ public class ErpSaleOrderServiceImpl extends ServiceImpl<ErpSaleOrderMapper, Erp
 
     @Autowired
     private ErpProductProductPlanService planService;
+
+    @Autowired
+    private ErpBasicProjectDesignService designService;
+
+    @Autowired
+    private ErpStockService stockService;
 
     @Override
     public Page<ErpSaleOrder> page(ErpSaleOrderPageParam erpSaleOrderPageParam) {
@@ -69,7 +82,39 @@ public class ErpSaleOrderServiceImpl extends ServiceImpl<ErpSaleOrderMapper, Erp
         } else {
             queryWrapper.lambda().orderByAsc(ErpSaleOrder::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<ErpSaleOrder> page =  this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        //方案设计名称
+        List<ErpBasicProjectDesign> designList = designService.list(new QueryWrapper<ErpBasicProjectDesign>().lambda().isNotNull(ErpBasicProjectDesign::getId));
+
+        //仓库名称
+        List<ErpStock> stockList = stockService.list(new QueryWrapper<ErpStock>().lambda().isNotNull(ErpStock::getId));
+
+        HashMap<String, String> hashDesign = new HashMap<>();
+        HashMap<String, String> hashStock = new HashMap<>();
+
+        designList.stream().forEach(design ->{
+            if(!hashDesign.containsKey(design.getId())){
+                hashDesign.put(design.getId(), design.getName());
+            }
+        });
+
+        stockList.stream().forEach(stock ->{
+            if(!hashStock.containsKey(stock.getId())){
+                hashStock.put(stock.getId(), stock.getWarehousrName());
+            }
+        });
+
+        page.getRecords().stream().forEach(saleOrder ->{
+            if(hashDesign.containsKey(saleOrder.getDesignId())){
+                saleOrder.setDesignName(hashDesign.get(saleOrder.getDesignId()));
+            }
+            if(hashStock.containsKey(saleOrder.getOutboundWarehouse())){
+                saleOrder.setOutboundWarehouseName(hashStock.get(saleOrder.getOutboundWarehouse()));
+            }
+        });
+
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -113,7 +158,7 @@ public class ErpSaleOrderServiceImpl extends ServiceImpl<ErpSaleOrderMapper, Erp
         ErpProductProductPlan plan = new ErpProductProductPlan();
 
         List<ErpProductProductPlan> planList = planService.list(new QueryWrapper<ErpProductProductPlan>().lambda().isNotNull(ErpProductProductPlan::getNumber));
-        List<String> numberList = null;
+        List<String> numberList = new ArrayList<>();
 
         //检查是否已经生成
         boolean isExists[] = {false};
@@ -130,14 +175,20 @@ public class ErpSaleOrderServiceImpl extends ServiceImpl<ErpSaleOrderMapper, Erp
 
         //生产计划编码
         String number = "SCJH" + String.valueOf(ThreadLocalRandom.current().nextInt(10000000, 99999999 + 1));
-        while(numberList.contains(number) && numberList.size() != 0){
+        while(numberList.size() != 0 && numberList.contains(number)){
             number = "SCJH" + String.valueOf(ThreadLocalRandom.current().nextInt(10000000, 99999999 + 1));
         }
         plan.setNumber(number);
         //销售订单id
         plan.setSaleOrderId(saleOrder.getId());
+        //销售订单名称
+        plan.setSaleOrderName(saleOrder.getName());
         //客户编码
         plan.setCustomNumber(saleOrder.getCustomNumber());
+        //计划开始日期
+        plan.setStartDate(new Date());
+        //领料仓库
+//        plan.setStockId(saleOrder.getOutboundWarehouse());//不确定是不是同一个仓库
 
         try{
             planService.save(plan);
