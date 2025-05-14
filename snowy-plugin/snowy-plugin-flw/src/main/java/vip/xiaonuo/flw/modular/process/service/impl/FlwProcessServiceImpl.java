@@ -825,6 +825,7 @@ public class FlwProcessServiceImpl implements FlwProcessService {
             if(ObjectUtil.isEmpty(historicProcessInstance)) {
                 return CollectionUtil.newArrayList();
             }
+            processInstanceId = historicProcessInstance.getRootProcessInstanceId();
             historicActivityInstanceList = historyService.createHistoricActivityInstanceQuery()
                     .processInstanceId(processInstanceId).list();
             if(ObjectUtil.isEmpty(historicActivityInstanceList)) {

@@ -47,6 +47,10 @@ public class QualityManagmentInspectionAction {
     @Schema(description = "生产任务ID")
     private String productId;
 
+    /**产品编码**/
+    @Schema(description ="产品编码")
+    private String productNumber;
+
     /** 租户id */
     @Schema(description = "租户id")
     private String tenantId;

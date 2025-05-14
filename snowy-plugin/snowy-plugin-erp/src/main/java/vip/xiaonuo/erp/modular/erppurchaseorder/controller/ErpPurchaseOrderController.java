@@ -13,6 +13,7 @@
 package vip.xiaonuo.erp.modular.erppurchaseorder.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -119,6 +120,16 @@ public class ErpPurchaseOrderController {
     @GetMapping("/erp/erppurchaseorder/detail")
     public CommonResult<ErpPurchaseOrder> detail(@Valid ErpPurchaseOrderIdParam erpPurchaseOrderIdParam) {
         return CommonResult.data(erpPurchaseOrderService.detail(erpPurchaseOrderIdParam));
+    }
+
+    /**
+     * 采购订单确认
+     */
+    @Operation(summary = "ERP采购订单确认")
+    @SaCheckPermission("/erp/erppurchaseorder/conform")
+    @PostMapping("/erp/erppurchaseorder/conform")
+    public CommonResult<JSONObject> conform(@RequestBody @Valid ErpPurchaseOrder purchaseOrder){
+        return CommonResult.data(erpPurchaseOrderService.conform(purchaseOrder));
     }
 
 }

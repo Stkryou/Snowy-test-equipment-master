@@ -255,8 +255,10 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
                 }
             }
             action.setActionName(actionName + "清单");
-            //生产任务id
-            action.setProductId(productOrderId);
+            //生产任务工单
+            action.setProductId(params.getStr("taskCode"));
+            //产品编码
+            action.setProductNumber(params.getStr("productNumber"));
             //清单类型
             action.setActionType(checkType);
 

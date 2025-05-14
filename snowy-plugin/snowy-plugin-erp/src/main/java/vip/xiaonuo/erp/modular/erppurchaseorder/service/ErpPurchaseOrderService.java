@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.erp.modular.erppurchaseorder.service;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import vip.xiaonuo.erp.modular.erppurchaseorder.entity.ErpPurchaseOrder;
@@ -77,5 +78,11 @@ public interface ErpPurchaseOrderService extends IService<ErpPurchaseOrder> {
      * @date  2025/04/28 17:42
      **/
     ErpPurchaseOrder queryEntity(String id);
+
+    /**
+     * 采购订单确认
+     */
+    JSONObject conform(ErpPurchaseOrder purchaseOrder);
+
 
 }

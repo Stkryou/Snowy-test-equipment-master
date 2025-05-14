@@ -41,7 +41,7 @@
 			<template #bodyCell="{ column, record }">
 				<!-- BOM编码按钮 -->
 				<template v-if="column.dataIndex === 'number'">
-					<a @click="taskDetailRef.onOpen(record.productId)" style="color: blue">{{ record.number }}</a>
+					<a @click="taskDetailRef.onOpen(record)" style="color: blue">{{ record.number }}</a>
 				</template>
 
 				<template v-if="column.dataIndex === 'action'">
@@ -58,7 +58,7 @@
 	</a-card>
 	<Form ref="formRef" @successful="tableRef.refresh(true)" />
 	<!-- 这里需要引入点击后出现的页面 -->
-	<detail ref="taskDetailRef" />
+	<detail ref="taskDetailRef"  @successful="tableRef.refresh(true)"/>
 </template>
 
 <script setup name="erpbasicproductbom">
@@ -197,4 +197,8 @@
 		record.value = data
 		open.value = true
 	}
+	// 抛出函数
+    defineExpose({
+        onOpen
+    })
 </script>

@@ -13,6 +13,7 @@
 package vip.xiaonuo.erp.modular.erpfinancepayment.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -119,6 +120,16 @@ public class ErpFinancePaymentController {
     @GetMapping("/erp/erpfinancepayment/detail")
     public CommonResult<ErpFinancePayment> detail(@Valid ErpFinancePaymentIdParam erpFinancePaymentIdParam) {
         return CommonResult.data(erpFinancePaymentService.detail(erpFinancePaymentIdParam));
+    }
+
+    /**
+     * 对账
+     */
+    @Operation(summary = "应付账单对账")
+    @SaCheckPermission("/erp/erpfinancepayment/check")
+    @PostMapping("/erp/erpfinancepayment/check")
+    public CommonResult<JSONObject> check(@RequestBody @Valid ErpFinancePayment erpFinancePayment){
+        return CommonResult.data(erpFinancePaymentService.check(erpFinancePayment));
     }
 
 }

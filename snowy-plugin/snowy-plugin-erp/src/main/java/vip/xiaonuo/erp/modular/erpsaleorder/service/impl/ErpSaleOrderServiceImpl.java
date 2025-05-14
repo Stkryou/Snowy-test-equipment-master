@@ -29,6 +29,8 @@ import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.entity.ErpBasicProjectDesign;
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.service.ErpBasicProjectDesignService;
+import vip.xiaonuo.erp.modular.erpfinancereceipt.entity.ErpFinanceReceipt;
+import vip.xiaonuo.erp.modular.erpfinancereceipt.service.ErpFinanceReceiptService;
 import vip.xiaonuo.erp.modular.erpproductproductplan.entity.ErpProductProductPlan;
 import vip.xiaonuo.erp.modular.erpproductproductplan.service.ErpProductProductPlanService;
 import vip.xiaonuo.erp.modular.erpsaleorder.entity.ErpSaleOrder;
@@ -65,6 +67,9 @@ public class ErpSaleOrderServiceImpl extends ServiceImpl<ErpSaleOrderMapper, Erp
 
     @Autowired
     private ErpStockService stockService;
+
+    @Autowired
+    private ErpFinanceReceiptService erpFinanceReceiptService;
 
     @Override
     public Page<ErpSaleOrder> page(ErpSaleOrderPageParam erpSaleOrderPageParam) {
@@ -200,5 +205,33 @@ public class ErpSaleOrderServiceImpl extends ServiceImpl<ErpSaleOrderMapper, Erp
 
         return JSONUtil.createObj().set("sucess", "生成计划生成成功");
     }
+
+    @Override
+    public JSONObject saleOrderConform(ErpSaleOrder saleOrder){
+//        if(existReceipt(saleOrder.getId())){
+//            return JSONUtil.createObj().set("error", "该销售订单已经生成了应收账款，能重复生成");
+//        }
+        ErpFinanceReceipt receipt = new ErpFinanceReceipt();
+
+        //类型（销售收款/退货收款）
+        receipt.setType("销售收款");
+        //销售订单ID
+        receipt.setOutReturnId(saleOrder.getId());
+
+        erpFinanceReceiptService.save(receipt);
+
+        return JSONUtil.createObj().set("sucess", "销售订单确认完成，应收账款已生成");
+    }
+
+//    public Boolean existReceipt(String id){
+//        List<ErpFinanceReceipt> receipts = erpFinanceReceiptService.list(new QueryWrapper<ErpFinanceReceipt>()
+//                .checkSqlInjection()
+//                .eq(ErpFinanceReceipt::getOutReturnId, id));
+//
+//        if(receipts.isEmpty()){
+//            return false;
+//        }
+//        return true;
+//    }
 
 }

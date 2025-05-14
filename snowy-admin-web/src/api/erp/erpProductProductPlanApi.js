@@ -24,5 +24,12 @@ export default {
 	// 获取ERP生产管理成产计划表详情
 	erpProductProductPlanDetail(data) {
 		return request('detail', data, 'get')
+	},
+	// 生产计划执行
+	actionProductPlan(data) {
+		return request('action', data, 'post')
+	},
+	existProductOrder(data){
+		return request('exist', data, 'get')
 	}
 }

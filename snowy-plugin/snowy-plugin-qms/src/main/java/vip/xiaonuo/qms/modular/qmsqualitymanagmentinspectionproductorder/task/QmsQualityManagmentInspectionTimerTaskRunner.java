@@ -54,8 +54,9 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
 //        String tenantId = "-1";
 
         // 目标 API 地址
-        String url = "http://47.94.74.147:8403/MESAPI/Task/GetTaskByTime";
+//        String url = "http://47.94.74.147:8403/MESAPI/Task/GetTaskByTime";
 
+        String url ="http://4458cysj5577.vicp.fun:43997/MESAPI/Task/GetTaskByTime";
         try {
             // 构造请求体（假设是 JSON 格式）
             Map<String, Object> requestBody = new HashMap<>();
@@ -64,7 +65,7 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
             LocalDateTime timeTo = now;
             // 向前推12小时（减12小时）
             LocalDateTime timeFrom = now.minusHours(24);
-//            LocalDateTime timeFrom = LocalDateTime.of(2025, 4, 20, 0, 0, 0);
+//            LocalDateTime timeFrom = LocalDateTime.of(2025, 4, 12, 0, 0, 0);
 //            System.out.println(timeFrom);
             requestBody.put("timeFrom", timeFrom);
             requestBody.put("timeTo", timeTo);
@@ -107,9 +108,9 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
             //生产生任务编号
             productOrder.setTaskCode(item.get("taskscode").toString());
             //生产任务名称
-            productOrder.setProductTaskName(item.get("producT_NAME").toString() + item.get("createtime").toString()+ "任务");
+//            productOrder.setProductTaskName(item.get("taskCode").toString());
             //产品编码
-            productOrder.setProductNumber(item.get("pid").toString());
+            productOrder.setProductNumber(item.get("prO_CODE").toString());
             //产品名称
             productOrder.setProductName(item.get("producT_NAME").toString());
             //规格型号

@@ -46,6 +46,7 @@
             <template #bodyCell="{ column, record }">
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
+						<a @click="purchaseOrderConform(record)" >确认</a>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('erpPurchaseOrderEdit')">编辑</a>
                         <a-divider type="vertical" v-if="hasPerm(['erpPurchaseOrderEdit', 'erpPurchaseOrderDelete'], 'and')" />
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteErpPurchaseOrder(record)">
@@ -203,4 +204,8 @@
             tableRef.value.clearRefreshSelected()
         })
     }
+	//采购订单确认
+	const purchaseOrderConform = (params) =>{
+		erpPurchaseOrderApi.erpPurchaseOrderConform(params)
+	}
 </script>

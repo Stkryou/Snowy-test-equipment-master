@@ -24,5 +24,9 @@ export default {
 	// 获取ERP销售订单表详情
 	erpSaleOrderDetail(data) {
 		return request('detail', data, 'get')
+	},
+	//销售订单确认
+	erpSaleOrderConform(data){
+		return request('conform', data, 'post')
 	}
 }

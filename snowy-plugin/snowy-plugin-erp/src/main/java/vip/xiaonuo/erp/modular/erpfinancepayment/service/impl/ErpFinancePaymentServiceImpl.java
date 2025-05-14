@@ -16,14 +16,19 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONNull;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.erp.modular.erpcustom.entity.ErpCustom;
 import vip.xiaonuo.erp.modular.erpfinancepayment.entity.ErpFinancePayment;
 import vip.xiaonuo.erp.modular.erpfinancepayment.mapper.ErpFinancePaymentMapper;
 import vip.xiaonuo.erp.modular.erpfinancepayment.param.ErpFinancePaymentAddParam;
@@ -31,8 +36,13 @@ import vip.xiaonuo.erp.modular.erpfinancepayment.param.ErpFinancePaymentEditPara
 import vip.xiaonuo.erp.modular.erpfinancepayment.param.ErpFinancePaymentIdParam;
 import vip.xiaonuo.erp.modular.erpfinancepayment.param.ErpFinancePaymentPageParam;
 import vip.xiaonuo.erp.modular.erpfinancepayment.service.ErpFinancePaymentService;
+import vip.xiaonuo.erp.modular.erppurchaseorder.entity.ErpPurchaseOrder;
+import vip.xiaonuo.erp.modular.erppurchaseorder.service.ErpPurchaseOrderService;
+import vip.xiaonuo.erp.modular.erpsupplier.entity.ErpSupplier;
+import vip.xiaonuo.erp.modular.erpsupplier.service.ErpSupplierService;
 
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * ERP财务应付账款表Service接口实现类
@@ -43,6 +53,11 @@ import java.util.List;
 @Service
 public class ErpFinancePaymentServiceImpl extends ServiceImpl<ErpFinancePaymentMapper, ErpFinancePayment> implements ErpFinancePaymentService {
 
+    @Autowired
+    private ErpPurchaseOrderService purchaseOrderService;
+
+    @Autowired
+    private ErpSupplierService supplierService;
 
     @Override
     public Page<ErpFinancePayment> page(ErpFinancePaymentPageParam erpFinancePaymentPageParam) {
@@ -94,6 +109,48 @@ public class ErpFinancePaymentServiceImpl extends ServiceImpl<ErpFinancePaymentM
             throw new CommonException("ERP财务应付账款表不存在，id值为：{}", id);
         }
         return erpFinancePayment;
+    }
+
+    @Override
+    public void addBypurchaseOrder(ErpPurchaseOrder purchaseOrder){
+        if(existPaynent(purchaseOrder)){
+            throw new CommonException("该订单已存在应付账单");
+        }
+        ErpFinancePayment payment = new ErpFinancePayment();
+        //采购订单ID
+        payment.setPurchaseOrderId(purchaseOrder.getId());
+        //产品ID
+        /**
+         * 先放一下
+         */
+        //应付状态
+        payment.setPaymentStatus(true);
+        //应付金额
+        payment.setPaymentAmount(purchaseOrder.getPurchaseOrderPrice());
+        //付款状态
+        payment.setPaymentStatus(false);
+
+        this.save(payment);
+    }
+
+    public Boolean existPaynent(ErpPurchaseOrder purchaseOrder){
+
+        List<ErpFinancePayment> paymentList = this.list(new QueryWrapper<ErpFinancePayment>().checkSqlInjection()
+                .lambda()
+                .eq(ErpFinancePayment::getPurchaseOrderId, purchaseOrder.getId()));
+
+        if(paymentList.isEmpty()){
+            return false;
+        }
+
+        return true;
+    }
+
+    @Override
+    public JSONObject check(ErpFinancePayment payment){
+
+
+        return JSONUtil.createObj().set("sucess", "生成对账单完成");
     }
 
 }

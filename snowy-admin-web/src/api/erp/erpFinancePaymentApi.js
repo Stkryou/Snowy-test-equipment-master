@@ -24,5 +24,9 @@ export default {
 	// 获取ERP财务应付账款表详情
 	erpFinancePaymentDetail(data) {
 		return request('detail', data, 'get')
+	},
+	//应付账单对账
+	erpFinancePaymentCheck(data){
+		return request('check', data, 'post')
 	}
 }

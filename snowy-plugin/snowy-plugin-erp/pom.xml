@@ -29,6 +29,10 @@
             <groupId>vip.xiaonuo</groupId>
             <artifactId>snowy-plugin-sys-api</artifactId>
         </dependency>
+        <dependency>
+            <groupId>vip.xiaonuo</groupId>
+            <artifactId>snowy-plugin-flw-api</artifactId>
+        </dependency>
 
         <!--        &lt;!&ndash; 引入系统接口，用于授权角色等功能 &ndash;&gt;-->
         <!--        <dependency>-->

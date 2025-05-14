@@ -36,6 +36,10 @@
 							<a-button type="link" danger size="small"
 								v-if="hasPerm('erpProductProductPlanDelete')">删除</a-button>
 						</a-popconfirm>
+						<a>
+							<a-button type="link" danger size="small" :disabled=record.existProductOrder
+								@click="actionProductPlan(record)">执行</a-button>
+						</a>
 					</a-space>
 				</template>
 			</template>
@@ -55,6 +59,8 @@ const searchFormRef = ref()
 const tableRef = ref()
 const formRef = ref()
 const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
+//是否存在工单了
+const existOrder = ref()
 const columns = [
 	{
 		title: '生产计划编号',
@@ -142,5 +148,18 @@ const deleteBatchErpProductProductPlan = (params) => {
 	erpProductProductPlanApi.erpProductProductPlanDelete(params).then(() => {
 		tableRef.value.clearRefreshSelected()
 	})
+}
+//执行生产计划
+const actionProductPlan = (params) => {
+	erpProductProductPlanApi.actionProductPlan(params).then(() => {
+		tableRef.value.clearRefreshSelected()
+	})
+}
+//生产计划已经执行？
+const existProductOrder = (record) => {
+	let params = {
+		id: record.id
+	}
+	return erpProductProductPlanApi.existProductOrder(params);
 }
 </script>

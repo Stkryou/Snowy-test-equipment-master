@@ -41,7 +41,7 @@ public class ErpProductProductOrder {
 
     /** 生产工单名称 */
     @Schema(description = "生产工单名称")
-    private String workOrderName;
+    private String name;
 
     /** 生产班组 */
     @Schema(description = "生产班组")

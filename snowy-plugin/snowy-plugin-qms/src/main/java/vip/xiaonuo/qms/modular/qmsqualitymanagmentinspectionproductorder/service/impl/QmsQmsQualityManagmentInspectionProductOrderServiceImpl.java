@@ -79,14 +79,14 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
     @Override
     public Page<QmsQualityManagmentInspectionProductOrder> page(QmsQualityManagmentInspectionProductOrderPageParam qmsQualityManagmentInspectionProductOrderPageParam) {
         QueryWrapper<QmsQualityManagmentInspectionProductOrder> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionProductOrder>().checkSqlInjection();
-        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getProductTaskName())) {
-            queryWrapper.lambda().like(QmsQualityManagmentInspectionProductOrder::getProductTaskName, qmsQualityManagmentInspectionProductOrderPageParam.getProductTaskName());
+        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getTaskCode())) {
+            queryWrapper.lambda().like(QmsQualityManagmentInspectionProductOrder::getTaskCode, qmsQualityManagmentInspectionProductOrderPageParam.getTaskCode());
         }
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getWorkshop())) {
             queryWrapper.lambda().eq(QmsQualityManagmentInspectionProductOrder::getWorkshop, qmsQualityManagmentInspectionProductOrderPageParam.getWorkshop());
         }
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getProductNumber())) {
-            queryWrapper.lambda().eq(QmsQualityManagmentInspectionProductOrder::getProductNumber, qmsQualityManagmentInspectionProductOrderPageParam.getProductNumber());
+            queryWrapper.lambda().like(QmsQualityManagmentInspectionProductOrder::getProductNumber, qmsQualityManagmentInspectionProductOrderPageParam.getProductNumber());
         }
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getProductName())) {
             queryWrapper.lambda().like(QmsQualityManagmentInspectionProductOrder::getProductName, qmsQualityManagmentInspectionProductOrderPageParam.getProductName());

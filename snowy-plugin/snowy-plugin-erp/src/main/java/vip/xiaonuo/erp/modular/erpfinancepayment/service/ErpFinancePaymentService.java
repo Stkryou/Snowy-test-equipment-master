@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.erp.modular.erpfinancepayment.service;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import vip.xiaonuo.erp.modular.erpfinancepayment.entity.ErpFinancePayment;
@@ -19,6 +20,7 @@ import vip.xiaonuo.erp.modular.erpfinancepayment.param.ErpFinancePaymentAddParam
 import vip.xiaonuo.erp.modular.erpfinancepayment.param.ErpFinancePaymentEditParam;
 import vip.xiaonuo.erp.modular.erpfinancepayment.param.ErpFinancePaymentIdParam;
 import vip.xiaonuo.erp.modular.erpfinancepayment.param.ErpFinancePaymentPageParam;
+import vip.xiaonuo.erp.modular.erppurchaseorder.entity.ErpPurchaseOrder;
 
 import java.util.List;
 
@@ -77,5 +79,16 @@ public interface ErpFinancePaymentService extends IService<ErpFinancePayment> {
      * @date  2025/04/28 17:23
      **/
     ErpFinancePayment queryEntity(String id);
+
+
+    /**
+     *生成付款单-根据采购订单
+     */
+    void addBypurchaseOrder(ErpPurchaseOrder purchaseOrder);
+
+    /**
+     * 对账-应付款
+     */
+    JSONObject check(ErpFinancePayment payment);
 
 }

@@ -28,5 +28,9 @@ export default {
 	//获取ERP报价单列表
 	erpFinanceQuotationList(){
 		return request('list', '', 'get')
+	},
+	//发起报价单审核流程
+	erpFinanceQuotationFlw(){
+		return request('start', data, 'post')
 	}
 }

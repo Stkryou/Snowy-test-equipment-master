@@ -51,7 +51,7 @@ public class ErpProductProductOrderServiceImpl extends ServiceImpl<ErpProductPro
             queryWrapper.lambda().eq(ErpProductProductOrder::getNumber, erpProductProductOrderPageParam.getNumber());
         }
         if(ObjectUtil.isNotEmpty(erpProductProductOrderPageParam.getName())) {
-            queryWrapper.lambda().like(ErpProductProductOrder::getWorkOrderName, erpProductProductOrderPageParam.getName());
+            queryWrapper.lambda().like(ErpProductProductOrder::getName, erpProductProductOrderPageParam.getName());
         }
         if(ObjectUtil.isNotEmpty(erpProductProductOrderPageParam.getState())) {
             queryWrapper.lambda().eq(ErpProductProductOrder::getState, erpProductProductOrderPageParam.getState());

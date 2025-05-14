@@ -14,6 +14,7 @@ package vip.xiaonuo.erp.modular.erpfinancereconcilication.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import vip.xiaonuo.erp.modular.erpfinancepayment.entity.ErpFinancePayment;
 import vip.xiaonuo.erp.modular.erpfinancereconcilication.entity.ErpFinanceReconcilication;
 import vip.xiaonuo.erp.modular.erpfinancereconcilication.param.ErpFinanceReconcilicationAddParam;
 import vip.xiaonuo.erp.modular.erpfinancereconcilication.param.ErpFinanceReconcilicationEditParam;
@@ -77,5 +78,10 @@ public interface ErpFinanceReconcilicationService extends IService<ErpFinanceRec
      * @date  2025/04/28 17:30
      **/
     ErpFinanceReconcilication queryEntity(String id);
+
+    /**
+     * 是否存在对账单-根据应付（收）账单id
+     */
+    Boolean existByFinanceId(ErpFinancePayment payment);
 
 }

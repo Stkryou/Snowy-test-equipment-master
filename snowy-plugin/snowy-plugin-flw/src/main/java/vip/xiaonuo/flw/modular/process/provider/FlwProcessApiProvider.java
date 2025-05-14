@@ -13,6 +13,7 @@
 package vip.xiaonuo.flw.modular.process.provider;
 
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.json.JSON;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import jakarta.annotation.Resource;
@@ -21,6 +22,7 @@ import vip.xiaonuo.flw.api.FlwProcessApi;
 import vip.xiaonuo.flw.modular.process.param.FlwProcessDraftIdParam;
 import vip.xiaonuo.flw.modular.process.param.FlwProcessIdParam;
 import vip.xiaonuo.flw.modular.process.param.FlwProcessStartParam;
+import vip.xiaonuo.flw.modular.process.result.FlwProcessDetailResult;
 import vip.xiaonuo.flw.modular.process.service.FlwProcessService;
 
 import java.util.List;

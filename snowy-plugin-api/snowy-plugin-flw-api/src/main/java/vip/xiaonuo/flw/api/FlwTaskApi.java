@@ -79,4 +79,9 @@ public interface FlwTaskApi {
      * @date 2024/10/23 13:33
      **/
     void completeExternalTaskByProcessInstanceId(String processInstanceId);
+
+    /**
+     * 根据流程id获取任务进度
+     */
+    JSONObject getFlwInstanceDetail(String instanceId);
 }

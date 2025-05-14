@@ -137,7 +137,7 @@ public class QmsQualityManagmentInspectionTaskServiceImpl extends ServiceImpl<Qm
                 //模板ID
                 qmsQualityManagmentInspectionTask.setModelId(product.getModelId());
                 //生产工单ID
-                qmsQualityManagmentInspectionTask.setProcessOrderId(product.getId());
+                qmsQualityManagmentInspectionTask.setProcessOrderId(product.getTaskCode());
                 //质检清单ID
                 qmsQualityManagmentInspectionTask.setActionId(actionId);
                 //产品名称

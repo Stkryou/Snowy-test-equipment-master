@@ -86,4 +86,11 @@ public interface ErpSaleOrderService extends IService<ErpSaleOrder> {
      */
     JSONObject generateProductPlan(ErpSaleOrder saleOrder);
 
+    /**
+     * 销售订单确认
+     * @param saleOrder
+     * @return
+     */
+    JSONObject saleOrderConform(ErpSaleOrder saleOrder);
+
 }

@@ -85,4 +85,9 @@ public interface ErpProductProductPlanService extends IService<ErpProductProduct
 
     JSONObject action(ErpProductProductPlan productPlan);
 
+    /**
+     * 生产工单是否已经生成
+     */
+    Boolean existProductOrder(String id);
+
 }

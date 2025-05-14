@@ -28,7 +28,7 @@ public class QmsQualityManagmentInspectionProductOrderAddParam {
 
     /** 生产任务名称 */
     @Schema(description = "生产任务名称")
-    private String productTaskName;
+    private String taskCode;
 
     /** 产品编码 */
     @Schema(description = "产品编码")

@@ -132,4 +132,14 @@ public class ErpSaleOrderController {
         return CommonResult.data(erpSaleOrderService.generateProductPlan(saleOrder));
     }
 
+    /**
+     * 销售订单确认
+     */
+    @Operation(summary = "销售订单确认（）")
+    @SaCheckPermission("/erp/erpsaleorder/conform")
+    @PostMapping("/erp/erpsaleorder/conform")
+    public CommonResult<JSONObject> saleOrderConform(@RequestBody @Valid ErpSaleOrder saleOrder){
+        return CommonResult.data(erpSaleOrderService.saleOrderConform(saleOrder));
+    }
+
 }

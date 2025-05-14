@@ -132,4 +132,14 @@ public class ErpProductProductPlanController {
         return CommonResult.data(erpProductProductPlanService.action(productProductPlan));
     }
 
+    /**
+     * 生产计划是否已经生成
+     */
+    @Operation(summary = "生产计划执行")
+    @SaCheckPermission("/erp/erpproductproductplan/exist")
+    @GetMapping("/erp/erpproductproductplan/exist")
+    public Boolean existProductOrder(String id){
+        return erpProductProductPlanService.existProductOrder(id);
+    }
+
 }

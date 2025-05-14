@@ -12,8 +12,8 @@
 						</a-form-item>
 					</a-col>
 					<a-col :span="12">
-						<a-form-item label="生产工单" name="id">
-							<a-input v-model:value="formData.id" disabled />
+						<a-form-item label="生产工单" name="taskCode">
+							<a-input v-model:value="formData.taskCode" disabled />
 						</a-form-item>
 					</a-col>
 					<a-col :span="12">

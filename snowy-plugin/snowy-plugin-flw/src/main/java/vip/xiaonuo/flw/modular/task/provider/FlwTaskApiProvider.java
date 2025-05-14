@@ -31,6 +31,10 @@ import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.flw.api.FlwTaskApi;
 import vip.xiaonuo.flw.core.util.NodeTenantUtil;
 import vip.xiaonuo.flw.modular.model.service.FlwModelService;
+import vip.xiaonuo.flw.modular.process.param.FlwProcessIdParam;
+import vip.xiaonuo.flw.modular.task.param.FlwTaskIdParam;
+import vip.xiaonuo.flw.modular.task.result.FlwTaskDetailResult;
+import vip.xiaonuo.flw.modular.task.service.FlwTaskService;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -58,6 +62,9 @@ public class FlwTaskApiProvider implements FlwTaskApi {
 
     @Resource
     private ExternalTaskService externalTaskService;
+
+    @Resource
+    private FlwTaskService flwTaskService;
 
     @Override
     public List<JSONObject> getTodoProcessInstanceIdListByCurrentLoginUser(String modelId, String nodeId) {
@@ -155,5 +162,12 @@ public class FlwTaskApiProvider implements FlwTaskApi {
             throw new CommonException("流程定义不存在，id值为：{}", definitionId);
         }
         return processDefinition.getKey();
+    }
+
+    @Override
+    public JSONObject getFlwInstanceDetail(String id){
+        FlwTaskIdParam flwTaskIdParam = new FlwTaskIdParam();
+        flwTaskIdParam.setId(id);
+        return JSONUtil.parseObj(flwTaskService.detail(flwTaskIdParam));
     }
 }

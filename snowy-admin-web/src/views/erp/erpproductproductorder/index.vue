@@ -8,8 +8,8 @@
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
-                    <a-form-item label="生产工单名称" name="workOrderName">
-                        <a-input v-model:value="searchFormState.workOrderName" placeholder="请输入生产工单名称" />
+                    <a-form-item label="生产工单名称" name="name">
+                        <a-input v-model:value="searchFormState.name" placeholder="请输入生产工单名称" />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
@@ -83,7 +83,7 @@
         },
         {
             title: '生产工单名称',
-            dataIndex: 'workOrderName',
+            dataIndex: 'name',
             align:'center'
         },
         {

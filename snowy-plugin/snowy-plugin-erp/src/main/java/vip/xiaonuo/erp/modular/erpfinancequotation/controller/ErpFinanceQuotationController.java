@@ -136,9 +136,8 @@ public class ErpFinanceQuotationController {
     @Operation(summary = "发起报价单审批流程")
     @SaCheckPermission("/erp/erpfinancequotation/start")
     @PostMapping("/erp/erpfinancequotation/start")
-    public CommonResult<JSONObject> start(){
-//        return CommonResult.data(erpFinanceQuotationService.start());
-        return null;
+    public CommonResult<JSONObject> start(@RequestBody @Valid ErpFinanceQuotation quotation){
+        return CommonResult.data(erpFinanceQuotationService.start(quotation));
     }
 
     /**

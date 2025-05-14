@@ -30,6 +30,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.camunda.bpm.engine.history.HistoricProcessInstance;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -43,10 +45,15 @@ import vip.xiaonuo.erp.modular.erpfinancequotation.param.ErpFinanceQuotationEdit
 import vip.xiaonuo.erp.modular.erpfinancequotation.param.ErpFinanceQuotationIdParam;
 import vip.xiaonuo.erp.modular.erpfinancequotation.param.ErpFinanceQuotationPageParam;
 import vip.xiaonuo.erp.modular.erpfinancequotation.service.ErpFinanceQuotationService;
+import vip.xiaonuo.erp.modular.flowquotationform.entity.FlowQuotationform;
+import vip.xiaonuo.erp.modular.flowquotationform.service.FlowQuotationformService;
+import vip.xiaonuo.flw.api.FlwProcessApi;
+import vip.xiaonuo.flw.api.FlwTaskApi;
 
 import java.io.File;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -60,6 +67,15 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class ErpFinanceQuotationServiceImpl extends ServiceImpl<ErpFinanceQuotationMapper, ErpFinanceQuotation> implements ErpFinanceQuotationService {
 
+
+    @Autowired
+    private FlwProcessApi flwProcessApi;
+
+    @Autowired
+    private FlwTaskApi flwTaskApi;
+
+    @Autowired
+    private FlowQuotationformService quotationformService;
 
     @Override
     public Page<ErpFinanceQuotation> page(ErpFinanceQuotationPageParam erpFinanceQuotationPageParam) {
@@ -204,6 +220,54 @@ public class ErpFinanceQuotationServiceImpl extends ServiceImpl<ErpFinanceQuotat
         queryWrapper.lambda().orderByAsc(ErpFinanceQuotation::getId);
 
         return this.list(queryWrapper);
+    }
+
+    @Override
+    public JSONObject start(ErpFinanceQuotation quotation){
+        //获取最新发起的一条流程
+        FlowQuotationform quotationform = quotationformService.getOne(new QueryWrapper<FlowQuotationform>()
+                .lambda()
+                .eq(FlowQuotationform::getQuotationId, quotation.getId())
+                .orderByDesc(FlowQuotationform::getCreateTime)
+                .last("limit 1"));
+
+        List<JSONObject> processList = flwProcessApi.getCommentListByProcessInstanceIdOrBusinessId(quotationform.getId());
+
+        if(processList.size() == 0){
+            return JSONUtil.createObj().set("msg", "流程未启动");
+        }
+        //获取最新的一条流程实例
+        String instanceId = getLatestRecord(processList).getStr("taskId");
+        JSONObject jsonObject = flwTaskApi.getFlwInstanceDetail(instanceId);
+
+        String stateCode = jsonObject.getStr("stateCode");
+        if(stateCode.equals(HistoricProcessInstance.STATE_ACTIVE)){
+            return JSONUtil.createObj().set("msg", "流程待审核");
+        }else if(stateCode.equals(HistoricProcessInstance.STATE_SUSPENDED)){
+            return JSONUtil.createObj().set("msg", "审批不通过，请重新发起审批");
+        }else if(stateCode.equals(HistoricProcessInstance.STATE_COMPLETED)){
+            System.out.println("执行");
+        }
+
+        return JSONUtil.createObj().set("sucess", "报价执行");
+    }
+
+    public JSONObject getLatestRecord(List<JSONObject> JSONList){
+        // 初始化最新对象记录器
+        JSONObject latestObject = null;
+
+        for (JSONObject jsonObject : JSONList) {
+            // 时间比较逻辑
+            Date currentDate = jsonObject.getDate("initiatorTime");
+            Date latestDate = latestObject != null ? latestObject.getDate("initiatorTime") : null;
+
+            // 更新最新对象
+            if (latestDate == null || currentDate.after(latestDate)) {
+                latestObject = jsonObject;
+            }
+        }
+
+        return latestObject;
     }
 
 }

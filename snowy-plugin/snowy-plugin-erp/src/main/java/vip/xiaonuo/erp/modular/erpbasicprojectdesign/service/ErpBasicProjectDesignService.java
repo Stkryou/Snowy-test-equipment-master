@@ -81,5 +81,4 @@ public interface ErpBasicProjectDesignService extends IService<ErpBasicProjectDe
     ErpBasicProjectDesign queryEntity(String id);
 
     JSONObject importProjectDesign(MultipartFile file);
-
 }

@@ -67,6 +67,9 @@ public class ErpProductProductPlan {
     @TableField(exist = false)
     private String stockName;
 
+    @TableField(exist = false)
+    private Boolean existProductOrder;
+
     /** 租户id */
     @Schema(description = "租户id")
     private String tenantId;

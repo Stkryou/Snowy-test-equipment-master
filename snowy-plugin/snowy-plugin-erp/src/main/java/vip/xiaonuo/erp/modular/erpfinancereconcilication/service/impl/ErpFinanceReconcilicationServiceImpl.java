@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.erp.modular.erpfinancepayment.entity.ErpFinancePayment;
 import vip.xiaonuo.erp.modular.erpfinancereconcilication.entity.ErpFinanceReconcilication;
 import vip.xiaonuo.erp.modular.erpfinancereconcilication.mapper.ErpFinanceReconcilicationMapper;
 import vip.xiaonuo.erp.modular.erpfinancereconcilication.param.ErpFinanceReconcilicationAddParam;
@@ -98,5 +99,16 @@ public class ErpFinanceReconcilicationServiceImpl extends ServiceImpl<ErpFinance
         }
         return erpFinanceReconcilication;
     }
+
+    @Override
+    public Boolean existByFinanceId(ErpFinancePayment payment){
+        List<ErpFinanceReconcilication> reconcilications = this.list(new QueryWrapper<ErpFinanceReconcilication>()
+                .checkSqlInjection()
+                .lambda()
+                .eq(ErpFinanceReconcilication::getPaymentId, payment.getId()));
+
+        return true;
+    }
+
 
 }

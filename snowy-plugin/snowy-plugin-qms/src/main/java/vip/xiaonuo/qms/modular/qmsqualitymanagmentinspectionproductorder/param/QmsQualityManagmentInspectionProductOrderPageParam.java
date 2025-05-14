@@ -46,9 +46,9 @@ public class QmsQualityManagmentInspectionProductOrderPageParam {
     @Schema(description = "关键词")
     private String searchKey;
 
-    /** 生产任务名称 */
-    @Schema(description = "生产任务名称")
-    private String productTaskName;
+    /** 生产任务编号 */
+    @Schema(description = "生产任务编号")
+    private String taskCode;
 
     /** 车间代码 */
     @Schema(description = "车间代码")

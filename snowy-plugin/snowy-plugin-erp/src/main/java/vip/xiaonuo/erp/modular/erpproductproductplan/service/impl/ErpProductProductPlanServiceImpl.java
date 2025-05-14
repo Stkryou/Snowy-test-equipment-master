@@ -87,6 +87,7 @@ public class ErpProductProductPlanServiceImpl extends ServiceImpl<ErpProductProd
             if(hash.containsKey(item.getStockId())){
                 item.setStockName(hash.get(item.getStockId()));
             }
+            item.setExistProductOrder(existProductOrder(item.getId()));
         });
 
         return page;
@@ -157,7 +158,7 @@ public class ErpProductProductPlanServiceImpl extends ServiceImpl<ErpProductProd
         //生产计划ID
         productOrder.setProductionPlanId(productPlan.getId());
         //生产工单名称
-        productOrder.setWorkOrderName(number);
+        productOrder.setName(number);
         //工单开始日期
         productOrder.setStartDate(new Date());
         //工单状态
@@ -172,6 +173,15 @@ public class ErpProductProductPlanServiceImpl extends ServiceImpl<ErpProductProd
 
 
         return JSONUtil.createObj().set("sucess", "执行完成");
+    }
+
+    @Override
+    public Boolean existProductOrder(String id){
+       ErpProductProductOrder order = productOrderService.getOne(new QueryWrapper<ErpProductProductOrder>().lambda().eq(ErpProductProductOrder::getProductionPlanId, id).last("limit 1"));
+       if(order != null){
+           return true;
+       }
+       return false;
     }
 
 }

@@ -129,11 +129,16 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
                 jsObject.set("equipmentNumber", item.getEquipmentNumber());
                 jsObject.set("equipmentName", item.getEquipmentName());
                 jsObject.set("equipmentCategoryId", item.getEquipmentCategoryId());
-                jsObject.set("equipmentCategoryName", item.getEquipmentCategoryName());
+//                jsObject.set("equipmentCategoryName", item.getEquipmentCategoryName());
+
+                BizEquipmentCategory category = bizEquipmentCategoryService.getById(jsObject.getStr("equipmentCategoryId"));
+                jsObject.set("equipmentCategoryName", category.getCategoryName());
                 item.setEquipmentQrCode(CommonQrcodeUtil.generateQRCodeBase64(jsObject, 200 ,200));
             } catch (IOException e) {
                 e.printStackTrace();
             } catch (WriterException e) {
+                e.printStackTrace();
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         });

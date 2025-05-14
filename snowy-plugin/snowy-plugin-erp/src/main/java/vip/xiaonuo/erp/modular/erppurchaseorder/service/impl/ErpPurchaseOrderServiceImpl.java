@@ -16,14 +16,19 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.erp.modular.erpfinancepayment.entity.ErpFinancePayment;
+import vip.xiaonuo.erp.modular.erpfinancepayment.service.ErpFinancePaymentService;
 import vip.xiaonuo.erp.modular.erppurchaseorder.entity.ErpPurchaseOrder;
 import vip.xiaonuo.erp.modular.erppurchaseorder.mapper.ErpPurchaseOrderMapper;
 import vip.xiaonuo.erp.modular.erppurchaseorder.param.ErpPurchaseOrderAddParam;
@@ -43,6 +48,10 @@ import java.util.List;
 @Service
 public class ErpPurchaseOrderServiceImpl extends ServiceImpl<ErpPurchaseOrderMapper, ErpPurchaseOrder> implements ErpPurchaseOrderService {
 
+
+    @Autowired
+    //应付账款
+    private ErpFinancePaymentService paymentService;
 
     @Override
     public Page<ErpPurchaseOrder> page(ErpPurchaseOrderPageParam erpPurchaseOrderPageParam) {
@@ -97,6 +106,30 @@ public class ErpPurchaseOrderServiceImpl extends ServiceImpl<ErpPurchaseOrderMap
             throw new CommonException("ERP采购订单表不存在，id值为：{}", id);
         }
         return erpPurchaseOrder;
+    }
+
+    @Override
+    @Transactional
+    public JSONObject conform(ErpPurchaseOrder purchaseOrder){
+        if(exitsPayment(purchaseOrder)){
+            return JSONUtil.createObj().set("error", "该采购订单已确认，不要重复确认");
+        }
+
+        //生成应付账单
+        paymentService.addBypurchaseOrder(purchaseOrder);
+
+        this.updateById(purchaseOrder);
+
+        return JSONUtil.createObj().set("success", "确认完成，应付账单已生成");
+    }
+
+    //是否已生成应付账单
+    public boolean exitsPayment(ErpPurchaseOrder purchaseOrder){
+        List<ErpFinancePayment> payments = paymentService.list(new QueryWrapper<ErpFinancePayment>().lambda().eq(ErpFinancePayment::getPurchaseOrderId, purchaseOrder.getId()));
+        if(payments.size() > 0){
+            return true;
+        }
+        return false;
     }
 
 }

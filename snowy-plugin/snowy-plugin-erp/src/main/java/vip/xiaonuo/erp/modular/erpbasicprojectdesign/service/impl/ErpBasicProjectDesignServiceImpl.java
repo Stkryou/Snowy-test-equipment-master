@@ -31,8 +31,6 @@ import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
-import vip.xiaonuo.erp.modular.erpbasicproduct.entity.ErpBasicProduct;
-import vip.xiaonuo.erp.modular.erpbasicproduct.param.ErpBasicProductAddParam;
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.entity.ErpBasicProjectDesign;
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.mapper.ErpBasicProjectDesignMapper;
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.param.ErpBasicProjectDesignAddParam;
@@ -40,7 +38,6 @@ import vip.xiaonuo.erp.modular.erpbasicprojectdesign.param.ErpBasicProjectDesign
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.param.ErpBasicProjectDesignIdParam;
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.param.ErpBasicProjectDesignPageParam;
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.service.ErpBasicProjectDesignService;
-import vip.xiaonuo.erp.modular.erpfinancequotation.entity.ErpFinanceQuotation;
 import vip.xiaonuo.erp.modular.erpfinancequotation.service.ErpFinanceQuotationService;
 
 import java.io.File;

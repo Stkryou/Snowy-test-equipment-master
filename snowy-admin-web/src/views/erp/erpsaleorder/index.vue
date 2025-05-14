@@ -46,6 +46,7 @@
             <template #bodyCell="{ column, record }">
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
+                        <a @click="saleOrderConform(record)" v-if="hasPerm('erpSaleOrderEdit')">确认</a>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('erpSaleOrderEdit')">编辑</a>
                         <a-divider type="vertical" v-if="hasPerm(['erpSaleOrderEdit', 'erpSaleOrderDelete'], 'and')" />
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteErpSaleOrder(record)">
@@ -191,6 +192,9 @@
             return data
         })
     }
+	const saleOrderConform = (record) =>{
+		erpSaleOrderApi.erpSaleOrderConform(record)
+	}
     // 重置
     const reset = () => {
         searchFormRef.value.resetFields()
