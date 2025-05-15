@@ -16,5 +16,6 @@
                 PRODUCT_NUMBER = #{PRODUCT_NUMBER}
             </if>
         </where>
+        LIMIT 1
     </select>
 </mapper>

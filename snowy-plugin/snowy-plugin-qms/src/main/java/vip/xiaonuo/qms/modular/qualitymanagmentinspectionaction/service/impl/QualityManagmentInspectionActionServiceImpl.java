@@ -119,7 +119,7 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
                 //默认合格
                 boolean isQualified = true;
                 for(QmsQualityManagmentInspectionTask item: taskList){
-                    if(item.getQualityCheckResult() == null  && item.getQualityCheckResultValue() == null){
+                    if((item.getQualityCheckResult() == null  && item.getQualityCheckResultValue() == null) || item.getQualityCheckResult().equals("未检验")){
                         order.setResult("未检验完成");
                         isQualified = false;
                         break;
@@ -186,7 +186,7 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
 
 
         //工单号与模板号
-        String productOrderId = params.getStr("id");
+        String productOrderId = params.getStr("taskCode");
         if(!params.containsKey("modelId")){
             return CommonResult.error("请传入modelId");
         }
@@ -219,7 +219,7 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
 
 
             //获取产品工单详情
-            QueryWrapper<QmsQualityManagmentInspectionProductOrder> qw = new QueryWrapper<QmsQualityManagmentInspectionProductOrder>().eq("ID", productOrderId);
+            QueryWrapper<QmsQualityManagmentInspectionProductOrder> qw = new QueryWrapper<QmsQualityManagmentInspectionProductOrder>().eq("TASK_CODE", productOrderId);
             QmsQualityManagmentInspectionProductOrder productOrder = qmsProductService.getOne(qw);
 
             if (ObjectUtil.isEmpty(qmsItemList)) {

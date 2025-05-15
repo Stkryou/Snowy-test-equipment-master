@@ -32,8 +32,8 @@ import * as pdfjsLib from 'pdfjs-dist/build/pdf';
 import 'pdfjs-dist/web/pdf_viewer.css';
 
 // PDF 配置
-pdfjsLib.GlobalWorkerOptions.workerSrc = "/build/pdf.worker.min.js"
-	// 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/build/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc = "/build/pdf.worker.js"
+// pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/build/pdf.worker.min.js';
 
 const open = ref(false)
 const emit = defineEmits({ successful: null })
@@ -56,7 +56,7 @@ const onOpen = (record) => {
 		console.log(record)
 		let recordData = cloneDeep(record)
 		formData.value = Object.assign({}, recordData)
-		console.log(formData.value,'data')
+		console.log(formData.value, 'data')
 		formData.value.sopUrl = formData.value.response || formData.value.fileUrl;
 		// 初始化 PDF 文档
 		loadPDF()
@@ -69,7 +69,7 @@ const loadPDF = async (url) => {
 		const loadingTask = pdfjsLib.getDocument({
 			url: formData.value.sopUrl,
 			// cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/cmaps/',
-			cMapUrl:'/cmaps/',
+			cMapUrl: '/cmaps/',
 			cMapPacked: true
 		});
 
@@ -88,7 +88,7 @@ const renderPage = async () => {
 	const page = await pdfInstance.getPage(currentPage.value);
 	const viewport = page.getViewport({ scale: scale.value });
 
-	
+
 
 	// 确保 Canvas 存在
 	if (!currentCanvas.value) {
@@ -153,28 +153,28 @@ onBeforeUnmount(() => {
 
 <style>
 .pdf-viewer {
-  max-width: 100%;
-  overflow: auto;
-  border: 1px solid #eee;
-  background: #f9f9f9;
+	max-width: 100%;
+	overflow: auto;
+	border: 1px solid #eee;
+	background: #f9f9f9;
 }
 
 .controls {
-  padding: 10px;
-  background: #fff;
-  border-bottom: 1px solid #eee;
-  display: flex;
-  gap: 15px;
-  align-items: center;
+	padding: 10px;
+	background: #fff;
+	border-bottom: 1px solid #eee;
+	display: flex;
+	gap: 15px;
+	align-items: center;
 }
 
 .canvas-wrapper {
-  margin: 20px auto;
-  text-align: center;
+	margin: 20px auto;
+	text-align: center;
 }
 
 canvas {
-  margin: 10px auto;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+	margin: 10px auto;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 </style>

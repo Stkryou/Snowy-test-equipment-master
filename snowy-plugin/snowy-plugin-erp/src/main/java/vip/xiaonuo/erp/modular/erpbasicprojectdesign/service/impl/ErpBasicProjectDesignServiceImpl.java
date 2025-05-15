@@ -61,6 +61,9 @@ public class ErpBasicProjectDesignServiceImpl extends ServiceImpl<ErpBasicProjec
         if(ObjectUtil.isNotEmpty(erpBasicProjectDesignPageParam.getName())) {
             queryWrapper.lambda().like(ErpBasicProjectDesign::getName, erpBasicProjectDesignPageParam.getName());
         }
+        if(ObjectUtil.isNotEmpty(erpBasicProjectDesignPageParam.getNumber())) {
+            queryWrapper.lambda().like(ErpBasicProjectDesign::getNumber, erpBasicProjectDesignPageParam.getNumber());
+        }
         if(ObjectUtil.isAllNotEmpty(erpBasicProjectDesignPageParam.getSortField(), erpBasicProjectDesignPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(erpBasicProjectDesignPageParam.getSortOrder());
             queryWrapper.orderBy(true, erpBasicProjectDesignPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),

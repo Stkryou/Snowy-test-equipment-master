@@ -89,11 +89,12 @@
 	// 常量定义
 	const QUALITY_RESULTS = [
 		{ label: '合格', value: '合格' },
-		{ label: '不合格', value: '不合格' }
+		{ label: '不合格', value: '不合格' },
+		// { label: '未检验', value: '未检验'}
 	]
 
 	const DEFAULT_PAGE_SIZE = 999
-	const DEFAULT_QUALITY_RESULT = '合格'
+	const DEFAULT_QUALITY_RESULT = '未检验'
 
 	// 响应式状态
 	const formData = ref({})

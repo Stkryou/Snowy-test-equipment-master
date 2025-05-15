@@ -1,21 +1,15 @@
 <template>
 	<xn-form-container title="详情信息" :width="1200" v-model:open="open" @close="onClose">
 		<!--导航按钮-->
-		<div class="nav-buttons">
-			<a-tabs v-model:activeKey="activeTab" type="card">
-				<a-tab-pane key="bom" tab="BOM信息">
-					<bomdetail :bomId="formData.id" v-if="activeTab === 'bom'" />
-				</a-tab-pane>
-				<a-tab-pane key="product" tab="产品信息">
-					<productdetail :productId="formData.productId" v-if="activeTab === 'product'" />
-				</a-tab-pane>
-				<a-tab-pane key="design" tab="方案设计">
-					<designdetail :designId="formData.projectDesignId" v-if="activeTab === 'design'" />
-				</a-tab-pane>
-			</a-tabs>
-
-			<!-- 内容区域 -->
-			<!-- 使用新的详情组件 -->
+		<!-- 添加顶部按钮组 -->
+		<div class="tab-switch-buttons">
+			<a-button v-for="(tab, index) in tabs" :key="index" @click="switchTab(tab.key)"
+				:class="{ 'active': activeTab === tab.key }">
+				{{ tab.name }}
+			</a-button>
+		</div>
+		<!--内容区域-->
+		<div>
 			<component :is="currentComponent" :data="formData" />
 		</div>
 
@@ -34,6 +28,17 @@ const activeTab = ref('bom') // 默认激活第一个Tab
 const formData = ref({}) // 接收主页面传递的数据
 const loading = ref(false)
 
+// 定义标签页数据
+const tabs = [
+	{ key: 'bom', name: 'BOM信息' },
+	{ key: 'product', name: '产品信息' },
+	{ key: 'design', name: '方案设计' }
+];
+
+// 切换标签页方法
+const switchTab = (tabKey) => {
+	activeTab.value = tabKey;
+};
 const currentComponent = computed(() => {
 	return {
 		bom: bomdetail,

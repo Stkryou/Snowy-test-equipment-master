@@ -37,6 +37,10 @@ public class ErpBasicProjectDesignAddParam {
     @ExcelProperty("方案名称")
     private String name;
 
+    /** 方案设计编码 */
+    @Schema(description = "方案编码")
+    private String number;
+
     /** 选择报价单ID */
     @Schema(description = "选择报价单ID")
     @ExcelProperty("选择报价单")

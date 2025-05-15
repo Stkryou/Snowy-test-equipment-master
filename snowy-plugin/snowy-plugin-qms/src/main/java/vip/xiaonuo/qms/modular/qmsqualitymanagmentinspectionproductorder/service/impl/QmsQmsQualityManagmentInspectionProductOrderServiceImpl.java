@@ -185,7 +185,7 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
 
         //首检
         QueryWrapper<QualityManagmentInspectionAction> qwFirst = new QueryWrapper<QualityManagmentInspectionAction>().checkSqlInjection();
-        qwFirst.lambda().eq(QualityManagmentInspectionAction::getProductId, productOrder.getId());
+        qwFirst.lambda().eq(QualityManagmentInspectionAction::getProductId, productOrder.getTaskCode());
         qwFirst.lambda().eq(QualityManagmentInspectionAction::getActionType, QmsQualityManagmentInspectionConstants.CHECK_TYPE_FIRST);
         if(qmsActionService.exists(qwFirst)){
             result.set("CHECK_TYPE_FIRST",true);
@@ -193,7 +193,7 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
 
         //巡检
         QueryWrapper<QualityManagmentInspectionAction> qwPtrol = new QueryWrapper<QualityManagmentInspectionAction>().checkSqlInjection();
-        qwPtrol.lambda().eq(QualityManagmentInspectionAction::getProductId, productOrder.getId());
+        qwPtrol.lambda().eq(QualityManagmentInspectionAction::getProductId, productOrder.getTaskCode());
         qwPtrol.lambda().eq(QualityManagmentInspectionAction::getActionType, QmsQualityManagmentInspectionConstants.CHECK_TYPE_PATROL);
         if(qmsActionService.exists(qwPtrol)){
             result.set("CHECK_TYPE_PATROL",true);
@@ -201,7 +201,7 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
 
         //末检
         QueryWrapper<QualityManagmentInspectionAction> qwFinal = new QueryWrapper<QualityManagmentInspectionAction>().checkSqlInjection();
-        qwFinal.lambda().eq(QualityManagmentInspectionAction::getProductId, productOrder.getId());
+        qwFinal.lambda().eq(QualityManagmentInspectionAction::getProductId, productOrder.getTaskCode());
         qwFinal.lambda().eq(QualityManagmentInspectionAction::getActionType, QmsQualityManagmentInspectionConstants.CHECK_TYPE_FINAL);
         if(qmsActionService.exists(qwFinal)){
             result.set("CHECK_TYPE_FINAL",true);
@@ -209,7 +209,7 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
 
         //自检
         QueryWrapper<QualityManagmentInspectionAction> qwSelf = new QueryWrapper<QualityManagmentInspectionAction>().checkSqlInjection();
-        qwSelf.lambda().eq(QualityManagmentInspectionAction::getProductId, productOrder.getId());
+        qwSelf.lambda().eq(QualityManagmentInspectionAction::getProductId, productOrder.getTaskCode());
         qwSelf.lambda().eq(QualityManagmentInspectionAction::getActionType, QmsQualityManagmentInspectionConstants.CHECK_TYPE_SELF);
         if(qmsActionService.exists(qwSelf)){
             result.set("CHECK_TYPE_SELF",qmsActionService.count(qwSelf));

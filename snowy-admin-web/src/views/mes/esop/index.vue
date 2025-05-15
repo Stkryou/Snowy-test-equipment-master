@@ -74,7 +74,7 @@ import * as pdfjsLib from 'pdfjs-dist/build/pdf';
 import 'pdfjs-dist/web/pdf_viewer.css';
 
 // PDF 配置
-pdfjsLib.GlobalWorkerOptions.workerSrc = "/build/pdf.worker.min.js"
+pdfjsLib.GlobalWorkerOptions.workerSrc = "/build/pdf.worker.js"
 
 // 状态管理
 const currentPage = ref(1);

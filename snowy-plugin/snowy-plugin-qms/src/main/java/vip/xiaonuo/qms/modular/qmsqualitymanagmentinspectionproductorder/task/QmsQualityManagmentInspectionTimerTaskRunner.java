@@ -1,7 +1,9 @@
 package vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.task;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import net.bytebuddy.asm.Advice;
@@ -98,41 +100,72 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
             n++;
 
         } catch (Exception e) {
+            e.printStackTrace();
             log.error("请求外部接口失败: {}", e.getMessage());
         }
     }
 
     void add(List<LinkedHashMap<String, Object>> jsonObjects, String tenantId){
         jsonObjects.stream().forEach(item -> {
-            QmsQualityManagmentInspectionProductOrder productOrder = new QmsQualityManagmentInspectionProductOrder();
+            QmsQualityManagmentInspectionProductOrder productOrder = qmsProductService.getOne(new QueryWrapper<QmsQualityManagmentInspectionProductOrder>()
+                    .lambda()
+                    .eq(QmsQualityManagmentInspectionProductOrder::getTaskCode, item.get("taskscode").toString())
+                    .eq(QmsQualityManagmentInspectionProductOrder::getTenantId, tenantId));
+            if(ObjectUtil.isEmpty(productOrder)){
+                productOrder = new QmsQualityManagmentInspectionProductOrder();
+            }
+
             //生产生任务编号
             productOrder.setTaskCode(item.get("taskscode").toString());
             //生产任务名称
-//            productOrder.setProductTaskName(item.get("taskCode").toString());
+//            productOrder.setProductTaskName(item.get("taskCode").toString() + "-任务");
             //产品编码
-            productOrder.setProductNumber(item.get("prO_CODE").toString());
+            if(item.containsKey("prO_CODE") && ObjectUtil.isNotEmpty(item.get("prO_CODE"))) {
+                productOrder.setProductNumber(item.get("prO_CODE").toString());
+            }
             //产品名称
-            productOrder.setProductName(item.get("producT_NAME").toString());
+            if(item.containsKey("producT_NAME") && ObjectUtil.isNotEmpty(item.get("producT_NAME"))) {
+                productOrder.setProductName(item.get("producT_NAME").toString());
+            }
             //规格型号
-            productOrder.setProductSpecification(item.get("prO_MODEL").toString());
+            if(item.containsKey("prO_MODEL") && ObjectUtil.isNotEmpty(item.get("prO_MODEL"))) {
+                productOrder.setProductSpecification(item.get("prO_MODEL").toString());
+            }
             //生产车间
-            productOrder.setWorkshop(item.get("manufactory").toString());
+            if(item.containsKey("manufactory") && ObjectUtil.isNotEmpty(item.get("manufactory"))){
+                productOrder.setWorkshop(item.get("manufactory").toString());
+            }
+
             //生产线
-            productOrder.setProductLine((Double) item.get("tasksquantity"));
+            if(item.containsKey("tasksquantity") && ObjectUtil.isNotEmpty(item.get("tasksquantity"))) {
+                productOrder.setProductLine((Double) item.get("tasksquantity"));
+            }
             //计划数
-            productOrder.setPlannedQuantity((Double) item.get("tasksquantity"));
+            if(item.containsKey("tasksquantity") && ObjectUtil.isNotEmpty(item.get("tasksquantity"))) {
+                productOrder.setPlannedQuantity((Double) item.get("tasksquantity"));
+            }
             //任务状态
-            productOrder.setTaskState(item.get("taskstate").toString());
+            if(item.containsKey("taskstate") && ObjectUtil.isNotEmpty(item.get("taskstate"))) {
+                productOrder.setTaskState(item.get("taskstate").toString());
+            }
             //创建时间-模板解析
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
 
-            productOrder.setCreateTime(LocalDateTime.parse(item.get("createtime").toString(), formatter));
+            if(item.containsKey("createtime") && ObjectUtil.isNotEmpty(item.get("createtime"))) {
+                productOrder.setCreateTime(LocalDateTime.parse(item.get("createtime").toString(), formatter));
+            }
             //创建人
-            productOrder.setCreateUser(item.get("creatoR_ID").toString());
+            if(item.containsKey("creatoR_ID") && ObjectUtil.isNotEmpty(item.get("creatoR_ID"))) {
+                productOrder.setCreateUser(item.get("creatoR_ID").toString());
+            }
             //创建人姓名
-            productOrder.setCreateUserName(item.get("creatoR_NAME").toString());
+            if(item.containsKey("creatoR_NAME") && ObjectUtil.isNotEmpty(item.get("creatoR_NAME"))) {
+                productOrder.setCreateUserName(item.get("creatoR_NAME").toString());
+            }
             //工艺ID
-            productOrder.setProcessId(item.get("gyid").toString());
+            if(item.containsKey("gyid") && ObjectUtil.isNotEmpty(item.get("gyid"))) {
+                productOrder.setProcessId(item.get("gyid").toString());
+            }
             //工艺名称
 //            productOrder.setProcessName(item.getString());
             //模板ID-通过产品编码即产品id获取，因为产品id和模板是一对一关系

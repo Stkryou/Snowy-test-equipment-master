@@ -52,6 +52,10 @@ public class ErpBasicProjectDesignPageParam {
     @Schema(description = "方案名称")
     private String name;
 
+    /** 方案设计编码 */
+    @Schema(description = "方案编码")
+    private String number;
+
     /**报价单ID */
     @Schema(description = "报价单ID")
     private String quotationId;

@@ -51,17 +51,24 @@
 				<template v-if="column.dataIndex === 'actionName'">
 					<a-button type="link" size="small" @click="handleInspection(record)">{{ record.actionName }}</a-button>
 				</template>
+				<template v-if="column.dataIndex === 'action'">
+					<a-space>
+						<a-button type="link" size="small" @click="handleResult(record)">质检结果明细</a-button>
+					</a-space>
+				</template>
 			</template>
 		</s-table>
 	</a-card>
 
 	<Taskform ref="taskformRef" @successful="tableRef.refresh(true)" />
+	<TaskResultForm ref="taskresultRef" @successful="tableRef.refresh(true)" />
 </template>
 
 <script setup name="qualitymanagmentinspectionaction">
 	import tool from '@/utils/tool'
 	import { cloneDeep } from 'lodash-es'
 	import Taskform from './components/taskform.vue'
+	import TaskResultForm from './components/taskresultform.vue'
 	import { ref } from 'vue'
 	import qualityManagmentInspectionActionApi from '@/api/qms/qualityManagmentInspectionActionApi'
 	const searchFormState = ref({})
@@ -70,6 +77,7 @@
 
 	const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 	const taskformRef = ref()
+	const taskresultRef = ref()
 	const columns = [
 		{
 			title: '清单类型',
@@ -103,6 +111,15 @@
 			align: 'center'
 		}
 	]
+	// 操作栏通过权限判断是否显示
+	// if ({{ formData.value.result }} === '合格') {
+		columns.push({
+			title: '操作',
+			dataIndex: 'action',
+			align: 'center',
+			width: '150px'
+		})
+	// }
 
 	const selectedRowKeys = ref([])
 	// 列表选择配置
@@ -151,5 +168,10 @@
 	// 处理质检任务检查
 	const handleInspection = (record) => {
 		taskformRef.value.onOpen(record)
+	}
+
+	//处理质检结果清单
+	const handleResult = (record) => {
+		taskresultRef.value.onOpen(record)
 	}
 </script>

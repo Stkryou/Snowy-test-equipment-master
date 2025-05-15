@@ -13,6 +13,11 @@
                         <a-input v-model:value="formData.name" placeholder="请输入方案名称" allow-clear />
                     </a-form-item>
                 </a-col>
+				<a-col :span="12">
+                    <a-form-item label="方案设计编码：" name="number">
+                        <a-input v-model:value="formData.number" placeholder="请输入方案设计编码" allow-clear />
+                    </a-form-item>
+                </a-col>
                 <a-col :span="12">
                     <a-form-item label="选择报价单" name="quotationId">
                         <a-select v-model:value="formData.quotationId" placeholder="请选择报价单" show-search

@@ -8,6 +8,11 @@
 					</a-form-item>
 				</a-col>
 				<a-col :span="6">
+					<a-form-item label="方案设计编码" name="number">
+						<a-input v-model:value="searchFormState.number" placeholder="请输入方案名称" />
+					</a-form-item>
+				</a-col>
+				<a-col :span="6">
 					<a-button type="primary" @click="tableRef.refresh(true)">查询</a-button>
 					<a-button style="margin: 0 8px" @click="reset">重置</a-button>
 				</a-col>
@@ -59,6 +64,11 @@ const columns = [
 	{
 		title: '方案名称',
 		dataIndex: 'name',
+		align: 'center'
+	},
+	{
+		title: '方案设计编码',
+		dataIndex: 'number',
 		align: 'center'
 	},
 	{
