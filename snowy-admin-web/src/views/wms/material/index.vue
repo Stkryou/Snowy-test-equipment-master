@@ -171,6 +171,16 @@ const columns = [
         align: 'center'
     },
     {
+        title:'最大库存',
+        dataIndex: 'maxStock',
+        align: 'center'
+    },
+    {
+        title:'最小库存',
+        dataIndex:'minStock',
+        align: 'center'
+    },
+    {
         title: '备注',
         dataIndex: 'note',
         align: 'center'
