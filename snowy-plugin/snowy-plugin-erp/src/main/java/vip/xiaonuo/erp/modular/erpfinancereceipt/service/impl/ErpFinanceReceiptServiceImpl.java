@@ -16,9 +16,12 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -31,6 +34,8 @@ import vip.xiaonuo.erp.modular.erpfinancereceipt.param.ErpFinanceReceiptEditPara
 import vip.xiaonuo.erp.modular.erpfinancereceipt.param.ErpFinanceReceiptIdParam;
 import vip.xiaonuo.erp.modular.erpfinancereceipt.param.ErpFinanceReceiptPageParam;
 import vip.xiaonuo.erp.modular.erpfinancereceipt.service.ErpFinanceReceiptService;
+import vip.xiaonuo.erp.modular.erpfinancereconcilication.entity.ErpFinanceReconcilication;
+import vip.xiaonuo.erp.modular.erpfinancereconcilication.service.ErpFinanceReconcilicationService;
 
 import java.util.List;
 
@@ -43,6 +48,8 @@ import java.util.List;
 @Service
 public class ErpFinanceReceiptServiceImpl extends ServiceImpl<ErpFinanceReceiptMapper, ErpFinanceReceipt> implements ErpFinanceReceiptService {
 
+    @Autowired
+    private ErpFinanceReconcilicationService reconcilicationService;
 
     @Override
     public Page<ErpFinanceReceipt> page(ErpFinanceReceiptPageParam erpFinanceReceiptPageParam) {
@@ -100,6 +107,26 @@ public class ErpFinanceReceiptServiceImpl extends ServiceImpl<ErpFinanceReceiptM
             throw new CommonException("ERP财务应收账款表不存在，id值为：{}", id);
         }
         return erpFinanceReceipt;
+    }
+
+    @Override
+    public JSONObject checkReceipt(ErpFinanceReceipt receipt){
+        if(existReconcilication(receipt.getId())){
+            throw new CommonException("该单据已对账，请勿重复对账");
+        }
+        return JSONUtil.createObj().set("sucess", "对账完成，对账单已生成");
+    }
+
+    public Boolean existReconcilication(String number){
+        QueryWrapper<ErpFinanceReconcilication> queryWrapper = new QueryWrapper<ErpFinanceReconcilication>()
+                .checkSqlInjection()
+                .eq("PAYMENT_ID", number);
+
+        if(reconcilicationService.exists(queryWrapper)){
+            return true;
+        }
+
+        return false;
     }
 
 }

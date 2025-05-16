@@ -35,6 +35,10 @@ public class ErpFinancePaymentAddParam {
     @Schema(description = "采购单（入库/退货）ID")
     private String purchaseOrderId;
 
+    /** 编码 */
+    @Schema(description = "编码")
+    private String number;
+
     /** 产品ID */
     @Schema(description = "产品ID")
     private String productId;

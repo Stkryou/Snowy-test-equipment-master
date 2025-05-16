@@ -52,4 +52,8 @@ public class ErpFinancePaymentPageParam {
     @Schema(description = "产品ID")
     private String productId;
 
+    /** 编码 */
+    @Schema(description = "编码")
+    private String number;
+
 }

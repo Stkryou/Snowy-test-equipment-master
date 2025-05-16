@@ -36,6 +36,10 @@ public class ErpFinancePaymentEditParam {
     @NotBlank(message = "id不能为空")
     private String id;
 
+    /** 编码 */
+    @Schema(description = "编码")
+    private String number;
+
     /** 采购单（入库/退货）ID */
     @Schema(description = "采购单（入库/退货）ID")
     private String purchaseOrderId;

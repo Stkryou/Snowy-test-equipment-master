@@ -51,6 +51,7 @@
             <template #bodyCell="{ column, record }">
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
+						<a @click="check(record)" >对账</a>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('erpFinanceReceiptEdit')">编辑</a>
                         <a-divider type="vertical" v-if="hasPerm(['erpFinanceReceiptEdit', 'erpFinanceReceiptDelete'], 'and')" />
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteErpFinanceReceipt(record)">
@@ -198,4 +199,7 @@
             tableRef.value.clearRefreshSelected()
         })
     }
+	const check = (params) =>{
+		erpFinanceReceiptApi.erpFinanceReceiptCheck(params)
+	}
 </script>

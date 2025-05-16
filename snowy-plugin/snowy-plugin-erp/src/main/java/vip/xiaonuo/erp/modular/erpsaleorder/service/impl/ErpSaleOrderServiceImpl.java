@@ -208,9 +208,10 @@ public class ErpSaleOrderServiceImpl extends ServiceImpl<ErpSaleOrderMapper, Erp
 
     @Override
     public JSONObject saleOrderConform(ErpSaleOrder saleOrder){
-//        if(existReceipt(saleOrder.getId())){
+        if(existReceipt(saleOrder.getId())){
+            throw new CommonException("该销售订单已经生成了应收账款，不要重复生成");
 //            return JSONUtil.createObj().set("error", "该销售订单已经生成了应收账款，能重复生成");
-//        }
+        }
         ErpFinanceReceipt receipt = new ErpFinanceReceipt();
 
         //类型（销售收款/退货收款）
@@ -218,20 +219,22 @@ public class ErpSaleOrderServiceImpl extends ServiceImpl<ErpSaleOrderMapper, Erp
         //销售订单ID
         receipt.setOutReturnId(saleOrder.getId());
 
+        //生成收款账单
         erpFinanceReceiptService.save(receipt);
 
         return JSONUtil.createObj().set("sucess", "销售订单确认完成，应收账款已生成");
     }
 
-//    public Boolean existReceipt(String id){
-//        List<ErpFinanceReceipt> receipts = erpFinanceReceiptService.list(new QueryWrapper<ErpFinanceReceipt>()
-//                .checkSqlInjection()
-//                .eq(ErpFinanceReceipt::getOutReturnId, id));
-//
-//        if(receipts.isEmpty()){
-//            return false;
-//        }
-//        return true;
-//    }
+    public Boolean existReceipt(String id){
+        List<ErpFinanceReceipt> receipts = erpFinanceReceiptService.list(new QueryWrapper<ErpFinanceReceipt>()
+                .checkSqlInjection()
+                .lambda()
+                .eq(ErpFinanceReceipt::getOutReturnId, id));
+
+        if(receipts.isEmpty()){
+            return false;
+        }
+        return true;
+    }
 
 }

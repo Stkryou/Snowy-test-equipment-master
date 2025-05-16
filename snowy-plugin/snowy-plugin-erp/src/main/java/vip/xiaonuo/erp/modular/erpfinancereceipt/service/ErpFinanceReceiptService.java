@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.erp.modular.erpfinancereceipt.service;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import vip.xiaonuo.erp.modular.erpfinancereceipt.entity.ErpFinanceReceipt;
@@ -77,5 +78,10 @@ public interface ErpFinanceReceiptService extends IService<ErpFinanceReceipt> {
      * @date  2025/04/28 17:28
      **/
     ErpFinanceReceipt queryEntity(String id);
+
+    /**
+     * ERP应收账单对账
+     */
+    JSONObject checkReceipt(ErpFinanceReceipt receipt);
 
 }

@@ -35,6 +35,10 @@ public class ErpFinanceReceipt {
     @Schema(description = "主键")
     private String id;
 
+    /** 编码 */
+    @Schema(description = "编码")
+    private String number;
+
     /** 类型（销售收款/退货收款） */
     @Schema(description = "类型（销售收款/退货收款）")
     private String type;

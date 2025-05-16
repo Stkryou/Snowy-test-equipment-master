@@ -112,7 +112,8 @@ public class ErpPurchaseOrderServiceImpl extends ServiceImpl<ErpPurchaseOrderMap
     @Transactional
     public JSONObject conform(ErpPurchaseOrder purchaseOrder){
         if(exitsPayment(purchaseOrder)){
-            return JSONUtil.createObj().set("error", "该采购订单已确认，不要重复确认");
+            throw new CommonException("该采购订单已确认，不要重复确认");
+//            return JSONUtil.createObj().set("error", "该采购订单已确认，不要重复确认");
         }
 
         //生成应付账单
