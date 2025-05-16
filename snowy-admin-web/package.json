@@ -64,6 +64,7 @@
 		"snowflake-id": "1.1.0",
 		"snowy-admin-web": "file:../snowy-admin-web",
 		"sortablejs": "1.15.3",
+		"swiper": "^11.2.6",
 		"tinymce": "7.3.0",
 		"vcolorpicker": "^2.0.12",
 		"vue": "3.5.13",
