@@ -41,6 +41,11 @@
                 <template v-if="column.dataIndex === 'materialUnit'">
                     {{ $TOOL.dictTypeData('MATERIAL_UNIT', record.materialUnit) }}
                 </template>
+                <template v-if="column.dataIndex === 'inventoryAlerts'">
+                    <a-tag color="blue" v-if="record.qty>=record.maxStock">超出最大库存</a-tag>
+                    <a-tag color="red" v-else-if="record.qty<=record.minStock">库存不足</a-tag>
+                    <a-tag v-else-if="record.qty>record.minStock && record.qty < record.maxStock" color="green">库存正常</a-tag>
+                </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('stockRemainEdit')">编辑</a>
@@ -103,6 +108,11 @@ const columns = [
         title: '供应商名称',
         dataIndex: 'supplierName',
         align: 'center'
+    },
+    {
+        title:'库存预警',
+        dataIndex:'inventoryAlerts',
+        align: 'center',
     },
     {
         title: '数量',

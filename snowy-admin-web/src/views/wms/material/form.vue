@@ -53,6 +53,18 @@
                             :options="enterprisePropertyOptions" />
                     </a-form-item>
                 </a-col>
+                <a-col :span="12">
+                    <a-form-item label="最大库存：" name="maxStock">
+                        <a-input-number style="width: 100%;" :min="0" :precision="2" v-model:value="formData.maxStock"
+                            placeholder="请输入最大库存" allow-clear />
+                    </a-form-item>
+                </a-col>
+                <a-col :span="12">
+                    <a-form-item label="最小库存：" name="maxStock">
+                        <a-input-number style="width: 100%;" :min="0" :precision="2" v-model:value="formData.minStock"
+                            placeholder="请输入最小库存" allow-clear />
+                    </a-form-item>
+                </a-col>
                 <a-col :span="24">
                     <!-- <a-form-item label="最近进价：" name="latestPurchasePrice">
                 <a-input-number style="width: 100%;" :min="0" :precision="2"

@@ -67,7 +67,7 @@
 
         </s-table>
     </a-card>
-    <a-card style="margin-top: 16px;" title="入库明细">
+    <a-card style="margin-top: 16px;" title="出库明细">
         <a-table ref="tableRef" :columns="detailColumns" :dataSource="detailDataSource" bordered
             :row-key="(record) => record.materialCode" :pagination="false">
             <template #bodyCell="{ column, record, index }">
