@@ -16,7 +16,7 @@
 <script setup name="formDesign">
 	import tool from '@/utils/tool'
 	import modelApi from '@/api/flw/modelApi'
-import SnowyFormDesignCom from '../../formdesign/index.es.js'
+	import SnowyFormDesignCom from 'snowy-form-design'
 	import sysConfig from '@/config/index'
 	import { convertUrl } from '@/utils/apiAdaptive'
 	const dictData = tool.data.get('DICT_TYPE_TREE_DATA')
