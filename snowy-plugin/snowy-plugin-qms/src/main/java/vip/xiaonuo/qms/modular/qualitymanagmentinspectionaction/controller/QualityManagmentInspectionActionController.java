@@ -17,6 +17,7 @@ import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -34,6 +35,8 @@ import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.service.QualityM
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+
+import java.net.http.HttpResponse;
 import java.util.List;
 
 /**
@@ -125,11 +128,26 @@ public class QualityManagmentInspectionActionController {
     /**
      * 生成质检任务清单及明细
      */
+    // 生成质量管理_任务
     @Operation(summary = "批量生成质量管理_任务")
+    // 权限校验
     @SaCheckPermission("/qms/qualitymanagmentinspectionaction/generate")
+    // 请求方式为POST
     @PostMapping("/qms/qualitymanagmentinspectionaction/generate")
+    // 请求参数为JSONObject类型
     public CommonResult<String> generateTask(@RequestBody() JSONObject params){
+        // 调用qualityManagmentInspectionActionService的generateTask方法
         return qualityManagmentInspectionActionService.generateTask(params);
+    }
+
+    /**
+     * 质检清单台账导出
+     */
+    @Operation(summary = "质检清单台账导出")
+    @SaCheckPermission("/qms/qualitymanagmentinspectionaction/export")
+    @PostMapping("/qms/qualitymanagmentinspectionaction/export")
+    public void export(@RequestBody @Valid QualityManagmentInspectionAction action, HttpServletResponse response){
+        qualityManagmentInspectionActionService.export(action, response);
     }
 
 }

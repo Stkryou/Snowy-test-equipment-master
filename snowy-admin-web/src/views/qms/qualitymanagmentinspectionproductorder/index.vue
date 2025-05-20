@@ -94,6 +94,7 @@ import Form from './form.vue'
 import Formzjzx from './formzjzx.vue'
 import { ref, computed } from 'vue'
 import qualityManagmentInspectionProductOrderApi from '@/api/qms/qualityManagmentInspectionProductOrderApi'
+import { Tag } from 'ant-design-vue';
 const searchFormState = ref({})
 const searchFormRef = ref()
 const tableRef = ref()
@@ -104,6 +105,13 @@ const toolConfig = { refresh: true, height: true, columnSetting: true, striped: 
 const columnVisibility = ref({
 	modelId: false // 控制modelId列显示
 })
+//任务状态显示增强
+const statusMap = {
+	'0': { text: '新单', color: 'block' },
+	'2': { text: '在制', color: 'blue' },
+	'5': { text: '完工', color: 'green' },
+	'02': { text: '返工', color: 'red' },
+};
 const columns = [
 	{
 		title: '生产任务',
@@ -147,7 +155,11 @@ const columns = [
 	{
 		title: '任务状态',
 		dataIndex: 'taskState',
-		align: 'center'
+		align: 'center',
+		customRender: ({ text }) => {
+			const status = statusMap[text];
+			return status ? status.text : text;
+		},
 	},
 	{
 		title: '创建时间',

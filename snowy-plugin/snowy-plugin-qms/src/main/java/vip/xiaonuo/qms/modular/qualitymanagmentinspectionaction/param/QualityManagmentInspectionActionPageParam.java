@@ -12,6 +12,8 @@
  */
 package vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.param;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -55,5 +57,13 @@ public class QualityManagmentInspectionActionPageParam {
     /** 清单类型 */
     @Schema(description = "清单类型")
     private String actionType;
+
+    /**产品编码**/
+    @Schema(description ="产品编码")
+    private String productNumber;
+
+    /** 创建时间 */
+    @Schema(description = "创建时间")
+    private Date createTime;
 
 }

@@ -14,12 +14,16 @@ package vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
+import cn.hutool.poi.excel.ExcelUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +31,8 @@ import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.common.pojo.CommonResult;
+import vip.xiaonuo.common.util.CommonExcelUtil;
+import vip.xiaonuo.common.util.FieldHandler;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.entity.QmsQualityManagmentInspectionItem;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.QmsQualityManagmentInspectionItemService;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.entity.QmsQualityManagmentInspectionProductOrder;
@@ -45,10 +51,15 @@ import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.param.QualityMan
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.service.QualityManagmentInspectionActionService;
 import vip.xiaonuo.sys.api.SysUserApi;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.net.URLEncoder;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -80,6 +91,19 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
         QueryWrapper<QualityManagmentInspectionAction> queryWrapper = new QueryWrapper<QualityManagmentInspectionAction>().checkSqlInjection();
         if(ObjectUtil.isNotEmpty(qualityManagmentInspectionActionPageParam.getActionName())) {
             queryWrapper.lambda().like(QualityManagmentInspectionAction::getActionName, qualityManagmentInspectionActionPageParam.getActionName());
+        }
+        if(ObjectUtil.isNotEmpty(qualityManagmentInspectionActionPageParam.getProductNumber())){
+            queryWrapper.lambda().like(QualityManagmentInspectionAction::getProductNumber, qualityManagmentInspectionActionPageParam.getProductNumber());
+        }
+        if(ObjectUtil.isNotEmpty(qualityManagmentInspectionActionPageParam.getCreateTime())) {
+            // 获取 createTime 的日期部分（去掉时分秒）
+            Date createTime = qualityManagmentInspectionActionPageParam.getCreateTime();
+            LocalDate targetDate = createTime.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+            // 查询 createTime 在同一天的数据（从当天00:00:00到23:59:59）
+            queryWrapper.lambda()
+                    .ge(QualityManagmentInspectionAction::getCreateTime, targetDate.atStartOfDay())
+                    .le(QualityManagmentInspectionAction::getCreateTime, targetDate.atTime(LocalTime.MAX));
         }
         if(ObjectUtil.isNotEmpty(qualityManagmentInspectionActionPageParam.getActionType())) {
             queryWrapper.lambda().eq(QualityManagmentInspectionAction::getActionType, qualityManagmentInspectionActionPageParam.getActionType());
@@ -273,6 +297,78 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
             return CommonResult.error("生成质检任务失败");
         }
 
+    }
+
+    @Override
+    public void export(QualityManagmentInspectionAction action, HttpServletResponse response){
+        LambdaQueryWrapper<QmsQualityManagmentInspectionTask> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionTask>()
+                .checkSqlInjection()
+                .lambda()
+                .eq(QmsQualityManagmentInspectionTask::getActionId, action.getId());
+        List<QmsQualityManagmentInspectionTask> taskList = qmsTaskService.list(queryWrapper);
+
+        try{
+//            定义导出的字段(包含实体字段与临时字段)-表头
+            List<FieldHandler<?>> fieldHandlers = new ArrayList<>();
+
+            fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("产品编号",QmsQualityManagmentInspectionTask::getProductNumber));
+            fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("产品名称", QmsQualityManagmentInspectionTask::getProductName));
+            fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("产品规格", QmsQualityManagmentInspectionTask::getProductSpecification));
+            fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("工序名称", QmsQualityManagmentInspectionTask::getProcessName));
+            fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("质检计划名称", QmsQualityManagmentInspectionTask::getInspectionName));
+            fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("质检项目名称", QmsQualityManagmentInspectionTask::getProjectName));
+            fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("上控制限", QmsQualityManagmentInspectionTask::getLimitUp));
+            fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("下控制限", QmsQualityManagmentInspectionTask::getLimitDown));
+            fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("单位", QmsQualityManagmentInspectionTask::getAbbreviation));
+            fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("判定结果", QmsQualityManagmentInspectionTask::getJudgmentResult));
+            fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("图片是否上传", QmsQualityManagmentInspectionTask::getIsImageUpload));
+            fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("图片", QmsQualityManagmentInspectionTask::getImageUpload));
+            fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("检测工具", QmsQualityManagmentInspectionTask::getCheckTool));
+            fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("质检结果", QmsQualityManagmentInspectionTask::getQualityCheckResult));
+            fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("质检结果数值", QmsQualityManagmentInspectionTask::getQualityCheckResultValue));
+
+            if(action.getActionType().equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_FIRST)){
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("质检类型", QmsQualityManagmentInspectionTask::getQualityCheckTypeFirst));
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("是否必须", QmsQualityManagmentInspectionTask::getIsRequiredFirst));
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("样本数量", QmsQualityManagmentInspectionTask::getSampleQuanityFirst));
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("触发类型", QmsQualityManagmentInspectionTask::getTriggerTypeFirst));
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("间隔时间", QmsQualityManagmentInspectionTask::getIntervalTimeFirst));
+            }else if(action.getActionType().equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_PATROL)){
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("质检类型", QmsQualityManagmentInspectionTask::getQualityCheckTypePatrol));
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("是否必须", QmsQualityManagmentInspectionTask::getIsRequiredPatrol));
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("样本数量", QmsQualityManagmentInspectionTask::getSampleQuanityPatrol));
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("触发类型", QmsQualityManagmentInspectionTask::getTriggerTypePatrol));
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("间隔时间", QmsQualityManagmentInspectionTask::getIntervalTimePatrol));
+            }else if(action.getActionType().equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_FINAL)){
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("质检类型", QmsQualityManagmentInspectionTask::getQualityCheckTypeFinal));
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("是否必须", QmsQualityManagmentInspectionTask::getIsRequiredFinal));
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("样本数量", QmsQualityManagmentInspectionTask::getSampleQuanityFinal));
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("触发类型", QmsQualityManagmentInspectionTask::getTriggerTypeFinal));
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("间隔时间", QmsQualityManagmentInspectionTask::getIntervalTimeFinal));
+            }else if(action.getActionType().equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_SELF)){
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("质检类型", QmsQualityManagmentInspectionTask::getQualityCheckTypeSelf));
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("是否必须", QmsQualityManagmentInspectionTask::getIsRequiredSelf));
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("样本数量", QmsQualityManagmentInspectionTask::getSampleQuanitySelf));
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("触发类型", QmsQualityManagmentInspectionTask::getTriggerTypeSelf));
+                fieldHandlers.add(new FieldHandler<QmsQualityManagmentInspectionTask>("间隔时间", QmsQualityManagmentInspectionTask::getIntervalTimeSelf));
+            }
+
+            CommonExcelUtil excelUtil = new CommonExcelUtil();
+
+            //文件名处理
+            String str = LocalDateTimeUtil.now().toString();
+            String suffix = str.replaceAll("[^0-9]", "").substring(0, 14);
+            String fileName = action.getActionName() + suffix + ".xlsx";
+            String encodeFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+
+            excelUtil.exportToExcel(taskList, encodeFileName, response, fieldHandlers);
+        }catch (Exception e){
+            e.printStackTrace();
+            if(!response.isCommitted()){
+                response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            }
+            throw new CommonException("台账导出失败");
+        }
     }
 
 }

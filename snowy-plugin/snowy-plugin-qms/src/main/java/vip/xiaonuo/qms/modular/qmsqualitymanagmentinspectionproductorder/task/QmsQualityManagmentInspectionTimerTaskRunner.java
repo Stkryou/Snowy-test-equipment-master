@@ -148,6 +148,11 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
             if(item.containsKey("taskstate") && ObjectUtil.isNotEmpty(item.get("taskstate"))) {
                 productOrder.setTaskState(item.get("taskstate").toString());
             }
+            if(item.containsKey("catcode") && ObjectUtil.isNotEmpty(item.get("catcode"))){
+                if(item.get("catcode").toString().equals("02")) {
+                    productOrder.setTaskState("02");
+                }
+            }
             //创建时间-模板解析
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
 

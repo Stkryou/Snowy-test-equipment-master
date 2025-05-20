@@ -15,6 +15,7 @@ package vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.service;
 import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import jakarta.servlet.http.HttpServletResponse;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.entity.QualityManagmentInspectionAction;
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.param.QualityManagmentInspectionActionAddParam;
@@ -22,6 +23,7 @@ import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.param.QualityMan
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.param.QualityManagmentInspectionActionIdParam;
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.param.QualityManagmentInspectionActionPageParam;
 
+import java.net.http.HttpResponse;
 import java.util.List;
 
 /**
@@ -84,5 +86,10 @@ public interface QualityManagmentInspectionActionService extends IService<Qualit
      * 生成质检任务清单及明细
      */
     CommonResult<String> generateTask(JSONObject params);
+
+    /**
+     * 质检结果台账导出
+     */
+    void export(QualityManagmentInspectionAction action, HttpServletResponse response);
 
 }

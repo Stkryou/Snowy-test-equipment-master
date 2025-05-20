@@ -28,5 +28,10 @@ export default {
 	//生成质检任务清单与明细
 	qulityManagmentInspectionActionGenerateTask(data) {
 		return request('generate', data, 'post')
+	},
+	qualityManagmentInspectionActionExport(data){
+		return request('export', data, 'post', {
+			responseType: 'blob'
+		})
 	}
 }

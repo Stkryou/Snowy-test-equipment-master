@@ -91,6 +91,10 @@ public class QmsQualityManagmentInspectionTask {
     @Schema(description = "图片是否上传")
     private String isImageUpload;
 
+    /** 图片是否上传 */
+    @Schema(description = "图片上传")
+    private String imageUpload;
+
     /** 检测工具 */
     @Schema(description = "检测工具")
     private String checkTool;
