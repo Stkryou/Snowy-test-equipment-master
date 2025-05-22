@@ -82,10 +82,18 @@
 								<div class="chart-container">
 									<EchartsPie :data="pieData" class="chartEc-hartsPie" />
 								</div>
-								<div class="plan-buttons">
-									<button class="plan-button">规划面积</button>
-									<button class="plan-button">建成面积</button>
-									<button class="plan-button">工业用地</button>
+								<div style="color: white; font-weight: bold; font-size: 24px">土地规划(公顷)</div>
+								<div class="data-display">
+									<div class="data-row">
+										<div class="data-value">6000</div>
+										<div class="data-value">1813</div>
+										<div class="data-value">1650</div>
+									</div>
+									<div class="data-row">
+										<div class="data-label">规划面积</div>
+										<div class="data-label">建成面积</div>
+										<div class="data-label">工业用地</div>
+									</div>
 								</div>
 							</div>
 
@@ -94,34 +102,30 @@
 								<div class="chart-container">
 									<EchartsPie :data="pieData1" class="chartEc-hartsPie" />
 								</div>
-								<div class="plan-buttons">
-									<button class="plan-button">规划面积</button>
-									<button class="plan-button">建成面积</button>
-									<button class="plan-button">已用面积</button>
+								<div style="color: white; font-weight: bold; font-size: 24px">厂房规划(公顷)</div>
+								<div class="data-display">
+									<div class="data-row">
+										<div class="data-value">21</div>
+										<div class="data-value">5</div>
+										<div class="data-value">2.2</div>
+									</div>
+									<div class="data-row">
+										<div class="data-label">规划面积</div>
+										<div class="data-label">建成面积</div>
+										<div class="data-label">日用面积</div>
+									</div>
 								</div>
 							</div>
 						</div>
 					</div>
 				</div>
-				<!-- ④企业情况 -->
+				<!-- ④企业库 -->
 				<div class="section company-info">
 					<h3 style="font-size: 20px; text-align: center">企业库</h3>
 					<div class="enterprise-stats">
-						<div class="stat-item">
-							<div class="stat-value">96</div>
-							<div class="stat-label">入驻企业</div>
-						</div>
-						<div class="stat-item">
-							<div class="stat-value" style="color: white">30</div>
-							<div class="stat-label">线上企业</div>
-						</div>
-						<div class="stat-item">
-							<div class="stat-value" style="color: white">94</div>
-							<div class="stat-label">投产企业</div>
-						</div>
-						<div class="stat-item">
-							<div class="stat-value">2</div>
-							<div class="stat-label">在建企业</div>
+						<div v-for="(item, index) in enterpriseData" :key="index" class="stat-item">
+							<div class="stat-value">{{ item.value }}</div>
+							<div class="stat-label">{{ item.name }}</div>
 						</div>
 					</div>
 				</div>
@@ -159,7 +163,7 @@
 					</div>
 					<div class="industry-content">
 						<div class="industry-buttons">
-							<button>税收奖励</button>
+							<button @click="navigate('https://hjtj.cnemc.cn')">税收奖励</button>
 							<button>土地优惠</button>
 							<button>投资补助</button>
 						</div>
@@ -174,19 +178,50 @@
 		</div>
 		<!-- ⑥底部导航 -->
 		<div class="footer-nav">
-			<div herf="" class="nav-item">园区概况</div>
-			<div class="nav-item">态势感知</div>
-			<div class="nav-item">应急指挥</div>
-			<div class="nav-item">经济运行</div>
-			<div class="nav-item">安全生产</div>
-			<div class="nav-item">项目投资</div>
-			<div class="nav-item">生态环保</div>
-			<div class="nav-item">招商引资</div>
-			<div class="nav-item">智能监测</div>
-			<div class="nav-item">安防监控</div>
-			<div class="nav-item">企业服务</div>
-			<div class="nav-item">资产管理</div>
-			<div class="nav-item">物业管理</div>
+			<template v-for="item in navItems" :key="item.id">
+				<a v-if="item.external" :href="item.path" target="_blank" rel="noopener noreferrer" class="nav-item">
+					{{ item.name }}
+					<span class="nav-actions">
+						<button @click.stop="editItem(item)" class="edit-btn">📝</button>
+						<button @click.stop="deleteItem(item.id)" class="delete-btn">✖️</button>
+					</span>
+				</a>
+
+				<div v-else class="nav-item" @click="navigate(item)">
+					{{ item.name }}
+					<span class="nav-actions">
+						<button @click.stop="editItem(item)" class="edit-btn">📝</button>
+						<button @click.stop="deleteItem(item.id)" class="delete-btn">✖️</button>
+					</span>
+				</div>
+			</template>
+		</div>
+		<!-- 底部编辑框内容编辑 -->
+		<template v-if="showDialog">
+			<div class="dialog-overlay">
+				<div class="dialog">
+					<h3>{{ IsEditing ? '编辑导航项' : '添加导航项' }}</h3>
+
+					<div class="form-group">
+						<label>名称：</label>
+						<input v-model="newItem.name" placeholder="输入导航名称" />
+					</div>
+
+					<div class="form-group">
+						<label>链接地址：</label>
+						<input v-model="newItem.path" placeholder="输入链接地址" />
+					</div>
+
+					<div class="action-buttons">
+						<a-button style="margin-right: 8px" @click="showDialog = false">关闭</a-button>
+						<a-button type="primary" @click="saveItem" class="primary">保存</a-button>
+					</div>
+				</div>
+			</div>
+		</template>
+		<!-- 管理按钮 -->
+		<div class="nav-management">
+			<button @click="addNewItem" class="add-btn">+ 新增导航</button>
 		</div>
 	</div>
 </template>
@@ -194,6 +229,86 @@
 	import screenHeader from './component/screenHeader.vue'
 	import { ref, watch, nextTick, onMounted, onUnmounted } from 'vue'
 	import EchartsPie from './component/EchartsPie.vue'
+	// 导航配置数据
+	const navItems = ref([
+		{ id: 1, name: '园区概况', path: '/park-overview', external: false },
+		{ id: 2, name: '生态环保', path: 'https://hjtj.cnemc.cn', external: true }
+	])
+	// 编辑状态
+	const editingItem = ref(null)
+	const IsEditing = ref(false)
+	const showDialog = ref(false)
+	const newItem = ref({
+		name: '',
+		path: '',
+		external: false
+	})
+
+	// 添加新导航项
+	const addNewItem = () => {
+		newItem.value = {
+			name: '',
+			path: '',
+			external: false
+		}
+		IsEditing.value = false
+		showDialog.value = true
+	}
+
+	// 编辑现有项
+	const editItem = (item) => {
+		editingItem.value = item
+		newItem.value = { ...item }
+		IsEditing.value = true
+		showDialog.value = true
+	}
+
+	// 保存更改
+	const saveItem = () => {
+		if (IsEditing.value) {
+			// 更新现有项
+			const index = navItems.value.findIndex((item) => item.id === editingItem.value.id)
+			navItems.value[index] = { ...newItem.value }
+		} else {
+			// 添加新项
+			navItems.value.push({
+				id: Date.now(), // 使用时间戳作为临时ID
+				...newItem.value
+			})
+		}
+		showDialog.value = false
+	}
+
+	// 删除项
+	const deleteItem = (id) => {
+		navItems.value = navItems.value.filter((item) => item.id !== id)
+	}
+	// 从本地存储加载
+	const loadNavItems = () => {
+		const saved = localStorage.getItem('navItems')
+		if (saved) navItems.value = JSON.parse(saved)
+	}
+
+	// 保存到本地存储
+	watch(
+		navItems,
+		(newVal) => {
+			localStorage.setItem('navItems', JSON.stringify(newVal))
+		},
+		{ deep: true }
+	)
+
+	// 导航跳转方法
+	const navigate = (item) => {
+		if (item.external) {
+			window.open(item.path, '_blank')
+		} else {
+			// 内部路由，使用vue-router跳转
+			// router.push(item.path)
+			window.location.href = item.path
+		}
+	}
+	//饼图
 	const pieData = ref([
 		{ value: 40, name: 'A' },
 		{ value: 20, name: 'B' },
@@ -216,13 +331,25 @@
 			textareaRef.value?.focus()
 		}
 	})
-	// 自动聚焦饼图
-	// watch(planData, async (newVal) => {
-	// 	const chart = echarts.getInstanceByDom(pieChart.value)
-	// 	chart.setOption({
-	// 		series: [{ data: newVal }]
-	// 	})
-	// })
+	// 定义企业库数据
+	const enterpriseData = ref([
+		{
+			name: '入驻企业',
+			value: 120
+		},
+		{
+			name: '线上企业',
+			value: 40
+		},
+		{
+			name: '投产企业',
+			value: 110
+		},
+		{
+			name: '在建企业',
+			value: 3
+		}
+	])
 	const jcmyContainer = ref(null)
 	const isFullscreen = ref(false)
 	// 这里可以引入相关的数据和逻辑
@@ -247,6 +374,7 @@
 		// getData()
 		// getScreenData()
 		console.log(pieData.value)
+		loadNavItems()
 	})
 
 	onUnmounted(() => {
@@ -386,7 +514,7 @@
 		flex-shrink: 1;
 	}
 	.section.park-intro {
-		height: 30%;
+		height: 35%;
 		/* position: relative; */
 		border-radius: 10px;
 		padding: 18px;
@@ -440,6 +568,7 @@
 		font-size: 18px;
 		line-height: 18px;
 		margin: 5px 30px 10px 30px;
+		border: none;
 	}
 	/* .section.park-plan {
 			/* height: 220px;
@@ -448,7 +577,7 @@
 	/* .section.park-plan h3 {
 				/* margin: 10px 10px 10px 10px; }*/
 	.section.company-info {
-		height: 20%;
+		height: 25%;
 		/* margin: 0 10px 0 10px; */
 	}
 	.park-image img {
@@ -473,8 +602,9 @@
 	}
 	/* 园区规划部分容器 */
 	.section.park-plan {
+		/* background-color: #000000; */
 		display: flex;
-		height: 50%;
+		height: 40%;
 		flex: none;
 		flex-direction: column;
 		gap: clamp(10px, 2vw, 20px); /* 响应式间距 */
@@ -493,6 +623,7 @@
 		justify-content: space-between;
 		/* grid-template-columns: 1fr; */
 		/* gap: 8px; */
+		/* background-color: #000000; */
 	}
 	/* 饼图行容器 */
 	.chart-row {
@@ -509,11 +640,11 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		width: 50%;
+		width: 100%;
 		height: 100%;
 		/* background: rgba(226, 239, 55, 0.05); */
 		border-radius: 12px;
-		padding: 1.5vh 1.5vw;
+		/* padding: 1.5vh 1.5vw; */
 		margin: 10px 0px 0px 0px;
 	}
 	.chart-container {
@@ -539,6 +670,40 @@
 		/* background-color: aliceblue; */
 		/* margin: 0px 0px 0% -80px; */
 	}
+	.data-display {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		margin: 10px;
+		align-items: center;
+		justify-content: center;
+		/* padding: 10px; */
+		/* background-color: #000000; */
+	}
+
+	.data-row {
+		padding: 10px;
+		/* margin: 10px; */
+		display: flex;
+		justify-content: space-around;
+		width: 100%;
+	}
+
+	.data-value {
+		font-size: 30px;
+		font-weight: bold;
+		color: #05a6bf;
+		text-align: center;
+		flex: 1;
+		padding: 5px 0;
+	}
+	.data-label {
+		font-size: 20px;
+		color: rgba(255, 255, 255, 0.8);
+		text-align: center;
+		flex: 1;
+		padding: 5px 0;
+	}
 	.plan-buttons {
 		/* width: 100%; */
 		height: 100%;
@@ -547,11 +712,31 @@
 		flex-wrap: wrap;
 		gap: 0px; /* 缩小按钮间距 */
 		justify-content: flex-end;
-		width: 50%;
+		width: 60%;
 		/* background-color: #fff; */
 		grid-template-columns: repeat(3, minmax(90px, 1fr)); /* 最小宽度缩小到90px */
 	}
-
+	.plan-button1 {
+		flex: 1 1 auto; /* 让按钮根据空间自动调整大小 */
+		min-width: 10px;
+		max-width: 120px;
+		width: 120px;
+		background: #05a6bf;
+		color: #fff;
+		padding: 0 0px;
+		/* border: none; */
+		border-radius: 6px;
+		box-sizing: border-box;
+		/* padding: 0.5rem 1rem; */
+		cursor: pointer;
+		transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); /* 添加过渡动画 */
+		white-space: nowrap; /* 按钮文字可以换行 */
+		overflow: hidden;
+		transform: translate(0%, 100%); /* 修正自身宽度的一半 */
+		place-items: inherit;
+		font-size: clamp(12px, 1.2vw, 16px); /* 响应式字体 */
+		text-overflow: ellipsis; /* 文字过长时显示省略号 */
+	}
 	.plan-button {
 		flex: 1 1 auto; /* 让按钮根据空间自动调整大小 */
 		min-width: 10px;
@@ -591,17 +776,12 @@
 			padding: 2vh 3vw;
 			/* margin-bottom: 20px; */
 		}
-		.plan-button {
-			font-size: 14px;
-			height: 40px;
-			min-height: auto;
-			white-space: normal;
-			line-height: 1.2;
-			padding: 8px;
+		.data-value {
+			font-size: 18px;
 		}
-		.plan-buttons {
-			grid-template-columns: 1fr;
-			gap: 12px;
+
+		.data-label {
+			font-size: 12px;
 		}
 		.chart-container {
 			height: 100px;
@@ -808,8 +988,98 @@
 		padding: 8px 16px;
 		border-radius: 6px;
 		transition: background 0.2s;
+		color: white;
 	}
 	.nav-item:hover {
 		background: #1e90ff;
+	}
+	/* 对话框样式 */
+	.dialog-overlay {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background: rgba(84, 83, 83, 0.5);
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		z-index: 1000;
+	}
+
+	.dialog {
+		background: #fbfcfc;
+		padding: 20px;
+		border-radius: 8px;
+		width: 400px;
+		max-width: 90%;
+		color: #333;
+		font-size: 18px;
+	}
+
+	.form-group {
+		margin-bottom: 15px;
+		background-color: #fdffff;
+		border-radius: 10px;
+	}
+
+	.form-group label {
+		display: block;
+		margin-bottom: 5px;
+		font-size: large;
+		/* justify-content: center; */
+		/* align-items: center; */
+		/* background-color: #faf9f9; */
+		border-radius: 10px;
+		color: #000000;
+	}
+
+	.form-group input {
+		width: 100%;
+		padding: 8px;
+		box-sizing: border-box;
+		border-radius: 5px;
+		border-color: rgb(129, 128, 128);
+	}
+	/* 导航项操作按钮 */
+	.nav-actions {
+		margin-left: 10px;
+		opacity: 0;
+		transition: opacity 0.2s;
+	}
+
+	.nav-item:hover .nav-actions {
+		opacity: 1;
+	}
+
+	.edit-btn,
+	.delete-btn {
+		background: none;
+		border: none;
+		cursor: pointer;
+		padding: 2px 5px;
+		font-size: 14px;
+	}
+
+	.delete-btn {
+		color: #ff4d4f;
+	}
+
+	/* 管理按钮 */
+	.nav-management {
+		position: fixed;
+		bottom: 80px;
+		right: 20px;
+		z-index: 100;
+	}
+
+	.add-btn {
+		background: #05a6bf;
+		color: white;
+		border: none;
+		padding: 8px 16px;
+		border-radius: 4px;
+		cursor: pointer;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 	}
 </style>
