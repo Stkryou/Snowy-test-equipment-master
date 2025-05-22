@@ -34,9 +34,12 @@
 			<template #bodyCell="{ column, record }">
 				<template v-if="column.dataIndex === 'action'">
 					<a-space>
-						<a-button type="primary" @click="quotationFlwSend(record)" vi-if="existFlw()">
+						<a-button type="primary" @click="quotationFlwSend(record)" v-if="record.flwState != 'COMPLETED'">
 							<template #icon><plus-outlined /></template>
 							发起报价单审批流程
+						</a-button>
+						<a-button type="primary" v-if="record.flwState === 'COMPLETED'" @click="pushDown(record)">
+							下推
 						</a-button>
 						<a @click="formRef.onOpen(record)" v-if="hasPerm('erpFinanceQuotationEdit')">编辑</a>
 						<a-divider type="vertical"
@@ -156,9 +159,6 @@ const loadData = (parameter) => {
 		return data
 	})
 }
-const existFlw = () =>{
-
-}
 // 重置
 const reset = () => {
 	searchFormRef.value.resetFields()
@@ -221,6 +221,10 @@ const quotationFlwSend = async (record) => {
 		isLoading.value = false
 	}
 }
+//流程下推-报价单生成销售订单
+	const pushDown = (params) => {
+		erpFinanceQuotationApi.erpFinanceQuotationPushDown(params)
+	}
 
 // const purchaseTypeOptions = tool.dictList('MATERIAL_TYPE')
 </script>

@@ -79,8 +79,11 @@
         formRef.value.validate().then(() => {
             submitLoading.value = true
             const formDataParam = cloneDeep(formData.value)
+			const params = [
+				{formDataParam}
+			]
             crmBusinessGoodsApi
-                .crmBusinessGoodsSubmitForm(formDataParam, formDataParam.id)
+                .crmBusinessGoodsSubmitForm(params, formDataParam.id)
                 .then(() => {
                     onClose()
                     emit('successful')

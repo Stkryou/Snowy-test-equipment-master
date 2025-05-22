@@ -75,6 +75,10 @@ public class ErpFinanceQuotation {
     @Schema(description = "成本总价")
     private BigDecimal totalCost;
 
+    /**流程状态*/
+    @TableField(exist = false)
+    private String flwState;
+
     /** 租户id */
     @Schema(description = "租户id")
     private String tenantId;

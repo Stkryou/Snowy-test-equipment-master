@@ -97,7 +97,7 @@ const columns = [
     },
     {
         title: '负责人',
-        dataIndex: 'personInCharge',
+        dataIndex: 'personInChargeName',
         align: 'center'
     },
     {
@@ -211,7 +211,7 @@ const convertCustomer = () => {
     } else {
         const params = []
         selectedRowKeys.value.forEach(item => {
-            params.push({                 
+            params.push({
                 id: item
             })
         })

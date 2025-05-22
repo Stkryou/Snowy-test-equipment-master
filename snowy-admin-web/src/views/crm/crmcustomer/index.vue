@@ -233,7 +233,7 @@
         },
         {
             title: '负责人',
-            dataIndex: 'personInCharge',
+            dataIndex: 'personInChargeName',
             width:120,
             align:'center',
         },

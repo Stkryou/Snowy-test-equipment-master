@@ -33,6 +33,7 @@ import vip.xiaonuo.crm.modular.crmcustomer.entity.BizCrmCustomer;
 import vip.xiaonuo.crm.modular.crmcustomer.mapper.BizCrmCustomerMapper;
 import vip.xiaonuo.crm.modular.crmcustomer.param.*;
 import vip.xiaonuo.crm.modular.crmcustomer.service.BizCrmCustomerService;
+import vip.xiaonuo.sys.api.SysUserApi;
 
 import java.util.List;
 
@@ -46,6 +47,9 @@ import java.util.List;
 public class BizCrmCustomerServiceImpl extends ServiceImpl<BizCrmCustomerMapper, BizCrmCustomer> implements BizCrmCustomerService {
     @Resource
     BizAutoinsApi bizAutoinsApi;
+
+    @Resource
+    SysUserApi sysUserApi;
 
     @Override
     public Page<BizCrmCustomer> page(BizCrmCustomerPageParam bizCrmCustomerPageParam) {
@@ -94,7 +98,22 @@ public class BizCrmCustomerServiceImpl extends ServiceImpl<BizCrmCustomerMapper,
         } else {
             queryWrapper.lambda().orderByAsc(BizCrmCustomer::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        Page<BizCrmCustomer> page =  this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        try{
+            page.getRecords().forEach(bizCrmCustomer -> {
+                if(ObjectUtil.isNotEmpty(bizCrmCustomer.getPersonInCharge())){
+                    bizCrmCustomer.setPersonInChargeName(sysUserApi.getUserByIdWithException(bizCrmCustomer.getPersonInCharge()).getStr("name"));
+                }
+
+            });
+        }catch (Exception e){
+            e.printStackTrace();
+            throw new CommonException("查询失败");
+        }
+
+        return page;
     }
 
     @Override

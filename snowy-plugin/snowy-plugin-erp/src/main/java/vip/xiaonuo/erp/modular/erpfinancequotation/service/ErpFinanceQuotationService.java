@@ -85,8 +85,13 @@ public interface ErpFinanceQuotationService extends IService<ErpFinanceQuotation
     List<ErpFinanceQuotation> quotationList();
 
     /**
-     * 报价单审批后流程
+     * 流程下推
      */
-    JSONObject start(ErpFinanceQuotation quotation);
+    JSONObject pushDown(ErpFinanceQuotation quotation);
+
+    /**
+     *
+     */
+    Boolean existProductOrder(ErpFinanceQuotation quotation);
 
 }

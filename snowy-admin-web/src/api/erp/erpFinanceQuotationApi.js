@@ -29,8 +29,12 @@ export default {
 	erpFinanceQuotationList(){
 		return request('list', '', 'get')
 	},
-	//发起报价单审核流程
-	erpFinanceQuotationFlw(){
-		return request('start', data, 'post')
+	//流程下推-报价单生成销售订单
+	erpFinanceQuotationPushDown(data){
+		return request('pushDown', data, 'post')
+	},
+	//是否已经下推
+	erpFinanceQuotationExistProDuctOrder(data){
+		return request('existProductOrder', data, 'post')
 	}
 }

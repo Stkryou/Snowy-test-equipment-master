@@ -123,22 +123,14 @@ public class ErpFinanceQuotationController {
     /**
      * 导入
      */
-    @Operation(summary = "获取ERP财务报价单表详情")
+    @Operation(summary = "导入报价单信息")
     @SaCheckPermission("/erp/erpfinancequotation/import")
     @PostMapping("/erp/erpfinancequotation/import")
     public CommonResult<JSONObject> importQuotation(@RequestPart("file") MultipartFile file) {
         return CommonResult.data(erpFinanceQuotationService.importQuotation(file));
     }
 
-    /**
-     * 报价单流程审批
-     */
-    @Operation(summary = "发起报价单审批流程")
-    @SaCheckPermission("/erp/erpfinancequotation/start")
-    @PostMapping("/erp/erpfinancequotation/start")
-    public CommonResult<JSONObject> start(@RequestBody @Valid ErpFinanceQuotation quotation){
-        return CommonResult.data(erpFinanceQuotationService.start(quotation));
-    }
+
 
     /**
      * 报价单列表
@@ -150,6 +142,25 @@ public class ErpFinanceQuotationController {
         return CommonResult.data(erpFinanceQuotationService.quotationList());
     }
 
+    /**
+     * 流程下推-报价单审核后生成销售订单
+     */
+    @Operation(summary = "流程下推-报价单审核后生成销售订单")
+    @SaCheckPermission("/erp/erpfinancequotation/pushDown")
+    @PostMapping("/erp/erpfinancequotation/pushDown")
+    public CommonResult<JSONObject> start(@RequestBody @Valid ErpFinanceQuotation quotation){
+        return CommonResult.data(erpFinanceQuotationService.pushDown(quotation));
+    }
+
+    /**
+     * 是否已经下推了
+     */
+    @Operation(summary = "流程下推-是否已完成下推")
+    @SaCheckPermission("/erp/erpfinancequotation/existProductOrder")
+    @PostMapping("/erp/erpfinancequotation/existProductOrder")
+    public Boolean existProductOrder(@RequestBody @Valid ErpFinanceQuotation quotation){
+        return erpFinanceQuotationService.existProductOrder(quotation);
+    }
 
 
 }

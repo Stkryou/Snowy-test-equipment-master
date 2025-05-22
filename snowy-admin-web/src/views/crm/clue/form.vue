@@ -20,7 +20,13 @@
                 </a-col>
                 <a-col :span="8">
                     <a-form-item label="负责人：" name="personInCharge">
-                        <a-input v-model:value="formData.personInCharge" placeholder="请输入负责人" allow-clear />
+                        <!-- <a-input v-model:value="formData.personInCharge" placeholder="请输入负责人" allow-clear /> -->
+						<xn-user-selector
+					:org-tree-api="selectorApiFunction.orgTreeApi"
+					:user-page-api="selectorApiFunction.userPageApi"
+					:radio-model="true"
+					v-model:value="formData.personInCharge"
+				/>
                     </a-form-item>
                 </a-col>
             </a-row>
@@ -145,6 +151,7 @@ import { required } from '@/utils/formRules'
 import bizClueApi from '@/api/crm/bizClueApi'
 import tool from '@/utils/tool'
 import bizCrmClueRecordApi from '@/api/crm/bizCrmClueRecordApi'
+import orgApi from '@/api/sys/orgApi'
 // 抽屉状态
 const open = ref(false)
 const emit = defineEmits({ successful: null })
@@ -293,6 +300,18 @@ const saveBizCrmClueRecord = (record) => {
         loadData();
     })
 }
+const selectorApiFunction = {
+		orgTreeApi: (param) => {
+			return orgApi.orgOrgTreeSelector(param).then((data) => {
+				return Promise.resolve(data)
+			})
+		},
+		userPageApi: (param) => {
+			return orgApi.orgUserSelector(param).then((data) => {
+				return Promise.resolve(data)
+			})
+		}
+	}
 // 抛出函数
 defineExpose({
     onOpen

@@ -38,6 +38,7 @@ import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.erp.modular.erpfinancequotation.constants.ErpFinaceQuatationConstants;
 import vip.xiaonuo.erp.modular.erpfinancequotation.entity.ErpFinanceQuotation;
 import vip.xiaonuo.erp.modular.erpfinancequotation.mapper.ErpFinanceQuotationMapper;
 import vip.xiaonuo.erp.modular.erpfinancequotation.param.ErpFinanceQuotationAddParam;
@@ -45,6 +46,8 @@ import vip.xiaonuo.erp.modular.erpfinancequotation.param.ErpFinanceQuotationEdit
 import vip.xiaonuo.erp.modular.erpfinancequotation.param.ErpFinanceQuotationIdParam;
 import vip.xiaonuo.erp.modular.erpfinancequotation.param.ErpFinanceQuotationPageParam;
 import vip.xiaonuo.erp.modular.erpfinancequotation.service.ErpFinanceQuotationService;
+import vip.xiaonuo.erp.modular.erpsaleorder.entity.ErpSaleOrder;
+import vip.xiaonuo.erp.modular.erpsaleorder.service.ErpSaleOrderService;
 import vip.xiaonuo.erp.modular.flowquotationform.entity.FlowQuotationform;
 import vip.xiaonuo.erp.modular.flowquotationform.service.FlowQuotationformService;
 import vip.xiaonuo.flw.api.FlwProcessApi;
@@ -57,6 +60,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * ERP财务报价单表Service接口实现类
@@ -77,6 +81,9 @@ public class ErpFinanceQuotationServiceImpl extends ServiceImpl<ErpFinanceQuotat
     @Autowired
     private FlowQuotationformService quotationformService;
 
+    @Autowired
+    private ErpSaleOrderService saleOrderService;
+
     @Override
     public Page<ErpFinanceQuotation> page(ErpFinanceQuotationPageParam erpFinanceQuotationPageParam) {
         QueryWrapper<ErpFinanceQuotation> queryWrapper = new QueryWrapper<ErpFinanceQuotation>().checkSqlInjection();
@@ -93,7 +100,31 @@ public class ErpFinanceQuotationServiceImpl extends ServiceImpl<ErpFinanceQuotat
         } else {
             queryWrapper.lambda().orderByAsc(ErpFinanceQuotation::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<ErpFinanceQuotation> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        //查询每条报价单的流程进度
+        page.getRecords().forEach(item ->{
+            JSONObject jsonObject = getFlwByActionId(item.getNumber());
+            if(ObjectUtil.isEmpty(jsonObject)){
+                item.setFlwState(ErpFinaceQuatationConstants.STATE_NOT_EXIST);
+
+            }else{
+                String stateCode = jsonObject.getStr("stateCode");
+                if(stateCode.equals(HistoricProcessInstance.STATE_ACTIVE)){
+                    item.setFlwState(ErpFinaceQuatationConstants.STATE_ACTIVE);
+//                return JSONUtil.createObj().set("msg", "流程待审核");
+                }else if(stateCode.equals(HistoricProcessInstance.STATE_SUSPENDED)){
+                    item.setFlwState(ErpFinaceQuatationConstants.STATE_SUSPENDED);
+//                return JSONUtil.createObj().set("msg", "审批不通过，请重新发起审批");
+                }else if(stateCode.equals(HistoricProcessInstance.STATE_COMPLETED)){
+                    item.setFlwState(ErpFinaceQuatationConstants.STATE_COMPLETED);
+//            System.out.println("执行");
+                }
+            }
+
+        });
+
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -223,33 +254,67 @@ public class ErpFinanceQuotationServiceImpl extends ServiceImpl<ErpFinanceQuotat
     }
 
     @Override
-    public JSONObject start(ErpFinanceQuotation quotation){
-        //获取最新发起的一条流程
+    public JSONObject pushDown(ErpFinanceQuotation quotation){
+        //number列表
+        List<ErpSaleOrder> orderList = saleOrderService.list(new QueryWrapper<ErpSaleOrder>()
+                .checkSqlInjection()
+                .lambda()
+                .isNotNull(ErpSaleOrder::getQuotationId));
+        List<String> numberList = new ArrayList<>();
+
+        //检查是否已经生成
+        boolean isExists[] = {false};
+        orderList.stream().forEach(order ->{
+            numberList.add(order.getNumber());
+            if(order.getQuotationId().equals(quotation.getId())){
+                isExists[0] = true;
+            }
+        });
+
+        if(isExists[0]){
+            return JSONUtil.createObj().set("error", "该报价单已经下推完成，销售订单已生成，不要重复生成");
+        }
+
+        //生成销售订单
+        ErpSaleOrder order = new ErpSaleOrder();
+
+        //销售订单编码
+        String number = "XSDD" + String.valueOf(ThreadLocalRandom.current().nextInt(10000000, 99999999 + 1));
+        while(numberList.size() != 0 && numberList.contains(number)){
+            number = "XSDD" + String.valueOf(ThreadLocalRandom.current().nextInt(10000000, 99999999 + 1));
+        }
+        order.setNumber(number);
+        //报价单Id
+        order.setQuotationId(quotation.getId());
+
+
+        saleOrderService.saveOrUpdate(order);
+
+        return JSONUtil.createObj().set("sucess", "报价单下推完成");
+    }
+
+    private JSONObject getFlwByActionId(String number){
+        //获取最新发起的一条流程-根据报价单
         FlowQuotationform quotationform = quotationformService.getOne(new QueryWrapper<FlowQuotationform>()
                 .lambda()
-                .eq(FlowQuotationform::getQuotationId, quotation.getId())
+                .eq(FlowQuotationform::getQuotationId, number)
                 .orderByDesc(FlowQuotationform::getCreateTime)
                 .last("limit 1"));
+
+        if(ObjectUtil.isEmpty(quotationform)){
+            return null;        //无流程
+        }
 
         List<JSONObject> processList = flwProcessApi.getCommentListByProcessInstanceIdOrBusinessId(quotationform.getId());
 
         if(processList.size() == 0){
-            return JSONUtil.createObj().set("msg", "流程未启动");
+            return null;        //无流程
         }
         //获取最新的一条流程实例
         String instanceId = getLatestRecord(processList).getStr("taskId");
         JSONObject jsonObject = flwTaskApi.getFlwInstanceDetail(instanceId);
 
-        String stateCode = jsonObject.getStr("stateCode");
-        if(stateCode.equals(HistoricProcessInstance.STATE_ACTIVE)){
-            return JSONUtil.createObj().set("msg", "流程待审核");
-        }else if(stateCode.equals(HistoricProcessInstance.STATE_SUSPENDED)){
-            return JSONUtil.createObj().set("msg", "审批不通过，请重新发起审批");
-        }else if(stateCode.equals(HistoricProcessInstance.STATE_COMPLETED)){
-            System.out.println("执行");
-        }
-
-        return JSONUtil.createObj().set("sucess", "报价执行");
+        return jsonObject;
     }
 
     public JSONObject getLatestRecord(List<JSONObject> JSONList){
@@ -268,6 +333,19 @@ public class ErpFinanceQuotationServiceImpl extends ServiceImpl<ErpFinanceQuotat
         }
 
         return latestObject;
+    }
+
+    @Override
+    public Boolean existProductOrder(ErpFinanceQuotation quotation){
+        List<ErpSaleOrder> saleOrderList = saleOrderService.list(new QueryWrapper<ErpSaleOrder>()
+                .checkSqlInjection()
+                .lambda()
+                .eq(ErpSaleOrder::getQuotationId, quotation.getId()));
+
+        if(saleOrderList.size() > 0){
+            return true;
+        }
+        return false;
     }
 
 }

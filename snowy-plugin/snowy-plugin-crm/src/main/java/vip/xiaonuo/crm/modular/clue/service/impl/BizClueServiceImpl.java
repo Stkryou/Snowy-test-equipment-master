@@ -38,6 +38,7 @@ import vip.xiaonuo.crm.modular.cluerecord.service.BizCrmClueRecordService;
 import vip.xiaonuo.crm.modular.crmcustomer.entity.BizCrmCustomer;
 import vip.xiaonuo.crm.modular.crmcustomer.param.BizCrmCustomerAddParam;
 import vip.xiaonuo.crm.modular.crmcustomer.service.BizCrmCustomerService;
+import vip.xiaonuo.sys.api.SysUserApi;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,6 +58,9 @@ public class BizClueServiceImpl extends ServiceImpl<BizClueMapper, BizClue> impl
     @Resource
     private BizCrmCustomerService bizCrmCustomerService;
 
+    @Resource
+    private SysUserApi sysUserApi;
+
 
     @Override
     public Page<BizClue> page(BizCluePageParam bizCluePageParam) {
@@ -71,7 +75,21 @@ public class BizClueServiceImpl extends ServiceImpl<BizClueMapper, BizClue> impl
         } else {
             queryWrapper.lambda().orderByAsc(BizClue::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<BizClue> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        try{
+            page.getRecords().forEach(BizClue -> {
+                if(ObjectUtil.isNotEmpty(BizClue.getPersonInCharge())){
+                    BizClue.setPersonInChargeName(sysUserApi.getUserByIdWithException(BizClue.getPersonInCharge()).getStr("name"));
+                }
+//
+            });
+        }catch (Exception e){
+            e.printStackTrace();
+            throw new CommonException("查询失败");
+        }
+
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)

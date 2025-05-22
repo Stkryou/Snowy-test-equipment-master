@@ -43,6 +43,10 @@ public class ErpSaleOrder {
     @Schema(description = "销售订单名称")
     private String name;
 
+    /** 报价单Id */
+    @Schema(description = "报价单Id")
+    private String quotationId;
+
     /** 客户编号 */
     @Schema(description = "客户编号")
     private String customNumber;
@@ -68,7 +72,7 @@ public class ErpSaleOrder {
     private Date orderSigningDate;
 
     /** 定案交付日期 */
-    @Schema(description = "定案交付日期")
+    @Schema(description = "定单交付日期")
     private Date delivertyDate;
 
     /** 产品成本总价 */

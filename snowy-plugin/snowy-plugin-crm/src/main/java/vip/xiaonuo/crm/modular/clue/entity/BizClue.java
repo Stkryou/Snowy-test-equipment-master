@@ -50,6 +50,10 @@ public class BizClue {
     @Schema(description = "负责人")
     private String personInCharge;
 
+    @Schema(description = "负责人姓名")
+    @TableField(exist = false)
+    private String personInChargeName;
+
     /** 线索来源 */
     @Schema(description = "线索来源")
     private String sourceOfClues;

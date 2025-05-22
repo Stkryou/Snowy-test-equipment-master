@@ -51,7 +51,7 @@ public class CrmBusinessGoodsServiceImpl extends ServiceImpl<CrmBusinessGoodsMap
         if(ObjectUtil.isNotEmpty(crmBusinessGoodsPageParam.getBusinessId())) {
             queryWrapper.lambda().eq(CrmBusinessGoods::getBusinessId, crmBusinessGoodsPageParam.getBusinessId());
         }else {
-            return new Page<>();
+//            return new Page<>();
         }
         if(ObjectUtil.isAllNotEmpty(crmBusinessGoodsPageParam.getSortField(), crmBusinessGoodsPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(crmBusinessGoodsPageParam.getSortOrder());
