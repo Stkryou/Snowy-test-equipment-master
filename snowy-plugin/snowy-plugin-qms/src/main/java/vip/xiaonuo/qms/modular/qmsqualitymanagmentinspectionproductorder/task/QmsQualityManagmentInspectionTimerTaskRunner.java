@@ -238,7 +238,7 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
     }
 
     @Transactional(timeout = 30)
-    private void saveBatch(List<QmsQualityManagmentInspectionProductOrder> batchList) {
+    protected void saveBatch(List<QmsQualityManagmentInspectionProductOrder> batchList) {
         try {
             qmsProductService.saveOrUpdateBatch(batchList);
             log.info("成功保存{}条数据", batchList.size());
