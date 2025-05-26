@@ -98,7 +98,7 @@ const formRules = {
 	productName: [required('请输入产品名称'), maxLength(100)],
 	productSpecification: [required('请输入规格型号'), maxLength(150)],
 	workshop: [required('请输入生产车间'), maxLength(50)],
-	productLine: [required('请输入生产线'), maxLength(50)],
+	// productLine: [required('请输入生产线'), maxLength(50)],
 	plannedQuantity: [required('请输入计划数量')],
 	taskState: [required('请输入任务状态'), maxLength(50)]
 }

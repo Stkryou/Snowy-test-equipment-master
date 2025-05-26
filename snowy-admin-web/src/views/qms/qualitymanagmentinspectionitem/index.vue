@@ -51,9 +51,9 @@
 			</template>
 
 			<template #bodyCell="{ column, record }">
-				<!-- <template v-if="column.dataIndex === 'productSpecification'">
-					<span class="word-wrap-span">{{ record.productSpecification }}</span>
-				</template> -->
+				<template v-if="column.dataIndex === 'isImageUpload'">
+					<span class="word-wrap-span">{{ record.isImageUpload }}</span>
+				</template>
 				<template v-if="column.dataIndex === 'action'">
 					<a-space>
 						<a-button type="link" @click="formRef.openForm(record)"

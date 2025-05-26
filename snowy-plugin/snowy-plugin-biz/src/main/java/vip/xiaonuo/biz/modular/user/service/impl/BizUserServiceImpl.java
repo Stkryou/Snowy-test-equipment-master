@@ -31,6 +31,7 @@ import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.PhoneUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSON;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.excel.EasyExcel;
@@ -87,6 +88,9 @@ import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -137,6 +141,9 @@ public class BizUserServiceImpl extends ServiceImpl<BizUserMapper, BizUser> impl
         }
         if (ObjectUtil.isNotEmpty(bizUserPageParam.getUserStatus())) {
             queryWrapper.lambda().eq(BizUser::getUserStatus, bizUserPageParam.getUserStatus());
+        }
+        if (ObjectUtil.isNotEmpty(bizUserPageParam.getWorkStatus())) {
+            queryWrapper.lambda().eq(BizUser::getWorkStatus, bizUserPageParam.getWorkStatus());
         }
         if (ObjectUtil.isAllNotEmpty(bizUserPageParam.getSortField(), bizUserPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(bizUserPageParam.getSortOrder());
@@ -445,6 +452,29 @@ public class BizUserServiceImpl extends ServiceImpl<BizUserMapper, BizUser> impl
                         // 状态枚举转为文字
                         bizUserExportResult.setUserStatus(bizUserExportResult.getUserStatus()
                                 .equalsIgnoreCase(BizUserStatusEnum.ENABLE.getValue())?"正常":"停用");
+                        //工作状态枚举转为文字
+                        bizUserExportResult.setWorkStatus(bizUserExportResult.getWorkStatus()
+                                .equalsIgnoreCase(BizUserStatusEnum.ON_DUTY.getValue())?"在职":"离职");
+                        //是否需要报销体检费用
+                        if(ObjectUtil.isNotEmpty(bizUserExportResult.getLeaveDate())){
+                            // 转换 Date 为 LocalDate
+                            LocalDate leaveLocalDate = bizUserExportResult.getLeaveDate().toInstant()
+                                    .atZone(ZoneId.systemDefault())
+                                    .toLocalDate();
+                            LocalDate createLocalDate = bizUser.getCreateTime().toInstant()
+                                    .atZone(ZoneId.systemDefault())
+                                    .toLocalDate();
+                            //入职时间超过三个月
+                            if(ChronoUnit.MONTHS.between(createLocalDate, leaveLocalDate) >= 3){
+                                System.out.println("入职超过三个月" +
+                                        "入职时间：" + createLocalDate.toString() +
+                                        "离职时间：" + leaveLocalDate.toString());
+                                bizUserExportResult.setHealthExpRefund("入职超过三个月，报销体检费用");
+                            }else if(ChronoUnit.MONTHS.between(createLocalDate, leaveLocalDate) < 3){
+                                bizUserExportResult.setHealthExpRefund("入职未满三个月，不报销体检费用");
+                            }
+                        }
+
                         // 将base64转为byte数组
                         if (ObjectUtil.isNotEmpty(bizUser.getAvatar())) {
                             bizUserExportResult.setAvatar(ImgUtil.toBytes(ImgUtil.toImage(StrUtil
@@ -779,5 +809,54 @@ public class BizUserServiceImpl extends ServiceImpl<BizUserMapper, BizUser> impl
             return CollStreamUtil.toSet(this.list(lambdaQueryWrapper), BizUser::getId);
         }
         return new HashSet<>();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public JSONObject leave(BizUserLeaveParam bizUserLeaveParam) {
+        BizUser bizUser = this.queryEntity(bizUserLeaveParam.getId());
+//        String healthExpRefund = "入职不满三个月，不报销体检费用";
+        // 校验数据范围
+        List<String> loginUserDataScope = StpLoginUserUtil.getLoginUserDataScope();
+        if(ObjectUtil.isNotEmpty(loginUserDataScope)) {
+            if(!loginUserDataScope.contains(bizUser.getOrgId())) {
+                throw new CommonException("您没有权限禁用该机构下的人员：{}，机构id：{}", bizUser.getName(), bizUser.getOrgId());
+            }
+        } else {
+            if(!bizUser.getId().equals(StpUtil.getLoginIdAsString())) {
+                throw new CommonException("您没有权限禁用该机构下的人员：{}，机构id：{}", bizUser.getName(), bizUser.getOrgId());
+            }
+        }
+        try{
+            // 转换 Date 为 LocalDate
+//            LocalDate leaveLocalDate = bizUserLeaveParam.getLeaveDate().toInstant()
+//                    .atZone(ZoneId.systemDefault())
+//                    .toLocalDate();
+//            LocalDate createLocalDate = bizUser.getCreateTime().toInstant()
+//                    .atZone(ZoneId.systemDefault())
+//                    .toLocalDate();
+//            //入职时间超过三个月
+//            if(ChronoUnit.MONTHS.between(createLocalDate, leaveLocalDate) >= 3){
+//                System.out.println("入职超过三个月" +
+//                        "入职时间：" + createLocalDate.toString() +
+//                        "离职时间：" + leaveLocalDate.toString());
+//                healthExpRefund = "入职超过三个月，报销体检费用";
+//            }
+            this.update(new LambdaUpdateWrapper<BizUser>().eq(BizUser::getId,
+                            bizUserLeaveParam.getId())
+                    .set(BizUser::getUserStatus, BizUserStatusEnum.DISABLED.getValue())
+                    .set(BizUser::getLeaveDate, bizUserLeaveParam.getLeaveDate())
+                    .set(BizUser::getWorkStatus, BizUserStatusEnum.OFF_DUTY.getValue()));
+//                    .set(BizUser::getHealthExpRefund, healthExpRefund));
+        }catch(NullPointerException e){
+            e.printStackTrace();
+            throw new CommonException("error", "离职一次，入职时间不能为空");
+        } catch (Exception e){
+            e.printStackTrace();
+            throw new CommonException("error", "离职异常");
+        }
+
+
+        return JSONUtil.createObj().set("sucess", "操作成功");
     }
 }

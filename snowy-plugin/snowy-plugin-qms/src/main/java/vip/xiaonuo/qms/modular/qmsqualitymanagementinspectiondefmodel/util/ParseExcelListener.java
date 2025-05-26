@@ -6,6 +6,7 @@ import com.alibaba.excel.event.AnalysisEventListener;
 import com.alibaba.excel.metadata.CellExtra;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualityManagmentInspectionItemAddParam;
 
 import java.lang.reflect.Field;
@@ -24,10 +25,19 @@ public class ParseExcelListener extends AnalysisEventListener<QmsQualityManagmen
 
     @Override
     public void invoke(QmsQualityManagmentInspectionItemAddParam data, AnalysisContext context) {
-        int currentRowIndex = context.readRowHolder().getRowIndex();
-
-        // 将当前行数据存入缓存
-        rowCache.put(currentRowIndex, data);
+        try {
+            // 检查 limitUp 和 limitDown 是否合法
+            if (data.getLimitUp() == null) {
+                data.setLimitUp(0.0); // 默认值
+            }
+            if (data.getLimitDown() == null) {
+                data.setLimitDown(0.0); // 默认值
+            }
+            //将当行数据存入缓存
+            rowCache.put(context.readRowHolder().getRowIndex(), data);
+        } catch (Exception e) {
+            throw new CommonException("解析第 {} 行数据失败: {}", context.readRowHolder().getRowIndex(), e.getMessage());
+        }
     }
 
     @Override

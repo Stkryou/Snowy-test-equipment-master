@@ -4,7 +4,7 @@
 		<a-form ref="formRef" :model="formData" layout="horizontal">
 			<a-card>
 				<template #title>
-					<span class="card-title">质检明细信息</span>
+					<span class="card-title">质检单名称：{{formData.actionName}}</span>
 					<div>
 						<span>
 							<a-button type="primary" @click="exportData(actionObj)">导出台账</a-button>
@@ -14,6 +14,11 @@
 				<a-table ref="tableRef" :columns="columns" :data-source="dataSource" :loading="loading" bordered
 					:row-key="(record) => record.id" :scroll="{ x: 1500 }" size="middle">
 				</a-table>
+				<div>
+					<span class="card-footer">
+						质检结果：{{formData.result}}
+					</span>
+				</div>
 			</a-card>
 		</a-form>
 	</xn-form-container>

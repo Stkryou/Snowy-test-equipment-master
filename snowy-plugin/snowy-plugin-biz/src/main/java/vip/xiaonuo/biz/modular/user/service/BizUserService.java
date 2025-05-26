@@ -202,4 +202,9 @@ public interface BizUserService extends IService<BizUser> {
      * 通过组织列表获取人员列表
      */
     Set<String> getUserListByOrgList(List<String> orgList);
+
+    /**
+     * 离职
+     */
+    JSONObject leave(BizUserLeaveParam leaveParam);
 }

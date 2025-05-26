@@ -85,6 +85,11 @@ const columns = [
 		align: 'center'
 	},
 	{
+		title: '产品编码',
+		dataIndex: 'productNumber',
+		align: 'center'
+	},
+	{
 		title: '执行检查',
 		dataIndex: 'executeCheck',
 		align: 'center'
@@ -113,12 +118,12 @@ const columns = [
 ]
 // 操作栏通过权限判断是否显示
 // // if ({{ formData.value.result }} === '合格') {
-// columns.push({
-// 	title: '操作',
-// 	dataIndex: 'action',
-// 	align: 'center',
-// 	width: '150px'
-// })
+columns.push({
+	title: '操作',
+	dataIndex: 'action',
+	align: 'center',
+	width: '150px'
+})
 // // }
 
 const selectedRowKeys = ref([])

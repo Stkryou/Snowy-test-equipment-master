@@ -50,6 +50,8 @@ import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.service.QualityM
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.service.impl.QualityManagmentInspectionActionServiceImpl;
 import vip.xiaonuo.sys.api.SysUserApi;
 
+import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -183,10 +185,17 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
 
         result.set("CHECK_TYPE_SELF_TOTAL", 0);
 
+        //获取当天时间
+        LocalDate today = LocalDate.now();
+
         //首检
         QueryWrapper<QualityManagmentInspectionAction> qwFirst = new QueryWrapper<QualityManagmentInspectionAction>().checkSqlInjection();
         qwFirst.lambda().eq(QualityManagmentInspectionAction::getProductId, productOrder.getTaskCode());
-        qwFirst.lambda().eq(QualityManagmentInspectionAction::getActionType, QmsQualityManagmentInspectionConstants.CHECK_TYPE_FIRST);
+        qwFirst.lambda().eq(QualityManagmentInspectionAction::getActionType, QmsQualityManagmentInspectionConstants.CHECK_TYPE_FIRST)
+                .ge(QualityManagmentInspectionAction::getCreateTime, today.atStartOfDay())  // 当天开始时间
+                .lt(QualityManagmentInspectionAction::getCreateTime, today.plusDays(1).atStartOfDay());
+
+        //首检、巡检、末检一天一个工单只能生成一条
         if(qmsActionService.exists(qwFirst)){
             result.set("CHECK_TYPE_FIRST",true);
         }
@@ -194,7 +203,9 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
         //巡检
         QueryWrapper<QualityManagmentInspectionAction> qwPtrol = new QueryWrapper<QualityManagmentInspectionAction>().checkSqlInjection();
         qwPtrol.lambda().eq(QualityManagmentInspectionAction::getProductId, productOrder.getTaskCode());
-        qwPtrol.lambda().eq(QualityManagmentInspectionAction::getActionType, QmsQualityManagmentInspectionConstants.CHECK_TYPE_PATROL);
+        qwPtrol.lambda().eq(QualityManagmentInspectionAction::getActionType, QmsQualityManagmentInspectionConstants.CHECK_TYPE_PATROL)
+                .ge(QualityManagmentInspectionAction::getCreateTime, today.atStartOfDay())  // 当天开始时间
+                .lt(QualityManagmentInspectionAction::getCreateTime, today.plusDays(1).atStartOfDay());
         if(qmsActionService.exists(qwPtrol)){
             result.set("CHECK_TYPE_PATROL",true);
         }
@@ -202,7 +213,9 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
         //末检
         QueryWrapper<QualityManagmentInspectionAction> qwFinal = new QueryWrapper<QualityManagmentInspectionAction>().checkSqlInjection();
         qwFinal.lambda().eq(QualityManagmentInspectionAction::getProductId, productOrder.getTaskCode());
-        qwFinal.lambda().eq(QualityManagmentInspectionAction::getActionType, QmsQualityManagmentInspectionConstants.CHECK_TYPE_FINAL);
+        qwFinal.lambda().eq(QualityManagmentInspectionAction::getActionType, QmsQualityManagmentInspectionConstants.CHECK_TYPE_FINAL)
+                .ge(QualityManagmentInspectionAction::getCreateTime, today.atStartOfDay())  // 当天开始时间
+                .lt(QualityManagmentInspectionAction::getCreateTime, today.plusDays(1).atStartOfDay());
         if(qmsActionService.exists(qwFinal)){
             result.set("CHECK_TYPE_FINAL",true);
         }

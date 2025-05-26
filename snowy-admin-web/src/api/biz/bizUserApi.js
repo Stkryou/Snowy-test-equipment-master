@@ -85,5 +85,9 @@ export default {
 	// 获取动态字段的配置
 	userDynamicFieldConfigList(data) {
 		return request('dynamicFieldConfigList', data, 'get')
+	},
+	//人员离职操作
+	userLeave(data){
+		return request('leave', data, 'post')
 	}
 }

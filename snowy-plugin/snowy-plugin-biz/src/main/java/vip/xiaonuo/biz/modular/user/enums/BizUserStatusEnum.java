@@ -32,7 +32,17 @@ public enum BizUserStatusEnum {
     /**
      * 停用
      */
-    DISABLED("DISABLED");
+    DISABLED("DISABLED"),
+
+    /**
+     * 在职
+     */
+    ON_DUTY("ON_DUTY"),
+
+    /**
+     * 离职
+     */
+    OFF_DUTY("OFF_DUTY");
 
     private final String value;
 

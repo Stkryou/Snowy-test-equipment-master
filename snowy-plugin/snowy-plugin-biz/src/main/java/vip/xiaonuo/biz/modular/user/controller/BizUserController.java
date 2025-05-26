@@ -328,4 +328,15 @@ public class BizUserController {
     public CommonResult<List<JSONObject>> dynamicFieldConfigList(String columnName) {
         return CommonResult.data(bizUserService.dynamicFieldConfigList(columnName));
     }
+
+    /**
+     * 人员离职操作
+     */
+    @ApiOperationSupport(order = 19)
+    @Operation(summary = "人员离职操作")
+    @SaCheckPermission("/biz/user/leave")
+    @PostMapping("/biz/user/leave")
+    public CommonResult<JSONObject> leave(@RequestBody @Valid BizUserLeaveParam bizUserLeaveParam){
+        return CommonResult.data(bizUserService.leave(bizUserLeaveParam));
+    }
 }

@@ -39,6 +39,19 @@
 							</a-form-item>
 						</a-col>
 						<a-col :span="8">
+							<a-form-item name="workStatus" label="工作状态">
+								<a-select
+									v-model:value="searchFormState.workStatus"
+									:placeholder="$t('user.placeholderUserStatus')"
+									:getPopupContainer="(trigger) => trigger.parentNode"
+								>
+									<a-select-option v-for="item in workStatusData" :key="item.value" :value="item.value">{{
+										item.label
+									}}</a-select-option>
+								</a-select>
+							</a-form-item>
+						</a-col>
+						<a-col :span="8">
 							<a-button type="primary" @click="tableRef.refresh(true)">
 								<template #icon><SearchOutlined /></template>
 								{{ $t('common.searchButton') }}
@@ -137,9 +150,15 @@
 										<a-menu-item v-if="hasPerm('bizUserExportUserInfo')">
 											<a @click="exportUserInfo(record)">{{ $t('user.exportUserInfo') }}</a>
 										</a-menu-item>
+										<a-menu-item v-if="hasPerm('bizUserLeave')">
+											<a @click="openLeaveModal(record)">离职</a>
+										</a-menu-item>
 									</a-menu>
 								</template>
 							</a-dropdown>
+						</template>
+						<template v-if="column.dataIndex === 'workStatus'">
+							<span>{{ record.workStatus === 'ON_DUTY' ? $t('在职') : $t('离职') }}</span>
 						</template>
 					</template>
 				</s-table>
@@ -155,6 +174,21 @@
 		:role-global="true"
 		@onBack="roleBack"
 	/>
+	<!-- 离职弹窗 -->
+	<a-modal
+		v-model:visible="leaveModalVisible"
+		title="填写离职时间"
+		@ok="handleLeaveConfirm"
+		@cancel="handleLeaveCancel"
+	>
+		<a-date-picker
+			v-model:value="leaveDate"
+			show-time
+			type="date"
+			:placeholder="$t('请选择离职时间')"
+			style="width: 100%;"
+		/>
+	</a-modal>
 </template>
 <script setup name="bizUser">
 	import { message, Empty } from 'ant-design-vue'
@@ -202,12 +236,17 @@
 			ellipsis: true
 		},
 		{
-			title: '状态',
+			title: '人员状态',
 			dataIndex: 'userStatus',
 			width: '80px'
+		},
+		{
+			title:'工作状态',
+			dataIndex:'workStatus',
+			width:'80px'
 		}
 	]
-	if (hasPerm(['bizUserEdit', 'bizUserGrantRole', 'bizUserPwdReset', 'bizUserExportUserInfo', 'bizUserDelete'])) {
+	if (hasPerm(['bizUserEdit', 'bizUserGrantRole', 'bizUserPwdReset', 'bizUserExportUserInfo', 'bizUserDelete', 'bizUserLeave'])) {
 		columns.push({
 			title: '操作',
 			dataIndex: 'action',
@@ -217,6 +256,7 @@
 	}
 	const toolConfig = { refresh: true, height: true, columnSetting: true }
 	const statusData = tool.dictList('COMMON_STATUS')
+	const workStatusData = [{label:'在职', value:'ON_DUTY'},{label:'离职', value:'OFF_DUTY'}]
 	const searchFormRef = ref()
 	const defaultExpandedKeys = ref([])
 	const searchFormState = ref({})
@@ -410,6 +450,44 @@
 				return Promise.resolve(data)
 			})
 		}
+	}
+
+	// 离职相关状态和逻辑
+	const leaveModalVisible = ref(false)
+	const leaveDate = ref(null)
+	const selectedUserForLeave = ref(null)
+
+	// 打开离职弹窗
+	const openLeaveModal = (record) => {
+		selectedUserForLeave.value = record
+		leaveModalVisible.value = true
+		leaveDate.value = null
+	}
+
+	// 处理离职确认
+	const handleLeaveConfirm = () => {
+		if (!leaveDate.value) {
+			message.warning('请选择离职时间')
+			return
+		}
+		const params = {
+			id: selectedUserForLeave.value.id,
+			workStatus: 'OFF_DUTY',
+			userStatus: 'DISABLED',
+			leaveDate: leaveDate.value.format('YYYY-MM-DD HH:mm:ss') // 根据后端接口要求调整格式
+		}
+		bizUserApi.userLeave(params).then(() => {
+			message.success('离职成功')
+			leaveModalVisible.value = false
+			tableRef.value.refresh()
+		}).catch(() => {
+			message.error('离职失败，请重试')
+		})
+	}
+
+	// 处理离职取消
+	const handleLeaveCancel = () => {
+		leaveModalVisible.value = false
 	}
 </script>
 

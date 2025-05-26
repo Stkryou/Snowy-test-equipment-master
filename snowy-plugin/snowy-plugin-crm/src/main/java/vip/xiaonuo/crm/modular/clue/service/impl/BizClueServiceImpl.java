@@ -17,6 +17,7 @@ import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -41,6 +42,7 @@ import vip.xiaonuo.crm.modular.crmcustomer.service.BizCrmCustomerService;
 import vip.xiaonuo.sys.api.SysUserApi;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -78,11 +80,26 @@ public class BizClueServiceImpl extends ServiceImpl<BizClueMapper, BizClue> impl
         Page<BizClue> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
 
         try{
-            page.getRecords().forEach(BizClue -> {
-                if(ObjectUtil.isNotEmpty(BizClue.getPersonInCharge())){
-                    BizClue.setPersonInChargeName(sysUserApi.getUserByIdWithException(BizClue.getPersonInCharge()).getStr("name"));
+            //获取负责人ID列表
+            List<String> idList = new ArrayList<>();
+            page.getRecords().forEach(bizClue -> {
+                if(!idList.contains(bizClue.getPersonInCharge())){
+                    idList.add(bizClue.getPersonInCharge());
                 }
-//
+            });
+            //获取用户id,name键值对
+            List<JSONObject> userList = sysUserApi.getUserListByIdListWithoutException(idList);
+            HashMap<String, String> hashMap = new HashMap<>();
+
+            userList.forEach(user -> {
+                hashMap.put(user.getStr("id"), user.getStr("name"));
+            });
+
+            page.getRecords().forEach(bizClue -> {
+                if(hashMap.containsKey(bizClue.getPersonInCharge())){
+                    bizClue.setPersonInChargeName(hashMap.get(bizClue.getPersonInCharge()));
+                }
+
             });
         }catch (Exception e){
             e.printStackTrace();

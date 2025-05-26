@@ -16,6 +16,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -35,6 +36,8 @@ import vip.xiaonuo.crm.modular.crmcustomer.param.*;
 import vip.xiaonuo.crm.modular.crmcustomer.service.BizCrmCustomerService;
 import vip.xiaonuo.sys.api.SysUserApi;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -100,11 +103,26 @@ public class BizCrmCustomerServiceImpl extends ServiceImpl<BizCrmCustomerMapper,
         }
 
         Page<BizCrmCustomer> page =  this.page(CommonPageRequest.defaultPage(), queryWrapper);
-
         try{
+
+            //获取负责人ID列表
+            List<String> idList = new ArrayList<>();
             page.getRecords().forEach(bizCrmCustomer -> {
-                if(ObjectUtil.isNotEmpty(bizCrmCustomer.getPersonInCharge())){
-                    bizCrmCustomer.setPersonInChargeName(sysUserApi.getUserByIdWithException(bizCrmCustomer.getPersonInCharge()).getStr("name"));
+                if(!idList.contains(bizCrmCustomer.getPersonInCharge())){
+                    idList.add(bizCrmCustomer.getPersonInCharge());
+                }
+            });
+            //获取用户id,name键值对
+            List<JSONObject> userList = sysUserApi.getUserListByIdListWithoutException(idList);
+            HashMap<String, String> hashMap = new HashMap<>();
+
+            userList.forEach(user -> {
+                hashMap.put(user.getStr("id"), user.getStr("name"));
+            });
+
+            page.getRecords().forEach(bizCrmCustomer -> {
+                if(hashMap.containsKey(bizCrmCustomer.getPersonInCharge())){
+                    bizCrmCustomer.setPersonInChargeName(hashMap.get(bizCrmCustomer.getPersonInCharge()));
                 }
 
             });

@@ -198,6 +198,10 @@ public class BizUser extends CommonEntity {
     @TableField(insertStrategy = FieldStrategy.IGNORED, updateStrategy = FieldStrategy.IGNORED)
     private String entryDate;
 
+    /** 离职日期 */
+    @Schema(description = "离职日期")
+    private Date leaveDate;
+
     /** 机构id */
     @Schema(description = "机构id")
     @Trans(type = TransType.SIMPLE, target = BizOrg.class, fields = "name", alias = "org", ref = "orgName")
@@ -259,6 +263,14 @@ public class BizUser extends CommonEntity {
     /** 用户状态 */
     @Schema(description = "用户状态")
     private String userStatus;
+
+    /** 工作状态 */
+    @Schema(description = "工作状态(在职/离职)")
+    private String workStatus;
+
+    /** 离职是否报销体检费用 */
+//    @Schema(description = "离职是否报销体检费用")
+//    private String healthExpRefund;
 
     /** 排序码 */
     @Schema(description = "排序码")

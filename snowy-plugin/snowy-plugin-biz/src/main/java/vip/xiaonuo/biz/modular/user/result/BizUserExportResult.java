@@ -244,4 +244,19 @@ public class BizUserExportResult {
     @HeadStyle(fillPatternType = FillPatternTypeEnum.SOLID_FOREGROUND, fillForegroundColor = 42)
     @ExcelProperty({"人员信息", "系统信息", "人员状态"})
     private String userStatus;
+
+    /** 工作状态 */
+    @HeadStyle(fillPatternType = FillPatternTypeEnum.SOLID_FOREGROUND, fillForegroundColor = 43)
+    @ExcelProperty({"人员信息", "系统信息", "工作状态"})
+    private String workStatus;
+
+    /** 离职时间 */
+    @HeadStyle(fillPatternType = FillPatternTypeEnum.SOLID_FOREGROUND, fillForegroundColor = 43)
+    @ExcelProperty({"人员信息", "系统信息", "离职时间"})
+    private Date leaveDate;
+
+    /** 是否需要报销体检费用 */
+    @HeadStyle(fillPatternType = FillPatternTypeEnum.SOLID_FOREGROUND, fillForegroundColor = 43)
+    @ExcelProperty({"人员信息", "系统信息", "是否报销体检费用"})
+    private String healthExpRefund;
 }

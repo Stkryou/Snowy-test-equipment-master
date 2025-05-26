@@ -61,12 +61,12 @@ public class QmsQualityManagmentInspectionItemAddParam {
     private String targetValue;
 
     /** 上控制限 */
-    @ExcelProperty(value = "上控制限"/**converter = ParseExcelConverter.class**/)
+    @ExcelProperty(value = "上控制限", converter = ParseExcelConverter.class)
     @Schema(description = "上控制限")
     private Double limitUp;
 
     /** 下控制限 */
-    @ExcelProperty(value = "下控制限")
+    @ExcelProperty(value = "下控制限", converter = ParseExcelConverter.class)
     @Schema(description = "下控制限")
     private Double limitDown;
 

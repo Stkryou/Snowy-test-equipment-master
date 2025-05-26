@@ -50,6 +50,10 @@ public class BizUserPageParam {
     @Schema(description = "人员状态")
     private String userStatus;
 
+    /** 工作状态 */
+    @Schema(description = "工作状态")
+    private String workStatus;
+
     /** 所属机构 */
     @Schema(description = "所属机构")
     private String orgId;

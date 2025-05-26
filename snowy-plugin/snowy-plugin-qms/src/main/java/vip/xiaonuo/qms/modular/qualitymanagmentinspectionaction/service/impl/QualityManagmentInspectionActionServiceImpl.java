@@ -18,6 +18,7 @@ import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import cn.hutool.poi.excel.ExcelUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -253,8 +254,15 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
                 return CommonResult.error("该工单不存在，请检查后再试");
             }
 
+            //获取当天时间
+            LocalDate today = LocalDate.now();
+
             //获取质检清单
-            QueryWrapper<QualityManagmentInspectionAction> actionQw = new QueryWrapper<QualityManagmentInspectionAction>().eq("PRODUCT_ID", productOrderId).eq("ACTION_TYPE", checkType);
+            QueryWrapper<QualityManagmentInspectionAction> actionQw = new QueryWrapper<QualityManagmentInspectionAction>()
+                    .eq("PRODUCT_ID", productOrderId)
+                    .eq("ACTION_TYPE", checkType)
+                    .ge("CREATE_TIME", today.atStartOfDay())  // 当天开始时间
+                    .lt("CREATE_TIME", today.plusDays(1).atStartOfDay());
             if(ObjectUtil.isNotEmpty(this.getOne(actionQw.last("LIMIT 1"))) && !checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_SELF)){
                 return CommonResult.error("该生产任务的质检清单已经生成，请不要重复点击");
             }
@@ -278,7 +286,7 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
                     }
                 }
             }
-            action.setActionName(actionName + "清单");
+            action.setActionName(actionName + "清单" + today.toString());
             //生产任务工单
             action.setProductId(params.getStr("taskCode"));
             //产品编码
@@ -356,12 +364,17 @@ public class QualityManagmentInspectionActionServiceImpl extends ServiceImpl<Qua
             CommonExcelUtil excelUtil = new CommonExcelUtil();
 
             //文件名处理
-            String str = LocalDateTimeUtil.now().toString();
-            String suffix = str.replaceAll("[^0-9]", "").substring(0, 14);
-            String fileName = action.getActionName() + suffix + ".xlsx";
+//            String str = LocalDateTimeUtil.now().toString();
+//            String suffix = str.replaceAll("[^0-9]", "").substring(0, 14);
+//            String fileName = action.getActionName() + suffix + ".xlsx";
+            String fileName = action.getActionName();
             String encodeFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8);
 
-            excelUtil.exportToExcel(taskList, encodeFileName, response, fieldHandlers);
+            List<JSONObject> jsonObjectList = new ArrayList<>();
+            jsonObjectList.add(JSONUtil.createObj().set("key", "清单名称").set("value", action.getActionName()));
+            jsonObjectList.add(JSONUtil.createObj().set("key", "检验结果").set("value", action.getResult()));
+
+            excelUtil.exportToExcelWithHeader(taskList, encodeFileName, response, fieldHandlers, jsonObjectList);
         }catch (Exception e){
             e.printStackTrace();
             if(!response.isCommitted()){
