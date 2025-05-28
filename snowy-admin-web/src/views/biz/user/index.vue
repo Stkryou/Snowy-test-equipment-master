@@ -366,7 +366,7 @@
 	}
 	// 批量导出校验并加参数
 	const exportBatchUserVerify = () => {
-		if ((selectedRowKeys.value.length < 1) & !searchFormState.value.searchKey & !searchFormState.value.userStatus) {
+		if ((selectedRowKeys.value.length < 1) & !searchFormState.value.searchKey & !searchFormState.value.userStatus & !searchFormState.value.workStatus) {
 			message.warning('请输入查询条件或勾选要导出的信息')
 		}
 		if (selectedRowKeys.value.length > 0) {
@@ -380,10 +380,11 @@
 			exportBatchUser(params)
 			return
 		}
-		if (searchFormState.value.searchKey || searchFormState.value.userStatus) {
+		if (searchFormState.value.searchKey || searchFormState.value.userStatus || searchFormState.value.workStatus) {
 			const params = {
 				searchKey: searchFormState.value.searchKey,
-				userStatus: searchFormState.value.userStatus
+				userStatus: searchFormState.value.userStatus,
+				workStatus: searchFormState.value.workStatus
 			}
 			exportBatchUser(params)
 		}

@@ -1,18 +1,54 @@
 <template>
-	<xn-form-container
-		:title="formData.id ? '编辑工艺流程' : '增加工艺流程'"
-		:width="700"
-		v-model:open="open"
-		:destroy-on-close="true"
-		@close="onClose"
-	>
-		<a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal" :label-col="{style:'width:100px'}">
-			<a-row :gutter="16">
-				<a-col :span="12">
+	<xn-form-container :title="formData.id ? '编辑工艺流程' : '增加工艺流程'" :width="700" v-model:open="open" :destroy-on-close="true"
+		@close="onClose">
+		<a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal"
+			:label-col="{ style: 'width:100px' }">
+			<a-row :gutter="24">
+				<div>
+					<text> 工艺编码生成：</text>
+					<a-col :span="24">
+						<a-form-item label="选择公司" name="company">
+							<a-select v-model:value="formData.company" placeholder="请选择公司" show-search
+								:filter-option="false" :loading="loading" @focus="handleCompanyChange" style="width: 100%">
+								<a-select-option v-for="company in companyList" :key="company.dictValue"
+									:value="company.dictValue">
+									{{ company.dictLabel }}
+								</a-select-option>
+							</a-select>
+						</a-form-item>
+					</a-col>
+					<a-col :span="24">
+						<a-form-item label="选择部门" name="division">
+							<a-select v-model:value="formData.division" placeholder="请选择部门" show-search
+								:filter-option="false" :loading="loading" @focus="handleDivisionChange"
+								style="width: 100%">
+								<a-select-option v-for="division in divisionList" :key="division.dictValue"
+									:value="division.dictValue">
+									{{ division.dictLabel }}
+								</a-select-option>
+							</a-select>
+						</a-form-item>
+					</a-col>
+					<a-col :span="24">
+						<a-form-item label="选择工序" name="operation">
+							<a-select v-model:value="formData.operation" placeholder="请选择工序" show-search
+								:filter-option="false" :loading="loading" @focus="handleOperationChange"
+								style="width: 100%">
+								<a-select-option v-for="operation in operationList" :key="operation.dictValue"
+									:value="operation.dictValue">
+									{{ operation.dictLabel }}
+								</a-select-option>
+							</a-select>
+						</a-form-item>
+					</a-col>
+				</div>
+			</a-row>
+			<a-row>
+				<!-- <a-col :span="12">
 					<a-form-item label="工艺流程编码：" name="flowCode">
 						<a-input v-model:value="formData.flowCode" placeholder="系统自动生成" allow-clear readonly />
 					</a-form-item>
-				</a-col>
+				</a-col> -->
 				<a-col :span="12">
 					<a-form-item label="工艺流程名称：" name="flowName">
 						<a-input v-model:value="formData.flowName" placeholder="请输入工艺流程名称" allow-clear />
@@ -21,15 +57,13 @@
 				<a-col :span="12">
 					<a-form-item label="选择物料" name="materialId">
 						<!-- <a-radio-group v-model:value="formData.materialId"> -->
-							<!-- <a-radio :value="1">是</a-radio> -->
-							<!-- <a-radio :value="0">否</a-radio> -->
+						<!-- <a-radio :value="1">是</a-radio> -->
+						<!-- <a-radio :value="0">否</a-radio> -->
 						<!-- </a-radio-group> -->
-						 <a-select v-model:value="formData.materialId">
-							<a-select-option
-								v-for="item in materialList"
-								:value="item.id"
-							>{{ item.materialName }}</a-select-option>
-						 </a-select>
+						<a-select v-model:value="formData.materialId">
+							<a-select-option v-for="item in materialList" :value="item.id">{{ item.materialName
+							}}</a-select-option>
+						</a-select>
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
@@ -44,33 +78,27 @@
 				<a-col :span="12">
 					<a-form-item label="生产类别" name="produceCategory">
 						<a-select v-model:value="formData.produceCategory" placeholder="请选择生产类别">
-							<a-select-option
-								v-for="item in productionTypeOptions"
-								:key="item.value"
-								:value="item.label"
-							></a-select-option>
+							<a-select-option v-for="item in productionTypeOptions" :key="item.value"
+								:value="item.label"></a-select-option>
 						</a-select>
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
 					<a-form-item label="工艺类型" name="processType">
 						<a-select v-model:value="formData.processType" placeholder="请选择工艺类型">
-							<a-select-option
-								v-for="item in technologyTypeOptions"
-								:key="item.value"
-								:value="item.label"
-							></a-select-option>
+							<a-select-option v-for="item in technologyTypeOptions" :key="item.value"
+								:value="item.label"></a-select-option>
 						</a-select>
 					</a-form-item>
 				</a-col>
-				
+
 				<a-col :span="24">
 					<a-form-item label="流程描述" name="description">
 						<a-textarea v-model:value="formData.description" placeholder="请输入流程描述" allow-clear />
 					</a-form-item>
 				</a-col>
 
-				
+
 				<!-- <a-col :span="24">
 					<a-form-item label="备注" name="notes">
 						<a-textarea v-model:value="formData.notes" placeholder="请输入备注" allow-clear :row="4" />
@@ -86,73 +114,146 @@
 </template>
 
 <script setup name="bizMesProcessFlowForm">
-	import { cloneDeep } from 'lodash-es'
-	import { required } from '@/utils/formRules'
-	import tool from '@/utils/tool'
-	import bizMesProcessFlowApi from '@/api/mes/bizMesProcessFlowApi'
-	import materialInfoApi from '@/api/mes/materialInfoApi'
-	// 抽屉状态
-	const open = ref(false)
-	const emit = defineEmits({ successful: null })
-	const formRef = ref()
-	// 表单数据
-	const formData = ref({})
-	const submitLoading = ref(false)
-	const productionTypeOptions = ref([])
-	const technologyTypeOptions = ref([])
-	const materialList = ref([])
-	// 打开抽屉
-	const onOpen = (record) => {
-		productionTypeOptions.value = tool.dictList('PRODUCTION_TYPE')
-		technologyTypeOptions.value = tool.dictList('TECHNOLOGY_TYPE')
-		open.value = true
-		formData.value.enabled = true
-		getmaterialList();
-		if (record) {
-			let recordData = cloneDeep(record)
-			formData.value = Object.assign({}, recordData)
-		}
-	}
-	// 关闭抽屉
-	const onClose = () => {
-		formRef.value.resetFields()
-		formData.value = {}
-		open.value = false
-	}
+import { cloneDeep } from 'lodash-es'
+import { required } from '@/utils/formRules'
+import tool from '@/utils/tool'
+import bizMesProcessFlowApi from '@/api/mes/bizMesProcessFlowApi'
+import materialInfoApi from '@/api/mes/materialInfoApi'
+import dictApi from '@/api/dev/dictApi'
+// 抽屉状态
+const open = ref(false)
+const emit = defineEmits({ successful: null })
+const formRef = ref()
+// 表单数据
+const formData = ref({})
+const submitLoading = ref(false)
+const productionTypeOptions = ref([])
+const technologyTypeOptions = ref([])
+const materialList = ref([])
+// 加载状态
+const loading = ref(false);
+//公司
+const companyList = ref(null)
+//部门
+const divisionList = ref(null)
+//工序
+const operationList = ref(null)
 
-	// 获取物料列表
-	const getmaterialList = ()=>{
-		materialInfoApi.materialInfoList().then(res=>{
-			console.log(res)
-			materialList.value = res;
-		})
+// 打开抽屉
+const onOpen = (record) => {
+	productionTypeOptions.value = tool.dictList('PRODUCTION_TYPE')
+	technologyTypeOptions.value = tool.dictList('TECHNOLOGY_TYPE')
+	open.value = true
+	formData.value.enabled = true
+	formData.value.company = null
+	formData.value.division = null
+	formData.value.operation = null
+	getmaterialList();
+	if (record) {
+		let recordData = cloneDeep(record)
+		formData.value = Object.assign({}, recordData)
 	}
-	// 默认要校验的
-	const formRules = {
-		flowName: [required('请输入工艺流程名称')],
-		produceCategory: [required('请选择生产类别')],
-		processType: [required('请选择工艺类型')],
-		enabled: [required('请选择是否启用')],
-		materialId:[required('请选择物料')]
-	}
-	// 验证并提交数据
-	const onSubmit = () => {
-		formRef.value.validate().then(() => {
-			submitLoading.value = true
-			const formDataParam = cloneDeep(formData.value)
-			bizMesProcessFlowApi
-				.bizMesProcessFlowSubmitForm(formDataParam, formDataParam.id)
-				.then(() => {
-					onClose()
-					emit('successful')
-				})
-				.finally(() => {
-					submitLoading.value = false
-				})
-		})
-	}
-	// 抛出函数
-	defineExpose({
-		onOpen
+}
+// 关闭抽屉
+const onClose = () => {
+	formRef.value.resetFields()
+	formData.value = {}
+	open.value = false
+}
+
+// 获取物料列表
+const getmaterialList = () => {
+	materialInfoApi.materialInfoList().then(res => {
+		console.log(res)
+		materialList.value = res;
 	})
+}
+// 默认要校验的
+const formRules = {
+	company: [required('请选择公司')],
+	division: [required('请选择部门')],
+	division: [required('请选择工序')],
+	flowName: [required('请输入工艺流程名称')],
+	produceCategory: [required('请选择生产类别')],
+	processType: [required('请选择工艺类型')],
+	enabled: [required('请选择是否启用')],
+	materialId: [required('请选择物料')]
+}
+// 验证并提交数据
+const onSubmit = () => {
+	formRef.value.validate().then(() => {
+		submitLoading.value = true
+		const formDataParam = cloneDeep(formData.value)
+		bizMesProcessFlowApi
+			.bizMesProcessFlowSubmitForm(formDataParam, formDataParam.id)
+			.then(() => {
+				onClose()
+				emit('successful')
+			})
+			.finally(() => {
+				submitLoading.value = false
+			})
+	})
+}
+const handleCompanyChange = () => {
+	if (loading.value) return;
+
+	loading.value = true;
+	const params = {
+		dictLabel: '公司',
+		category: 'BIZ',
+	}
+	dictApi.dictListByLabel(params).then(res => {
+		console.log('公司数据:', res); // 处理返回结果
+		companyList.value = res;
+		// 这里可以更新部门列表或其他逻辑
+	}).catch(err => {
+		console.error('获取公司数据失败:', err);
+	}).finally(() => {
+		loading.value = false;
+	});
+}
+// 部门选择变化
+const handleDivisionChange = () => {
+	if (loading.value) return;
+
+	loading.value = true;
+	const params = {
+		dictLabel: '部门',
+		category: 'BIZ',
+	}
+	dictApi.dictListByLabel(params).then(res => {
+		console.log('部门数据:', res); // 处理返回结果
+		divisionList.value = res;
+		// 这里可以更新部门列表或其他逻辑
+	}).catch(err => {
+		console.error('获取部门数据失败:', err);
+	}).finally(() => {
+		loading.value = false;
+	});
+};
+
+// 工序选择变化
+const handleOperationChange = () => {
+	if (loading.value) return;
+
+	loading.value = true;
+	const params = {
+		dictLabel: '工序',
+		category: 'BIZ',
+	}
+	dictApi.dictListByLabel(params).then(res => {
+		console.log('工序数据:', res); // 处理返回结果
+		operationList.value = res;
+		// 这里可以更新部门列表或其他逻辑
+	}).catch(err => {
+		console.error('获取工序数据失败:', err);
+	}).finally(() => {
+		loading.value = false;
+	});
+};
+// 抛出函数
+defineExpose({
+	onOpen
+})
 </script>

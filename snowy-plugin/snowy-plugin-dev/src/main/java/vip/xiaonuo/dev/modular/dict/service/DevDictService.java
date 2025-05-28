@@ -91,4 +91,11 @@ public interface DevDictService extends IService<DevDict> {
      * @date 2022/4/24 21:18
      */
     DevDict queryEntity(String id);
+
+    /**
+     *根据字典名称获取字典列表
+     * @param devDictListByLabelParam
+     * @return
+     */
+    List<DevDict> listByDictLabel(DevDictListByLabelParam devDictListByLabelParam);
 }

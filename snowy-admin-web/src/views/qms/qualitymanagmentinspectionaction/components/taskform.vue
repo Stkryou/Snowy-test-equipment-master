@@ -173,7 +173,7 @@ const onOpen = async (record) => {
 		actionId.value = record.id
 		title.value = `执行检查( ${record.actionType} )`
 		await loadData({
-			pageSize: DEFAULT_PAGE_SIZE,
+			size: DEFAULT_PAGE_SIZE,
 			current: 1,
 			actionId: record.id,
 			checkType: record.actionType

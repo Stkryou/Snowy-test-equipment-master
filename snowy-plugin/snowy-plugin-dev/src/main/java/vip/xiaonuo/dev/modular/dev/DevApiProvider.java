@@ -100,6 +100,7 @@ public class DevApiProvider implements DevApi {
         devConfigService.saveBatch(devConfigList);
 
         // ==============给租户初始化字典=================
+        //初始化系统字典
         List<DevDict> devDictList = devDictService.list(new LambdaQueryWrapper<DevDict>().eq(DevDict::getCategory,
                 DevDictCategoryEnum.FRM.getValue()));
         List<TreeNode<String>> treeNodeList = devDictList.stream().map(devDict ->
@@ -107,8 +108,19 @@ public class DevApiProvider implements DevApi {
                         devDict.getDictLabel(), devDict.getSortCode()).setExtra(JSONUtil.parseObj(devDict)))
                 .collect(Collectors.toList());
         List<Tree<String>> treeList = TreeUtil.build(treeNodeList, "0");
-        // 批量保存字典
+        // 批量保存系统字典
         execRecursionInsertDict("0", treeList, tenId);
+
+        //初始化业务字典
+        List<DevDict> bizDictList = devDictService.list(new LambdaQueryWrapper<DevDict>()
+                .eq(DevDict::getCategory, DevDictCategoryEnum.BIZ.getValue()));
+        List<TreeNode<String>> bizTreeNodeList = bizDictList.stream().map(bizDevDict ->
+                new TreeNode<>(bizDevDict.getId(), bizDevDict.getParentId(),
+                        bizDevDict.getDictLabel(), bizDevDict.getSortCode()).setExtra(JSONUtil.parseObj(bizDevDict)))
+                .collect(Collectors.toList());
+        List<Tree<String>> bizTreeList = TreeUtil.build(bizTreeNodeList, "0");
+        //批量保存业务字典
+        execRecursionInsertDict("0", bizTreeList, tenId);
     }
 
     @Transactional(rollbackFor = Exception.class)

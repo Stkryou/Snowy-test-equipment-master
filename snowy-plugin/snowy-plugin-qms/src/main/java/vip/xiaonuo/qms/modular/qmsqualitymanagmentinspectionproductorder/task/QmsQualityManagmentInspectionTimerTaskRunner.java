@@ -18,6 +18,7 @@ import vip.xiaonuo.common.timer.CommonTimerTaskRunner;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.entity.QmsQualityManagmentInspectionProductOrder;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.service.impl.QmsQmsQualityManagmentInspectionProductOrderServiceImpl;
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.service.impl.QmsQualityManagementInspectionDefModelServiceImpl;
+import vip.xiaonuo.ten.api.TenApi;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -46,6 +47,9 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
     @Autowired
     private QmsQualityManagementInspectionDefModelServiceImpl qmsModelService;
 
+    @Autowired
+    private TenApi tenApi;
+
     @Override
     @Async
     @Retryable(maxAttempts = 3, backoff = @Backoff(delay = 1000))
@@ -67,11 +71,20 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
                 LocalDateTime now = LocalDateTime.now();
                 LocalDateTime timeTo = now;
                 LocalDateTime timeFrom = now.minusHours(24);
+
+                // 定义格式化器
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+                // 格式化时间
+                String formattedTimeFrom = timeFrom.format(formatter);
+                String formattedTimeTo = timeTo.format(formatter);
                 
-                requestBody.put("timeFrom", timeFrom);
-                requestBody.put("timeTo", timeTo);
-                
-                ResponseEntity<JSONObject> response = restTemplate.postForEntity(url, requestBody, JSONObject.class);
+                requestBody.put("timeFrom", formattedTimeFrom);
+                requestBody.put("timeTo", formattedTimeTo);
+
+                        // 发送 Post 请求并接收 JSON 响应
+                        ResponseEntity<JSONObject> response =
+                                restTemplate.postForEntity(url, requestBody, JSONObject.class);
                 return response.getBody();
             }).orTimeout(TIMEOUT_MINUTES, TimeUnit.MINUTES)
               .thenAccept(jsonObject -> {
@@ -103,7 +116,6 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
             log.info("没有需要处理的数据");
             return;
         }
-
         // 限制数据量
         if (productArr.size() > MAX_DATA_SIZE) {
             log.warn("数据量超过限制，本次只处理{}条", MAX_DATA_SIZE);
@@ -129,7 +141,7 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
                 batchList.add(productOrder);
                 
                 if (batchList.size() >= BATCH_SIZE) {
-                    saveBatch(batchList);
+                    saveBatch(batchList, tenantId);
                     batchList.clear();
                 }
             }
@@ -137,25 +149,29 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
         
         // 处理剩余数据
         if (!batchList.isEmpty()) {
-            saveBatch(batchList);
+            saveBatch(batchList, tenantId);
         }
     }
 
     private QmsQualityManagmentInspectionProductOrder processItem(LinkedHashMap<String, Object> item, String tenantId) {
         try {
+            tenApi.put(tenantId);
+            String taskCode = item.get("taskscode").toString();
+            if(taskCode.equals("WH_20250522009")){
+                System.out.println(taskCode);
+            }
             QmsQualityManagmentInspectionProductOrder productOrder = qmsProductService.getOne(
                 new QueryWrapper<QmsQualityManagmentInspectionProductOrder>()
                     .lambda()
-                    .eq(QmsQualityManagmentInspectionProductOrder::getTaskCode, item.get("taskscode").toString())
+                    .eq(QmsQualityManagmentInspectionProductOrder::getTaskCode, taskCode)
                     .eq(QmsQualityManagmentInspectionProductOrder::getTenantId, tenantId)
             );
 
             if (ObjectUtil.isEmpty(productOrder)) {
                 productOrder = new QmsQualityManagmentInspectionProductOrder();
+                // 设置基本信息
+                productOrder.setTaskCode(taskCode);
             }
-
-            // 设置基本信息
-            productOrder.setTaskCode(item.get("taskscode").toString());
             
             // 设置产品信息
             setProductInfo(productOrder, item);
@@ -182,6 +198,8 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
         } catch (Exception e) {
             log.error("处理数据项异常: {}", e.getMessage());
             return null;
+        }finally {
+            tenApi.remove();
         }
     }
 
@@ -238,13 +256,16 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
     }
 
     @Transactional(timeout = 30)
-    protected void saveBatch(List<QmsQualityManagmentInspectionProductOrder> batchList) {
+    protected void saveBatch(List<QmsQualityManagmentInspectionProductOrder> batchList, String tenantId) {
         try {
+            tenApi.put(tenantId);
             qmsProductService.saveOrUpdateBatch(batchList);
             log.info("成功保存{}条数据", batchList.size());
         } catch (Exception e) {
             log.error("批量保存数据失败: {}", e.getMessage());
             throw e; // 抛出异常以触发事务回滚
+        }finally {
+            tenApi.remove();
         }
     }
 }

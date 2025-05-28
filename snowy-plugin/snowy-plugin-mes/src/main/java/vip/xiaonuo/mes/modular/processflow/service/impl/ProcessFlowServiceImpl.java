@@ -16,6 +16,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -77,7 +78,18 @@ public class ProcessFlowServiceImpl extends ServiceImpl<ProcessFlowMapper, Proce
     @Override
     public void add(ProcessFlowAddParam processFlowAddParam) {
         ProcessFlow processFlow = BeanUtil.toBean(processFlowAddParam, ProcessFlow.class);
-        processFlow.setFlowCode(mesAutoinsService.getAutoIns("PF"));
+//        processFlow.setFlowCode(mesAutoinsService.getAutoIns("PF"));
+        //编码前缀
+        String prefix = processFlowAddParam.getCompany() + "-" + processFlowAddParam.getDivision() + "-SOP-" + processFlowAddParam.getOperation();
+        LambdaQueryWrapper<ProcessFlow> queryWrapper = new LambdaQueryWrapper<ProcessFlow>()
+                .likeRight(ProcessFlow::getFlowCode, prefix);
+        //流水号
+        long num = this.count(queryWrapper) + 1;
+        if (num > 999) {
+            throw new CommonException("记录数超过 999，无法格式化为 3 位数");
+        }
+        String formattedNum = String.format("%03d", num);
+        processFlow.setFlowCode(prefix + formattedNum);
         this.save(processFlow);
     }
 

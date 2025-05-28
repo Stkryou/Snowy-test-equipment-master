@@ -146,4 +146,16 @@ public class DevDictController {
     public CommonResult<DevDict> detail(@Valid DevDictIdParam devDictIdParam) {
         return CommonResult.data(devDictService.detail(devDictIdParam));
     }
+
+    /**
+     * 获取字典列表通过名称
+     * @param devDictListByLabelParam
+     * @return
+     */
+    @ApiOperationSupport(order = 8)
+    @Operation(summary = "获取字典列表通过字典名称")
+    @GetMapping("/dev/dict/listByDictLabel")
+    public CommonResult<List<DevDict>> listByDictLabel(DevDictListByLabelParam devDictListByLabelParam) {
+        return CommonResult.data(devDictService.listByDictLabel(devDictListByLabelParam));
+    }
 }

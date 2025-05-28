@@ -225,4 +225,28 @@ public class DevDictServiceImpl extends ServiceImpl<DevDictMapper, DevDict> impl
             return null;
         });
     }
+
+    @Override
+    public List<DevDict> listByDictLabel(DevDictListByLabelParam devDictListByLabelParam){
+        LambdaQueryWrapper<DevDict> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+        if (ObjectUtil.isNotEmpty(devDictListByLabelParam.getDictLabel())) {
+            lambdaQueryWrapper.eq(DevDict::getDictLabel, devDictListByLabelParam.getDictLabel());
+        }
+        if (ObjectUtil.isNotEmpty(devDictListByLabelParam.getCategory())) {
+            lambdaQueryWrapper.eq(DevDict::getCategory, devDictListByLabelParam.getCategory());
+        }
+
+        DevDict devDict = this.getOne(lambdaQueryWrapper.last("limit 1"));
+
+        DevDictListParam param = new DevDictListParam();
+        param.setParentId(devDict.getId());
+        param.setCategory("BIZ");
+
+        List<DevDict> children = list(param);
+        if(ObjectUtil.isEmpty(children)){
+            throw new CommonException("字典存在，未配置子字典");
+        }
+
+        return children;
+    }
 }

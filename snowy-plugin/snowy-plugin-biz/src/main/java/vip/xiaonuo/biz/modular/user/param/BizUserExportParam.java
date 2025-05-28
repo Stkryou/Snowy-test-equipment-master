@@ -30,6 +30,10 @@ public class BizUserExportParam {
     @Schema(description = "人员状态")
     private String userStatus;
 
+    /** 人员状态 */
+    @Schema(description = "工作状态")
+    private String workStatus;
+
     /** 账号、姓名、手机号关键词 */
     @Schema(description = "账号、姓名、手机号关键词")
     private String searchKey;

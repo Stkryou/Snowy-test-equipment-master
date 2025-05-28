@@ -435,6 +435,9 @@ public class BizUserServiceImpl extends ServiceImpl<BizUserMapper, BizUser> impl
                 if (ObjectUtil.isNotEmpty(bizUserExportParam.getUserStatus())) {
                     queryWrapper.lambda().eq(BizUser::getUserStatus, bizUserExportParam.getUserStatus());
                 }
+                if(ObjectUtil.isNotEmpty(bizUserExportParam.getWorkStatus())){
+                    queryWrapper.lambda().eq(BizUser::getWorkStatus, bizUserExportParam.getWorkStatus());
+                }
             }
             String fileName = "SNOWY系统B端人员信息清单.xlsx";
             List<BizUser> bizUserList = this.list(queryWrapper);

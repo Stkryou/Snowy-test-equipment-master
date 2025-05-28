@@ -42,8 +42,8 @@
 				</a-col>
 				<a-col :span="12">
 					<a-form-item label="任务状态" name="taskState">
-						<a-select v-mode:value="formData.taskState" placeholder="请选择任务状态" :options="[
-							{ label: '新单', vaule: '0' },
+						<a-select v-model:value="formData.taskState" placeholder="请选择任务状态" :options="[
+							{ label: '新单', value: '0' },
 							{ label: '在制', value: '2' },
 							{ label: '完工', value: '5' },
 							{ label: '返工', value: '02' }
@@ -100,7 +100,7 @@ const formRules = {
 	workshop: [required('请输入生产车间'), maxLength(50)],
 	// productLine: [required('请输入生产线'), maxLength(50)],
 	plannedQuantity: [required('请输入计划数量')],
-	taskState: [required('请输入任务状态'), maxLength(50)]
+	taskState: [required('请输入任务状态')]
 }
 
 // 打开抽屉

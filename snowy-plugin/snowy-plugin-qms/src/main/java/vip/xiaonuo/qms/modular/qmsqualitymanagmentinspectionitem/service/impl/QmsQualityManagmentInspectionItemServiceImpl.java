@@ -95,13 +95,17 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getCheckType())){
             String checkType = qmsQualityManagmentInspectionItemPageParam.getCheckType();
             if(checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_FIRST)){
-                queryWrapper.lambda().isNotNull(QmsQualityManagmentInspectionItem::getFirstCheckNum);
+                queryWrapper.lambda().isNotNull(QmsQualityManagmentInspectionItem::getFirstCheckNum)
+                        .ne(QmsQualityManagmentInspectionItem::getFirstCheckNum, "0");
             }else if(checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_PATROL)){
-                queryWrapper.lambda().isNotNull(QmsQualityManagmentInspectionItem::getPartRolCheckNum);
+                queryWrapper.lambda().isNotNull(QmsQualityManagmentInspectionItem::getPartRolCheckNum)
+                        .ne(QmsQualityManagmentInspectionItem::getPartRolCheckNum, "0");
             }else if(checkType.equals(QmsQualityManagmentInspectionConstants.CHECK_TYPE_SELF)){
-                queryWrapper.lambda().isNotNull(QmsQualityManagmentInspectionItem::getSelfCheckNum);
+                queryWrapper.lambda().isNotNull(QmsQualityManagmentInspectionItem::getSelfCheckNum)
+                        .ne(QmsQualityManagmentInspectionItem::getSelfCheckNum, "0");
             }else{
-                queryWrapper.lambda().isNotNull(QmsQualityManagmentInspectionItem::getFinalCheckNum);
+                queryWrapper.lambda().isNotNull(QmsQualityManagmentInspectionItem::getFinalCheckNum)
+                        .ne(QmsQualityManagmentInspectionItem::getFinalCheckNum, "0");
             }
         }
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getProjectName())) {

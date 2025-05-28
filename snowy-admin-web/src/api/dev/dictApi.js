@@ -41,5 +41,9 @@ export default {
 	// 获取字典详情
 	dictDetail(data) {
 		return request('detail', data, 'get')
+	},
+	//获取字典列表By字典名称
+	dictListByLabel(data){
+		return request('listByDictLabel', data, 'get')
 	}
 }
