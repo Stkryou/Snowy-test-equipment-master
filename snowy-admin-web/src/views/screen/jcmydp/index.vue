@@ -134,7 +134,7 @@
 			<div class="center-panel">
 				<!-- ③园区图片 -->
 				<div class="section park-image">
-					<img src="./component/订单详情图片.png" alt="园区图片" />
+					<img src="" alt="园区图片" />
 				</div>
 			</div>
 			<!-- 右侧产业区 -->
