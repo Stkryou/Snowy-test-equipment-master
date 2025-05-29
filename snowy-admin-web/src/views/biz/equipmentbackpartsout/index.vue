@@ -1,161 +1,188 @@
 <template>
-    <a-card :bordered="false">
-        <a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
-            <a-row :gutter="24">
-                <a-col :span="6">
-                    <a-form-item label="出库单编码" name="number">
-                        <a-input v-model:value="searchFormState.number" placeholder="请输入出库单编码" />
-                    </a-form-item>
-                </a-col>
-                <a-col :span="6">
-                    <a-form-item label="出库人姓名" name="outClerkName">
-                        <a-input v-model:value="searchFormState.outClerkName" placeholder="请输入出库人姓名" />
-                    </a-form-item>
-                </a-col>
-                <a-col :span="6">
-                    <a-button type="primary" @click="tableRef.refresh(true)">查询</a-button>
-                    <a-button style="margin: 0 8px" @click="reset">重置</a-button>
-                </a-col>
-            </a-row>
-        </a-form>
-        <s-table
-            ref="tableRef"
-            :columns="columns"
-            :data="loadData"
-            :alert="options.alert.show"
-            bordered
-            :row-key="(record) => record.id"
-            :tool-config="toolConfig"
-            :row-selection="options.rowSelection"
-        >
-            <template #operator class="table-operator">
-                <a-space>
-                    <a-button type="primary" @click="formRef.onOpen()" v-if="hasPerm('equipmentBackPartsOutAdd')">
-                        <template #icon><plus-outlined /></template>
-                        新增
-                    </a-button>
-                    <xn-batch-button
-                        v-if="hasPerm('equipmentBackPartsOutBatchDelete')"
-                        buttonName="批量删除"
-                        icon="DeleteOutlined"
-                        :selectedRowKeys="selectedRowKeys"
-                        @batchCallBack="deleteBatchEquipmentBackPartsOut"
-                    />
-                </a-space>
-            </template>
-            <template #bodyCell="{ column, record }">
-                <template v-if="column.dataIndex === 'action'">
-                    <a-space>
-                        <a @click="formRef.onOpen(record)" v-if="hasPerm('equipmentBackPartsOutEdit')">编辑</a>
-                        <a-divider type="vertical" v-if="hasPerm(['equipmentBackPartsOutEdit', 'equipmentBackPartsOutDelete'], 'and')" />
-                        <a-popconfirm title="确定要删除吗？" @confirm="deleteEquipmentBackPartsOut(record)">
-                            <a-button type="link" danger size="small" v-if="hasPerm('equipmentBackPartsOutDelete')">删除</a-button>
-                        </a-popconfirm>
-                    </a-space>
-                </template>
-            </template>
-        </s-table>
-    </a-card>
-    <Form ref="formRef" @successful="tableRef.refresh(true)" />
+	<a-card :bordered="false">
+		<a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
+			<a-row :gutter="24">
+				<a-col :span="6">
+					<a-form-item label="出库单编码" name="number">
+						<a-input v-model:value="searchFormState.number" placeholder="请输入出库单编码" />
+					</a-form-item>
+				</a-col>
+				<a-col :span="6">
+					<a-form-item label="出库人姓名" name="outClerkName">
+						<a-input v-model:value="searchFormState.outClerkName" placeholder="请输入出库人姓名" />
+					</a-form-item>
+				</a-col>
+				<a-col :span="6">
+					<a-button type="primary" @click="tableRef.refresh(true)">查询</a-button>
+					<a-button style="margin: 0 8px" @click="reset">重置</a-button>
+				</a-col>
+			</a-row>
+		</a-form>
+		<s-table ref="tableRef" :columns="columns" :data="loadData" :alert="options.alert.show" bordered
+			:row-key="(record) => record.id" :tool-config="toolConfig" :row-selection="options.rowSelection">
+			<template #operator class="table-operator">
+				<a-space>
+					<a-button type="primary" @click="formRef.onOpen()" v-if="hasPerm('equipmentBackPartsOutAdd')">
+						<template #icon><plus-outlined /></template>
+						新增
+					</a-button>
+					<xn-batch-button v-if="hasPerm('equipmentBackPartsOutBatchDelete')" buttonName="批量删除"
+						icon="DeleteOutlined" :selectedRowKeys="selectedRowKeys"
+						@batchCallBack="deleteBatchEquipmentBackPartsOut" />
+				</a-space>
+			</template>
+			<template #bodyCell="{ column, record }">
+				<template v-if="column.dataIndex === 'action'">
+					<a-space>
+						<a @click="formRef.onOpen(record)" v-if="hasPerm('equipmentBackPartsOutEdit')">编辑</a>
+						<a-divider type="vertical"
+							v-if="hasPerm(['equipmentBackPartsOutEdit', 'equipmentBackPartsOutDelete'], 'and')" />
+						<a-popconfirm title="确定要删除吗？" @confirm="deleteEquipmentBackPartsOut(record)">
+							<a-button type="link" danger size="small"
+								v-if="hasPerm('equipmentBackPartsOutDelete')">删除</a-button>
+						</a-popconfirm>
+					</a-space>
+				</template>
+				<template v-if="column.dataIndex === 'outTarget'">
+					{{ outTargetMap[record.outTarget] || record.outTarget }}
+				</template>
+			</template>
+		</s-table>
+	</a-card>
+	<Form ref="formRef" @successful="tableRef.refresh(true)" />
 </template>
 
 <script setup name="equipmentbackpartsout">
 
-    import tool from '@/utils/tool'
-    import { cloneDeep } from 'lodash-es'
-    import Form from './form.vue'
-    import equipmentBackPartsOutApi from '@/api/biz/bizEquipmentBackPartsOutApi'
-    const searchFormState = ref({})
-    const searchFormRef = ref()
-    const tableRef = ref()
-    const formRef = ref()
-    const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
-    const columns = [
-        {
-            title: '出库单编码',
-            dataIndex: 'number',
-            align:'center'
-        },
-        {
-            title: '出库目的',
-            dataIndex: 'outTarget',
-            align:'center'
-        },
-        {
-            title: '出库数量',
-            dataIndex: 'outCount',
-            align:'center'
-        },
-        {
-            title: '单位',
-            dataIndex: 'unit',
-            align:'center'
-        },
-        {
-            title: '出库人姓名',
-            dataIndex: 'outClerkName',
-            align:'center'
-        },
-        {
-            title: '备注',
-            dataIndex: 'remark',
-            align:'center'
-        },
-    ]
-    // 操作栏通过权限判断是否显示
-    if (hasPerm(['equipmentBackPartsOutEdit', 'equipmentBackPartsOutDelete'])) {
-        columns.push({
-            title: '操作',
-            dataIndex: 'action',
-            align: 'center',
-            width: '150px'
-        })
-    }
-    const selectedRowKeys = ref([])
-    // 列表选择配置
-    const options = {
-        // columns数字类型字段加入 needTotal: true 可以勾选自动算账
-        alert: {
-            show: true,
-            clear: () => {
-                selectedRowKeys.value = ref([])
-            }
-        },
-        rowSelection: {
-            onChange: (selectedRowKey, selectedRows) => {
-                selectedRowKeys.value = selectedRowKey
-            }
-        }
-    }
-    const loadData = (parameter) => {
-        const searchFormParam = cloneDeep(searchFormState.value)
-         if (searchFormParam) {
-        tool.trim(searchFormParam)
-       }
-        return equipmentBackPartsOutApi.equipmentBackPartsOutPage(Object.assign(parameter, searchFormParam)).then((data) => {
-            return data
-        })
-    }
-    // 重置
-    const reset = () => {
-        searchFormRef.value.resetFields()
-        tableRef.value.refresh(true)
-    }
-    // 删除
-    const deleteEquipmentBackPartsOut = (record) => {
-        let params = [
-            {
-                id: record.id
-            }
-        ]
-        equipmentBackPartsOutApi.equipmentBackPartsOutDelete(params).then(() => {
-            tableRef.value.refresh(true)
-        })
-    }
-    // 批量删除
-    const deleteBatchEquipmentBackPartsOut = (params) => {
-        equipmentBackPartsOutApi.equipmentBackPartsOutDelete(params).then(() => {
-            tableRef.value.clearRefreshSelected()
-        })
-    }
+import tool from '@/utils/tool'
+import { cloneDeep } from 'lodash-es'
+import Form from './form.vue'
+import equipmentBackPartsOutApi from '@/api/biz/bizEquipmentBackPartsOutApi'
+const searchFormState = ref({})
+const searchFormRef = ref()
+const tableRef = ref()
+const formRef = ref()
+const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
+//定义映射关系
+const outTargetMap = {
+  'hidden_trouble': '隐患排除',
+  'inspection_repair': '检维修',
+  'maintenance': '保养',
+  'normal_use': '正常使用',
+  'other': '其他用途'
+  // 添加其他可能的映射值
+}
+const columns = [
+	{
+		title: '出库单编码',
+		dataIndex: 'number',
+		align: 'center'
+	},
+	{
+		title: '备件编码',
+		dataIndex: ['backParts', 'number'], // 使用数组格式访问嵌套属性
+		align: 'center'
+	},
+	{
+		title: '备件名称',
+		dataIndex: ['backParts', 'name'],
+		align: 'center'
+	},
+	{
+		title: '型号规格',
+		dataIndex: ['backParts', 'specification'], // 通过插槽自定义渲染
+		align: 'center'
+	},
+	{
+		title: '出库目的',
+		dataIndex: 'outTarget',
+		align: 'center'
+	},
+	{
+		title: '出库数量',
+		dataIndex: 'outCount', // 直接使用外层属性
+		align: 'center'
+	},
+	// {
+	// 	title: '出库后库存数量',
+	// 	dataIndex: ['backParts', 'count'], // 通过插槽自定义渲染
+	// 	align: 'center'
+	// },
+	{
+		title: '单位',
+		dataIndex: ['backParts', 'unit'],
+		align: 'center'
+	},
+	{
+		title: '出库人',
+		dataIndex: 'outClerkName',
+		align: 'center'
+	},
+	{
+		title: '出库时间',
+		dataIndex: 'createTime',
+		align: 'center'
+	},
+	{
+		title: '备注',
+		dataIndex: 'remark',
+		align: 'center'
+	},
+]
+// 操作栏通过权限判断是否显示
+if (hasPerm(['equipmentBackPartsOutEdit', 'equipmentBackPartsOutDelete'])) {
+	columns.push({
+		title: '操作',
+		dataIndex: 'action',
+		align: 'center',
+		width: '150px'
+	})
+}
+const selectedRowKeys = ref([])
+// 列表选择配置
+const options = {
+	// columns数字类型字段加入 needTotal: true 可以勾选自动算账
+	alert: {
+		show: true,
+		clear: () => {
+			selectedRowKeys.value = ref([])
+		}
+	},
+	rowSelection: {
+		onChange: (selectedRowKey, selectedRows) => {
+			selectedRowKeys.value = selectedRowKey
+		}
+	}
+}
+const loadData = (parameter) => {
+	const searchFormParam = cloneDeep(searchFormState.value)
+	if (searchFormParam) {
+		tool.trim(searchFormParam)
+	}
+	return equipmentBackPartsOutApi.equipmentBackPartsOutPage(Object.assign(parameter, searchFormParam)).then((data) => {
+		return data
+	})
+}
+// 重置
+const reset = () => {
+	searchFormRef.value.resetFields()
+	tableRef.value.refresh(true)
+}
+// 删除
+const deleteEquipmentBackPartsOut = (record) => {
+	let params = [
+		{
+			id: record.id
+		}
+	]
+	equipmentBackPartsOutApi.equipmentBackPartsOutDelete(params).then(() => {
+		tableRef.value.refresh(true)
+	})
+}
+// 批量删除
+const deleteBatchEquipmentBackPartsOut = (params) => {
+	equipmentBackPartsOutApi.equipmentBackPartsOutDelete(params).then(() => {
+		tableRef.value.clearRefreshSelected()
+	})
+}
 </script>

@@ -52,6 +52,10 @@ public class EquipmentBackPartsInPageParam {
     @Schema(description = "入库单编码")
     private String number;
 
+    /**备件ID */
+    @Schema(description = "备品备件Id")
+    private String backId;
+
     /** 入库人姓名 */
     @Schema(description = "入库人姓名")
     private String receivingClerkName;

@@ -43,11 +43,11 @@ export default {
 	},
 	//入库
 	equipmentBackPartsPush(data){
-		return request('put', data, 'post')
+		return request('push', data, 'post')
 	},
 	//出库
 	equipmentBackPartsPop(data){
-		return request('push', data, 'post')
+		return request('pop', data, 'post')
 	}
 
 }

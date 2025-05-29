@@ -35,6 +35,10 @@ public class EquipmentBackPartsOutAddParam {
     @Schema(description = "出库单编码")
     private String number;
 
+    /** 备件ID */
+    @Schema(description = "备件ID")
+    private String backId;
+
     /** 出库目的 */
     @Schema(description = "出库目的")
     private String outTarget;
@@ -46,6 +50,10 @@ public class EquipmentBackPartsOutAddParam {
     /** 单位 */
     @Schema(description = "单位")
     private String unit;
+
+    /** 出库人ID */
+    @Schema(description = "出库人ID")
+    private String outClerkId;
 
     /** 出库人姓名 */
     @Schema(description = "出库人姓名")

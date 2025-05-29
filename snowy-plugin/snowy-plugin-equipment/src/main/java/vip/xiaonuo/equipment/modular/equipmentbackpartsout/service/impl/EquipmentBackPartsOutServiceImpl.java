@@ -19,11 +19,15 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.equipment.modular.equipmentbackparts.entity.EquipmentBackParts;
+import vip.xiaonuo.equipment.modular.equipmentbackparts.service.EquipmentBackPartsService;
+import vip.xiaonuo.equipment.modular.equipmentbackpartsin.entity.EquipmentBackPartsIn;
 import vip.xiaonuo.equipment.modular.equipmentbackpartsout.entity.EquipmentBackPartsOut;
 import vip.xiaonuo.equipment.modular.equipmentbackpartsout.mapper.EquipmentBackPartsOutMapper;
 import vip.xiaonuo.equipment.modular.equipmentbackpartsout.param.EquipmentBackPartsOutAddParam;
@@ -32,7 +36,10 @@ import vip.xiaonuo.equipment.modular.equipmentbackpartsout.param.EquipmentBackPa
 import vip.xiaonuo.equipment.modular.equipmentbackpartsout.param.EquipmentBackPartsOutPageParam;
 import vip.xiaonuo.equipment.modular.equipmentbackpartsout.service.EquipmentBackPartsOutService;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
 
 /**
  * 设备-备品备件出库表Service接口实现类
@@ -43,10 +50,15 @@ import java.util.List;
 @Service
 public class EquipmentBackPartsOutServiceImpl extends ServiceImpl<EquipmentBackPartsOutMapper, EquipmentBackPartsOut> implements EquipmentBackPartsOutService {
 
+    @Autowired
+    private EquipmentBackPartsService backPartsService;
 
     @Override
     public Page<EquipmentBackPartsOut> page(EquipmentBackPartsOutPageParam equipmentBackPartsOutPageParam) {
         QueryWrapper<EquipmentBackPartsOut> queryWrapper = new QueryWrapper<EquipmentBackPartsOut>().checkSqlInjection();
+        if(ObjectUtil.isNotEmpty(equipmentBackPartsOutPageParam.getBackId())){
+            queryWrapper.lambda().eq(EquipmentBackPartsOut::getBackId, equipmentBackPartsOutPageParam.getBackId());
+        }
         if(ObjectUtil.isNotEmpty(equipmentBackPartsOutPageParam.getNumber())) {
             queryWrapper.lambda().like(EquipmentBackPartsOut::getNumber, equipmentBackPartsOutPageParam.getNumber());
         }
@@ -60,7 +72,30 @@ public class EquipmentBackPartsOutServiceImpl extends ServiceImpl<EquipmentBackP
         } else {
             queryWrapper.lambda().orderByAsc(EquipmentBackPartsOut::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<EquipmentBackPartsOut> page =  this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        //获取备品备件Id信息
+        List<String> backIdList = page.getRecords().stream().map(EquipmentBackPartsOut::getBackId).collect(Collectors.toList());
+
+        if(ObjectUtil.isNotEmpty(backIdList)){
+            List<EquipmentBackParts> backParts = backPartsService.list(new QueryWrapper<EquipmentBackParts>()
+                    .lambda().in(EquipmentBackParts::getId, backIdList));
+            //处理backId与对象的映射关系
+            HashMap<String, EquipmentBackParts> backPartsHashMap = new HashMap<>();
+            for(EquipmentBackParts backpart: backParts){
+                if(!backPartsHashMap.containsKey(backpart.getId())){
+                    backPartsHashMap.put(backpart.getId(), backpart);
+                }
+            }
+            //返回数据处理
+            page.getRecords().forEach(backpartOut ->{
+                if(backPartsHashMap.containsKey(backpartOut.getBackId())){
+                    backpartOut.setBackParts(backPartsHashMap.get(backpartOut.getBackId()));
+                }
+            });
+        }
+
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -97,6 +132,22 @@ public class EquipmentBackPartsOutServiceImpl extends ServiceImpl<EquipmentBackP
             throw new CommonException("设备-备品备件出库表不存在，id值为：{}", id);
         }
         return equipmentBackPartsOut;
+    }
+
+    @Override
+    public String getOutNumber(String prefix){
+        //不要与数据库重复
+        List<String> numberList = this.list(new QueryWrapper<EquipmentBackPartsOut>().lambda().orderByAsc(EquipmentBackPartsOut::getId))
+                .stream()
+                .map(EquipmentBackPartsOut::getNumber)
+                .collect(Collectors.toList());
+
+        String number = prefix + String.valueOf(ThreadLocalRandom.current().nextInt(10000000, 99999999 + 1));
+        while(numberList.size() != 0 && numberList.contains(number)){
+            number = prefix + String.valueOf(ThreadLocalRandom.current().nextInt(10000000, 99999999 + 1));
+        }
+
+        return number;
     }
 
 }

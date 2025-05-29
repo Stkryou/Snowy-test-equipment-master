@@ -78,4 +78,7 @@ public interface EquipmentBackPartsInService extends IService<EquipmentBackParts
      **/
     EquipmentBackPartsIn queryEntity(String id);
 
+    /** 入库单编码生成 **/
+    String getInNumber(String prefix);
+
 }

@@ -71,26 +71,56 @@
     const formRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
     const columns = [
-        {
-            title: '入库单编码',
-            dataIndex: 'number',
-            align:'center'
-        },
-        {
-            title: '入库人姓名',
-            dataIndex: 'receivingClerkName',
-            align:'center'
-        },
-        {
-            title: '入库数量',
-            dataIndex: 'inCount',
-            align:'center'
-        },
-        {
-            title: '备注',
-            dataIndex: 'remark',
-            align:'center'
-        },
+	{
+		title: '入库单编码',
+		dataIndex: 'number',
+		align: 'center'
+	},
+	{
+		title: '备件编码',
+		dataIndex: ['backParts', 'number'], // 使用数组格式访问嵌套属性
+		align: 'center'
+	},
+	{
+		title: '备件名称',
+		dataIndex: ['backParts', 'name'],
+		align: 'center'
+	},
+	{
+		title: '型号规格',
+		dataIndex: ['backParts', 'specification'], // 通过插槽自定义渲染
+		align: 'center'
+	},
+	{
+		title: '入库数量',
+		dataIndex: 'inCount',
+		align: 'center'
+	},
+	// {
+	// 	title: '出库后库存数量',
+	// 	dataIndex: ['backParts', 'count'], // 通过插槽自定义渲染
+	// 	align: 'center'
+	// },
+	{
+		title: '单位',
+		dataIndex: ['backParts', 'unit'],
+		align: 'center'
+	},
+	{
+		title: '入库人',
+		dataIndex: 'receivingClerkName',
+		align: 'center'
+	},
+	{
+		title: '入库时间',
+		dataIndex: 'createTime',
+		align: 'center'
+	},
+	{
+		title: '备注',
+		dataIndex: 'remark',
+		align: 'center'
+	},
     ]
     // 操作栏通过权限判断是否显示
     if (hasPerm(['equipmentBackPartsInEdit', 'equipmentBackPartsInDelete'])) {

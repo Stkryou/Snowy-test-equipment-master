@@ -28,6 +28,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -46,8 +47,11 @@ import vip.xiaonuo.equipment.modular.equipmentbackparts.param.EquipmentBackParts
 import vip.xiaonuo.equipment.modular.equipmentbackparts.param.EquipmentBackPartsIdParam;
 import vip.xiaonuo.equipment.modular.equipmentbackparts.param.EquipmentBackPartsPageParam;
 import vip.xiaonuo.equipment.modular.equipmentbackparts.service.EquipmentBackPartsService;
+import vip.xiaonuo.equipment.modular.equipmentbackpartsin.entity.EquipmentBackPartsIn;
 import vip.xiaonuo.equipment.modular.equipmentbackpartsin.param.EquipmentBackPartsInAddParam;
+import vip.xiaonuo.equipment.modular.equipmentbackpartsin.service.EquipmentBackPartsInService;
 import vip.xiaonuo.equipment.modular.equipmentbackpartsout.param.EquipmentBackPartsOutAddParam;
+import vip.xiaonuo.equipment.modular.equipmentbackpartsout.service.EquipmentBackPartsOutService;
 
 import java.io.File;
 import java.io.IOException;
@@ -69,6 +73,11 @@ import java.util.stream.Collectors;
 @Service
 public class EquipmentBackPartsServiceImpl extends ServiceImpl<EquipmentBackPartsMapper, EquipmentBackParts> implements EquipmentBackPartsService {
 
+    @Autowired
+    private EquipmentBackPartsInService backPartsInService;
+
+    @Autowired
+    private EquipmentBackPartsOutService backPartsOutService;
 
     @Override
     public Page<EquipmentBackParts> page(EquipmentBackPartsPageParam equipmentBackPartsPageParam) {
@@ -311,13 +320,52 @@ public class EquipmentBackPartsServiceImpl extends ServiceImpl<EquipmentBackPart
 
 
     @Override
+    @Transactional
     public void backPartsPush(EquipmentBackPartsInAddParam pushParam){
+        try{
+            EquipmentBackParts backParts = this.getById(pushParam.getBackId());
+            if(ObjectUtil.isEmpty(backParts)){
+                throw new CommonException("备品备件不存在");
+            }
+            //入库
+            int count = backParts.getCount();
+            count += pushParam.getInCount();
+            //入库单编码
+            pushParam.setNumber(backPartsInService.getInNumber("RK"));
+
+            backPartsInService.add(BeanUtil.copyProperties(pushParam, EquipmentBackPartsInAddParam.class));
+            backParts.setCount(count);
+
+            this.updateById(backParts);
+        }catch (Exception e){
+            e.printStackTrace();
+        }
 
     }
 
     @Override
     public void backPartsPop(EquipmentBackPartsOutAddParam popParam){
+        try{
+            EquipmentBackParts backParts = this.getById(popParam.getBackId());
+            if(ObjectUtil.isEmpty(backParts)){
+                throw new CommonException("备品备件不存在");
+            }
+            //出库
+            int count = backParts.getCount();
+            if(count < popParam.getOutCount()){
+                throw new CommonException("库存不足，无法出库，请补充库存后在进行操作");
+            }
+            count -= popParam.getOutCount();
+            //出库单编码
+            popParam.setNumber(backPartsOutService.getOutNumber("CK"));
 
+            backPartsOutService.add(BeanUtil.copyProperties(popParam, EquipmentBackPartsOutAddParam.class));
+            backParts.setCount(count);
+
+            this.updateById(backParts);
+        }catch (Exception e){
+            e.printStackTrace();
+        }
     }
 
 }

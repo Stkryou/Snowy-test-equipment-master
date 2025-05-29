@@ -16,6 +16,8 @@ import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.equipment.modular.equipmentbackparts.entity.EquipmentBackParts;
+
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -66,6 +68,10 @@ public class EquipmentBackPartsOut {
     /** 备注 */
     @Schema(description = "备注")
     private String remark;
+
+    /** 备件信息 */
+    @TableField(exist = false)
+    private EquipmentBackParts backParts;
 
     /** 租户id */
     @Schema(description = "租户id")

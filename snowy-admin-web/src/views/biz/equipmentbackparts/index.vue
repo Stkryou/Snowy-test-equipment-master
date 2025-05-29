@@ -61,8 +61,8 @@
 					<a-space>
 						<a-button @click="backpartsDetailRef.onOpen(record)" style="color: blue">详情</a-button>
 						<!-- <a @click="formRef.onOpen(record)" v-if="hasPerm('equipmentBackPartsEdit')">编辑</a> -->
-						<a-button type="success" danger size="small" v-if="hasPerm('equipmentBackPartsIn')"> 入库 </a-button>
-						<a-button type="warning" danger size="small" v-if="hasPerm('equipmentBackPartsOut')"> 出库 </a-button>
+						<a-button type="success" danger size="small" v-if="hasPerm('equipmentBackPartsIn')" @click="handlePush(record)"> 入库 </a-button>
+						<a-button type="warning" danger size="small" v-if="hasPerm('equipmentBackPartsOut')" @click="handlePop(record)"> 出库 </a-button>
 						<a-divider type="vertical" v-if="hasPerm(['equipmentBackPartsEdit', 'equipmentBackPartsDelete'], 'and')" />
 						<a-popconfirm title="确定要删除吗？" @confirm="deleteEquipmentBackParts(record)">
 							<a-button type="link" danger size="small" v-if="hasPerm('equipmentBackPartsDelete')">删除</a-button>
@@ -77,6 +77,9 @@
 	<!-- 导入组件 -->
 	<backpartimport ref="importRef" @importSuccess="tableRef.refresh(true)" />
 	<backpartexport ref="exportRef" @importSuccess="tableRef.refresh(true)" />
+	<backpartpush ref="pushRef" @importSuccess="tableRef.refresh(true)" />
+	<backpartpop ref="popRef" @importSuccess="tableRef.refresh(true)" />
+
 </template>
 
 <script setup name="equipmentbackparts">
@@ -87,9 +90,13 @@
 	import detail from './components/detail.vue'
 	import backpartimport from './components/backpartimport.vue'
 	import backpartexport from './components/backpartexport.vue'
+	import backpartpush from './components/backpartpush.vue'
+	import backpartpop from './components/backpartpop.vue'
 
 	const importRef = ref()
 	const exportRef = ref()
+	const pushRef = ref()
+	const popRef = ref()
 
 	const backpartsDetailRef = ref()
 	const searchFormState = ref({})
@@ -190,18 +197,27 @@
 	//导出操作
 	const handleExport = () => {
 		// 获取搜索表单中的具体字段
-		const { number, name, specification } = cloneDeep(searchFormState.value)
+		// const { number, name, specification } = cloneDeep(searchFormState.value)
 
 		// 合并搜索表单参数和表格参数
 		const exportParams = {
-			number,
-			name,
-			specification,
-			pageSize: tableRef.value?.pagination?.pageSize || 10,
-			pageNo: tableRef.value?.pagination?.current || 1
+			// number,
+			// name,
+			// specification,
+			...searchFormState.value,
+			size: tableRef.value?.pagination?.pageSize || 10,
+			current: tableRef.value?.pagination?.current || 1
 		}
 
 		// 传递给导出组件
 		exportRef.value.onOpen(exportParams)
+	}
+	//入库操作
+	const handlePush = (record) =>{
+		pushRef.value.onOpen(record)
+	}
+	//出库操作
+	const handlePop = (record) =>{
+		popRef.value.onOpen(record)
 	}
 </script>

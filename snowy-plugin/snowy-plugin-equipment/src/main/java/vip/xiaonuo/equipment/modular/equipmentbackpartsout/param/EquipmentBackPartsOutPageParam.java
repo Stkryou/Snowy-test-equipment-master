@@ -52,6 +52,10 @@ public class EquipmentBackPartsOutPageParam {
     @Schema(description = "出库单编码")
     private String number;
 
+    /** 备品备件Id */
+    @Schema(description = "备品备件Id")
+    private String backId;
+
     /** 出库人姓名 */
     @Schema(description = "出库人姓名")
     private String outClerkName;
