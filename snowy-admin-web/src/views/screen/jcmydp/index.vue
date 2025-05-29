@@ -55,7 +55,7 @@
 					<div class="section-content">
 						<textarea
 							@click="toggleEditing('parkIntro')"
-							v-model="parkIntroText"
+							v-model="formData.parkIntroText"
 							v-if="isEditing.parkIntro"
 							ref="textareaRef"
 							class="editable-text"
@@ -64,7 +64,7 @@
 						></textarea>
 						<!-- 非编辑状态显示内容 -->
 						<div v-else class="display-content" @click="toggleEditing('parkIntro')">
-							{{ parkIntroText || '点击输入园区简介...' }}
+							{{ formData.parkIntroText || '点击输入园区简介...' }}
 						</div>
 						<div class="action-buttons" v-if="isEditing.parkIntro">
 							<a-button style="margin-right: 8px" @click="onClose('parkIntro')">关闭</a-button>
@@ -137,8 +137,8 @@
 					<h3 style="font-size: 24px; text-align: center">园区视频</h3>
 
 					<!-- 视频播放器 -->
-					<video ref="videoPlayer" controls class="park-video" v-if="videoUrl">
-						<source :src="videoUrl" type="video/mp4" />
+					<video ref="videoPlayer" controls class="park-video" v-if="formData.videoUrl">
+						<source :src="formData.videoUrl" type="video/mp4" />
 						您的浏览器不支持HTML5视频
 					</video>
 
@@ -158,8 +158,8 @@
 					</div>
 
 					<!-- 视频信息 -->
-					<div class="video-info" v-if="videoUrl">
-						<p>{{ videoName }}</p>
+					<div class="video-info" v-if="formData.videoUrl">
+						<p>{{ formData.videoName }}</p>
 						<button @click="deleteVideo" class="delete-butn">删除视频</button>
 					</div>
 				</div>
@@ -172,55 +172,33 @@
 
 					<!-- 图片容器添加滚动监听 -->
 					<div class="vertical-image-container" ref="imageContainer" @scroll="handleScroll">
-						<div v-for="(img, index) in industryImages" :key="index" class="single-image-wrapper">
+						<div v-for="(img, index) in formData.industryImages" :key="index" class="single-image-wrapper">
 							<img :src="img.url" class="full-width-image" />
 							<div class="image-actions">
 								<delete-outlined @click.stop="deleteImage(index)" />
 							</div>
 						</div>
-					</div>
-					<!-- 上传按钮（始终显示） -->
-					<div class="upload-area" :class="{ 'show-upload': showUploadButton }" @click="triggerImageUpload">
-						<plus-outlined />
-						<div class="upload-text">上传图片</div>
-						<input
-							type="file"
-							ref="imageInput"
-							accept="image/jpeg,image/png"
-							@change="handleImageUpload"
-							multiple
-							style="display: none"
-						/>
-					</div>
-					<!-- 删除按钮（有图片时显示） -->
-					<div class="image-actions" v-if="industryImageUrl">
-						<a-button type="link" @click="deleteImage" danger> <delete-outlined /> 删除图片 </a-button>
-					</div>
-					<!-- 文本编辑区域 -->
-					<!-- <div class="section-content1">
-						<textarea
-							@click="toggleEditing('industryIntro')"
-							v-model="industryIntroText"
-							v-if="isEditing.industryIntro"
-							ref="textareaRef"
-							class="editable-text"
-							placeholder="请输入内容..."
-							rows="5"
-						></textarea>
-						<div v-else class="display-content" @click="toggleEditing('industryIntro')">
-							{{ industryIntroText || '点击输入园区介绍...' }}
+
+						<!-- 上传按钮（始终显示） -->
+						<div class="upload-area" :class="{ 'show-upload': showUploadButton }" @click="triggerImageUpload">
+							<plus-outlined />
+							<div class="upload-text">上传图片</div>
+							<input
+								type="file"
+								ref="imageInput"
+								accept="image/jpeg,image/png"
+								@change="handleImageUpload"
+								multiple
+								style="display: none"
+							/>
 						</div>
-						<div class="action-buttons" v-if="isEditing.industryIntro">
-							<a-button style="margin-right: 8px" @click="onClose('industryIntro')">关闭</a-button>
-							<a-button type="primary" @click="saveText('industryIntro')">保存</a-button>
-						</div>
-					</div> -->
+					</div>
 				</div>
 			</div>
 		</div>
 		<!-- ⑥底部导航 -->
 		<div class="footer-nav">
-			<template v-for="item in navItems" :key="item.id">
+			<template v-for="item in formData.navItems" :key="item.id">
 				<a v-if="item.external" :href="item.path" target="_blank" rel="noopener noreferrer" class="nav-item">
 					{{ item.name }}
 					<span class="nav-actions">
@@ -267,154 +245,106 @@
 		</div>
 	</div>
 </template>
+
 <script setup>
 	import screenHeader from './component/screenHeader.vue'
 	import { ref, watch, nextTick, onMounted, onUnmounted } from 'vue'
-	import { PlusOutlined } from '@ant-design/icons-vue'
+	import { PlusOutlined, DeleteOutlined } from '@ant-design/icons-vue'
 	import EchartsPie from './component/EchartsPie.vue'
-	// 导航配置数据
-	const navItems = ref([
-		{ id: 1, name: '园区概况', path: '/park-overview', external: false },
-		{ id: 2, name: '生态环保', path: 'https://hjtj.cnemc.cn', external: true }
-	])
-	// 编辑状态
-	const editingItem = ref(null)
-	const IsEditing = ref(false)
-	const showDialog = ref(false)
-	const newItem = ref({
-		name: '',
-		path: '',
-		external: false
+	import configApi from '@/api/dev/configApi'
+
+	// 统一数据管理
+	const formData = ref({
+		parkIntroText: '',
+		videoUrl: '',
+		videoName: '',
+		videoFile: null,
+		industryImages: [],
+		navItems: []
 	})
-	// 在 setup() 中添加
-	const industryImages = ref(JSON.parse(localStorage.getItem('industryImages') || '[]'))
-	const imageInput = ref(null) // 确保在setup中有这个引用
-	const showUploadButton = ref(false)
-	const imageContainer = ref(null)
-	const triggerImageUpload = () => {
-		imageInput.value.click()
-	}
-	const handleScroll = () => {
-		if (imageContainer.value) {
-			// 计算是否滚动到底部
-			const { scrollTop, scrollHeight, clientHeight } = imageContainer.value
-			const isNearBottom = scrollHeight - (scrollTop + clientHeight) < 50
 
-			// 只在接近底部时显示上传按钮
-			showUploadButton.value = isNearBottom
-		}
-	}
-
-	const handleImageUpload = (e) => {
-		const files = Array.from(e.target.files)
-		if (!files.length) return
-
-		files.forEach((file) => {
-			// 验证图片
-			const validTypes = ['image/jpeg', 'image/png']
-			if (!validTypes.includes(file.type)) {
-				message.error(`${file.name}：仅支持 JPG/PNG 格式`)
-				return
-			}
-
-			if (file.size > 2 * 1024 * 1024) {
-				message.error(`${file.name}：大小不能超过 2MB`)
-				return
-			}
-
-			// 创建预览
-			const reader = new FileReader()
-			reader.onload = (event) => {
-				industryImages.value.push({
-					url: event.target.result,
-					name: file.name
+	// 加载数据
+	const loadData = async () => {
+		try {
+			const response = await configApi.getConfig()
+			if (response.data) {
+				// 将API返回的数据映射到formData
+				response.data.forEach((item) => {
+					if (item.configKey === 'texty') {
+						formData.value.parkIntroText = item.configValue
+					} else if (item.configKey === 'vedio') {
+						const videoData = item.configValueVideo?.[0]
+						if (videoData) {
+							formData.value.videoUrl = videoData.videoUrl
+							formData.value.videoName = videoData.videoName
+						}
+					} else if (item.configKey === 'img') {
+						formData.value.industryImages = item.configValueImg || []
+					} else if (item.configKey === 'navItems') {
+						formData.value.navItems = item.configValue || []
+					}
 				})
-				try {
-					localStorage.setItem('industryImages', JSON.stringify(industryImages.value))
-				} catch (error) {
-					console.error('保存图片到本地存储失败:', error)
-					message.error('保存图片失败，可能超出存储限制')
-				}
 			}
-			reader.readAsDataURL(file)
-		})
-		// 清空input，允许重复选择相同文件
-		e.target.value = ''
-	}
-
-	const deleteImage = (index) => {
-		industryImages.value.splice(index, 1)
-		localStorage.setItem('industryImages', JSON.stringify(industryImages.value))
-	}
-
-	const showImagePreview = (url) => {
-		window.open(url, '_blank')
-	}
-	// 添加新导航项
-	const addNewItem = () => {
-		newItem.value = {
-			name: '',
-			path: '',
-			external: false
+		} catch (error) {
+			console.error('加载配置数据失败:', error)
 		}
-		IsEditing.value = false
-		showDialog.value = true
 	}
 
-	// 编辑现有项
-	const editItem = (item) => {
-		editingItem.value = item
-		newItem.value = { ...item }
-		IsEditing.value = true
-		showDialog.value = true
-	}
+	// 提交数据
+	const submitData = async (edit = false) => {
+		try {
+			// 准备提交的数据
+			const submitData = [
+				{ configKey: 'texty', configValue: formData.value.parkIntroText },
+				{
+					configKey: 'vedio',
+					configValueVideo: [
+						{
+							videoUrl: formData.value.videoUrl,
+							videoName: formData.value.videoName
+						}
+					],
+					file: formData.value.videoFile // 视频文件
+				},
+				{
+					configKey: 'img',
+					configValueImg: formData.value.industryImages,
+					files: formData.value.industryImages.map((img) => img.file) // 图片文件数组
+				},
+				{ configKey: 'navItems', configValue: formData.value.navItems }
+			]
 
-	// 保存更改
-	const saveItem = () => {
-		if (IsEditing.value) {
-			// 更新现有项
-			const index = navItems.value.findIndex((item) => item.id === editingItem.value.id)
-			navItems.value[index] = { ...newItem.value }
-		} else {
-			// 添加新项
-			navItems.value.push({
-				id: Date.now(), // 使用时间戳作为临时ID
-				...newItem.value
+			// 使用FormData处理文件上传
+			const formDataToSend = new FormData()
+			submitData.forEach((item, index) => {
+				formDataToSend.append(`data[${index}][configKey]`, item.configKey)
+
+				if (item.configKey === 'vedio') {
+					formDataToSend.append(`data[${index}][configValueVideo]`, JSON.stringify(item.configValueVideo))
+					if (item.file) {
+						formDataToSend.append(`files[${index}][video]`, item.file)
+					}
+				} else if (item.configKey === 'img') {
+					formDataToSend.append(`data[${index}][configValueImg]`, JSON.stringify(item.configValueImg))
+					item.files.forEach((file, fileIndex) => {
+						if (file) {
+							formDataToSend.append(`files[${index}][images][${fileIndex}]`, file)
+						}
+					})
+				} else {
+					formDataToSend.append(`data[${index}][configValue]`, JSON.stringify(item.configValue))
+				}
 			})
-		}
-		showDialog.value = false
-	}
 
-	// 删除项
-	const deleteItem = (id) => {
-		navItems.value = navItems.value.filter((item) => item.id !== id)
-	}
-	// 从本地存储加载
-	const loadNavItems = () => {
-		const saved = localStorage.getItem('navItems')
-		if (saved) navItems.value = JSON.parse(saved)
-	}
-
-	// 保存到本地存储
-	watch(
-		navItems,
-		(newVal) => {
-			localStorage.setItem('navItems', JSON.stringify(newVal))
-		},
-		{ deep: true }
-	)
-
-	// 导航跳转方法
-	const navigate = (item) => {
-		if (item.external) {
-			window.open(item.path, '_blank')
-		} else {
-			// 内部路由，使用vue-router跳转
-			// router.push(item.path)
-			window.location.href = item.path
+			await configApi.submitForm(formDataToSend, edit)
+			// 提交成功后重新加载数据
+			await loadData()
+		} catch (error) {
+			console.error('提交数据失败:', error)
 		}
 	}
-	//饼图
+
+	// 饼图数据
 	const pieData = ref([
 		{ value: 40, name: 'A' },
 		{ value: 20, name: 'B' },
@@ -425,45 +355,47 @@
 		{ value: 30, name: 'D' },
 		{ value: 20, name: 'E' }
 	])
+
+	// 企业库数据
+	const enterpriseData = ref([
+		{ name: '入驻企业', value: 120 },
+		{ name: '线上企业', value: 40 },
+		{ name: '投产企业', value: 110 },
+		{ name: '在建企业', value: 3 }
+	])
+
+	// 文本编辑相关
 	const textareaRef = ref(null)
 	const isEditing = ref({
 		parkIntro: false,
 		industryIntro: false
 	})
-	// 自动聚焦文本框
-	watch(isEditing, async (newVal) => {
-		if (newVal.parkIntro || newVal.industryIntro) {
-			await nextTick()
-			textareaRef.value?.focus()
+
+	// 保存文本
+	const saveText = async (type) => {
+		try {
+			if (type === 'parkIntro') {
+				await submitData(true) // 编辑模式
+				isEditing.value[type] = false
+			}
+		} catch (error) {
+			console.error('保存失败:', error)
 		}
-	})
-	// 定义企业库数据
-	const enterpriseData = ref([
-		{
-			name: '入驻企业',
-			value: 120
-		},
-		{
-			name: '线上企业',
-			value: 40
-		},
-		{
-			name: '投产企业',
-			value: 110
-		},
-		{
-			name: '在建企业',
-			value: 3
-		}
-	])
+	}
+
+	// 切换编辑状态
+	const toggleEditing = (type) => {
+		isEditing.value[type] = !isEditing.value[type]
+	}
+
+	// 关闭编辑
+	const onClose = (type) => {
+		isEditing.value[type] = false
+	}
+
+	// 全屏控制
 	const jcmyContainer = ref(null)
 	const isFullscreen = ref(false)
-	// 这里可以引入相关的数据和逻辑
-	// 监听全屏状态变化
-	const fullscreenChangeHandler = () => {
-		isFullscreen.value = !!document.fullscreenElement
-	}
-	// 切换全屏状态
 	const toggleFullscreen = () => {
 		if (!document.fullscreenElement) {
 			const el = jcmyContainer.value
@@ -474,87 +406,19 @@
 			else if (document.webkitExitFullscreen) document.webkitExitFullscreen()
 		}
 	}
-	// 在setup()中添加以下代码
+
+	// 视频处理
 	const videoPlayer = ref(null)
 	const videoInput = ref(null)
-	const videoUrl = ref(localStorage.getItem('parkVideoUrl') || '')
-	const videoName = ref(localStorage.getItem('parkVideoName') || '')
-	const videoHandle = ref(null) // 用于存储文件句柄
-	// 触发文件选择
 	const triggerFileInput = () => {
 		videoInput.value.click()
 	}
-	// 检查浏览器是否支持File System Access API
-	const isFileSystemAccessSupported = () => {
-		return 'showOpenFilePicker' in window && 'showSaveFilePicker' in window
-	}
-	// 保存文件句柄到localStorage
-	const saveFileHandle = async (handle) => {
-		if (!handle) return
 
-		// 将文件句柄序列化存储
-		const serialized = {
-			name: handle.name,
-			kind: handle.kind,
-			isFile: handle.isFile,
-			isDirectory: handle.isDirectory
-		}
-
-		localStorage.setItem('videoFileHandle', JSON.stringify(serialized))
-
-		// 实际存储文件句柄引用
-		if (window.FileSystemHandle) {
-			const handles = await window.FileSystemHandle.fromLocalStorage()
-			handles.set('parkVideo', handle)
-		}
-	}
-
-	// 从localStorage恢复文件句柄
-	const restoreFileHandle = async () => {
-		const serialized = localStorage.getItem('videoFileHandle')
-		if (!serialized) return null
-
-		try {
-			const { name, kind } = JSON.parse(serialized)
-			if (window.FileSystemHandle) {
-				const handles = await window.FileSystemHandle.fromLocalStorage()
-				return handles.get('parkVideo')
-			}
-		} catch (e) {
-			console.error('恢复文件句柄失败:', e)
-			return null
-		}
-	}
-
-	// 加载视频
-	const loadVideo = async () => {
-		if (!isFileSystemAccessSupported()) {
-			console.warn('浏览器不支持File System Access API，将回退到常规方法')
-			return
-		}
-
-		const handle = await restoreFileHandle()
-		if (!handle) return
-
-		videoHandle.value = handle
-		const file = await handle.getFile()
-		videoUrl.value = URL.createObjectURL(file)
-		videoName.value = file.name
-
-		// 设置循环播放
-		nextTick(() => {
-			if (videoPlayer.value) {
-				videoPlayer.value.loop = true
-			}
-		})
-	}
-
-	// 处理视频上传
 	const handleVideoUpload = async (e) => {
 		const file = e.target.files[0]
 		if (!file) return
 
-		// 检查文件类型和大小
+		// 验证文件类型
 		const validTypes = ['video/mp4', 'video/webm', 'video/ogg']
 		if (!validTypes.includes(file.type)) {
 			alert('请上传有效的视频文件 (MP4, WebM 或 Ogg)')
@@ -566,9 +430,10 @@
 			return
 		}
 
-		// 先创建对象URL用于预览
-		videoUrl.value = URL.createObjectURL(file)
-		videoName.value = file.name
+		// 更新formData
+		formData.value.videoUrl = URL.createObjectURL(file)
+		formData.value.videoName = file.name
+		formData.value.videoFile = file
 
 		// 设置循环播放
 		nextTick(() => {
@@ -577,113 +442,139 @@
 			}
 		})
 
-		// 单独处理文件保存，由用户确认后触发
-		try {
-			await saveVideoToFileSystem(file)
-		} catch (err) {
-			console.error('保存视频失败:', err)
-			alert('保存视频失败: ' + err.message)
-		}
+		// 自动保存
+		await submitData(true)
 	}
 
-	// 单独的文件保存函数
-	const saveVideoToFileSystem = async (file) => {
-		if (!isFileSystemAccessSupported()) {
-			throw new Error('您的浏览器不支持文件系统访问API')
-		}
-
-		try {
-			// 显示保存对话框
-			const handle = await window.showSaveFilePicker({
-				suggestedName: 'park_video.mp4',
-				types: [
-					{
-						description: '视频文件',
-						accept: {
-							'video/*': ['.mp4', '.webm', '.ogg']
-						}
-					}
-				]
-			})
-
-			const writable = await handle.createWritable()
-			await writable.write(file)
-			await writable.close()
-
-			videoHandle.value = handle
-			await saveFileHandle(handle)
-			alert('视频保存成功!')
-		} catch (err) {
-			if (err.name === 'AbortError') {
-				console.log('用户取消了保存操作')
-			} else {
-				throw err
-			}
-		}
-	}
-	// 加载存储的视频
-	// const loadVideo = async () => {
-	// 	const savedVideo = await videoDB.getVideo('parkVideo')
-	// 	if (savedVideo) {
-	// 		videoUrl.value = URL.createObjectURL(savedVideo)
-	// 		videoName.value = savedVideo.name
-	// 	}
-	// }
-	// 删除视频
 	const deleteVideo = async () => {
-		try {
-			if (videoHandle.value && isFileSystemAccessSupported()) {
-				try {
-					await videoHandle.value.remove()
-				} catch (err) {
-					console.warn('删除文件失败:', err)
-				}
+		if (formData.value.videoUrl) {
+			URL.revokeObjectURL(formData.value.videoUrl)
+		}
+
+		formData.value.videoUrl = ''
+		formData.value.videoName = ''
+		formData.value.videoFile = null
+
+		await submitData(true)
+	}
+
+	// 图片处理
+	const imageInput = ref(null)
+	const showUploadButton = ref(false)
+	const imageContainer = ref(null)
+
+	const triggerImageUpload = () => {
+		imageInput.value.click()
+	}
+
+	const handleImageUpload = async (e) => {
+		const files = Array.from(e.target.files)
+		if (!files.length) return
+
+		for (const file of files) {
+			// 验证图片
+			const validTypes = ['image/jpeg', 'image/png']
+			if (!validTypes.includes(file.type)) {
+				console.error(`${file.name}：仅支持 JPG/PNG 格式`)
+				continue
 			}
 
-			localStorage.removeItem('videoFileHandle')
-
-			if (videoUrl.value) {
-				URL.revokeObjectURL(videoUrl.value)
+			if (file.size > 2 * 1024 * 1024) {
+				console.error(`${file.name}：大小不能超过 2MB`)
+				continue
 			}
 
-			videoUrl.value = ''
-			videoName.value = ''
-			videoHandle.value = null
-		} catch (err) {
-			console.error('删除视频出错:', err)
+			// 创建预览
+			const reader = new FileReader()
+			reader.onload = (event) => {
+				formData.value.industryImages.push({
+					url: event.target.result,
+					name: file.name,
+					file: file
+				})
+			}
+			reader.readAsDataURL(file)
+		}
+
+		// 清空input，允许重复选择相同文件
+		e.target.value = ''
+
+		// 自动保存
+		await submitData(true)
+	}
+
+	const deleteImage = async (index) => {
+		formData.value.industryImages.splice(index, 1)
+		await submitData(true)
+	}
+
+	const handleScroll = () => {
+		if (imageContainer.value) {
+			const { scrollTop, scrollHeight, clientHeight } = imageContainer.value
+			const isNearBottom = scrollHeight - (scrollTop + clientHeight) < 50
+			showUploadButton.value = isNearBottom
 		}
 	}
-	// 实际项目中需要实现上传到服务器的函数
-	/*
-const uploadVideoToServer = async (file) => {
-  const formData = new FormData()
-  formData.append('video', file)
 
-  try {
-    const response = await fetch('/api/upload-video', {
-      method: 'POST',
-      body: formData
-    })
+	// 导航管理
+	const showDialog = ref(false)
+	const IsEditing = ref(false)
+	const newItem = ref({
+		name: '',
+		path: '',
+		external: false
+	})
+	const editingItem = ref(null)
 
-    const data = await response.json()
-    if (data.success) {
-      videoUrl.value = data.url
-      localStorage.setItem('parkVideoUrl', data.url)
-    }
-  } catch (error) {
-    console.error('上传失败:', error)
-    alert('视频上传失败')
-  }
-}
-*/
+	const addNewItem = () => {
+		newItem.value = { name: '', path: '', external: false }
+		IsEditing.value = false
+		showDialog.value = true
+	}
+
+	const editItem = (item) => {
+		editingItem.value = item
+		newItem.value = { ...item }
+		IsEditing.value = true
+		showDialog.value = true
+	}
+
+	const saveItem = async () => {
+		if (IsEditing.value) {
+			// 更新现有项
+			const index = formData.value.navItems.findIndex((item) => item.id === editingItem.value.id)
+			formData.value.navItems[index] = { ...newItem.value }
+		} else {
+			// 添加新项
+			formData.value.navItems.push({
+				id: Date.now(),
+				...newItem.value
+			})
+		}
+
+		showDialog.value = false
+		await submitData(true)
+	}
+
+	const deleteItem = async (id) => {
+		formData.value.navItems = formData.value.navItems.filter((item) => item.id !== id)
+		await submitData(true)
+	}
+
+	const navigate = (item) => {
+		if (item.external) {
+			window.open(item.path, '_blank')
+		} else {
+			window.location.href = item.path
+		}
+	}
+
+	// 生命周期钩子
 	onMounted(() => {
 		document.addEventListener('fullscreenchange', fullscreenChangeHandler)
 		document.addEventListener('webkitfullscreenchange', fullscreenChangeHandler)
-		// getData()
-		// getScreenData()
-		console.log(pieData.value)
-		loadVideo()
-		loadNavItems()
+		loadData()
+
 		// 如果图片很少不需要滚动，直接显示上传按钮
 		if (imageContainer.value && imageContainer.value.scrollHeight <= imageContainer.value.clientHeight) {
 			showUploadButton.value = true
@@ -694,37 +585,14 @@ const uploadVideoToServer = async (file) => {
 		document.removeEventListener('fullscreenchange', fullscreenChangeHandler)
 		document.removeEventListener('webkitfullscreenchange', fullscreenChangeHandler)
 	})
-	// 从 localStorage 加载已保存的数据
-	const parkIntroText = ref(localStorage.getItem('parkIntroText') || '')
-	const industryIntroText = ref(localStorage.getItem('industryIntroText') || '')
-	// 保存文本
-	const saveText = (type) => {
-		try {
-			if (type === 'parkIntro') {
-				localStorage.setItem('parkIntroText', parkIntroText.value)
-				alert('园区简介保存成功！')
-			} else if (type === 'industryIntro') {
-				localStorage.setItem('industryIntroText', industryIntroText.value)
-				alert('产业园区介绍保存成功！')
-			}
-			// 修正：只修改对应类型的编辑状态
-			isEditing.value[type] = false
-		} catch (error) {
-			console.error('保存失败:', error)
-			alert('保存失败，请稍后重试')
-		}
-	}
-	// 点击切换编辑状态
-	const toggleEditing = (type) => {
-		isEditing.value[type] = !isEditing.value[type]
-	}
-	// 关闭抽屉
-	const onClose = (type) => {
-		isEditing.value[type] = false
+
+	const fullscreenChangeHandler = () => {
+		isFullscreen.value = !!document.fullscreenElement
 	}
 </script>
 
 <style scoped>
+	/* 样式部分保持不变，与之前相同 */
 	.park-overview {
 		position: relative;
 		width: 100%;
@@ -732,7 +600,6 @@ const uploadVideoToServer = async (file) => {
 		background: rgb(6 61 85);
 		display: flex;
 		flex-direction: column;
-		/* min-width: 1200px; 最小宽度，避免过窄 */
 		min-height: 100vh;
 		transform-origin: top left;
 		overflow: auto;
@@ -770,23 +637,18 @@ const uploadVideoToServer = async (file) => {
 	.main-content {
 		display: flex;
 		flex: 1;
-		/* flex-wrap: wrap; 允许换行 */
 		padding: 20px;
 		gap: 20px;
 		overflow: hidden;
 		align-items: center;
-		/* overflow-y: auto; */
-		/* scrollbar-width: none;
-		-ms-overflow-style: none; */
-		/* min-width: 1600px; 设置最小宽度，确保内容不会被挤压 */
 	}
 
 	.left-panel,
 	.right-panel,
 	.center-panel {
-		height: calc(100vh - 200px); /* 动态高度计算 */
+		height: calc(100vh - 200px);
 		overflow-x: auto;
-		scrollbar-width: thin; /* 现代浏览器细滚动条 */
+		scrollbar-width: thin;
 	}
 	.left-panel {
 		overflow: visible;
@@ -794,13 +656,11 @@ const uploadVideoToServer = async (file) => {
 		flex-direction: column;
 		gap: 20px;
 		width: 30%;
-		flex-shrink: 1; /* 允许收缩 */
+		flex-shrink: 1;
 	}
 	.right-panel {
-		flex-shrink: 1; /* flex: 1; */
+		flex-shrink: 1;
 		display: flex;
-		/* flex-direction: center;
-		justify-items: center; */
 		align-items: center;
 		width: 30%;
 		flex-shrink: 1;
@@ -809,9 +669,6 @@ const uploadVideoToServer = async (file) => {
 	}
 	.center-panel {
 		width: 40%;
-		/* top: 50%;
-		bottom: 50%; */
-		/* margin: auto auto; */
 		flex-shrink: 1;
 		min-width: 100px;
 		overflow: visible;
@@ -820,10 +677,8 @@ const uploadVideoToServer = async (file) => {
 		background: rgba(255, 255, 255, 0.08);
 		border-radius: clamp(8px, 1vw, 16px);
 		padding: clamp(12px, 1.5vw, 24px);
-		/* padding: 18px; */
 		color: #fff;
 		min-height: 0;
-		/* overflow: auto; */
 		word-break: break-word;
 		scrollbar-width: none;
 		-ms-overflow-style: none;
@@ -831,11 +686,9 @@ const uploadVideoToServer = async (file) => {
 	}
 	.section.park-intro {
 		height: 35%;
-		/* position: relative; */
 		border-radius: 10px;
 		padding: 18px;
 		font-size: large;
-		/* overflow: hidden; */
 	}
 	.section.park-intro h3 {
 		position: sticky;
@@ -843,14 +696,12 @@ const uploadVideoToServer = async (file) => {
 		z-index: 10;
 	}
 	.section-content {
-		height: calc(100% - 20px); /* 扣除标题高度 */
+		height: calc(100% - 20px);
 		overflow-y: auto;
-		/* position: relative; */
-		z-index: 1; /* 低于标题层级 */
+		z-index: 1;
 		scrollbar-width: none;
 		-ms-overflow-style: none;
 	}
-	/* 非编辑状态内容显示样式 */
 	.display-content {
 		border-radius: 10px;
 		width: 100%;
@@ -862,9 +713,7 @@ const uploadVideoToServer = async (file) => {
 		cursor: pointer;
 		background: none;
 		font-size: large;
-		/* 移除边框效果 */
 		border: 1px solid transparent;
-		/* 保持文本排版 */
 		white-space: pre-wrap;
 	}
 	.display-content:empty::before {
@@ -878,7 +727,6 @@ const uploadVideoToServer = async (file) => {
 		transition: all 0.3s ease;
 	}
 	.action-buttons .ant-btn {
-		/* 针对Ant Design按钮的样式 */
 		padding: 0 10px;
 		height: 20px;
 		font-size: 18px;
@@ -886,15 +734,8 @@ const uploadVideoToServer = async (file) => {
 		margin: 5px 30px 10px 30px;
 		border: none;
 	}
-	/* .section.park-plan {
-			/* height: 220px;
-			width: 500px; */
-	/* margin: 10px 10px 10px 10px;} */
-	/* .section.park-plan h3 {
-				/* margin: 10px 10px 10px 10px; }*/
 	.section.company-info {
 		height: 30%;
-		/* margin: 0 10px 0 10px; */
 	}
 	.park-video-container {
 		height: 70%;
@@ -921,22 +762,14 @@ const uploadVideoToServer = async (file) => {
 		cursor: pointer;
 		transition: all 0.3s;
 		color: #05a6bf;
-		/* width: 100%;
-		height: 200px; */
 	}
 	.upload-area {
 		width: 100%;
 		height: 80px;
 		transition: all 0.3s ease;
-		/* position: sticky; */
-		/* bottom: -100px; 初始位置在可视区域下方 */
-		/* opacity: 0;
-		visibility: hidden;
-		z-index: 10; */
-		margin-top: auto; /* 确保在最后 */
-		flex-shrink: 0; /* 防止被压缩 */
+		margin-top: auto;
+		flex-shrink: 0;
 	}
-	/* 显示上传按钮的状态 */
 	.upload-area.show-upload {
 		bottom: 20px;
 		opacity: 1;
@@ -986,16 +819,13 @@ const uploadVideoToServer = async (file) => {
 	.delete-butn:hover {
 		background: #49bfe3;
 	}
-	/* 园区规划部分容器 */
 	.section.park-plan {
-		/* background-color: #000000; */
 		display: flex;
 		height: 35%;
 		flex: none;
 		flex-direction: column;
-		gap: clamp(10px, 2vw, 20px); /* 响应式间距 */
+		gap: clamp(10px, 2vw, 20px);
 	}
-	/* 饼图容器 */
 	.plan-content {
 		display: flex;
 		flex-direction: column;
@@ -1003,58 +833,39 @@ const uploadVideoToServer = async (file) => {
 		width: 100%;
 		height: calc(100% - 40px);
 		padding: 1.5vh 0;
-		/* margin: 0px 0px 25px 0px; */
-		/* justify-content: flex-end; */
 		align-items: center;
 		justify-content: space-between;
-		/* grid-template-columns: 1fr; */
-		/* gap: 8px; */
-		/* background-color: #000000; */
 	}
-	/* 饼图行容器 */
 	.chart-row {
 		display: flex;
 		justify-content: space-between;
 		gap: 20px;
 		height: 100%;
 		width: 100%;
-		/* background-color: chocolate; */
 	}
 
-	/* 单个图表+按钮容器 */
 	.chart-wrapper {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		width: 100%;
 		height: 100%;
-		/* background: rgba(226, 239, 55, 0.05); */
 		border-radius: 12px;
-		/* padding: 1.5vh 1.5vw; */
 		margin: 10px 0px 0px 0px;
 	}
 	.chart-container {
-		/* background-color: #fff; */
 		width: 100%;
-		/* height: 1; */
-		/* padding: 2px; */
 		max-height: 300px;
 		display: flex;
 		flex-direction: row;
 		flex-wrap: wrap;
-		/* background-color: aqua; */
-		/* margin: 0px 0px 0% -120px; */
 	}
 	.chartEc-hartsPie {
-		/* background-color: #fff; */
 		width: 100%;
 		height: 150px;
-		/* padding: 10px; */
 		display: flex;
 		flex-direction: row;
 		flex-wrap: wrap;
-		/* background-color: aliceblue; */
-		/* margin: 0px 0px 0% -80px; */
 	}
 	.data-display {
 		display: flex;
@@ -1063,13 +874,10 @@ const uploadVideoToServer = async (file) => {
 		margin: 10px;
 		align-items: center;
 		justify-content: center;
-		/* padding: 10px; */
-		/* background-color: #000000; */
 	}
 
 	.data-row {
 		padding: 10px;
-		/* margin: 10px; */
 		display: flex;
 		justify-content: space-around;
 		width: 100%;
@@ -1102,7 +910,6 @@ const uploadVideoToServer = async (file) => {
 			width: 100%;
 			height: auto;
 			padding: 2vh 3vw;
-			/* margin-bottom: 20px; */
 		}
 		.data-value {
 			font-size: 18px;
@@ -1121,22 +928,20 @@ const uploadVideoToServer = async (file) => {
 		}
 	}
 
-	/* 添加在style部分 */
 	.enterprise-stats {
 		display: flex;
 		justify-content: center;
-		/* align-items: center; */
 		flex-wrap: wrap;
 		gap: 15px;
 		padding: 10px;
-		flex-shrink: 1; /* 允许收缩 */
+		flex-shrink: 1;
 		min-width: 10px;
 		transform: translateY(70%);
 		flex-direction: row-reverse;
 	}
 
 	.stat-item {
-		flex: 1 1 auto; /* 让按钮根据空间自动调整大小 */
+		flex: 1 1 auto;
 		min-width: 10px;
 		max-width: 120px;
 		background: #05a6bf;
@@ -1146,18 +951,15 @@ const uploadVideoToServer = async (file) => {
 		padding: 0.5rem 1rem;
 		cursor: pointer;
 		transition: all 0.3s;
-		white-space: wrap; /* 按钮文字可以换行 */
+		white-space: wrap;
 		overflow: hidden;
-		transform: translate(0%, -20%); /* 修正自身宽度的一半 */
+		transform: translate(0%, -20%);
 		place-items: center;
-		text-overflow: ellipsis; /* 文字过长时显示省略号 */
+		text-overflow: ellipsis;
 	}
 
 	.stat-value {
-		font-size: clamp(24px, 3.5vw, 36px); /* 响应式字体 */
 		font-size: 24px;
-		/* font-weight: bold; */
-		/* color: #f6f9f9; */
 		margin-bottom: 5px;
 		flex-shrink: 1;
 	}
@@ -1170,17 +972,15 @@ const uploadVideoToServer = async (file) => {
 	.stat-item:hover {
 		background: rgba(5, 166, 191, 0.3);
 	}
-	/* 响应式调整 */
 	@media (max-width: 768px) {
 		.enterprise-stats {
 			grid-template-columns: repeat(2, 1fr);
-			/* height: 20%; */
 		}
 		.stat-item {
 			min-width: 20px;
 			padding: 0.3rem 0.6rem;
 			font-size: 12px;
-			flex-basis: 48%; /* 保留少量间隙 */
+			flex-basis: 48%;
 		}
 		.stat-value {
 			font-size: 12px;
@@ -1193,11 +993,10 @@ const uploadVideoToServer = async (file) => {
 		flex-direction: column;
 	}
 	.section-content1 {
-		height: calc(100% - 40px); /* 扣除标题高度 */
+		height: calc(100% - 40px);
 		overflow-y: auto;
-		/* position: relative; */
-		min-height: 200px; /* 设置最小高度 */
-		z-index: 1; /* 低于标题层级 */
+		min-height: 200px;
+		z-index: 1;
 		scrollbar-width: none;
 		-ms-overflow-style: none;
 		height: 75%;
@@ -1214,24 +1013,22 @@ const uploadVideoToServer = async (file) => {
 		color: white;
 		scrollbar-width: none;
 		-ms-overflow-style: none;
-		user-select: text; /* 允许文本选择 */
-		pointer-events: auto; /* 允许鼠标事件 */
-		font-size: clamp(14px, 1.5vw, 16px); /* 响应式字体 */
+		user-select: text;
+		pointer-events: auto;
+		font-size: clamp(14px, 1.5vw, 16px);
 	}
 
-	/* 垂直排列的图片容器 */
 	.vertical-image-container {
 		width: 100%;
-		flex: 1; /* 占据剩余空间 */
-		overflow-y: auto; /* 启用垂直滚动 */
+		flex: 1;
+		overflow-y: auto;
 		display: flex;
 		flex-direction: column;
 		gap: 20px;
-		padding-right: 5px; /* 防止滚动条遮挡内容 */
-		scrollbar-width: thin; /* 现代浏览器细滚动条 */
-		scrollbar-color: #05a6bf rgba(255, 255, 255, 0.1); /* 滚动条颜色 */
+		padding-right: 5px;
+		scrollbar-width: thin;
+		scrollbar-color: #05a6bf rgba(255, 255, 255, 0.1);
 	}
-	/* 自定义滚动条样式 */
 	.vertical-image-container::-webkit-scrollbar {
 		width: 6px;
 	}
@@ -1244,38 +1041,22 @@ const uploadVideoToServer = async (file) => {
 		background-color: #05a6bf;
 		border-radius: 3px;
 	}
-	/* 单张图片容器 */
 	.single-image-wrapper {
 		width: 100%;
-		height: 40vh; /* 50%视口高度 */
-		min-height: 300px; /* 最小高度保证 */
+		height: 40vh;
+		min-height: 300px;
 		position: relative;
 		overflow: hidden;
 		border-radius: 8px;
 		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 	}
 
-	/* 图片样式 */
 	.full-width-image {
 		width: 100%;
 		height: 100%;
-		object-fit: cover; /* 保持图片比例并填满容器 */
+		object-fit: cover;
 		display: block;
 	}
-
-	/* 上传区域样式 */
-	/* .upload-area {
-		width: 100%;
-		height: 100px;
-		border: 2px dashed #05a6bf;
-		border-radius: 8px;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		cursor: pointer;
-		transition: all 0.3s;
-	} */
 
 	.upload-area:hover {
 		background: rgba(5, 166, 191, 0.1);
@@ -1286,7 +1067,6 @@ const uploadVideoToServer = async (file) => {
 		color: white;
 	}
 
-	/* 图片操作按钮 */
 	.image-actions {
 		position: absolute;
 		top: 10px;
@@ -1326,7 +1106,6 @@ const uploadVideoToServer = async (file) => {
 	.nav-item:hover {
 		background: #05a6bf;
 	}
-	/* 对话框样式 */
 	.dialog-overlay {
 		position: fixed;
 		top: 0;
@@ -1360,10 +1139,6 @@ const uploadVideoToServer = async (file) => {
 		display: block;
 		margin-bottom: 5px;
 		font-size: large;
-		/* justify-content: center; */
-		/* align-items: center; */
-		/* background-color: #faf9f9; */
-		border-radius: 10px;
 		color: #000000;
 	}
 
@@ -1374,7 +1149,6 @@ const uploadVideoToServer = async (file) => {
 		border-radius: 5px;
 		border-color: rgb(129, 128, 128);
 	}
-	/* 导航项操作按钮 */
 	.nav-actions {
 		margin-left: 10px;
 		opacity: 0;
@@ -1398,7 +1172,6 @@ const uploadVideoToServer = async (file) => {
 		color: #ff4d4f;
 	}
 
-	/* 管理按钮 */
 	.nav-management {
 		position: fixed;
 		bottom: 80px;
