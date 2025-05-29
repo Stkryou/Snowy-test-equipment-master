@@ -51,7 +51,7 @@
 			<div class="left-panel">
 				<!-- ①园区简介 -->
 				<div class="section park-intro">
-					<h3 style="font-size: 20px; text-align: center">园区简介</h3>
+					<h3 style="font-size: 20px; text-align: center">金川镁业园区简介</h3>
 					<div class="section-content">
 						<textarea
 							@click="toggleEditing('parkIntro')"
@@ -85,9 +85,9 @@
 								<div style="color: white; font-weight: bold; font-size: 24px">土地规划(公顷)</div>
 								<div class="data-display">
 									<div class="data-row">
-										<div class="data-value">6000</div>
-										<div class="data-value">1813</div>
-										<div class="data-value">1650</div>
+										<div class="data-value">30</div>
+										<div class="data-value">20</div>
+										<div class="data-value">15</div>
 									</div>
 									<div class="data-row">
 										<div class="data-label">规划面积</div>
@@ -105,9 +105,9 @@
 								<div style="color: white; font-weight: bold; font-size: 24px">厂房规划(公顷)</div>
 								<div class="data-display">
 									<div class="data-row">
-										<div class="data-value">21</div>
-										<div class="data-value">5</div>
-										<div class="data-value">2.2</div>
+										<div class="data-value">30</div>
+										<div class="data-value">10</div>
+										<div class="data-value">1.6</div>
 									</div>
 									<div class="data-row">
 										<div class="data-label">规划面积</div>
@@ -130,11 +130,38 @@
 					</div>
 				</div>
 			</div>
-			<!-- 中间图片区 -->
+			<!-- 中间视屏区 -->
 			<div class="center-panel">
-				<!-- ③园区图片 -->
-				<div class="section park-image">
-					<img src="" alt="园区图片" />
+				<!-- ③园区视频 -->
+				<div class="section park-video-container">
+					<h3 style="font-size: 24px; text-align: center">园区视频</h3>
+
+					<!-- 视频播放器 -->
+					<video ref="videoPlayer" controls class="park-video" v-if="videoUrl">
+						<source :src="videoUrl" type="video/mp4" />
+						您的浏览器不支持HTML5视频
+					</video>
+
+					<!-- 上传区域 -->
+					<div class="upload-area1" v-else>
+						<input
+							type="file"
+							ref="videoInput"
+							accept="video/mp4,video/webm,video/ogg"
+							@change="handleVideoUpload"
+							style="display: none"
+						/>
+						<button @click="triggerFileInput" class="upload-btn">
+							<plus-outlined />
+							<p>点击上传视频</p>
+						</button>
+					</div>
+
+					<!-- 视频信息 -->
+					<div class="video-info" v-if="videoUrl">
+						<p>{{ videoName }}</p>
+						<button @click="deleteVideo" class="delete-butn">删除视频</button>
+					</div>
 				</div>
 			</div>
 			<!-- 右侧产业区 -->
@@ -142,7 +169,35 @@
 				<!-- ⑤产业园区介绍 -->
 				<div class="section industry-info">
 					<h3 style="font-size: 20px; text-align: center">产业园区介绍</h3>
-					<div class="section-content1">
+
+					<!-- 图片容器添加滚动监听 -->
+					<div class="vertical-image-container" ref="imageContainer" @scroll="handleScroll">
+						<div v-for="(img, index) in industryImages" :key="index" class="single-image-wrapper">
+							<img :src="img.url" class="full-width-image" />
+							<div class="image-actions">
+								<delete-outlined @click.stop="deleteImage(index)" />
+							</div>
+						</div>
+					</div>
+					<!-- 上传按钮（始终显示） -->
+					<div class="upload-area" :class="{ 'show-upload': showUploadButton }" @click="triggerImageUpload">
+						<plus-outlined />
+						<div class="upload-text">上传图片</div>
+						<input
+							type="file"
+							ref="imageInput"
+							accept="image/jpeg,image/png"
+							@change="handleImageUpload"
+							multiple
+							style="display: none"
+						/>
+					</div>
+					<!-- 删除按钮（有图片时显示） -->
+					<div class="image-actions" v-if="industryImageUrl">
+						<a-button type="link" @click="deleteImage" danger> <delete-outlined /> 删除图片 </a-button>
+					</div>
+					<!-- 文本编辑区域 -->
+					<!-- <div class="section-content1">
 						<textarea
 							@click="toggleEditing('industryIntro')"
 							v-model="industryIntroText"
@@ -152,7 +207,6 @@
 							placeholder="请输入内容..."
 							rows="5"
 						></textarea>
-						<!-- 非编辑状态显示内容 -->
 						<div v-else class="display-content" @click="toggleEditing('industryIntro')">
 							{{ industryIntroText || '点击输入园区介绍...' }}
 						</div>
@@ -160,19 +214,7 @@
 							<a-button style="margin-right: 8px" @click="onClose('industryIntro')">关闭</a-button>
 							<a-button type="primary" @click="saveText('industryIntro')">保存</a-button>
 						</div>
-					</div>
-					<div class="industry-content">
-						<div class="industry-buttons">
-							<button @click="navigate('https://hjtj.cnemc.cn')">税收奖励</button>
-							<button>土地优惠</button>
-							<button>投资补助</button>
-						</div>
-						<div class="industry-buttons">
-							<button>上市奖励</button>
-							<button>产业培育</button>
-							<button>创新奖励</button>
-						</div>
-					</div>
+					</div> -->
 				</div>
 			</div>
 		</div>
@@ -228,6 +270,7 @@
 <script setup>
 	import screenHeader from './component/screenHeader.vue'
 	import { ref, watch, nextTick, onMounted, onUnmounted } from 'vue'
+	import { PlusOutlined } from '@ant-design/icons-vue'
 	import EchartsPie from './component/EchartsPie.vue'
 	// 导航配置数据
 	const navItems = ref([
@@ -243,7 +286,70 @@
 		path: '',
 		external: false
 	})
+	// 在 setup() 中添加
+	const industryImages = ref(JSON.parse(localStorage.getItem('industryImages') || '[]'))
+	const imageInput = ref(null) // 确保在setup中有这个引用
+	const showUploadButton = ref(false)
+	const imageContainer = ref(null)
+	const triggerImageUpload = () => {
+		imageInput.value.click()
+	}
+	const handleScroll = () => {
+		if (imageContainer.value) {
+			// 计算是否滚动到底部
+			const { scrollTop, scrollHeight, clientHeight } = imageContainer.value
+			const isNearBottom = scrollHeight - (scrollTop + clientHeight) < 50
 
+			// 只在接近底部时显示上传按钮
+			showUploadButton.value = isNearBottom
+		}
+	}
+
+	const handleImageUpload = (e) => {
+		const files = Array.from(e.target.files)
+		if (!files.length) return
+
+		files.forEach((file) => {
+			// 验证图片
+			const validTypes = ['image/jpeg', 'image/png']
+			if (!validTypes.includes(file.type)) {
+				message.error(`${file.name}：仅支持 JPG/PNG 格式`)
+				return
+			}
+
+			if (file.size > 2 * 1024 * 1024) {
+				message.error(`${file.name}：大小不能超过 2MB`)
+				return
+			}
+
+			// 创建预览
+			const reader = new FileReader()
+			reader.onload = (event) => {
+				industryImages.value.push({
+					url: event.target.result,
+					name: file.name
+				})
+				try {
+					localStorage.setItem('industryImages', JSON.stringify(industryImages.value))
+				} catch (error) {
+					console.error('保存图片到本地存储失败:', error)
+					message.error('保存图片失败，可能超出存储限制')
+				}
+			}
+			reader.readAsDataURL(file)
+		})
+		// 清空input，允许重复选择相同文件
+		e.target.value = ''
+	}
+
+	const deleteImage = (index) => {
+		industryImages.value.splice(index, 1)
+		localStorage.setItem('industryImages', JSON.stringify(industryImages.value))
+	}
+
+	const showImagePreview = (url) => {
+		window.open(url, '_blank')
+	}
 	// 添加新导航项
 	const addNewItem = () => {
 		newItem.value = {
@@ -368,13 +474,220 @@
 			else if (document.webkitExitFullscreen) document.webkitExitFullscreen()
 		}
 	}
+	// 在setup()中添加以下代码
+	const videoPlayer = ref(null)
+	const videoInput = ref(null)
+	const videoUrl = ref(localStorage.getItem('parkVideoUrl') || '')
+	const videoName = ref(localStorage.getItem('parkVideoName') || '')
+	const videoHandle = ref(null) // 用于存储文件句柄
+	// 触发文件选择
+	const triggerFileInput = () => {
+		videoInput.value.click()
+	}
+	// 检查浏览器是否支持File System Access API
+	const isFileSystemAccessSupported = () => {
+		return 'showOpenFilePicker' in window && 'showSaveFilePicker' in window
+	}
+	// 保存文件句柄到localStorage
+	const saveFileHandle = async (handle) => {
+		if (!handle) return
+
+		// 将文件句柄序列化存储
+		const serialized = {
+			name: handle.name,
+			kind: handle.kind,
+			isFile: handle.isFile,
+			isDirectory: handle.isDirectory
+		}
+
+		localStorage.setItem('videoFileHandle', JSON.stringify(serialized))
+
+		// 实际存储文件句柄引用
+		if (window.FileSystemHandle) {
+			const handles = await window.FileSystemHandle.fromLocalStorage()
+			handles.set('parkVideo', handle)
+		}
+	}
+
+	// 从localStorage恢复文件句柄
+	const restoreFileHandle = async () => {
+		const serialized = localStorage.getItem('videoFileHandle')
+		if (!serialized) return null
+
+		try {
+			const { name, kind } = JSON.parse(serialized)
+			if (window.FileSystemHandle) {
+				const handles = await window.FileSystemHandle.fromLocalStorage()
+				return handles.get('parkVideo')
+			}
+		} catch (e) {
+			console.error('恢复文件句柄失败:', e)
+			return null
+		}
+	}
+
+	// 加载视频
+	const loadVideo = async () => {
+		if (!isFileSystemAccessSupported()) {
+			console.warn('浏览器不支持File System Access API，将回退到常规方法')
+			return
+		}
+
+		const handle = await restoreFileHandle()
+		if (!handle) return
+
+		videoHandle.value = handle
+		const file = await handle.getFile()
+		videoUrl.value = URL.createObjectURL(file)
+		videoName.value = file.name
+
+		// 设置循环播放
+		nextTick(() => {
+			if (videoPlayer.value) {
+				videoPlayer.value.loop = true
+			}
+		})
+	}
+
+	// 处理视频上传
+	const handleVideoUpload = async (e) => {
+		const file = e.target.files[0]
+		if (!file) return
+
+		// 检查文件类型和大小
+		const validTypes = ['video/mp4', 'video/webm', 'video/ogg']
+		if (!validTypes.includes(file.type)) {
+			alert('请上传有效的视频文件 (MP4, WebM 或 Ogg)')
+			return
+		}
+
+		if (file.size > 100 * 1024 * 1024) {
+			alert('视频文件大小不能超过100MB')
+			return
+		}
+
+		// 先创建对象URL用于预览
+		videoUrl.value = URL.createObjectURL(file)
+		videoName.value = file.name
+
+		// 设置循环播放
+		nextTick(() => {
+			if (videoPlayer.value) {
+				videoPlayer.value.loop = true
+			}
+		})
+
+		// 单独处理文件保存，由用户确认后触发
+		try {
+			await saveVideoToFileSystem(file)
+		} catch (err) {
+			console.error('保存视频失败:', err)
+			alert('保存视频失败: ' + err.message)
+		}
+	}
+
+	// 单独的文件保存函数
+	const saveVideoToFileSystem = async (file) => {
+		if (!isFileSystemAccessSupported()) {
+			throw new Error('您的浏览器不支持文件系统访问API')
+		}
+
+		try {
+			// 显示保存对话框
+			const handle = await window.showSaveFilePicker({
+				suggestedName: 'park_video.mp4',
+				types: [
+					{
+						description: '视频文件',
+						accept: {
+							'video/*': ['.mp4', '.webm', '.ogg']
+						}
+					}
+				]
+			})
+
+			const writable = await handle.createWritable()
+			await writable.write(file)
+			await writable.close()
+
+			videoHandle.value = handle
+			await saveFileHandle(handle)
+			alert('视频保存成功!')
+		} catch (err) {
+			if (err.name === 'AbortError') {
+				console.log('用户取消了保存操作')
+			} else {
+				throw err
+			}
+		}
+	}
+	// 加载存储的视频
+	// const loadVideo = async () => {
+	// 	const savedVideo = await videoDB.getVideo('parkVideo')
+	// 	if (savedVideo) {
+	// 		videoUrl.value = URL.createObjectURL(savedVideo)
+	// 		videoName.value = savedVideo.name
+	// 	}
+	// }
+	// 删除视频
+	const deleteVideo = async () => {
+		try {
+			if (videoHandle.value && isFileSystemAccessSupported()) {
+				try {
+					await videoHandle.value.remove()
+				} catch (err) {
+					console.warn('删除文件失败:', err)
+				}
+			}
+
+			localStorage.removeItem('videoFileHandle')
+
+			if (videoUrl.value) {
+				URL.revokeObjectURL(videoUrl.value)
+			}
+
+			videoUrl.value = ''
+			videoName.value = ''
+			videoHandle.value = null
+		} catch (err) {
+			console.error('删除视频出错:', err)
+		}
+	}
+	// 实际项目中需要实现上传到服务器的函数
+	/*
+const uploadVideoToServer = async (file) => {
+  const formData = new FormData()
+  formData.append('video', file)
+
+  try {
+    const response = await fetch('/api/upload-video', {
+      method: 'POST',
+      body: formData
+    })
+
+    const data = await response.json()
+    if (data.success) {
+      videoUrl.value = data.url
+      localStorage.setItem('parkVideoUrl', data.url)
+    }
+  } catch (error) {
+    console.error('上传失败:', error)
+    alert('视频上传失败')
+  }
+}
+*/
 	onMounted(() => {
 		document.addEventListener('fullscreenchange', fullscreenChangeHandler)
 		document.addEventListener('webkitfullscreenchange', fullscreenChangeHandler)
 		// getData()
 		// getScreenData()
 		console.log(pieData.value)
+		loadVideo()
 		loadNavItems()
+		// 如果图片很少不需要滚动，直接显示上传按钮
+		if (imageContainer.value && imageContainer.value.scrollHeight <= imageContainer.value.clientHeight) {
+			showUploadButton.value = true
+		}
 	})
 
 	onUnmounted(() => {
@@ -461,6 +774,7 @@
 		padding: 20px;
 		gap: 20px;
 		overflow: hidden;
+		align-items: center;
 		/* overflow-y: auto; */
 		/* scrollbar-width: none;
 		-ms-overflow-style: none; */
@@ -495,10 +809,12 @@
 	}
 	.center-panel {
 		width: 40%;
+		/* top: 50%;
+		bottom: 50%; */
+		/* margin: auto auto; */
 		flex-shrink: 1;
 		min-width: 100px;
 		overflow: visible;
-		/* width: 20%; */
 	}
 	.section {
 		background: rgba(255, 255, 255, 0.08);
@@ -577,34 +893,104 @@
 	/* .section.park-plan h3 {
 				/* margin: 10px 10px 10px 10px; }*/
 	.section.company-info {
-		height: 25%;
+		height: 30%;
 		/* margin: 0 10px 0 10px; */
 	}
-	.park-image img {
-		width: 100%;
-		height: 100%;
-		border-radius: 10px;
-		max-width: 100%;
-		object-fit: cover;
-		transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+	.park-video-container {
+		height: 70%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
 	}
-	.park-image img:hover {
-		transform: scale(1.05);
-		z-index: 10; /* 确保放大时覆盖其他元素 */
-	}
-	.park-image {
-		/* position: absolute; */
 
+	.park-video {
 		width: 100%;
-		height: 80%;
-		border-radius: 10px;
-		transform: translateY(10%);
+		max-height: 60vh;
+		border-radius: 8px;
+		background: #000;
+	}
+	.upload-area1,
+	.upload-area {
+		border: 2px dashed #05a6bf;
+		border-radius: 8px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		transition: all 0.3s;
+		color: #05a6bf;
+		/* width: 100%;
+		height: 200px; */
+	}
+	.upload-area {
+		width: 100%;
+		height: 80px;
+		transition: all 0.3s ease;
+		/* position: sticky; */
+		/* bottom: -100px; 初始位置在可视区域下方 */
+		/* opacity: 0;
+		visibility: hidden;
+		z-index: 10; */
+		margin-top: auto; /* 确保在最后 */
+		flex-shrink: 0; /* 防止被压缩 */
+	}
+	/* 显示上传按钮的状态 */
+	.upload-area.show-upload {
+		bottom: 20px;
+		opacity: 1;
+		visibility: visible;
+	}
+	.upload-area1 {
+		width: 100%;
+		height: 200px;
+	}
+	.upload-area:hover {
+		background: rgba(5, 166, 191, 0.1);
+	}
+	.upload-text {
+		margin-top: 8px;
+		color: #05a6bf;
+	}
+	.upload-btn {
+		background: none;
+		border: none;
+		color: #05a6bf;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		cursor: pointer;
+		font-size: 16px;
+	}
+
+	.video-info {
+		font-size: 20px;
+		margin-top: 10px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 15px;
+	}
+
+	.delete-butn {
+		background: #05a6bf;
+		color: #fafcfc;
+		border: none;
+		padding: 5px 10px;
+		border-radius: 4px;
+		cursor: pointer;
+		font-size: 20px;
+	}
+
+	.delete-butn:hover {
+		background: #49bfe3;
 	}
 	/* 园区规划部分容器 */
 	.section.park-plan {
 		/* background-color: #000000; */
 		display: flex;
-		height: 40%;
+		height: 35%;
 		flex: none;
 		flex-direction: column;
 		gap: clamp(10px, 2vw, 20px); /* 响应式间距 */
@@ -704,65 +1090,7 @@
 		flex: 1;
 		padding: 5px 0;
 	}
-	.plan-buttons {
-		/* width: 100%; */
-		height: 100%;
-		display: flex;
-		flex-direction: row;
-		flex-wrap: wrap;
-		gap: 0px; /* 缩小按钮间距 */
-		justify-content: flex-end;
-		width: 60%;
-		/* background-color: #fff; */
-		grid-template-columns: repeat(3, minmax(90px, 1fr)); /* 最小宽度缩小到90px */
-	}
-	.plan-button1 {
-		flex: 1 1 auto; /* 让按钮根据空间自动调整大小 */
-		min-width: 10px;
-		max-width: 120px;
-		width: 120px;
-		background: #05a6bf;
-		color: #fff;
-		padding: 0 0px;
-		/* border: none; */
-		border-radius: 6px;
-		box-sizing: border-box;
-		/* padding: 0.5rem 1rem; */
-		cursor: pointer;
-		transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); /* 添加过渡动画 */
-		white-space: nowrap; /* 按钮文字可以换行 */
-		overflow: hidden;
-		transform: translate(0%, 100%); /* 修正自身宽度的一半 */
-		place-items: inherit;
-		font-size: clamp(12px, 1.2vw, 16px); /* 响应式字体 */
-		text-overflow: ellipsis; /* 文字过长时显示省略号 */
-	}
-	.plan-button {
-		flex: 1 1 auto; /* 让按钮根据空间自动调整大小 */
-		min-width: 10px;
-		max-width: 120px;
-		/* width: calc(33.3% - 0.5rem); 三个按钮平分宽度 */
-		background: #05a6bf;
-		color: #fff;
-		padding: 0 0px;
-		/* border: none; */
-		border-radius: 6px;
-		box-sizing: border-box;
-		/* padding: 0.5rem 1rem; */
-		cursor: pointer;
-		transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); /* 添加过渡动画 */
-		white-space: wrap; /* 按钮文字可以换行 */
-		overflow: hidden;
-		transform: translate(0%, 100%); /* 修正自身宽度的一半 */
-		place-items: inherit;
-		font-size: clamp(12px, 1.2vw, 16px); /* 响应式字体 */
-		text-overflow: ellipsis; /* 文字过长时显示省略号 */
-	}
-	.plan-button :hover {
-		background: #048ba3;
-		/* transform: translateY(-2px); */
-		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); /* 添加投影 */
-	}
+
 	@media (max-width: 768px) {
 		.chart-row {
 			width: 20px;
@@ -803,7 +1131,8 @@
 		padding: 10px;
 		flex-shrink: 1; /* 允许收缩 */
 		min-width: 10px;
-		transform: translateY(25%);
+		transform: translateY(70%);
+		flex-direction: row-reverse;
 	}
 
 	.stat-item {
@@ -857,27 +1186,11 @@
 			font-size: 12px;
 		}
 	}
-
-	.plan-buttons button {
-		background: #05a6bf;
-		color: #fff;
-		border: none;
-		border-radius: 6px;
-		padding: 6px 6px;
-		cursor: pointer;
-		width: 80px;
-		height: 40px;
-		/* transition: all 0.3s; */
-	}
-	.plan-buttons button:hover {
-		background: #048ba3;
-
-		z-index: 10; /* 确保放大时覆盖其他元素 */
-		/* transform: translateY(-2px); 轻微上移 */
-	}
 	.section.industry-info {
 		flex: 2;
 		height: 100%;
+		display: flex;
+		flex-direction: column;
 	}
 	.section-content1 {
 		height: calc(100% - 40px); /* 扣除标题高度 */
@@ -901,78 +1214,98 @@
 		color: white;
 		scrollbar-width: none;
 		-ms-overflow-style: none;
+		user-select: text; /* 允许文本选择 */
+		pointer-events: auto; /* 允许鼠标事件 */
 		font-size: clamp(14px, 1.5vw, 16px); /* 响应式字体 */
 	}
-	.industry-content {
+
+	/* 垂直排列的图片容器 */
+	.vertical-image-container {
+		width: 100%;
+		flex: 1; /* 占据剩余空间 */
+		overflow-y: auto; /* 启用垂直滚动 */
 		display: flex;
 		flex-direction: column;
-		align-items: center; /* 垂直居中 */
-		gap: 1.5rem;
-		width: 100%;
-		padding: 1rem 0;
-	}
-	.industry-buttons {
-		flex-shrink: 1; /* 允许收缩 */
-		margin-bottom: 20px;
-		display: flex;
-		flex-wrap: wrap;
-		width: 100%;
-		/* gap: 8px; */
-		flex-direction: row;
-		padding: auto;
 		gap: 20px;
-		/* position: absolute; 确保定位基准 */
-		/* bottom: auto; */
-		justify-content: center; /* 实现水平居中 */
+		padding-right: 5px; /* 防止滚动条遮挡内容 */
+		scrollbar-width: thin; /* 现代浏览器细滚动条 */
+		scrollbar-color: #05a6bf rgba(255, 255, 255, 0.1); /* 滚动条颜色 */
 	}
-	.industry-buttons button {
-		flex: 1 1 auto; /* 让按钮根据空间自动调整大小 */
-		min-width: 20px; /* 设置最小宽度，防止过度挤压 */
-		background: #05a6bf;
-		color: #fff;
-		border: none;
-		border-radius: 6px;
-		padding: 0.5rem 1rem;
+	/* 自定义滚动条样式 */
+	.vertical-image-container::-webkit-scrollbar {
+		width: 6px;
+	}
+	.vertical-image-container::-webkit-scrollbar-track {
+		background: rgba(255, 255, 255, 0.1);
+		border-radius: 3px;
+	}
+
+	.vertical-image-container::-webkit-scrollbar-thumb {
+		background-color: #05a6bf;
+		border-radius: 3px;
+	}
+	/* 单张图片容器 */
+	.single-image-wrapper {
+		width: 100%;
+		height: 40vh; /* 50%视口高度 */
+		min-height: 300px; /* 最小高度保证 */
+		position: relative;
+		overflow: hidden;
+		border-radius: 8px;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+	}
+
+	/* 图片样式 */
+	.full-width-image {
+		width: 100%;
+		height: 100%;
+		object-fit: cover; /* 保持图片比例并填满容器 */
+		display: block;
+	}
+
+	/* 上传区域样式 */
+	/* .upload-area {
+		width: 100%;
+		height: 100px;
+		border: 2px dashed #05a6bf;
+		border-radius: 8px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
 		cursor: pointer;
 		transition: all 0.3s;
-		font-size: large;
-		white-space: nowrap; /* 防止按钮文字换行 */
-		/* overflow: hidden; */
-		transform: translate(0%, 100%); /* 修正自身宽度的一半 */
-		place-items: center; /* 同时实现水平和垂直居中 */
-	}
-	.industry-buttons button:hover {
-		background-color: #048ba3;
-	}
-	@media (max-width: 768px) {
-		.industry-buttons {
-			min-width: 20px;
-			padding: 0.3rem 0.6rem;
-			font-size: 8px;
-			gap: 0.8rem;
-		}
-		.industry-buttons button {
-			min-width: 20px;
-			flex-basis: 30%;
-			font-size: auto;
-			height: 36px;
-		}
-		.section-content1 {
-			max-height: 35vh;
-		}
-		.editable-text,
-		.display-content {
-			min-height: 120px;
-			font-size: 14px;
-			line-height: 1.5;
-			padding: 0.8rem;
-		}
+	} */
 
-		/* .chart-container {
-			height: 120px;
-		} */
+	.upload-area:hover {
+		background: rgba(5, 166, 191, 0.1);
 	}
 
+	.upload-text {
+		margin-top: 8px;
+		color: white;
+	}
+
+	/* 图片操作按钮 */
+	.image-actions {
+		position: absolute;
+		top: 10px;
+		right: 10px;
+		background: rgba(0, 0, 0, 0.5);
+		border-radius: 50%;
+		width: 30px;
+		height: 30px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		z-index: 10;
+	}
+
+	.image-actions .anticon {
+		color: white;
+		font-size: 16px;
+	}
 	.footer-nav {
 		display: flex;
 		justify-content: space-around;
@@ -991,7 +1324,7 @@
 		color: white;
 	}
 	.nav-item:hover {
-		background: #1e90ff;
+		background: #05a6bf;
 	}
 	/* 对话框样式 */
 	.dialog-overlay {
