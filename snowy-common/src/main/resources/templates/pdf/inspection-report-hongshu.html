@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>检验报告</title>
+    <style>
+        body {
+            font-family: "Noto Sans SC", sans-serif;
+            font-size: 16px;
+            line-height: 1.1;
+            padding: 5px;
+            margin: 0;
+            position: relative;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .company-name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .report-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .report-info {
+            margin-bottom: 15px;
+            font-size: 14px;
+            overflow: hidden; /* 清除浮动 */
+        }
+        .sample-number {
+            float: left;
+        }
+        .inspection-date {
+            float: right;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 0;
+            font-size: 15px;
+        }
+        table, th, td {
+            border: 1px solid black;
+        }
+        th, td {
+            padding: 3px;
+            text-align: left;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .signature-table {
+            width: 100%;
+            margin-top: 20px;
+        }
+        .signature-table td {
+            border: none;
+            vertical-align: top;
+            width: 50%;
+        }
+        .category-column {
+            font-weight: bold;
+        }
+        @page {
+            size: A4;
+            margin: 1cm;
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <div class="company-name" th:text="${manufacturers}">宜宾市顶古山薯业有限公司</div>
+    <div class="report-title">出厂检验报告</div>
+    <div class="report-info">
+        <span class="sample-number">样品编号：<span th:text="${sampleNumber}">20250310</span></span>
+        <span class="inspection-date">检验日期：<span th:text="${#dates.format(createTime, 'yyyy年MM月dd日')}">2025年03月10日</span></span>
+    </div>
+</div>
+
+<table>
+    <colgroup>
+        <col style="width: 15%"/>
+        <col style="width: 35%"/>
+        <col style="width: 15%"/>
+        <col style="width: 35%"/>
+    </colgroup>
+    <tbody>
+    <tr>
+        <td>样品名称</td>
+        <td th:text="${name}">食用甘薯淀粉（分装）</td>
+        <td>生产日期</td>
+        <td th:text="${#dates.format(productionDate, 'yyyy年MM月dd日')}">2024年07月23日</td>
+    </tr>
+    <tr>
+        <td>原料</td>
+        <td th:text="${material}">食用甘薯淀粉（红薯淀粉）</td>
+        <td>加工工艺</td>
+        <td th:text="${process}">旋流式直线粉</td>
+    </tr>
+    <tr>
+        <td>检验标准</td>
+        <td th:text="${inspectionStandards}">GB/T34321-2017</td>
+        <td>样品来源</td>
+        <td th:text="${source}">生产车间</td>
+    </tr>
+    <tr>
+        <td>样品数量</td>
+        <td th:text="${samplesNumber}">25kg/袋*1袋</td>
+        <td>本批总产量</td>
+        <td th:text="${batchYield}">1吨</td>
+    </tr>
+    <tr>
+        <td>生产商</td>
+        <td th:text="${manufacturers}">宜宾市顶古山薯业有限公司</td>
+        <td>生产许可证号</td>
+        <td th:text="${productionLicenseNumber}">SC12351152501017</td>
+    </tr>
+    <tr>
+        <td>生产地址</td>
+        <td th:text="${productionAddress}">宜宾市高县复兴镇治安村顶古山薯业产业园1号</td>
+        <td>产品类别</td>
+        <td th:text="${productCategory}">淀粉及淀粉制品</td>
+    </tr>
+    <tr>
+        <td>检验员</td>
+        <td th:text="${username}">胡志立</td>
+        <td>检验员级别</td>
+        <td th:text="${inspectorLevel}">高级食品检验工</td>
+    </tr>
+    <tr>
+        <td>检验员证号</td>
+        <td th:text="${inspectorId}">1570000000312174</td>
+        <td>检验方式</td>
+        <td th:text="${inspectionMethod}">厂家自行检验</td>
+    </tr>
+    </tbody>
+</table>
+
+<table>
+    <thead>
+    <tr>
+        <th colspan="7" class="text-center">检测结果</th>
+    </tr>
+    <tr>
+        <th></th>
+        <th>序号</th>
+        <th>检测项目</th>
+        <th>国标要求</th>
+        <th>检测结果</th>
+        <th>判定</th>
+        <th>检验方法</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- 感官检测 -->
+    <tr>
+        <td rowspan="4" class="category-column">感官检测</td>
+        <td>1</td>
+        <td>组织形态</td>
+        <td>粉条粗细均匀、无并丝、弹性良好</td>
+        <td th:text="${xtOutcome}">白色粉末</td>
+        <td th:text="${xtPd}">符合</td>
+        <td th:text="${xtBz}">GB/T 34321-2017</td>
+    </tr>
+    <tr>
+        <td>2</td>
+        <td>色泽</td>
+        <td>具有红薯粉条相应的色泽</td>
+        <td th:text="${szJg}">具有本产品固有的色泽</td>
+        <td th:text="${szPd}">符合</td>
+        <td th:text="${szBz}">GB/T 34321-2017</td>
+    </tr>
+    <tr>
+        <td>3</td>
+        <td>气味与滋味</td>
+        <td>具有红薯粉条应有的气味和滋味</td>
+        <td th:text="${qwJg}">具有本产品固有的气味和滋味</td>
+        <td th:text="${qwPd}">符合</td>
+        <td th:text="${qwBz}">GB/T 34321-2017</td>
+    </tr>
+    <tr>
+        <td>4</td>
+        <td>杂质</td>
+        <td>无肉眼可见外来杂质</td>
+        <td th:text="${zzJg}">无肉眼可见外来杂质</td>
+        <td th:text="${zzPd}">符合</td>
+        <td th:text="${zzBz}">GB/T 34321-2017</td>
+    </tr>
+
+    <!-- 理化指标 -->
+    <tr>
+        <td rowspan="3" class="category-column">理化指标</td>
+        <td>5</td>
+        <td>水分(g/100g)</td>
+        <td>≤15.0</td>
+        <td th:text="${sfJg}">14.3</td>
+        <td th:text="${sfPd}">合格</td>
+        <td th:text="${sfBz}">GB 5009.3-2016</td>
+    </tr>
+    <tr>
+        <td>6</td>
+        <td>断条率</td>
+        <td>≤0.35</td>
+        <td th:text="${dtJg}">0.32</td>
+        <td th:text="${dtPd}">合格</td>
+        <td th:text="${dtBz}">GB/T 22427.4-2008</td>
+    </tr>
+    <tr>
+        <td>7</td>
+        <td>丝径(mm)</td>
+        <td>≤7</td>
+        <td th:text="${sjJg}">1</td>
+        <td th:text="${sjPd}">合格</td>
+        <td th:text="${sjBz}">GB/T 22427.5-2008</td>
+    </tr>
+    </tbody>
+</table>
+
+<table class="signature-table">
+    <tr>
+        <td>
+            <p>检测结论：该批产品经检验，所检项目符合GB/T34321-2017标准要求。</p>
+            <p style="margin-top: 30px;">检验员签章：________________</p>
+        </td>
+        <td style="text-align: right;">
+            <p>公司盖章：________________</p>
+            <p style="margin-top: 20px;">日期：<span th:text="${#dates.format(createTime, 'yyyy年MM月dd日')}">2024年07月23日</span></p>
+        </td>
+    </tr>
+</table>
+</body>
+</html>
