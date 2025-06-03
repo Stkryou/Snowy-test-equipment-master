@@ -24,6 +24,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fhs.common.utils.JsonUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -43,6 +44,14 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.param.QmsQualit
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.param.QmsQualityManagmentInspectionTaskIdParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.param.QmsQualityManagmentInspectionTaskPageParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.service.QmsQualityManagmentInspectionTaskService;
+import cn.hutool.core.codec.Base64;
+import cn.hutool.core.io.FileUtil;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import javax.imageio.ImageIO;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 
 import java.util.List;
 
@@ -61,9 +70,61 @@ public class QmsQualityManagmentInspectionTaskServiceImpl extends ServiceImpl<Qm
     @Autowired
     public QmsQualityManagmentInspectionProductOrderService qmsQualityManagmentInspectionProductOrderService;
 
+    @Value("${thumbnail.width:200}")
+    private int thumbnailWidth;
+
+    @Value("${thumbnail.height:200}")
+    private int thumbnailHeight;
+
+    /**
+     * 生成缩略图
+     * @param base64Image 原始图片的base64字符串
+     * @return 缩略图的base64字符串
+     */
+    private String generateThumbnail(String base64Image) {
+        if (StrUtil.isBlank(base64Image)) {
+            return null;
+        }
+        try {
+            // 解码base64图片
+            byte[] imageBytes = Base64.decode(base64Image);
+            ByteArrayInputStream bis = new ByteArrayInputStream(imageBytes);
+            BufferedImage originalImage = ImageIO.read(bis);
+            
+            // 计算缩略图尺寸
+            int originalWidth = originalImage.getWidth();
+            int originalHeight = originalImage.getHeight();
+            double ratio = Math.min(
+                (double) thumbnailWidth / originalWidth,
+                (double) thumbnailHeight / originalHeight
+            );
+            int newWidth = (int) (originalWidth * ratio);
+            int newHeight = (int) (originalHeight * ratio);
+            
+            // 创建缩略图
+            BufferedImage thumbnail = new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_INT_RGB);
+            Graphics2D g = thumbnail.createGraphics();
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g.drawImage(originalImage, 0, 0, newWidth, newHeight, null);
+            g.dispose();
+            
+            // 转换为base64
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            ImageIO.write(thumbnail, "JPEG", bos);
+            return Base64.encode(bos.toByteArray());
+        } catch (Exception e) {
+            log.error("生成缩略图失败", e);
+            return null;
+        }
+    }
+
     @Override
     public Page<QmsQualityManagmentInspectionTask> page(QmsQualityManagmentInspectionTaskPageParam qmsQualityManagmentInspectionTaskPageParam) {
         QueryWrapper<QmsQualityManagmentInspectionTask> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionTask>().checkSqlInjection();
+        // 排除imageUpload字段，只查询缩略图
+        queryWrapper.select(QmsQualityManagmentInspectionTask.class, info -> 
+            !info.getColumn().equals("image_upload") || info.getColumn().equals("thumbnail_image"));
+        
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionTaskPageParam.getProcessOrderId())) {
             queryWrapper.lambda().eq(QmsQualityManagmentInspectionTask::getProcessOrderId, qmsQualityManagmentInspectionTaskPageParam.getProcessOrderId());
         }
@@ -100,6 +161,12 @@ public class QmsQualityManagmentInspectionTaskServiceImpl extends ServiceImpl<Qm
         for(QmsQualityManagmentInspectionTaskEditParam task: editParamList){
             QmsQualityManagmentInspectionTask inspectionTask = this.queryEntity(task.getId());
             BeanUtil.copyProperties(task, inspectionTask);
+            
+            // 如果图片发生变化，生成新的缩略图
+            if (StrUtil.isNotBlank(task.getImageUpload()) && !task.getImageUpload().equals(inspectionTask.getImageUpload())) {
+                inspectionTask.setThumbnailImage(generateThumbnail(task.getImageUpload()));
+            }
+            
             this.updateById(inspectionTask);
         }
     }
