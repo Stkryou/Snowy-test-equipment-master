@@ -19,8 +19,7 @@
 				</a-col>
 				<a-col :span="5">
 					<a-form-item label="选择日期" name="createTime">
-						<a-date-picker v-model:value="searchFormState.createTime" placeholder="请选择日期"
-							style="width: 100%;" />
+						<a-date-picker v-model:value="searchFormState.createTime" placeholder="请选择日期" style="width: 100%" />
 					</a-form-item>
 				</a-col>
 				<a-col :span="6">
@@ -29,17 +28,28 @@
 				</a-col>
 			</a-row>
 		</a-form>
-		<s-table ref="tableRef" :columns="columns" :data="loadData" :alert="options.alert.show" bordered
-			:row-key="(record) => record.id" :tool-config="toolConfig">
+		<s-table
+			ref="tableRef"
+			:columns="columns"
+			:data="loadData"
+			:alert="options.alert.show"
+			bordered
+			:row-key="(record) => record.id"
+			:tool-config="toolConfig"
+		>
 			<template #operator>
 				<a-space class="table-operator">
 					<a-button type="primary" v-if="hasPerm('qualityManagmentInspectionActionAdd')">
 						<template #icon><plus-outlined /></template>
 						新增
 					</a-button>
-					<xn-batch-button v-if="hasPerm('qualityManagmentInspectionActionBatchDelete')" buttonName="批量删除"
-						icon="DeleteOutlined" :selectedRowKeys="selectedRowKeys"
-						@batchCallBack="deleteBatchQualityManagmentInspectionAction" />
+					<xn-batch-button
+						v-if="hasPerm('qualityManagmentInspectionActionBatchDelete')"
+						buttonName="批量删除"
+						icon="DeleteOutlined"
+						:selectedRowKeys="selectedRowKeys"
+						@batchCallBack="deleteBatchQualityManagmentInspectionAction"
+					/>
 				</a-space>
 			</template>
 			<template #bodyCell="{ column, record }">
@@ -65,118 +75,118 @@
 </template>
 
 <script setup name="qualitymanagmentinspectionaction">
-import tool from '@/utils/tool'
-import { cloneDeep } from 'lodash-es'
-import Taskform from './components/taskform.vue'
-import TaskResultForm from './components/taskresultform.vue'
-import { ref } from 'vue'
-import qualityManagmentInspectionActionApi from '@/api/qms/qualityManagmentInspectionActionApi'
-const searchFormState = ref({})
-const searchFormRef = ref()
-const tableRef = ref()
+	import tool from '@/utils/tool'
+	import { cloneDeep } from 'lodash-es'
+	import Taskform from './components/taskform.vue'
+	import TaskResultForm from './components/taskresultform.vue'
+	import { ref } from 'vue'
+	import qualityManagmentInspectionActionApi from '@/api/qms/qualityManagmentInspectionActionApi'
+	const searchFormState = ref({})
+	const searchFormRef = ref()
+	const tableRef = ref()
 
-const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
-const taskformRef = ref()
-const taskresultRef = ref()
-const columns = [
-	{
-		title: '清单类型',
-		dataIndex: 'actionType',
-		align: 'center'
-	},
-	{
-		title: '产品编码',
-		dataIndex: 'productNumber',
-		align: 'center'
-	},
-	{
-		title: '执行检查',
-		dataIndex: 'executeCheck',
-		align: 'center'
-	},
-	{
-		title: '任务清单名称',
-		dataIndex: 'actionName',
-		align: 'center'
-	},
-	{
-		title: '任务清单检查结果',
-		dataIndex: 'result',
-		align: 'center'
-	},
-
-	{
-		title: '创建人',
-		dataIndex: 'createUserName',
-		align: 'center'
-	},
-	{
-		title: '创建时间',
-		dataIndex: 'createTime',
-		align: 'center'
-	}
-]
-// 操作栏通过权限判断是否显示
-// // if ({{ formData.value.result }} === '合格') {
-columns.push({
-	title: '操作',
-	dataIndex: 'action',
-	align: 'center',
-	width: '150px'
-})
-// // }
-
-const selectedRowKeys = ref([])
-// 列表选择配置
-const options = {
-	// columns数字类型字段加入 needTotal: true 可以勾选自动算账
-	alert: {
-		show: false,
-		clear: () => {
-			selectedRowKeys.value = ref([])
-		}
-	}
-}
-const loadData = (parameter) => {
-	const searchFormParam = cloneDeep(searchFormState.value)
-	if (searchFormParam) {
-		tool.trim(searchFormParam)
-	}
-	return qualityManagmentInspectionActionApi
-		.qualityManagmentInspectionActionPage(Object.assign(parameter, searchFormParam))
-		.then((data) => {
-			return data
-		})
-}
-// 重置
-const reset = () => {
-	searchFormRef.value.resetFields()
-	tableRef.value.refresh(true)
-}
-// 删除
-const deleteQualityManagmentInspectionAction = (record) => {
-	let params = [
+	const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
+	const taskformRef = ref()
+	const taskresultRef = ref()
+	const columns = [
 		{
-			id: record.id
+			title: '清单类型',
+			dataIndex: 'actionType',
+			align: 'center'
+		},
+		{
+			title: '产品编码',
+			dataIndex: 'productNumber',
+			align: 'center'
+		},
+		{
+			title: '执行检查',
+			dataIndex: 'executeCheck',
+			align: 'center'
+		},
+		{
+			title: '任务清单名称',
+			dataIndex: 'actionName',
+			align: 'center'
+		},
+		{
+			title: '任务清单检查结果',
+			dataIndex: 'result',
+			align: 'center'
+		},
+
+		{
+			title: '创建人',
+			dataIndex: 'createUserName',
+			align: 'center'
+		},
+		{
+			title: '创建时间',
+			dataIndex: 'createTime',
+			align: 'center'
 		}
 	]
-	qualityManagmentInspectionActionApi.qualityManagmentInspectionActionDelete(params).then(() => {
-		tableRef.value.refresh(true)
+	// 操作栏通过权限判断是否显示
+	// // if ({{ formData.value.result }} === '合格') {
+	columns.push({
+		title: '操作',
+		dataIndex: 'action',
+		align: 'center',
+		width: '150px'
 	})
-}
-// 批量删除
-const deleteBatchQualityManagmentInspectionAction = (params) => {
-	qualityManagmentInspectionActionApi.qualityManagmentInspectionActionDelete(params).then(() => {
-		tableRef.value.clearRefreshSelected()
-	})
-}
-// 处理质检任务检查
-const handleInspection = (record) => {
-	taskformRef.value.onOpen(record)
-}
+	// // }
 
-//处理质检结果清单
-const handleResult = (record) => {
-	taskresultRef.value.onOpen(record)
-}
+	const selectedRowKeys = ref([])
+	// 列表选择配置
+	const options = {
+		// columns数字类型字段加入 needTotal: true 可以勾选自动算账
+		alert: {
+			show: false,
+			clear: () => {
+				selectedRowKeys.value = ref([])
+			}
+		}
+	}
+	const loadData = (parameter) => {
+		const searchFormParam = cloneDeep(searchFormState.value)
+		if (searchFormParam) {
+			tool.trim(searchFormParam)
+		}
+		return qualityManagmentInspectionActionApi
+			.qualityManagmentInspectionActionPage(Object.assign(parameter, searchFormParam))
+			.then((data) => {
+				return data
+			})
+	}
+	// 重置
+	const reset = () => {
+		searchFormRef.value.resetFields()
+		tableRef.value.refresh(true)
+	}
+	// 删除
+	const deleteQualityManagmentInspectionAction = (record) => {
+		let params = [
+			{
+				id: record.id
+			}
+		]
+		qualityManagmentInspectionActionApi.qualityManagmentInspectionActionDelete(params).then(() => {
+			tableRef.value.refresh(true)
+		})
+	}
+	// 批量删除
+	const deleteBatchQualityManagmentInspectionAction = (params) => {
+		qualityManagmentInspectionActionApi.qualityManagmentInspectionActionDelete(params).then(() => {
+			tableRef.value.clearRefreshSelected()
+		})
+	}
+	// 处理质检任务检查
+	const handleInspection = (record) => {
+		taskformRef.value.onOpen(record)
+	}
+
+	//处理质检结果清单
+	const handleResult = (record) => {
+		taskresultRef.value.onOpen(record)
+	}
 </script>
