@@ -93,6 +93,7 @@ public class QmsQualityManagmentInspectionTask {
 
     /** 图片上传 */
     @Schema(description = "图片上传")
+    @TableField(exist = false)
     private String imageUpload;
 
     /** 缩略图 */

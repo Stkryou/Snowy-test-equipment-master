@@ -83,5 +83,9 @@ export default {
 	// 删除文件
 	fileDelete(data) {
 		return request('delete', data)
+	},
+	//预览文件-图片-返回base64编码
+	filePreview(data){
+		return request('preview', data, 'get')
 	}
 }

@@ -29,13 +29,22 @@ public interface DevFileApi {
     /* =========本地文件========= */
 
     /**
-     * 上传文件返回Url
+     * 上传文件返回Url,供下载的Url
      *
      * @param file 文件
      * @author xuyuxiang
      * @date 2022/6/22 17:44
      **/
     String storageFileWithReturnUrlLocal(MultipartFile file);
+
+    /**
+     * 上传文件返回Url,供预览图片的Url
+     *
+     * @param file 文件
+     * @author xuyuxiang
+     * @date 2022/6/22 17:44
+     **/
+    String storageFIleWithReturnUrlPreview(MultipartFile file);
 
     /**
      * 上传文件返回Id

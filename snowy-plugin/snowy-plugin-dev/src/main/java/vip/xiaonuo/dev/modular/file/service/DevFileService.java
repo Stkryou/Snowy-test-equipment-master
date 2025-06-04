@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.dev.modular.file.service;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import jakarta.servlet.http.HttpServletResponse;
@@ -50,6 +51,14 @@ public interface DevFileService extends IService<DevFile> {
     String uploadReturnUrl(String engine, MultipartFile file);
 
     /**
+     * 返回供图片预览的Url
+     * @param engine
+     * @param file
+     * @return
+     */
+    String uploadReturnUrlPreview(String engine, MultipartFile file);
+
+    /**
      * 文件分页列表接口
      *
      * @author xuyuxiang
@@ -72,6 +81,14 @@ public interface DevFileService extends IService<DevFile> {
      * @date 2022/6/21 15:44
      **/
     void download(DevFileIdParam devFileIdParam, HttpServletResponse response) throws IOException;
+
+    /**
+     * 文件预览
+     *
+     * @param devFileIdParam
+     * @return
+     */
+    JSONObject preview(DevFileIdParam devFileIdParam) throws IOException;
 
     /**
      * 删除文件

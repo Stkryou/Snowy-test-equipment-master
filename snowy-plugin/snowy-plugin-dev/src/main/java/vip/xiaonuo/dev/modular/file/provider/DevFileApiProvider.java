@@ -45,6 +45,11 @@ public class DevFileApiProvider implements DevFileApi {
     }
 
     @Override
+    public String storageFIleWithReturnUrlPreview(MultipartFile file){
+        return devFileService.uploadReturnUrlPreview(DevFileEngineTypeEnum.LOCAL.getValue(), file);
+    }
+
+    @Override
     public String storageFileWithReturnIdLocal(MultipartFile file) {
         return devFileService.uploadReturnId(DevFileEngineTypeEnum.LOCAL.getValue(), file);
     }

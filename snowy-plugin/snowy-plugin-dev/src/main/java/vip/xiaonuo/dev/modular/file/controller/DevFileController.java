@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.dev.modular.file.controller;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.github.xiaoymin.knife4j.annotations.ApiSupport;
@@ -238,6 +239,20 @@ public class DevFileController {
     @GetMapping(value = "/dev/file/download", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
     public void download(@Valid DevFileIdParam devFileIdParam, HttpServletResponse response) throws IOException {
         devFileService.download(devFileIdParam, response);
+    }
+
+    /**
+     * 文件预览
+     *
+     * @author zhangp
+     * @date 2025/6/3 15:44
+     **/
+    @ApiOperationSupport(order = 17)
+    @Operation(summary = "预览文件")
+    @CommonLog("预览文件")
+    @GetMapping(value = "/dev/file/preview")
+    public CommonResult<JSONObject> preview(@Valid DevFileIdParam devFileIdParam) throws IOException {
+        return CommonResult.data(devFileService.preview(devFileIdParam));
     }
 
     /**

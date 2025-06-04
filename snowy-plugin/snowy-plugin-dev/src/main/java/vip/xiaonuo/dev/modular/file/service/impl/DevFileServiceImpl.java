@@ -21,6 +21,8 @@ import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
@@ -32,6 +34,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.common.prop.CommonProperties;
 import vip.xiaonuo.common.util.CommonDownloadUtil;
 import vip.xiaonuo.common.util.CommonResponseUtil;
@@ -53,6 +56,8 @@ import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.file.Files;
+import java.util.Base64;
 import java.util.List;
 
 /**
@@ -78,6 +83,10 @@ public class DevFileServiceImpl extends ServiceImpl<DevFileMapper, DevFile> impl
     @Override
     public String uploadReturnUrl(String engine, MultipartFile file) {
         return this.storageFile(engine, file, false);
+    }
+    @Override
+    public String uploadReturnUrlPreview(String engine, MultipartFile file){
+        return this.storageFilePreview(engine, file, false);
     }
 
     @Override
@@ -123,6 +132,30 @@ public class DevFileServiceImpl extends ServiceImpl<DevFileMapper, DevFile> impl
             return;
         }
         CommonDownloadUtil.download(devFile.getName(), IoUtil.readBytes(FileUtil.getInputStream(file)), response);
+    }
+
+    @Override
+    public JSONObject preview(DevFileIdParam devFileIdParam) throws IOException {
+        DevFile devFile;
+        try {
+            devFile = this.queryEntity(devFileIdParam.getId());
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new CommonException("error:" + e.getMessage());
+        }
+        if(!devFile.getEngine().equals(DevFileEngineTypeEnum.LOCAL.getValue())) {
+            throw new CommonException("error: " + "非本地文件不支持此方式下载，id值为：" + devFile.getId());
+        }
+        File file = FileUtil.file(devFile.getStoragePath());
+        if(!FileUtil.exist(file)) {
+            throw new CommonException("error: " + "找不到存储的文件，id值为：" + devFile.getId());
+        }
+
+        byte[] fileContent = Files.readAllBytes(file.toPath());
+        String base64String = Base64.getEncoder().encodeToString(fileContent);
+
+        return JSONUtil.createObj().set("base64", base64String);
+
     }
 
     @Override
@@ -232,6 +265,109 @@ public class DevFileServiceImpl extends ServiceImpl<DevFileMapper, DevFile> impl
         } else {
             // 否则返回下载地址
             return downloadUrl;
+        }
+    }
+
+    /**
+     * zhangp
+     * 本地存储图片，返回url供预览
+     */
+    private String storageFilePreview(String engine, MultipartFile file, boolean returnFileId){
+
+        // 如果引擎为空，默认使用本地
+        if(ObjectUtil.isEmpty(engine)) {
+            engine = DevFileEngineTypeEnum.LOCAL.getValue();
+        }
+
+        // 生成id
+        String fileId = IdWorker.getIdStr();
+
+        // 存储桶名称
+        String bucketName;
+
+        // 定义存储的url，本地文件返回文件实际路径，其他引擎返回网络地址
+        String storageUrl;
+
+        // 根据引擎类型执行不同方法
+        if(engine.equals(DevFileEngineTypeEnum.LOCAL.getValue())) {
+
+            // 使用固定名称defaultBucketName
+            bucketName = "defaultBucketName";
+            storageUrl = DevFileLocalUtil.storageFileWithReturnUrl(bucketName, genFileKey(fileId, file), file);
+        } else if(engine.equals(DevFileEngineTypeEnum.ALIYUN.getValue())) {
+
+            // 使用阿里云默认配置的bucketName
+            bucketName = DevFileAliyunUtil.getDefaultBucketName();
+            storageUrl = DevFileAliyunUtil.storageFileWithReturnUrl(bucketName, genFileKey(fileId, file), file);
+        } else if(engine.equals(DevFileEngineTypeEnum.TENCENT.getValue())) {
+
+            // 使用腾讯云默认配置的bucketName
+            bucketName = DevFileTencentUtil.getDefaultBucketName();
+            storageUrl = DevFileTencentUtil.storageFileWithReturnUrl(bucketName, genFileKey(fileId, file), file);
+        } else if(engine.equals(DevFileEngineTypeEnum.MINIO.getValue())) {
+
+            // 使用MINIO默认配置的bucketName
+            bucketName = DevFileMinIoUtil.getDefaultBucketName();
+            storageUrl = DevFileMinIoUtil.storageFileWithReturnUrl(bucketName, genFileKey(fileId, file), file);
+        } else {
+            throw new CommonException("不支持的文件引擎：{}", engine);
+        }
+
+        // 将文件信息保存到数据库
+        DevFile devFile = new DevFile();
+
+        // 设置文件id
+        devFile.setId(fileId);
+
+        // 设置存储引擎类型
+        devFile.setEngine(engine);
+        devFile.setBucket(bucketName);
+        devFile.setName(file.getOriginalFilename());
+        String suffix = ObjectUtil.isNotEmpty(file.getOriginalFilename())?StrUtil.subAfter(file.getOriginalFilename(),
+                StrUtil.DOT, true):null;
+        devFile.setSuffix(suffix);
+        devFile.setSizeKb(Convert.toStr(NumberUtil.div(new BigDecimal(file.getSize()), BigDecimal.valueOf(1024))
+                .setScale(0,  RoundingMode.HALF_UP )));
+        devFile.setSizeInfo(FileUtil.readableFileSize(file.getSize()));
+        devFile.setObjName(ObjectUtil.isNotEmpty(devFile.getSuffix())?fileId + StrUtil.DOT + devFile.getSuffix():null);
+        // 如果是图片，则压缩生成缩略图
+        if(ObjectUtil.isNotEmpty(suffix)) {
+            if(isPic(suffix)) {
+                try {
+                    devFile.setThumbnail(ImgUtil.toBase64DataUri(ImgUtil.scale(ImgUtil.toImage(file.getBytes()),
+                            100, 100, null), suffix));
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        // 存储路径
+        devFile.setStoragePath(storageUrl);
+
+        // 定义下载地址
+        String previewUrl;
+
+        // 下载路径，注意：本地文件下载地址设置为下载接口地址 + 文件id
+        if(engine.equals(DevFileEngineTypeEnum.LOCAL.getValue())) {
+            String apiUrl = commonProperties.getBackendUrl();
+            if(ObjectUtil.isEmpty(apiUrl)) {
+                throw new CommonException("后端域名地址未正确配置：snowy.config.common.backend-url为空");
+            }
+            previewUrl= apiUrl + "/dev/file/preview?id=" + fileId + "&Domain=" + tenApi.getCurrentTenDomain();
+            devFile.setDownloadPath(previewUrl);
+        } else {
+            // 阿里云、腾讯云、MINIO可以直接使用存储地址（公网）作为下载地址
+            previewUrl= storageUrl;
+            devFile.setDownloadPath(devFile.getStoragePath());
+        }
+
+        this.save(devFile);
+
+        // 如果是返回id则返回文件id
+        if(returnFileId) {
+            return fileId;
+        } else {
+            // 否则返回下载地址
+            return previewUrl;
         }
     }
 

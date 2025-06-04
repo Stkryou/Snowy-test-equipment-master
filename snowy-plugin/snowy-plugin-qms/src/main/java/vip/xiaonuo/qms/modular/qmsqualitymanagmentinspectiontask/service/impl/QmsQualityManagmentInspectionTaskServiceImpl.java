@@ -25,12 +25,15 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fhs.common.utils.JsonUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.common.pojo.CommonResult;
+import vip.xiaonuo.dev.api.DevFileApi;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.entity.QmsQualityManagmentInspectionItem;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualityManagmentInspectionItemAddParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.QmsQualityManagmentInspectionItemService;
@@ -53,7 +56,10 @@ import javax.imageio.ImageIO;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
+import java.util.Arrays;
 import java.util.List;
+
+import static org.apache.tomcat.util.codec.binary.Base64.decodeBase64;
 
 /**
  * 质量管理_任务执行_模块管理Service接口实现类
@@ -69,6 +75,9 @@ public class QmsQualityManagmentInspectionTaskServiceImpl extends ServiceImpl<Qm
 
     @Autowired
     public QmsQualityManagmentInspectionProductOrderService qmsQualityManagmentInspectionProductOrderService;
+
+    @Autowired
+    private DevFileApi devFileApi;
 
     @Value("${thumbnail.width:200}")
     private int thumbnailWidth;
@@ -123,7 +132,7 @@ public class QmsQualityManagmentInspectionTaskServiceImpl extends ServiceImpl<Qm
         QueryWrapper<QmsQualityManagmentInspectionTask> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionTask>().checkSqlInjection();
         // 排除imageUpload字段，只查询缩略图
         queryWrapper.select(QmsQualityManagmentInspectionTask.class, info -> 
-            !info.getColumn().equals("image_upload") || info.getColumn().equals("thumbnail_image"));
+            !info.getColumn().equals("image_upload"));
         
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionTaskPageParam.getProcessOrderId())) {
             queryWrapper.lambda().eq(QmsQualityManagmentInspectionTask::getProcessOrderId, qmsQualityManagmentInspectionTaskPageParam.getProcessOrderId());
@@ -160,14 +169,27 @@ public class QmsQualityManagmentInspectionTaskServiceImpl extends ServiceImpl<Qm
     public void edit(List<QmsQualityManagmentInspectionTaskEditParam> editParamList) {
         for(QmsQualityManagmentInspectionTaskEditParam task: editParamList){
             QmsQualityManagmentInspectionTask inspectionTask = this.queryEntity(task.getId());
+
+            String oldImage = inspectionTask.getThumbnailImage();
             BeanUtil.copyProperties(task, inspectionTask);
             
             // 如果图片发生变化，生成新的缩略图
-            if (StrUtil.isNotBlank(task.getImageUpload()) && !task.getImageUpload().equals(inspectionTask.getImageUpload())) {
-                inspectionTask.setThumbnailImage(generateThumbnail(task.getImageUpload()));
+            if (ObjectUtil.isNotEmpty(task.getImageUpload())){
+                if(StrUtil.isBlank(oldImage)) {
+                    byte[] imageBytes = Base64.decode(task.getImageUpload());
+                    MultipartFile multipartFile = new MockMultipartFile(
+                            "file",                        // 参数名
+                            "image.png",                   // 文件名
+                            "image/png",                  // ContentType
+                            imageBytes                     // 文件内容
+                    );
+                    String url = devFileApi.storageFIleWithReturnUrlPreview(multipartFile);
+                    inspectionTask.setThumbnailImage(url);
+//                    inspectionTask.setThumbnailImage(generateThumbnail(task.getImageUpload()));
+                }
             }
             
-            this.updateById(inspectionTask);
+                this.updateById(inspectionTask);
         }
     }
 
