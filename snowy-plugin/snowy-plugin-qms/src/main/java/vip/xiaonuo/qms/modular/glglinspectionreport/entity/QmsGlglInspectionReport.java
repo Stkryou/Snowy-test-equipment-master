@@ -146,6 +146,11 @@ public class QmsGlglInspectionReport {
     @Schema(description = "检验人")
     private String username;
 
+    /** 检验人姓名 */
+    @Schema(description = "检验人姓名")
+    @TableField(exist = false)
+    private String clerkName;
+
     /** 产品类别 */
     @Schema(description = "产品类别")
     private String productCategory;

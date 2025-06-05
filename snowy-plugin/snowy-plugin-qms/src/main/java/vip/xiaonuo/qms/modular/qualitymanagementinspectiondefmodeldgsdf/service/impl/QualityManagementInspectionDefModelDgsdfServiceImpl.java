@@ -16,10 +16,12 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -35,12 +37,12 @@ import vip.xiaonuo.qms.modular.qualitymanagementinspectiondefmodeldgsdf.param.Qu
 import vip.xiaonuo.qms.modular.qualitymanagementinspectiondefmodeldgsdf.param.QualityManagementInspectionDefModelDgsdfIdParam;
 import vip.xiaonuo.qms.modular.qualitymanagementinspectiondefmodeldgsdf.param.QualityManagementInspectionDefModelDgsdfPageParam;
 import vip.xiaonuo.qms.modular.qualitymanagementinspectiondefmodeldgsdf.service.QualityManagementInspectionDefModelDgsdfService;
+import vip.xiaonuo.sys.api.SysUserApi;
 
 import java.io.IOException;
 import java.io.OutputStream;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 质量管理-顶古山淀粉检验报告Service接口实现类
@@ -51,6 +53,8 @@ import java.util.Map;
 @Service
 public class QualityManagementInspectionDefModelDgsdfServiceImpl extends ServiceImpl<QualityManagementInspectionDefModelDgsdfMapper, QualityManagementInspectionDefModelDgsdf> implements QualityManagementInspectionDefModelDgsdfService {
 
+    @Autowired
+    private SysUserApi sysUserApi;
 
     @Override
     public Page<QualityManagementInspectionDefModelDgsdf> page(QualityManagementInspectionDefModelDgsdfPageParam qualityManagementInspectionDefModelDgsdfPageParam) {
@@ -71,7 +75,34 @@ public class QualityManagementInspectionDefModelDgsdfServiceImpl extends Service
         } else {
             queryWrapper.lambda().orderByAsc(QualityManagementInspectionDefModelDgsdf::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<QualityManagementInspectionDefModelDgsdf> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        try{
+            // 1. 直接收集 userId -> record 的映射，方便后续处理
+            Map<String, QualityManagementInspectionDefModelDgsdf> recordMap = page.getRecords().stream()
+                    .collect(Collectors.toMap(
+                            record -> Objects.toString(record.getInspector(), "").replaceAll("\\D", ""), // userId
+                            record -> record,
+                            (existing, replacement) -> existing // 有重复key时保留第一个
+                    ));
+
+            // 2. 查询用户列表
+            List<JSONObject> userList = sysUserApi.getUserListByIdListWithoutException(new ArrayList<>(recordMap.keySet()));
+
+            // 3. 直接赋值
+            userList.forEach(user -> {
+                String userId = user.getStr("id");
+                String name = user.getStr("name");
+                QualityManagementInspectionDefModelDgsdf record = recordMap.get(userId);
+                if (record != null) {
+                    record.setClerkName(name);
+                }
+            });
+        }catch (Exception e){
+            e.printStackTrace();
+            throw new CommonException("查询失败");
+        }
+
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -116,7 +147,12 @@ public class QualityManagementInspectionDefModelDgsdfServiceImpl extends Service
             throw new CommonException("该报告不存在");
         }
         QualityManagementInspectionDefModelDgsdf report = this.getById(idParam.getId());
-
+        if(ObjectUtil.isNotEmpty(report.getInspector())){
+            JSONObject user = sysUserApi.getUserByIdWithException(report.getInspector().replaceAll("\\D", ""));
+            if(ObjectUtil.isNotEmpty(user)){
+                report.setClerkName(user.getStr("name"));
+            }
+        }
         // 转换为Map
         Map<String, Object> reportData = BeanUtil.beanToMap(report);
         // 可以添加额外数据

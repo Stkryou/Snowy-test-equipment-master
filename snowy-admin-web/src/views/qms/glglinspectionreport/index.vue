@@ -182,7 +182,7 @@
 			const hide = message.loading('正在生成报告...', 0)
 
 			// 测试PDF生成接口
-			const testResponse = await qmsGlglInspectionReportApi.qmsGlglInspectionReportExportPdf(record)
+			const testResponse = await qmsGlglInspectionReportApi.qmsGlglInspectionReportExportPdf({id: record.id})
 			if (!testResponse.status === '200') {
 				throw new Error('生成PDF失败')
 			}
@@ -365,7 +365,7 @@
 		// },
 		{
 			title: '检验人',
-			dataIndex: 'username',
+			dataIndex: 'clerkName',
 			align: 'center'
 		},
 		{

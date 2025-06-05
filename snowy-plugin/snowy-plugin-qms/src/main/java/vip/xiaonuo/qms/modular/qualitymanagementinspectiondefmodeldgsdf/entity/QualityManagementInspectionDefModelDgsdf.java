@@ -214,6 +214,11 @@ public class QualityManagementInspectionDefModelDgsdf {
     @Schema(description = "检验员")
     private String inspector;
 
+    /** 检验人姓名 */
+    @Schema(description = "检验人姓名")
+    @TableField(exist = false)
+    private String clerkName;
+
     /** 生产地址 */
     @Schema(description = "生产地址")
     private String productionAddress;

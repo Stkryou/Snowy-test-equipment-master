@@ -248,7 +248,7 @@
 		},
 		{
 			title: '检验员',
-			dataIndex: 'inspector',
+			dataIndex: 'clerkName',
 			align: 'center'
 		},
 		{
@@ -347,7 +347,7 @@
 
 			// 测试PDF生成接口
 			const testResponse =
-				await qualityManagementInspectionDefModelDgsdfApi.qualityManagementInspectionDefModelDgsdfPrint(record)
+				await qualityManagementInspectionDefModelDgsdfApi.qualityManagementInspectionDefModelDgsdfPrint({id: record.id})
 			if (!testResponse.status === '200') {
 				throw new Error('生成PDF失败')
 			}

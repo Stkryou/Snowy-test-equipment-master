@@ -1,0 +1,28 @@
+import { baseRequest } from '@/utils/request'
+
+const request = (url, ...arg) => baseRequest(`/biz/humanresourceattendancerecord/` + url, ...arg)
+
+/**
+ * 人事管理-考勤记录表Api接口管理器
+ *
+ * @author zhangp
+ * @date  2025/06/05 08:51
+ **/
+export default {
+	// 获取人事管理-考勤记录表分页
+	humanresourceAttendanceRecordPage(data) {
+		return request('page', data, 'get')
+	},
+	// 提交人事管理-考勤记录表表单 edit为true时为编辑，默认为新增
+	humanresourceAttendanceRecordSubmitForm(data, edit = false) {
+		return request(edit ? 'edit' : 'add', data)
+	},
+	// 删除人事管理-考勤记录表
+	humanresourceAttendanceRecordDelete(data) {
+		return request('delete', data)
+	},
+	// 获取人事管理-考勤记录表详情
+	humanresourceAttendanceRecordDetail(data) {
+		return request('detail', data, 'get')
+	}
+}

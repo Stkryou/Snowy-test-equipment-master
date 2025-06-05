@@ -16,10 +16,12 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -33,12 +35,12 @@ import vip.xiaonuo.qms.modular.glglinspectionreport.param.QmsGlglInspectionRepor
 import vip.xiaonuo.qms.modular.glglinspectionreport.param.QmsGlglInspectionReportIdParam;
 import vip.xiaonuo.qms.modular.glglinspectionreport.param.QmsGlglInspectionReportPageParam;
 import vip.xiaonuo.qms.modular.glglinspectionreport.service.QmsGlglInspectionReportService;
+import vip.xiaonuo.sys.api.SysUserApi;
 
 import java.io.IOException;
 import java.io.OutputStream;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 质量管理-顶古山检验报告Service接口实现类
@@ -49,6 +51,9 @@ import java.util.Map;
 @Service
 public class QmsGlglInspectionReportServiceImpl extends ServiceImpl<QmsGlglInspectionReportMapper, QmsGlglInspectionReport> implements QmsGlglInspectionReportService {
 
+
+    @Autowired
+    private SysUserApi sysUserApi;
 
     @Override
     public Page<QmsGlglInspectionReport> page(QmsGlglInspectionReportPageParam qmsGlglInspectionReportPageParam) {
@@ -72,7 +77,35 @@ public class QmsGlglInspectionReportServiceImpl extends ServiceImpl<QmsGlglInspe
         } else {
             queryWrapper.lambda().orderByAsc(QmsGlglInspectionReport::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<QmsGlglInspectionReport> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        try{
+            // 1. 直接收集 userId -> record 的映射，方便后续处理
+            Map<String, QmsGlglInspectionReport> recordMap = page.getRecords().stream()
+                    .collect(Collectors.toMap(
+                            record ->Objects.toString(record.getUsername(), "").replaceAll("\\D", ""), // userId
+                            record -> record,
+                            (existing, replacement) -> existing // 有重复key时保留第一个
+                    ));
+
+            // 2. 查询用户列表
+            List<JSONObject> userList = sysUserApi.getUserListByIdListWithoutException(new ArrayList<>(recordMap.keySet()));
+
+            // 3. 直接赋值
+            userList.forEach(user -> {
+                String userId = user.getStr("id");
+                String name = user.getStr("name");
+                QmsGlglInspectionReport record = recordMap.get(userId);
+                if (record != null) {
+                    record.setClerkName(name);
+                }
+            });
+        }catch (Exception e){
+            e.printStackTrace();
+            throw new CommonException("查询失败");
+        }
+
+        return page;
+
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -117,6 +150,13 @@ public class QmsGlglInspectionReportServiceImpl extends ServiceImpl<QmsGlglInspe
             throw new CommonException("该报告不存在");
         }
         QmsGlglInspectionReport report = this.getById(idParam.getId());
+        if(ObjectUtil.isNotEmpty(report.getUsername())){
+            JSONObject user = sysUserApi.getUserByIdWithException(report.getUsername().replaceAll("\\D", ""));
+            if(ObjectUtil.isNotEmpty(user)){
+                report.setClerkName(user.getStr("name"));
+            }
+        }
+
 
         // 转换为Map
         Map<String, Object> reportData = BeanUtil.beanToMap(report);
