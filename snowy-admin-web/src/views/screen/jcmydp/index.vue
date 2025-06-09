@@ -28,10 +28,10 @@
 				<div class="section park-intro">
 					<h3 style="font-size: 20px; text-align: center">金川镁业园区简介</h3>
 					<div class="section-content">
-						<textarea v-if="isEditing.parkIntro" v-model="formData.parkIntroText.configValue" ref="textareaRef"
+						<textarea v-if="isEditing.parkIntro && formData.parkIntroText" v-model="formData.parkIntroText.configValue" ref="textareaRef"
 							class="editable-text" placeholder="请输入内容..." rows="5" />
 						<div v-else class="display-content" @click="toggleEditing('parkIntro')">
-							{{ formData.parkIntroText.configValue || '点击输入园区简介...' }}
+							{{ formData.parkIntroText?.configValue || '点击输入园区简介...' }}
 						</div>
 						<div class="action-buttons" v-if="isEditing.parkIntro">
 							<a-button style="margin-right: 8px" @click="onClose('parkIntro')">关闭</a-button>
@@ -141,7 +141,7 @@
 		<!-- ⑥底部导航 -->
 		<div class="footer-nav">
 			<template v-for="item in formData.navItems.configValue" :key="item.id">
-				<a v-if="item.external" :href="item.path" target="_blank" rel="noopener noreferrer" class="nav-item">
+				<a v-if="item.external" :href="normalizeUrl(item.path)" target="_blank" rel="noopener noreferrer" class="nav-item">
 					{{ item.name }}
 					<span class="nav-actions">
 						<button @click.stop="editItem(item)" class="edit-btn">📝</button>
@@ -200,7 +200,9 @@ const navState = ref(false)
 const finalVideoUrl = ref(null)
 
 const formData = ref({
-	parkIntroText: null,
+	parkIntroText: {
+		configValue: '请输入简介'
+	},
 	videoFile: {
 		configValue: {}
 	},
@@ -333,9 +335,9 @@ function isValidUrl(url) {
 }
 const submitDataText = async (edit) => {
 	await configApi.submitForm({
-		id: formData.value.parkIntroText.id || null,
-		configKey: formData.value.parkIntroText.configKey || 'PARKINTROTEXT',
-		configValue: formData.value.parkIntroText.configValue,
+		id: formData.value.parkIntroText?.id || null,
+		configKey: formData.value.parkIntroText?.configKey || 'PARKINTROTEXT',
+		configValue: formData.value.parkIntroText?.configValue,
 		category: 'SYS_SCREEN',
 		sortCode: 99
 	}, edit)
@@ -506,7 +508,13 @@ const navigate = item => {
 }
 
 const fullscreenChangeHandler = () => { isFullscreen.value = !!document.fullscreenElement }
-
+function normalizeUrl(path) {
+  if (!path) return ""
+  // 有 http/https 协议直接返回
+  if (/^https?:\/\//.test(path)) return path
+  // 其他情况加 http:// 前缀
+  return "http://" + path
+}
 onMounted(() => {
 	document.addEventListener('fullscreenchange', fullscreenChangeHandler)
 	document.addEventListener('webkitfullscreenchange', fullscreenChangeHandler)
