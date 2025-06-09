@@ -24,5 +24,21 @@ export default {
 	// 获取人事管理-考勤记录表详情
 	humanresourceAttendanceRecordDetail(data) {
 		return request('detail', data, 'get')
+	},
+	// 获取人事管理-个人数据详情
+	humanresourceAttendanceRecordLate(data) {
+		return request('person', data, 'get')
+	},
+	// 获取人事管理-月度考勤数据详情
+	humanresourceAttendanceRecordTestmonth(data) {
+		return request('month', data, 'get')
+	},
+	// 获取人事管理-全部迟到数据详情
+	humanresourceAttendanceRecordLateperson(data) {
+		return request('late', data, 'get')
+	},
+	// 获取人事管理-单日考勤数据详情
+	humanresourceAttendanceRecordTestday(data) {
+		return request('day', data, 'get')
 	}
 }
