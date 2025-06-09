@@ -59,8 +59,4 @@ public class DevConfigVideoParam {
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
-
-    /** 视频文件 */
-    @Schema(description = "视频文件")
-    private MultipartFile file;
 }

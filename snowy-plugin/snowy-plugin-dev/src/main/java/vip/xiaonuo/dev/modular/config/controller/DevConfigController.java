@@ -13,6 +13,7 @@
 package vip.xiaonuo.dev.modular.config.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.github.xiaoymin.knife4j.annotations.ApiSupport;
@@ -171,8 +172,8 @@ public class DevConfigController {
     @Operation(summary = "视频配置")
     @CommonLog("视频配置")
     @PostMapping("/dev/config/videoConfig")
-    public void videoConfig(@ModelAttribute DevConfigVideoParam videoParam, @RequestPart MultipartFile file){
-        devConfigService.videoConfig(videoParam, file);
+    public CommonResult<JSONObject> videoConfig(@ModelAttribute DevConfigVideoParam videoParam, @RequestPart MultipartFile file){
+        return CommonResult.data(devConfigService.videoConfig(videoParam, file));
     }
 
     /**
@@ -182,8 +183,8 @@ public class DevConfigController {
     @Operation(summary = "视频删除")
     @CommonLog("视频删除")
     @PostMapping("/dev/config/deleteVideo")
-    public void deleteVideo(@RequestBody DevConfigVideoParam videoParam)  throws URISyntaxException {
-        devConfigService.deleteVideo(videoParam);
+    public CommonResult<JSONObject> deleteVideo(@RequestBody DevConfigVideoParam videoParam)  throws URISyntaxException {
+        return CommonResult.data(devConfigService.deleteVideo(videoParam));
     }
 
     /**

@@ -30,7 +30,7 @@
 					<div class="section-content">
 						<textarea v-if="isEditing.parkIntro" v-model="formData.parkIntroText.configValue" ref="textareaRef"
 							class="editable-text" placeholder="请输入内容..." rows="5" />
-						<div v-else class="display-content" @click="toggleEditing('PARKINTROTEXT')">
+						<div v-else class="display-content" @click="toggleEditing('parkIntro')">
 							{{ formData.parkIntroText.configValue || '点击输入园区简介...' }}
 						</div>
 						<div class="action-buttons" v-if="isEditing.parkIntro">

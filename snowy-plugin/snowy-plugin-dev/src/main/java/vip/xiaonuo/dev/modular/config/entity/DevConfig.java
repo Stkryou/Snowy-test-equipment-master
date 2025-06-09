@@ -48,14 +48,6 @@ public class DevConfig extends CommonEntity {
     @Schema(description = "配置值")
     private String configValue;
 
-    /** 配置值图片 */
-    @Schema(description = "配置值图片")
-    private String configValueImg;
-
-    /** 配置值图片 */
-    @Schema(description = "配置值视频")
-    private String configValueVideo;
-
     /** 分类 */
     @Schema(description = "分类")
     private String category;

@@ -236,16 +236,19 @@ public class DevConfigServiceImpl extends ServiceImpl<DevConfigMapper, DevConfig
     }
 
     @Override
-    public void videoConfig(DevConfigVideoParam videoParam, MultipartFile file){
+    public JSONObject videoConfig(DevConfigVideoParam videoParam, MultipartFile file){
         if(videoParam.getVideoState()){
             //编辑
             DevConfig devConfig = this.queryEntity(videoParam.getId());
             //是否可配置
             JSONObject value = new JSONObject(devConfig.getConfigValue());
-            String videoUrl = value.getStr("videoUrl");
-            if(!videoUrl.equals("未配置")){
-                return;
+            if(value.containsKey("videoUrl")){
+                String videoUrl = value.getStr("videoUrl");
+                if(!videoUrl.equals("未配置")){
+                    return JSONUtil.createObj().set("sucess", "操作失败，该视频已配置");
+                }
             }
+
             String fileUrl = fileService.uploadReturnUrlPreview(DevFileEngineTypeEnum.LOCAL.getValue(), file);
             String fileName = file.getOriginalFilename();
 
@@ -264,8 +267,10 @@ public class DevConfigServiceImpl extends ServiceImpl<DevConfigMapper, DevConfig
             BeanUtil.copyProperties(videoParam, devConfig);
             devConfig.setCategory(DevConfigCategoryEnum.BIZ_DEFINE.getValue());
             this.updateById(devConfig);
+
+            return JSONUtil.createObj().set("sucess", "操作成功");
             // 移除对应的缓存
-            commonCacheOperator.remove(CONFIG_CACHE_KEY + tenApi.getCurrentTenDomain() + ":" + devConfig.getConfigKey());
+//            commonCacheOperator.remove(CONFIG_CACHE_KEY + tenApi.getCurrentTenDomain() + ":" + devConfig.getConfigKey());
 
         }else{
             //新增
@@ -289,15 +294,17 @@ public class DevConfigServiceImpl extends ServiceImpl<DevConfigMapper, DevConfig
             DevConfig devConfig = BeanUtil.toBean(videoParam, DevConfig.class);
             devConfig.setCategory(DevConfigCategoryEnum.BIZ_DEFINE.getValue());
             this.save(devConfig);
+
+            return JSONUtil.createObj().set("sucess", "操作成功");
         }
     }
 
     @Override
-    public void deleteVideo(DevConfigVideoParam videoParam)  throws URISyntaxException{
+    public JSONObject deleteVideo(DevConfigVideoParam videoParam)  throws URISyntaxException{
         //编辑
         DevConfig devConfig = this.queryEntity(videoParam.getId());
         if(ObjectUtil.isEmpty(devConfig.getConfigValue())){
-            return;
+            return JSONUtil.createObj().set("error", "要删除的视频不存在");
         }
 
         //检查
@@ -334,8 +341,10 @@ public class DevConfigServiceImpl extends ServiceImpl<DevConfigMapper, DevConfig
                 .set("videoName", fileName);
         devConfig.setConfigValue(configValue.toString());
         this.updateById(devConfig);
+
+        return JSONUtil.createObj().set("sucess", "操作成功");
         // 移除对应的缓存
-        commonCacheOperator.remove(CONFIG_CACHE_KEY + tenApi.getCurrentTenDomain() + ":" + devConfig.getConfigKey());
+//        commonCacheOperator.remove(CONFIG_CACHE_KEY + tenApi.getCurrentTenDomain() + ":" + devConfig.getConfigKey());
     }
 
     @Override
@@ -451,8 +460,7 @@ public class DevConfigServiceImpl extends ServiceImpl<DevConfigMapper, DevConfig
 
         this.updateById(devConfig);
         // 移除对应的缓存
-        commonCacheOperator.remove(CONFIG_CACHE_KEY + tenApi.getCurrentTenDomain() + ":" + devConfig.getConfigKey());
-
+//        commonCacheOperator.remove(CONFIG_CACHE_KEY + tenApi.getCurrentTenDomain() + ":" + devConfig.getConfigKey());
 
     }
 }

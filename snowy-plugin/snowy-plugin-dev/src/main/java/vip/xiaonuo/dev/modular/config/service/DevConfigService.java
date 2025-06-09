@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.dev.modular.config.service;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -114,10 +115,10 @@ public interface DevConfigService extends IService<DevConfig> {
     /**
      * 视频配置
      */
-    void videoConfig(DevConfigVideoParam videoParam, MultipartFile file);
+    JSONObject videoConfig(DevConfigVideoParam videoParam, MultipartFile file);
 
     /**视频删除*/
-    void deleteVideo(DevConfigVideoParam videoParam)  throws URISyntaxException;
+    JSONObject deleteVideo(DevConfigVideoParam videoParam)  throws URISyntaxException;
 
     void imgConfig(DevConfigImgParam imgParam, MultipartFile[] files) throws URISyntaxException;
 
