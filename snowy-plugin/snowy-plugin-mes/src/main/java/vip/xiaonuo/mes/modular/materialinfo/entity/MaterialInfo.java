@@ -50,6 +50,14 @@ public class MaterialInfo extends CommonEntity {
     @Trans(type = TransType.SIMPLE, target = MaterialCategory.class, fields = "categoryName", alias = "categoryId", ref = "categoryName")
     private String categoryId;
 
+    /**工序代码 */
+    @Schema(description = "工序代码")
+    private String processCode;
+
+    /**工艺流程代码 */
+    @Schema(description = "工艺流程代码")
+    private String flowCode;
+
     /** 分类名称 */
     @Schema(description = "分类名称")
     @TableField(exist = false)

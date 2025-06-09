@@ -82,7 +82,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         Process process = BeanUtil.toBean(processAddParam, Process.class);
         process.setProcessCode(mesAutoinsService.getAutoIns("PR",false));
         this.save(process);
-        if(processAddParam.getIfCommon()){
+        if(ObjectUtil.isNotEmpty(processAddParam.getIfCommon()) && processAddParam.getIfCommon()){
             BizMesFile sopUrl = processAddParam.getSopUrl().get(0);
             sopUrl.setParentId(process.getId());
             sopUrl.setParentId(process.getId());

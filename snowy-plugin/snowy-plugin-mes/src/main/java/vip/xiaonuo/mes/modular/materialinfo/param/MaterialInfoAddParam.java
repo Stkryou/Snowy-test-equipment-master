@@ -35,6 +35,14 @@ public class MaterialInfoAddParam {
     @Schema(description = "分类ID")
     private String categoryId;
 
+    /**工序代码 */
+    @Schema(description = "工序代码")
+    private String processCode;
+
+    /**工艺流程代码 */
+    @Schema(description = "工艺流程代码")
+    private String flowCode;
+
     /** 物料编码 */
     @Schema(description = "物料编码")
     private String materialCode;

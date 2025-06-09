@@ -56,6 +56,12 @@ public class MaterialInfoServiceImpl extends ServiceImpl<MaterialInfoMapper, Mat
         if(ObjectUtil.isNotEmpty(materialInfoPageParam.getCategoryId())) {
             queryWrapper.lambda().like(MaterialInfo::getCategoryId, materialInfoPageParam.getCategoryId());
         }
+        if(ObjectUtil.isNotEmpty(materialInfoPageParam.getProcessCode())){
+            queryWrapper.lambda().like(MaterialInfo::getProcessCode, materialInfoPageParam.getProcessCode());
+        }
+        if(ObjectUtil.isNotEmpty(materialInfoPageParam.getFlowCode())){
+            queryWrapper.lambda().like(MaterialInfo::getFlowCode, materialInfoPageParam.getFlowCode());
+        }
         if(ObjectUtil.isNotEmpty(materialInfoPageParam.getMaterialCode())) {
             queryWrapper.lambda().like(MaterialInfo::getMaterialCode, materialInfoPageParam.getMaterialCode());
         }

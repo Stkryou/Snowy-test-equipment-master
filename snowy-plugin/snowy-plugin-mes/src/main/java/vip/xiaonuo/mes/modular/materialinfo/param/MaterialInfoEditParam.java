@@ -36,6 +36,14 @@ public class MaterialInfoEditParam {
     @NotBlank(message = "id不能为空")
     private String id;
 
+    /**工序代码 */
+    @Schema(description = "工序代码")
+    private String processCode;
+
+    /**工艺流程代码 */
+    @Schema(description = "工艺流程代码")
+    private String flowCode;
+
     /** 分类ID */
     @Schema(description = "分类ID")
     private String categoryId;

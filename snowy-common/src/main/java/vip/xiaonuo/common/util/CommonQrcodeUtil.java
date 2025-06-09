@@ -105,6 +105,7 @@ public class CommonQrcodeUtil {
         drawText(g, "设备名称：" + jsObject.getStr("equipmentName"), 5, height - 35, 10, Color.BLACK);       // 产品名称
         drawText(g, "设备编码: " + jsObject.getStr("equipmentNumber"), 5, height - 25, 10, Color.BLUE);
         drawText(g, "设备分类: " + jsObject.getStr("equipmentCategoryName"), 5, height - 15, 10, Color.RED);
+        drawText(g, "设备条码: " + jsObject.getStr("equipmentBillCode"), 5, height - 15, 10, Color.RED);
         g.dispose();
 
         // 8. 添加水印（可选）

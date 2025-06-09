@@ -61,8 +61,18 @@
 				<a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
 					<a-row :gutter="24">
 						<a-col :span="5">
+							<a-form-item label="工序代码" name="processCode">
+								<a-input v-model:value="searchFormState.processCode" placeholder="请输入工序代码" />
+							</a-form-item>
+						</a-col>
+						<a-col :span="5">
 							<a-form-item label="物料代码" name="materialCode">
 								<a-input v-model:value="searchFormState.materialCode" placeholder="请输入物料代码" />
+							</a-form-item>
+						</a-col>
+						<a-col :span="5">
+							<a-form-item label="工艺代码" name="flowCode">
+								<a-input v-model:value="searchFormState.flowCode" placeholder="请输入工艺代码" />
 							</a-form-item>
 						</a-col>
 						<a-col :span="5">
@@ -210,10 +220,20 @@
 				return index + 1
 			}
 		},
+		{
+			title: '工序代码',
+			dataIndex: 'processCode',
+			align: 'center'
+		},
 
 		{
 			title: '物料代码',
 			dataIndex: 'materialCode',
+			align: 'center'
+		},
+		{
+			title: '工艺流程代码',
+			dataIndex: 'flowCode',
 			align: 'center'
 		},
 		{

@@ -129,7 +129,7 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
                 jsObject.set("equipmentNumber", item.getEquipmentNumber());
                 jsObject.set("equipmentName", item.getEquipmentName());
                 jsObject.set("equipmentCategoryId", item.getEquipmentCategoryId());
-//                jsObject.set("equipmentCategoryName", item.getEquipmentCategoryName());
+                jsObject.set("equipmentBillCode", item.getEquipmentBillCode());
 
                 BizEquipmentCategory category = bizEquipmentCategoryService.getById(jsObject.getStr("equipmentCategoryId"));
                 jsObject.set("equipmentCategoryName", category.getCategoryName());

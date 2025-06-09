@@ -14,6 +14,16 @@
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
+					<a-form-item label="工序代码" name="processCode">
+						<a-input v-model:value="formData.processCode" placeholder="请输入" allow-clear />
+					</a-form-item>
+				</a-col>
+				<a-col :span="12">
+					<a-form-item label="工艺代码" name="flowCode">
+						<a-input v-model:value="formData.flowCode" placeholder="请输入" allow-clear />
+					</a-form-item>
+				</a-col>
+				<a-col :span="12">
 					<a-form-item label="分类名称：" name="categoryName">
 						<a-input v-model:value="formData.categoryName" placeholder="请输入分类名称" readonly />
 					</a-form-item>
