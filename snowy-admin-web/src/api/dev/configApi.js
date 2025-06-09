@@ -45,5 +45,21 @@ export default {
 	// 获取系统基础配置
 	configSysBaseList(data) {
 		return request('sysBaseList', data, 'get')
+	},
+	//提交视频
+	submitVideo(data) {
+		return request('videoConfig', data, 'post')
+	},
+	//删除视频
+	deleteVideo(data){
+		return request('deleteVideo', data, 'post')
+	},
+	//提交图片
+	submitDataImg(data){
+		return request('imgConfig', data, 'post')
+	},
+	//删除图片
+	deleteImg(data){
+		return request('imgDelete', data, 'post')
 	}
 }

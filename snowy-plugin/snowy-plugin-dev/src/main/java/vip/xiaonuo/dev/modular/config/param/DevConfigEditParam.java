@@ -43,6 +43,14 @@ public class DevConfigEditParam {
     @NotBlank(message = "configValue不能为空")
     private String configValue;
 
+    /** 配置值图片 */
+    @Schema(description = "配置值图片")
+    private String configValueImg;
+
+    /** 配置值图片 */
+    @Schema(description = "配置值视频")
+    private String configValueVideo;
+
     /** 备注 */
     @Schema(description = "备注")
     private String remark;

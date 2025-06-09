@@ -18,14 +18,20 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.cache.CommonCacheOperator;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
@@ -35,8 +41,15 @@ import vip.xiaonuo.dev.modular.config.enums.DevConfigCategoryEnum;
 import vip.xiaonuo.dev.modular.config.mapper.DevConfigMapper;
 import vip.xiaonuo.dev.modular.config.param.*;
 import vip.xiaonuo.dev.modular.config.service.DevConfigService;
+import vip.xiaonuo.dev.modular.file.enums.DevFileEngineTypeEnum;
+import vip.xiaonuo.dev.modular.file.param.DevFileIdParam;
+import vip.xiaonuo.dev.modular.file.service.DevFileService;
 import vip.xiaonuo.ten.api.TenApi;
 
+import javax.validation.Valid;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -52,6 +65,9 @@ public class DevConfigServiceImpl extends ServiceImpl<DevConfigMapper, DevConfig
     private static final String CONFIG_CACHE_KEY = "dev-config:";
 
     private static final String SNOWY_SYS_DEFAULT_PASSWORD_KEY = "SNOWY_SYS_DEFAULT_PASSWORD";
+
+    @Autowired
+    private DevFileService fileService;
 
     @Resource
     private TenApi tenApi;
@@ -217,5 +233,226 @@ public class DevConfigServiceImpl extends ServiceImpl<DevConfigMapper, DevConfig
             // 移除对应的缓存
             commonCacheOperator.remove(CONFIG_CACHE_KEY + tenApi.getCurrentTenDomain() + ":" + devConfigBatchParam.getConfigKey());
         });
+    }
+
+    @Override
+    public void videoConfig(DevConfigVideoParam videoParam, MultipartFile file){
+        if(videoParam.getVideoState()){
+            //编辑
+            DevConfig devConfig = this.queryEntity(videoParam.getId());
+            //是否可配置
+            JSONObject value = new JSONObject(devConfig.getConfigValue());
+            String videoUrl = value.getStr("videoUrl");
+            if(!videoUrl.equals("未配置")){
+                return;
+            }
+            String fileUrl = fileService.uploadReturnUrlPreview(DevFileEngineTypeEnum.LOCAL.getValue(), file);
+            String fileName = file.getOriginalFilename();
+
+            JSONObject jsonObject = JSONUtil.createObj().set("videoUrl", fileUrl)
+                    .set("videoName", fileName);
+
+            videoParam.setConfigValue(jsonObject.toString());
+            //检查
+            boolean hasSameConfig = this.count(new LambdaQueryWrapper<DevConfig>()
+                    .eq(DevConfig::getConfigKey, videoParam.getConfigKey())
+                    .ne(DevConfig::getId, videoParam.getId())) > 0;
+            if (hasSameConfig) {
+                throw new CommonException("存在重复的配置，配置键为：{}", videoParam.getConfigKey());
+            }
+            //存储
+            BeanUtil.copyProperties(videoParam, devConfig);
+            devConfig.setCategory(DevConfigCategoryEnum.BIZ_DEFINE.getValue());
+            this.updateById(devConfig);
+            // 移除对应的缓存
+            commonCacheOperator.remove(CONFIG_CACHE_KEY + tenApi.getCurrentTenDomain() + ":" + devConfig.getConfigKey());
+
+        }else{
+            //新增
+            videoParam.setId(null);
+
+            //检查
+            boolean hasSameConfig = this.count(new LambdaQueryWrapper<DevConfig>()
+                    .eq(DevConfig::getConfigKey, videoParam.getConfigKey())) > 0;
+            if (hasSameConfig) {
+                throw new CommonException("存在重复的配置，配置键为：{}", videoParam.getConfigKey());
+            }
+            //存储
+            String fileUrl = fileService.uploadReturnUrlPreview(DevFileEngineTypeEnum.LOCAL.getValue(), file);
+            String fileName = file.getOriginalFilename();
+
+            JSONObject jsonObject = JSONUtil.createObj().set("videoUrl", fileUrl)
+                    .set("videoName", fileName);
+
+            videoParam.setConfigValue(jsonObject.toString());
+
+            DevConfig devConfig = BeanUtil.toBean(videoParam, DevConfig.class);
+            devConfig.setCategory(DevConfigCategoryEnum.BIZ_DEFINE.getValue());
+            this.save(devConfig);
+        }
+    }
+
+    @Override
+    public void deleteVideo(DevConfigVideoParam videoParam)  throws URISyntaxException{
+        //编辑
+        DevConfig devConfig = this.queryEntity(videoParam.getId());
+        if(ObjectUtil.isEmpty(devConfig.getConfigValue())){
+            return;
+        }
+
+        //检查
+        boolean hasSameConfig = this.count(new LambdaQueryWrapper<DevConfig>()
+                .eq(DevConfig::getConfigKey, videoParam.getConfigKey())
+                .ne(DevConfig::getId, videoParam.getId())) > 0;
+        if (hasSameConfig) {
+            throw new CommonException("存在重复的配置，配置键为：{}", videoParam.getConfigKey());
+        }
+
+        //删除视频
+
+        // 1. 解析JSON
+        JSONObject jsonObject = new JSONObject(devConfig.getConfigValue());
+        String videoUrl = jsonObject.getStr("videoUrl");
+
+        // 2. 从URL中提取id
+        String id = getIdFromUrl(videoUrl);
+
+        DevFileIdParam fileIdParam = new DevFileIdParam();
+        fileIdParam.setId(id);
+        List<DevFileIdParam> idList = new ArrayList<DevFileIdParam>();
+        idList.add(fileIdParam);
+        //是否删除放在本地/服务器的文件？
+        fileService.deleteLocal(idList);
+        //删除数据库记录
+        fileService.delete(idList);
+
+
+        //更新索引信息
+        String fileUrl = "未配置";
+        String fileName = "未配置";
+        JSONObject configValue = JSONUtil.createObj().set("videoUrl", fileUrl)
+                .set("videoName", fileName);
+        devConfig.setConfigValue(configValue.toString());
+        this.updateById(devConfig);
+        // 移除对应的缓存
+        commonCacheOperator.remove(CONFIG_CACHE_KEY + tenApi.getCurrentTenDomain() + ":" + devConfig.getConfigKey());
+    }
+
+    @Override
+    public void imgConfig(DevConfigImgParam imgParam, MultipartFile[] files) throws URISyntaxException {
+        if(imgParam.getImgState()){
+            //编辑
+            DevConfig devConfig = this.queryEntity(imgParam.getId());
+            if(ObjectUtil.isEmpty(devConfig)){
+                return;
+            }
+            //检查
+            boolean hasSameConfig = this.count(new LambdaQueryWrapper<DevConfig>()
+                    .eq(DevConfig::getConfigKey, imgParam.getConfigKey())
+                    .ne(DevConfig::getId, imgParam.getId())) > 0;
+            if (hasSameConfig) {
+                throw new CommonException("存在重复的配置，配置键为：{}", imgParam.getConfigKey());
+            }
+            // 1. 从 devConfig 获取 configValue 的 JSON 字符串--原有的，要增加
+            String configValueStr = devConfig.getConfigValue();
+
+            // 2. 将 JSON 字符串解析为 List<JSONObject>
+            List<JSONObject> jsonObjectList = new JSONArray(configValueStr).toList(JSONObject.class);
+
+            //3.添加
+            for(MultipartFile file : files){
+                String fileUrl = fileService.uploadReturnUrlPreview(DevFileEngineTypeEnum.LOCAL.getValue(), file);
+                String devFileId = getIdFromUrl(fileUrl);
+
+                jsonObjectList.add(JSONUtil.createObj().set(devFileId, fileUrl));
+            }
+
+            devConfig.setConfigValue(jsonObjectList.toString());
+
+            this.updateById(devConfig);
+
+
+        }else{
+            //新增
+            imgParam.setId(null);
+
+            //检查
+            boolean hasSameConfig = this.count(new LambdaQueryWrapper<DevConfig>()
+                    .eq(DevConfig::getConfigKey, imgParam.getConfigKey())) > 0;
+            if (hasSameConfig) {
+                throw new CommonException("存在重复的配置，配置键为：{}", imgParam.getConfigKey());
+            }
+
+            List<JSONObject> jsonObjectList = new ArrayList<>();
+            for(MultipartFile file : files){
+                String fileUrl = fileService.uploadReturnUrlPreview(DevFileEngineTypeEnum.LOCAL.getValue(), file);
+                String devFileId = getIdFromUrl(fileUrl);
+
+                jsonObjectList.add(JSONUtil.createObj().set(devFileId, fileUrl));
+            }
+
+            imgParam.setConfigValue(jsonObjectList.toString());
+
+            DevConfig devConfig = BeanUtil.toBean(imgParam, DevConfig.class);
+            devConfig.setCategory(DevConfigCategoryEnum.BIZ_DEFINE.getValue());
+            this.save(devConfig);
+
+
+        }
+    }
+
+    private String getIdFromUrl(String url) throws URISyntaxException {
+        String id = "";
+        String query = new URI(url).getQuery();
+        String[] params = query.split("&");
+        for (String param : params) {
+            String[] keyValue = param.split("=");
+            if (keyValue[0].equals("id")) {
+                id = keyValue[1];
+                System.out.println("ID: " + id); // 输出: ID: 1930924877334708225
+                break;
+            }
+        }
+        return id;
+    }
+
+    @Override
+    public void imgDelete(DevConfigImgDeleteParam imgDeleteParam){
+        if(ObjectUtil.isEmpty(imgDeleteParam.getId())){
+            return;
+        }
+        DevConfig devConfig = this.queryEntity(imgDeleteParam.getId());
+        if(ObjectUtil.isEmpty(devConfig)){
+            return;
+        }
+
+        List<JSONObject> jsonObjectList = new JSONArray(devConfig.getConfigValue()).toList(JSONObject.class);
+        //要被删除的图片
+        JSONObject removedObject = new JSONObject();
+       for(JSONObject item: jsonObjectList){
+           if(item.containsKey(imgDeleteParam.getDevFileId())){
+               removedObject = item;
+           }
+       }
+       //删除本地文件
+        DevFileIdParam fileIdParam = new DevFileIdParam();
+        fileIdParam.setId(imgDeleteParam.getDevFileId());
+        List<DevFileIdParam> idList = new ArrayList<DevFileIdParam>();
+        idList.add(fileIdParam);
+        //是否删除放在本地/服务器的文件？
+        fileService.deleteLocal(idList);
+        //删除数据库记录
+        fileService.delete(idList);
+
+       //删除记录
+        jsonObjectList.remove(removedObject);
+
+        devConfig.setConfigValue(jsonObjectList.toString());
+
+        this.updateById(devConfig);
+        // 移除对应的缓存
+        commonCacheOperator.remove(CONFIG_CACHE_KEY + tenApi.getCurrentTenDomain() + ":" + devConfig.getConfigKey());
+
+
     }
 }

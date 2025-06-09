@@ -20,11 +20,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.validation.constraints.NotEmpty;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.dev.modular.config.entity.DevConfig;
@@ -32,6 +31,7 @@ import vip.xiaonuo.dev.modular.config.param.*;
 import vip.xiaonuo.dev.modular.config.service.DevConfigService;
 
 import javax.validation.Valid;
+import java.net.URISyntaxException;
 import java.util.List;
 
 /**
@@ -163,4 +163,51 @@ public class DevConfigController {
         devConfigService.editBatch(devConfigBatchParamList);
         return CommonResult.ok();
     }
+
+    /**
+     * 视频配置
+     */
+    @ApiOperationSupport(order = 8)
+    @Operation(summary = "视频配置")
+    @CommonLog("视频配置")
+    @PostMapping("/dev/config/videoConfig")
+    public void videoConfig(@ModelAttribute DevConfigVideoParam videoParam, @RequestPart MultipartFile file){
+        devConfigService.videoConfig(videoParam, file);
+    }
+
+    /**
+     * 视频删除
+     */
+    @ApiOperationSupport(order = 9)
+    @Operation(summary = "视频删除")
+    @CommonLog("视频删除")
+    @PostMapping("/dev/config/deleteVideo")
+    public void deleteVideo(@RequestBody DevConfigVideoParam videoParam)  throws URISyntaxException {
+        devConfigService.deleteVideo(videoParam);
+    }
+
+    /**
+     * 图片配置
+     */
+    @ApiOperationSupport(order = 10)
+    @Operation(summary = "图片配置")
+    @CommonLog("图片配置")
+    @PostMapping("/dev/config/imgConfig")
+    public void imgConfig(@ModelAttribute DevConfigImgParam imgParam,  @RequestPart("files") MultipartFile[] files) throws URISyntaxException {
+        devConfigService.imgConfig(imgParam, files);
+    }
+
+    /**
+     * 图片删除
+     */
+    @ApiOperationSupport(order = 11)
+    @Operation(summary = "图片删除")
+    @CommonLog("图片删除")
+    @PostMapping("/dev/config/imgDelete")
+    public void imgDelete(@RequestBody DevConfigImgDeleteParam imgDeleteParam) throws URISyntaxException {
+        devConfigService.imgDelete(imgDeleteParam);
+    }
+
+
+
 }

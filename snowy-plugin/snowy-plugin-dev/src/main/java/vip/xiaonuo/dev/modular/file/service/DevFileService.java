@@ -91,12 +91,24 @@ public interface DevFileService extends IService<DevFile> {
     JSONObject preview(DevFileIdParam devFileIdParam) throws IOException;
 
     /**
+     * 流式视频传输
+     * @param devFileIdParam
+     * @param response
+     */
+    void previewVideo(DevFileIdParam devFileIdParam, HttpServletResponse response);
+
+    /**
      * 删除文件
      *
      * @author xuyuxiang
      * @date 2022/8/4 10:36
      **/
     void delete(List<DevFileIdParam> devFileIdParamList);
+
+    /**
+     * 删除文件-本地服务器上的文件
+     */
+    void deleteLocal(List<DevFileIdParam> devFileIdParamList);
 
     /**
      * 获取文件详情

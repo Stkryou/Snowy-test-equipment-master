@@ -14,9 +14,13 @@ package vip.xiaonuo.dev.modular.config.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.dev.modular.config.entity.DevConfig;
 import vip.xiaonuo.dev.modular.config.param.*;
 
+import javax.validation.Valid;
+import java.net.URISyntaxException;
 import java.util.List;
 
 /**
@@ -106,4 +110,16 @@ public interface DevConfigService extends IService<DevConfig> {
      * @date 2022/6/28 11:09
      **/
     void editBatch(List<DevConfigBatchParam> devConfigBatchParamList);
+
+    /**
+     * 视频配置
+     */
+    void videoConfig(DevConfigVideoParam videoParam, MultipartFile file);
+
+    /**视频删除*/
+    void deleteVideo(DevConfigVideoParam videoParam)  throws URISyntaxException;
+
+    void imgConfig(DevConfigImgParam imgParam, MultipartFile[] files) throws URISyntaxException;
+
+    void imgDelete(DevConfigImgDeleteParam imgDeleteParam);
 }

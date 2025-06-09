@@ -87,5 +87,9 @@ export default {
 	//预览文件-图片-返回base64编码
 	filePreview(data){
 		return request('preview', data, 'get')
+	},
+	//流式视频传输
+	filePreviewVideo(data){
+		return request('previewVideo', data, 'get')
 	}
 }

@@ -52,11 +52,12 @@ import vip.xiaonuo.dev.modular.file.util.DevFileMinIoUtil;
 import vip.xiaonuo.dev.modular.file.util.DevFileTencentUtil;
 import vip.xiaonuo.ten.api.TenApi;
 
-import java.io.File;
-import java.io.IOException;
+import java.io.*;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Base64;
 import java.util.List;
 
@@ -159,8 +160,69 @@ public class DevFileServiceImpl extends ServiceImpl<DevFileMapper, DevFile> impl
     }
 
     @Override
+    public void previewVideo(DevFileIdParam devFileIdParam, HttpServletResponse response){
+        DevFile devFile;
+        try {
+            devFile = this.queryEntity(devFileIdParam.getId());
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new CommonException("error:" + e.getMessage());
+        }
+        if(!devFile.getEngine().equals(DevFileEngineTypeEnum.LOCAL.getValue())) {
+            throw new CommonException("error: " + "非本地文件不支持此方式下载，id值为：" + devFile.getId());
+        }
+        File file = FileUtil.file(devFile.getStoragePath());
+        if(!FileUtil.exist(file)) {
+            throw new CommonException("error: " + "找不到存储的文件，id值为：" + devFile.getId());
+        }
+
+        // 获取视频文件名和类型
+        String fileName = file.getName();
+        String contentType = "video/mp4"; // 你可以根据实际文件类型判断
+
+        response.setContentType(contentType);
+        response.setHeader("Content-Disposition", "inline; filename=\"" + fileName + "\"");
+        // 支持视频流拖动（断点续传）
+        response.setHeader("Accept-Ranges", "bytes");
+
+        try (InputStream inputStream = new FileInputStream(file);
+             OutputStream outputStream = response.getOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int bytesRead;
+            while ((bytesRead = inputStream.read(buffer)) != -1) {
+                outputStream.write(buffer, 0, bytesRead);
+            }
+            outputStream.flush();
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new CommonException("error:" + e.getMessage());
+        }
+
+    }
+
+    @Override
     public void delete(List<DevFileIdParam> devFileIdParamList) {
         this.removeByIds(CollStreamUtil.toList(devFileIdParamList, DevFileIdParam::getId));
+    }
+
+    @Override
+    public void deleteLocal(List<DevFileIdParam> devFileIdParamList){
+        List<DevFile> devFileList = this.listByIds(CollStreamUtil.toList(devFileIdParamList, DevFileIdParam::getId));
+        for(DevFile devFile: devFileList){
+            String filePath = devFile.getStoragePath();
+            //删除本地文件
+            try{
+                Path path = Paths.get(filePath);
+                if (Files.exists(path)) {  // 检查文件是否存在
+                    Files.delete(path);    // 删除文件
+                    System.out.println("文件删除成功: " + filePath);
+                } else {
+                    System.out.println("文件不存在: " + filePath);
+                }
+            } catch (Exception e) {
+                System.err.println("删除文件失败: " + filePath + ", 错误: " + e.getMessage());
+            }
+        }
     }
 
     /**
@@ -331,6 +393,7 @@ public class DevFileServiceImpl extends ServiceImpl<DevFileMapper, DevFile> impl
         devFile.setSizeInfo(FileUtil.readableFileSize(file.getSize()));
         devFile.setObjName(ObjectUtil.isNotEmpty(devFile.getSuffix())?fileId + StrUtil.DOT + devFile.getSuffix():null);
         // 如果是图片，则压缩生成缩略图
+        String previewMethod = "preview";
         if(ObjectUtil.isNotEmpty(suffix)) {
             if(isPic(suffix)) {
                 try {
@@ -338,6 +401,11 @@ public class DevFileServiceImpl extends ServiceImpl<DevFileMapper, DevFile> impl
                             100, 100, null), suffix));
                 } catch (Exception ignored) {
                 }
+            }
+        }else if (isVideo(suffix)) {
+            try {
+                previewMethod = "previewVideo";
+            } catch (Exception ignored) {
             }
         }
         // 存储路径
@@ -352,7 +420,7 @@ public class DevFileServiceImpl extends ServiceImpl<DevFileMapper, DevFile> impl
             if(ObjectUtil.isEmpty(apiUrl)) {
                 throw new CommonException("后端域名地址未正确配置：snowy.config.common.backend-url为空");
             }
-            previewUrl= apiUrl + "/dev/file/preview?id=" + fileId + "&Domain=" + tenApi.getCurrentTenDomain();
+            previewUrl= apiUrl + "/dev/file/"+ previewMethod +"?id=" + fileId + "&Domain=" + tenApi.getCurrentTenDomain();
             devFile.setDownloadPath(previewUrl);
         } else {
             // 阿里云、腾讯云、MINIO可以直接使用存储地址（公网）作为下载地址
@@ -435,5 +503,17 @@ public class DevFileServiceImpl extends ServiceImpl<DevFileMapper, DevFile> impl
                 || ImgUtil.IMAGE_TYPE_BMP.equals(fileSuffix)
                 || ImgUtil.IMAGE_TYPE_PNG.equals(fileSuffix)
                 || ImgUtil.IMAGE_TYPE_PSD.equals(fileSuffix);
+    }
+
+    private  static boolean isVideo(String fileSuffix){
+        fileSuffix = fileSuffix.toLowerCase();
+        return "mp4".equals(fileSuffix)
+                || "webm".equals(fileSuffix)
+                || "ogg".equals(fileSuffix)
+                || "avi".equals(fileSuffix)
+                || "mov".equals(fileSuffix)
+                || "flv".equals(fileSuffix)
+                || "mkv".equals(fileSuffix)
+                || "wmv".equals(fileSuffix);
     }
 }

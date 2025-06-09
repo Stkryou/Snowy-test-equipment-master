@@ -165,7 +165,10 @@ public class GlobalConfigure implements WebMvcConfigurer {
             "/biz/report/bigScreen",
 
             /* MES调用接口 */
-            "/equipment/getEquipmentByBillCode"
+            "/equipment/getEquipmentByBillCode",
+
+            /*视频获取 */
+            "/dev/file/previewVideo"
     };
 
     /**

@@ -256,6 +256,20 @@ public class DevFileController {
     }
 
     /**
+     * 流式视频传输
+     *
+     * @author zhangp
+     * @date 2025/6/3 15:44
+     **/
+    @ApiOperationSupport(order = 18)
+    @Operation(summary = "流式视频传输")
+    @CommonLog("流式视频传输")
+    @GetMapping(value = "/dev/file/previewVideo")
+    public void previewVideo(@Valid DevFileIdParam devFileIdParam, HttpServletResponse response){
+        devFileService.previewVideo(devFileIdParam, response);
+    }
+
+    /**
      * 删除文件
      *
      * @author xuyuxiang
