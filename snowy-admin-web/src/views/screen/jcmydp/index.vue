@@ -331,7 +331,7 @@
 							const urlObj = new URL(videoUrl)
 							const id = urlObj?.searchParams.get('id') || ''
 							// 修改为：使用基础域名 + 8087端口
-							finalVideoUrl.value = `http://www.bpmqms.cn:8087${convertUrl('/dev/file/previewVideo')}?id=${id}`
+							finalVideoUrl.value = `http://www.bpmqms.cn:8087${convertUrl('/api/dev/file/previewVideo')}?id=${id}`
 						} else {
 							finalVideoUrl.value = '' // 或其他默认处理
 						}
