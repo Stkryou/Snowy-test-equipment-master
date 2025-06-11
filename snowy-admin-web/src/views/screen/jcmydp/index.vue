@@ -177,15 +177,15 @@
 				>
 					{{ item.name }}
 					<span class="nav-actions">
-						<button @click.stop="editItem(item)" class="edit-btn">📝</button>
-						<button @click.stop="deleteItem(item.id)" class="delete-btn">✖️</button>
+						<button @click.stop="editItem(item)" class="edit-btn">[表情]</button>
+						<button @click.stop="deleteItem(item.id)" class="delete-btn">[表情]</button>
 					</span>
 				</a>
 				<div v-else class="nav-item" @click="navigate(item)">
 					{{ item.name }}
 					<span class="nav-actions">
-						<button @click.stop="editItem(item)" class="edit-btn">📝</button>
-						<button @click.stop="deleteItem(item.id)" class="delete-btn">✖️</button>
+						<button @click.stop="editItem(item)" class="edit-btn">[表情]</button>
+						<button @click.stop="deleteItem(item.id)" class="delete-btn">[表情]</button>
 					</span>
 				</div>
 			</template>
@@ -333,20 +333,17 @@
 							// 修改为：使用基础域名 + 8087端口
 							// 获取协议、域名、端口
 							const protocol = window.location.protocol // "http:" 或 "https:"
-							let hostname = window.location.hostname // "www.bpmqms.cn
-							let port = window.location.port // "365"（如果有端口，否则是空字符串）
-
-							let hostname2 = hostname
-							let port2 = port
-							if (hostname === 'localhost') {
-								hostname2 = 'www.bpmqms.cn'
-								port2 = '365'
-							}
+							const hostname = window.location.hostname // "www.bpmqms.cn
+							const port = window.location.port // "365"（如果有端口，否则是空字符串）
 
 							// 组装成完整的地址（如果有端口才加上端口）
-							const domain = `${protocol}//${hostname2}:${port2}`
-							const rout = `${protocol}//${hostname2}:${port2}`
-							finalVideoUrl.value = `${rout}${convertUrl('/api/dev/file/previewVideo')}?id=${id}&Domian=${domain}`
+							const domain = `${protocol}//${hostname}:${port}`
+							if (hostname === 'localhost' && port === '81') {
+								const domainLocal = 'http://www.bpmqms.cn:365'
+								finalVideoUrl.value = `${domainLocal}${convertUrl('/api/dev/file/previewVideo')}?id=${id}&Domain=${domainLocal}`
+							} else {
+								finalVideoUrl.value = `${domain}${convertUrl('/api/dev/file/previewVideo')}?id=${id}&Domain=${domain}`
+							}
 						} else {
 							finalVideoUrl.value = '' // 或其他默认处理
 						}
@@ -411,21 +408,26 @@
 		}
 		await configApi.deleteVideo(params)
 	}
-	const submitDataImg = async (files) => {
+	const submitDataImg = async () => {
 		const params = new FormData()
 		params.append('id', formData.value.industryImages?.id || '')
-		params.append('configKey', 'IMG')
-		params.append('configValue', JSON.stringify(formData.value.industryImages?.configValue || []))
+		params.append('configKey', formData.value.industryImages?.configKey || 'IMG')
+		params.append('configValue', JSON.stringify(formData.value.industryImages?.configValue) || '无图片')
 		params.append('category', 'SYS_SCREEN')
 		params.append('sortCode', 99)
 		params.append('imgState', imgState.value)
+		// 逐个添加文件
+		if (Array.isArray(submitFiles.value)) {
+			for (const file of submitFiles.value) {
+				params.append('files', file) // 'files' 是后端接收的字段名
+			}
+		} else if (submitFiles.value) {
+			params.append('files', submitFiles.value) // 单个文件
+		}
 
-		// 追加文件
-		files.forEach((file) => {
-			params.append('files', file) // 或 'file' 根据后端要求
-		})
-
-		return await configApi.submitDataImg(params)
+		await configApi.submitDataImg(params)
+		//清空内容
+		submitFiles.value = []
 	}
 	const deleteImgData = async (index) => {
 		const params = {
@@ -497,34 +499,81 @@
 
 	const triggerImageUpload = () => imageInput.value.click()
 	const handleImageUpload = async (e) => {
-		const files = Array.from(e.target.files).filter(
-			(file) => ['image/jpeg', 'image/png'].includes(file.type) && file.size <= 2 * 1024 * 1024
-		)
-		if (files.length === 0) {
-			alert('请上传JPEG/PNG图片（≤2MB）')
-			return
+		const files = Array.from(e.target.files)
+		if (!files.length) return
+
+		// 清空文件输入，允许重复选择相同文件
+		e.target.value = ''
+
+		// 临时存储新上传的图片（用于乐观更新）
+		const tempImages = []
+
+		for (const file of files) {
+			// 验证文件类型和大小
+			const validTypes = ['image/jpeg', 'image/png']
+			if (!validTypes.includes(file.type)) {
+				console.warn(`不支持的图片类型: ${file.type}`)
+				continue
+			}
+			if (file.size > 2 * 1024 * 1024) {
+				console.warn(`图片大小超过限制: ${(file.size / 1024 / 1024).toFixed(2)}MB`)
+				continue
+			}
+
+			// 1. 立即创建本地预览URL
+			const localUrl = URL.createObjectURL(file)
+
+			// 2. 创建临时图片对象
+			const tempImage = {
+				id: `temp-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`, // 生成唯一临时ID
+				src: localUrl,
+				isTemp: true,
+				file // 保留原始文件引用
+			}
+
+			// 3. 添加到临时列表和显示列表
+			tempImages.push(tempImage)
+			imageList.value.push(tempImage)
 		}
 
-		e.target.value = ''
-		const tempImages = files.map((file) => ({
-			id: `temp-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-			src: URL.createObjectURL(file),
-			file,
-			isTemp: true
-		}))
-		imageList.value.push(...tempImages)
+		if (tempImages.length === 0) return
 
 		try {
-			const response = await submitDataImg(files)
-			// 处理响应...
+			// 4. 准备FormData并上传
+			const formData = new FormData()
+			tempImages.forEach((tempImage) => {
+				formData.append('files', tempImage.file)
+			})
+
+			// 5. 执行上传
+			const response = await submitDataImg(formData)
+
+			// 6. 上传成功后替换临时图片
+			response.data.forEach((serverImage, index) => {
+				const tempImage = tempImages[index]
+				if (tempImage) {
+					// 找到对应的临时图片并替换为服务器返回的图片
+					const imgIndex = imageList.value.findIndex((img) => img.id === tempImage.id)
+					if (imgIndex !== -1) {
+						imageList.value[imgIndex] = {
+							id: serverImage.id,
+							src: serverImage.url, // 假设服务器返回图片URL
+							isTemp: false
+						}
+					}
+				}
+			})
 		} catch (error) {
-			imageList.value = imageList.value.filter((img) => !tempImages.some((t) => t.id === img.id))
-			alert('上传失败: ' + error.message)
+			console.error('图片上传失败:', error)
+			// 7. 上传失败，移除临时图片
+			imageList.value = imageList.value.filter((img) => !tempImages.some((tempImg) => tempImg.id === img.id))
 		} finally {
-			tempImages.forEach((img) => URL.revokeObjectURL(img.src))
+			// 8. 释放临时URL内存
+			tempImages.forEach((tempImage) => {
+				URL.revokeObjectURL(tempImage.src)
+			})
 		}
 	}
-
 	const deleteImage = async (index) => {
 		await deleteImgData(index)
 	}
