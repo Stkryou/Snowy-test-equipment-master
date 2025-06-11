@@ -333,20 +333,22 @@
 							// 修改为：使用基础域名 + 8087端口
 							// 获取协议、域名、端口
 							const protocol = window.location.protocol; // "http:" 或 "https:"
-							let hostname = window.location.hostname; // "www.bpmqms.cn
-							let port = window.location.port;         // "365"（如果有端口，否则是空字符串）
+							const hostname = window.location.hostname; // "www.bpmqms.cn
+							const port = window.location.port;         // "365"（如果有端口，否则是空字符串）
 
-							let hostname2 = hostname
-							let port2 = port
-							if(hostname === 'localhost'){
-								hostname2= "www.bpmqms.cn"
-								port2 = "365"
-							}
+
 
 							// 组装成完整的地址（如果有端口才加上端口）
-							const domain = `${protocol}//${hostname2}:${port2}`;
-							const rout =  `${protocol}//${hostname2}:${port2}`;
-							finalVideoUrl.value = `${rout}${convertUrl('/api/dev/file/previewVideo')}?id=${id}&Domian=${domain}`
+							const domain = `${protocol}//${hostname}:${port}`
+							const rout = `${protocol}//${hostname}:${port}`
+							if(hostname === 'localhost' && port === '81'){
+								const localRout = 'http://localhost:82'
+								const domainLocal = "http://www.bpmqms.cn:365"
+								finalVideoUrl.value = `${domainLocal}${convertUrl('/api/dev/file/previewVideo')}?id=${id}&Domain=${domainLocal}`
+							}else{
+								finalVideoUrl.value = `${rout}${convertUrl('/api/dev/file/previewVideo')}?id=${id}&Domain=${domain}`
+							}
+
 						} else {
 							finalVideoUrl.value = '' // 或其他默认处理
 						}
