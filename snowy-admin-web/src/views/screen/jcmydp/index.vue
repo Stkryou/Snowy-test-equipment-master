@@ -331,30 +331,21 @@
 							const urlObj = new URL(videoUrl)
 							const id = urlObj?.searchParams.get('id') || ''
 							// 修改为：使用基础域名 + 8087端口
-<<<<<<< Updated upstream
 							// 获取协议、域名、端口
-							const protocol = window.location.protocol; // "http:" 或 "https:"
-							const hostname = window.location.hostname; // "www.bpmqms.cn
-							const port = window.location.port;         // "365"（如果有端口，否则是空字符串）
-
-
+							const protocol = window.location.protocol // "http:" 或 "https:"
+							const hostname = window.location.hostname // "www.bpmqms.cn
+							const port = window.location.port // "365"（如果有端口，否则是空字符串）
 
 							// 组装成完整的地址（如果有端口才加上端口）
 							const domain = `${protocol}//${hostname}:${port}`
 							const rout = `${protocol}//${hostname}:${port}`
-							if(hostname === 'localhost' && port === '81'){
+							if (hostname === 'localhost' && port === '81') {
 								const localRout = 'http://localhost:82'
-								const domainLocal = "http://www.bpmqms.cn:365"
+								const domainLocal = 'http://www.bpmqms.cn:365'
 								finalVideoUrl.value = `${domainLocal}${convertUrl('/api/dev/file/previewVideo')}?id=${id}&Domain=${domainLocal}`
-							}else{
+							} else {
 								finalVideoUrl.value = `${rout}${convertUrl('/api/dev/file/previewVideo')}?id=${id}&Domain=${domain}`
 							}
-
-=======
-							finalVideoUrl.value = `http://www.bpmqms.cn:8087${convertUrl('/api/dev/file/previewVideo')}?id=${id}`
-							// 调试用：打印生成的URL
-							console.log('视频播放URL:', finalVideoUrl.value)
->>>>>>> Stashed changes
 						} else {
 							finalVideoUrl.value = '' // 或其他默认处理
 						}
