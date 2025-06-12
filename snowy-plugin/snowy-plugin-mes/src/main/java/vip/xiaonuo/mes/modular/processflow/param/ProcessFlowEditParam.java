@@ -72,4 +72,16 @@ public class ProcessFlowEditParam {
     @Schema(description = "工艺类型")
     private String processType;
 
+    /** 工艺编码--公司*/
+    @Schema(description = "工艺编码--公司")
+    private String company;
+
+    /** 工艺编码--部门*/
+    @Schema(description = "工艺编码--部门")
+    private String division;
+
+    /** 工艺编码--工序*/
+    @Schema(description = "工艺编码--工序")
+    private String operation;
+
 }

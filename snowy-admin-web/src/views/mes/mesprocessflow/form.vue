@@ -1,5 +1,5 @@
 <template>
-	<xn-form-container :title="formData.id ? '编辑工艺流程' : '增加工艺流程'" :width="700" v-model:open="open" :destroy-on-close="true"
+	<xn-form-container :title="formData.id ? '编辑工艺流程' : '增加工艺流程'" :width="900" v-model:open="open" :destroy-on-close="true"
 		@close="onClose">
 		<a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal"
 			:label-col="{ style: 'width:100px' }">
@@ -9,7 +9,9 @@
 					<a-col :span="24">
 						<a-form-item label="选择公司" name="company">
 							<a-select v-model:value="formData.company" placeholder="请选择公司" show-search
-								:filter-option="false" :loading="loading" @focus="handleCompanyChange" style="width: 100%">
+								:filter-option="false" :loading="loading" @focus="handleCompanyChange"
+								style="width: 400px"
+								:dropdown-style="{ width: '400px', maxHeight: '300px', overflowY: 'scroll' }">
 								<a-select-option v-for="company in companyList" :key="company.dictValue"
 									:value="company.dictValue">
 									{{ company.dictLabel }}
@@ -21,7 +23,8 @@
 						<a-form-item label="选择部门" name="division">
 							<a-select v-model:value="formData.division" placeholder="请选择部门" show-search
 								:filter-option="false" :loading="loading" @focus="handleDivisionChange"
-								style="width: 100%">
+								style="width: 400px"
+								:dropdown-style="{ width: '400px', maxHeight: '300px', overflowY: '' }">
 								<a-select-option v-for="division in divisionList" :key="division.dictValue"
 									:value="division.dictValue">
 									{{ division.dictLabel }}
@@ -33,7 +36,9 @@
 						<a-form-item label="选择工序" name="operation">
 							<a-select v-model:value="formData.operation" placeholder="请选择工序" show-search
 								:filter-option="false" :loading="loading" @focus="handleOperationChange"
-								style="width: 100%">
+								style="width: 400px"
+								:dropdown-style="{ width: '400px', maxHeight: '300px', overflowY: 'scroll' }"
+								:getPopupContainer="trigger => trigger.parentNode">
 								<a-select-option v-for="operation in operationList" :key="operation.dictValue"
 									:value="operation.dictValue">
 									{{ operation.dictLabel }}
@@ -139,25 +144,54 @@ const divisionList = ref(null)
 //工序
 const operationList = ref(null)
 
+//尝试缓存
+const saveFormData = () => {
+  localStorage.setItem('lastProcessFlowForm', JSON.stringify(formData.value))
+}
+
+const loadFormData = () => {
+  const savedData = localStorage.getItem('lastProcessFlowForm')
+  if (savedData) {
+    formData.value = JSON.parse(savedData)
+  }
+}
 // 打开抽屉
 const onOpen = (record) => {
+	loadFormData()  //先尝试加载缓存
 	productionTypeOptions.value = tool.dictList('PRODUCTION_TYPE')
 	technologyTypeOptions.value = tool.dictList('TECHNOLOGY_TYPE')
 	open.value = true
+	if(!formData.value){
+		formData.value.company = null
+		formData.value.division = null
+		formData.value.operation = null
+	}
 	formData.value.enabled = true
-	formData.value.company = null
-	formData.value.division = null
-	formData.value.operation = null
 	getmaterialList();
 	if (record) {
 		let recordData = cloneDeep(record)
-		formData.value = Object.assign({}, recordData)
+		formData.value = Object.assign({}, recordData)// 如果有传入新数据，覆盖缓存
+		formData.value = Object.assign({}, recordData) // 如果有传入新数据，覆盖缓存
+
+        // 解析 flowCode 并赋值
+        if (recordData.flowCode) {
+            const parts = recordData.flowCode.split('-') // 按 '-' 分割字符串
+            if (parts.length >= 4) { // 确保至少有 4 部分（YG-ES-SOP-01002）
+                formData.value.company = parts[0] // YG
+                formData.value.division = parts[1] // ES
+                const operationPart = parts[3] // 01002
+				formData.value.operation = operationPart.substring(0, operationPart.length - 3) // 取前两位（01）
+            }
+        }
 	}
 }
 // 关闭抽屉
 const onClose = () => {
+	const { company, division, operation } = formData.value
 	formRef.value.resetFields()
-	formData.value = {}
+	formData.value = { company, division, operation } // 只保留这些字段
+	saveFormData()
+	// formData.value = {}
 	open.value = false
 }
 
@@ -172,7 +206,7 @@ const getmaterialList = () => {
 const formRules = {
 	company: [required('请选择公司')],
 	division: [required('请选择部门')],
-	division: [required('请选择工序')],
+	operation: [required('请选择工序')],
 	flowName: [required('请输入工艺流程名称')],
 	produceCategory: [required('请选择生产类别')],
 	processType: [required('请选择工艺类型')],

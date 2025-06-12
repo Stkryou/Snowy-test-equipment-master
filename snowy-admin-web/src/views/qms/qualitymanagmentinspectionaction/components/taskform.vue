@@ -83,36 +83,41 @@
 								</a-space>
 							</template>
 							<template v-if="column.dataIndex === 'imageBase64'">
-								<template v-if="record.isImageUpload === '是'">
-									<!-- 上传成功后显示预览 -->
-									<template v-if="record.imageUpload || record.thumbnailImage">
-										<div class="image-preview">
-											<img
-												:src="getImageSrc(record)"
-												alt="预览"
-												style="max-width: 100px"
-												@load="record.imageLoaded = true"
-											/>
-											<a-divider type="vertical" />
-										</div>
-									</template>
-									<!-- 未上传时显示上传组件 -->
-									<template v-else>
-										<a-upload
-											class="avatar-uploader"
-											list-type="picture-card"
-											:show-upload-list="false"
-											:custom-request="(options) => handleUpload(options, record)"
-											accept="image/*"
-										>
-											<div v-if="!record.imageUpload">
-												<plus-outlined />
-												<div style="margin-top: 8px">上传图片</div>
-											</div>
-										</a-upload>
-									</template>
+								<!-- 情况1：已有图片（已上传或服务器已有） -->
+								<template v-if="record.imageUpload || record.thumbnailImage">
+								<div class="image-cell">
+									<a-button type="link" @click="handleViewImage(record)">
+									{{ record.imageLoaded ? '查看图片' : '查看图片' }}
+									</a-button>
+									<a-upload
+									v-if="record.isImageUpload === '是'"
+									class="reupload-btn"
+									:show-upload-list="false"
+									:custom-request="(e) => handleUpload(e, record)"
+									accept="image/*"
+									>
+									<!-- <a-button type="link">重新上传</a-button> -->
+									</a-upload>
+								</div>
 								</template>
-								<span v-else>未上传</span>
+
+								<!-- 情况2：需要上传图片 -->
+								<template v-else-if="record.isImageUpload === '是'">
+								<a-upload
+									class="avatar-uploader"
+									:show-upload-list="false"
+									:custom-request="(e) => handleUpload(e, record)"
+									accept="image/*"
+								>
+									<div>
+									<plus-outlined />
+									<div style="margin-top: 8px">上传图片</div>
+									</div>
+								</a-upload>
+								</template>
+
+								<!-- 情况3：不需要图片 -->
+								<span v-else>无需上传</span>
 							</template>
 						</template>
 					</a-table>
@@ -130,6 +135,7 @@
 </template>
 
 <script setup name="qualityManagmentInspectionActionForm">
+	import { Modal } from 'ant-design-vue'
 	import { cloneDeep } from 'lodash-es'
 	import { defineExpose } from 'vue'
 	import { ref } from 'vue'
@@ -210,12 +216,12 @@
 				}
 			})
 
-			// 直接加载当前页的图片
-			await Promise.all(
-				dataSource.value
-					.filter((record) => record.thumbnailImage && !record.imageLoaded)
-					.map((record) => loadImage(record))
-			)
+			// // 直接加载当前页的图片
+			// await Promise.all(
+			// 	dataSource.value
+			// 		.filter((record) => record.thumbnailImage && !record.imageLoaded)
+			// 		.map((record) => loadImage(record))
+			// )
 
 			return data
 		} catch (error) {
@@ -253,7 +259,30 @@
 		pageSize.value = 10
 		total.value = 0
 	}
+	// 修改后的方法
+	const handleViewImage = async (record) => {
+		if (record.imageLoaded) return previewImage(record)
 
+		try {
+			record.imageLoading = true
+			await loadSingleImage(record)
+			previewImage(record)
+		} finally {
+			record.imageLoading = false
+		}
+	}
+	// 图片预览
+	const previewImage = (record) => {
+		Modal.info({
+			title: '图片预览',
+			width: '60%',
+			content: h('img', {
+			src: `data:image/jpeg;base64,${record.imageSrc}`,
+			style: { width: '100%' }
+			}),
+			okText: '关闭'
+		})
+	}
 	// 图片处理相关
 	const handleUpload = async (options, record) => {
 		const { file } = options
@@ -336,7 +365,7 @@
 	}
 
 	// 优化图片加载方法
-	const loadImage = async (record) => {
+	const loadSingleImage  = async (record) => {
 		if (record.imageLoaded) return
 
 		try {

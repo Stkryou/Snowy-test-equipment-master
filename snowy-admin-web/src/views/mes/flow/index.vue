@@ -29,15 +29,19 @@
 									style="width: 280px" @search="sendMsg" clearable />
 
 							</div>
-							<a-list bordered :data-source="processNode">
+							<a-list
+								bordered
+								:data-source="processNode"
+								style="height: 600px; overflow-y: scroll;"
+								>
 								<template #renderItem="{ item }">
-									<a-list-item style="color:'999999'"
-										@mousedown="startDragCommonNode('other', $event, item)">{{
-											item.processName
-										}}</a-list-item>
+									<a-list-item
+									style="color:'999999'"
+									@mousedown="startDragCommonNode('other', $event, item)"
+									>
+									{{ item.processName }}
+									</a-list-item>
 								</template>
-
-
 							</a-list>
 						</div>
 					</div>

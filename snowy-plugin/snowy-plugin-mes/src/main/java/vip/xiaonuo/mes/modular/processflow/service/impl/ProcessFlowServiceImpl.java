@@ -35,6 +35,7 @@ import vip.xiaonuo.mes.modular.processflow.param.ProcessFlowIdParam;
 import vip.xiaonuo.mes.modular.processflow.param.ProcessFlowPageParam;
 import vip.xiaonuo.mes.modular.processflow.service.ProcessFlowService;
 
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -98,6 +99,33 @@ public class ProcessFlowServiceImpl extends ServiceImpl<ProcessFlowMapper, Proce
     public void edit(ProcessFlowEditParam processFlowEditParam) {
         ProcessFlow processFlow = this.queryEntity(processFlowEditParam.getId());
         BeanUtil.copyProperties(processFlowEditParam, processFlow);
+        //编码前缀
+        String prefix = processFlowEditParam.getCompany() + "-" + processFlowEditParam.getDivision() + "-SOP-" + processFlowEditParam.getOperation();
+        String flowCode = processFlow.getFlowCode();
+        String[] parts = flowCode.split("-"); // ["YG", "ES", "SOP", "01004"]
+        String result = "";
+        if (parts.length >= 4) {
+            // 1. 取前3部分并重新拼接为 "YG-ES-SOP-"
+            String oldPrefix = String.join("-", Arrays.copyOfRange(parts, 0, 3)) + "-";
+            // 2. 取第4部分的前2位 "01"
+            String temp = parts[3];
+            String suffix = parts[3].substring(0, temp.length() - 3);
+            // 3. 组合成最终结果 "YG-ES-SOP-01"
+            result = oldPrefix + suffix;
+            System.out.println(result); // 输出: "YG-ES-SOP-01"
+        }
+        //更换了公司或部门或工序
+        if (ObjectUtil.isNotEmpty(result) && !result.equals(prefix)){
+            LambdaQueryWrapper<ProcessFlow> queryWrapper = new LambdaQueryWrapper<ProcessFlow>()
+                    .likeRight(ProcessFlow::getFlowCode, prefix);
+            //流水号
+            long num = this.count(queryWrapper) + 1;
+            if (num > 999) {
+                throw new CommonException("记录数超过 999，无法格式化为 3 位数");
+            }
+            String formattedNum = String.format("%03d", num);
+            processFlow.setFlowCode(prefix + formattedNum);
+        }
         this.updateById(processFlow);
     }
 
