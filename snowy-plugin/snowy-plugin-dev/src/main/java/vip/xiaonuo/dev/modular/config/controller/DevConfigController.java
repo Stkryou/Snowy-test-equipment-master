@@ -205,8 +205,8 @@ public class DevConfigController {
     @Operation(summary = "图片删除")
     @CommonLog("图片删除")
     @PostMapping("/dev/config/imgDelete")
-    public void imgDelete(@RequestBody DevConfigImgDeleteParam imgDeleteParam) throws URISyntaxException {
-        devConfigService.imgDelete(imgDeleteParam);
+    public CommonResult<JSONObject> imgDelete(@RequestBody DevConfigImgDeleteParam imgDeleteParam) throws URISyntaxException {
+        return CommonResult.data(devConfigService.imgDelete(imgDeleteParam));
     }
 
 

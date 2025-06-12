@@ -168,7 +168,7 @@ public class GlobalConfigure implements WebMvcConfigurer {
             "/equipment/getEquipmentByBillCode",
 
             /*视频获取 */
-//            "/dev/file/previewVideo"
+            "/dev/file/previewVideo"
     };
 
     /**

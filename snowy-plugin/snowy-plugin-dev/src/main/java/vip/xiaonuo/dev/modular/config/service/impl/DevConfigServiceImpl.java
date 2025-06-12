@@ -426,13 +426,15 @@ public class DevConfigServiceImpl extends ServiceImpl<DevConfigMapper, DevConfig
     }
 
     @Override
-    public void imgDelete(DevConfigImgDeleteParam imgDeleteParam){
+    public JSONObject imgDelete(DevConfigImgDeleteParam imgDeleteParam){
         if(ObjectUtil.isEmpty(imgDeleteParam.getId())){
-            return;
+            return JSONUtil.createObj().set("error", "id不能为空");
+//            throw new CommonException("id不能为空");
         }
         DevConfig devConfig = this.queryEntity(imgDeleteParam.getId());
         if(ObjectUtil.isEmpty(devConfig)){
-            return;
+            return JSONUtil.createObj().set("error", "找不到对应的文件，id值为"+imgDeleteParam.getId());
+//            throw new CommonException("找不到对应的文件，id值为"+imgDeleteParam.getId());
         }
 
         List<JSONObject> jsonObjectList = new JSONArray(devConfig.getConfigValue()).toList(JSONObject.class);
@@ -459,6 +461,8 @@ public class DevConfigServiceImpl extends ServiceImpl<DevConfigMapper, DevConfig
         devConfig.setConfigValue(jsonObjectList.toString());
 
         this.updateById(devConfig);
+
+        return JSONUtil.createObj().set("success", "操作成功");
         // 移除对应的缓存
 //        commonCacheOperator.remove(CONFIG_CACHE_KEY + tenApi.getCurrentTenDomain() + ":" + devConfig.getConfigKey());
 

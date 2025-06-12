@@ -122,5 +122,5 @@ public interface DevConfigService extends IService<DevConfig> {
 
     void imgConfig(DevConfigImgParam imgParam, MultipartFile[] files) throws URISyntaxException;
 
-    void imgDelete(DevConfigImgDeleteParam imgDeleteParam);
+    JSONObject imgDelete(DevConfigImgDeleteParam imgDeleteParam);
 }
