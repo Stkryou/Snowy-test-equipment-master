@@ -44,6 +44,8 @@ import vip.xiaonuo.equipment.modular.equipmentcategory.param.BizEquipmentImportP
 import vip.xiaonuo.equipment.modular.equipmentcategory.service.BizEquipmentCategoryService;
 import vip.xiaonuo.equipment.modular.equipmentparameter.entity.BizEquipmentParameter;
 import vip.xiaonuo.equipment.modular.equipmentparameter.service.BizEquipmentParameterService;
+import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.entity.BizEquipmentPatrolInspectionPoint;
+import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.service.BizEquipmentPatrolInspectionPointService;
 import vip.xiaonuo.equipment.modular.equipmentrelation.enums.BizEquipmentRelationCategoryEnum;
 import vip.xiaonuo.equipment.modular.equipmentrelation.service.BizEquipmentRelationService;
 import vip.xiaonuo.equipment.modular.equipmentstaff.service.BizEquipmentStaffService;
@@ -91,6 +93,9 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
 
     @Autowired
     private TenApi tenApi;
+
+    @Autowired
+    private BizEquipmentPatrolInspectionPointService pointService;
 
     @Override
     public Page<BizEquipmentBasicInfo> page(BizEquipmentBasicInfoPageParam equipmentEquipmentBasicInfoPageParam) {
@@ -184,9 +189,10 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
         if (CollUtil.isNotEmpty(relationObjectIdListByTargetIdListAndCategory)){
             throw new CommonException("设备信息存在关联人员，无法删除");
         }
-
         // 执行删除
-        this.removeByIds(CollStreamUtil.toList(equipmentEquipmentBasicInfoIdParamList, BizEquipmentBasicInfoIdParam::getId));
+        List<String> ids = CollStreamUtil.toList(equipmentEquipmentBasicInfoIdParamList, BizEquipmentBasicInfoIdParam::getId);
+        this.getBaseMapper().deleteBatchIdList(ids);
+//        this.removeByIds(CollStreamUtil.toList(equipmentEquipmentBasicInfoIdParamList, BizEquipmentBasicInfoIdParam::getId));
     }
 
     @Override

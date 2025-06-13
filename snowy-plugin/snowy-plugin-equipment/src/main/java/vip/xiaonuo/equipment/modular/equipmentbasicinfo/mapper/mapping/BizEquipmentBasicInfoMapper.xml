@@ -8,4 +8,12 @@
     <select id="getEquipmentByBillCode">
         SELECT * from BIZ_EQUIPMENT_BASIC_INFO WHERE EQUIPMENT_BILL_CODE = #{billCode} LIMIT 1;
     </select>
+
+    <delete id="deleteBatchIdList">
+        delete from BIZ_EQUIPMENT_BASIC_INFO
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </delete>
 </mapper>

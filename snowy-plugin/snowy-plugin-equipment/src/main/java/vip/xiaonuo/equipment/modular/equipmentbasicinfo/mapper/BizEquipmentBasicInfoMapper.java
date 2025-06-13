@@ -16,6 +16,8 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 import vip.xiaonuo.equipment.modular.equipmentbasicinfo.entity.BizEquipmentBasicInfo;
 
+import java.util.Collection;
+
 /**
  * 设备信息Mapper接口
  *
@@ -26,4 +28,6 @@ public interface BizEquipmentBasicInfoMapper extends BaseMapper<BizEquipmentBasi
     String getNewEquipmentNumber();
 
     BizEquipmentBasicInfo getEquipmentByBillCode(@Param("billCode") String billCode);
+
+    int deleteBatchIdList(@Param("list") Collection<String> idList);
 }

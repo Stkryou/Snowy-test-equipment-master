@@ -261,7 +261,16 @@
 	}
 	// 修改后的方法
 	const handleViewImage = async (record) => {
-		if (record.imageLoaded) return previewImage(record)
+		// 如果图片正在加载中，则直接返回（防止重复点击）
+		if (record.imageLoading) {
+        	return;
+    	}
+
+		 // 如果图片已经加载过，直接预览
+		 if (record.imageLoaded) {
+			previewImage(record);
+			return;
+    	}
 
 		try {
 			record.imageLoading = true
@@ -273,6 +282,10 @@
 	}
 	// 图片预览
 	const previewImage = (record) => {
+		if (!record.imageSrc) {
+			message.warning('图片尚未加载完成');
+			return;
+		}
 		Modal.info({
 			title: '图片预览',
 			width: '60%',
@@ -327,7 +340,7 @@
 				reader.onload = function (e) {
 					const base64Data = e.target.result.split(',')[1] // 去除 data:... 前缀
 					console.log('Base64:', base64Data)
-
+					record.imageSrc = base64Data
 					// 3. 构造有效 data URL
 					// const validDataURL = `data:image/jpeg;base64,${base64Data}`;
 					// console.log('Valid URL:', validDataURL);
@@ -369,32 +382,47 @@
 		if (record.imageLoaded) return
 
 		try {
-			const searchParams = new URL(record.thumbnailImage).searchParams
-			const id = searchParams.get('id')
-			if (!id) {
-				console.error('图片ID不存在')
-				return
-			}
-
-			const params = { id }
-
-			// 检查缓存
-			const cacheKey = record.thumbnailImage
-			if (imageCache.has(cacheKey)) {
-				record.imageSrc = imageCache.get(cacheKey)
-				record.imageLoaded = true
-				return
-			}
-
-			const base64 = await fileApi.filePreview(params)
-			if (base64?.base64) {
+			if(!record.thumbnailImage && record.imageSrc){
+				//上传了图片但是没保存的时候
+				// 检查缓存
+				const cacheKey = record.thumbnailImage
+				if (imageCache.has(cacheKey)) {
+					record.imageSrc = imageCache.get(cacheKey)
+					record.imageLoaded = true
+					return
+				}
 				// 存入缓存
-				imageCache.set(cacheKey, base64.base64)
-				record.imageSrc = base64.base64
+				imageCache.set(cacheKey, record.imageSrc)
 				record.imageLoaded = true
-			} else {
-				throw new Error('获取图片失败')
+			}else{
+				const searchParams = new URL(record.thumbnailImage).searchParams
+				const id = searchParams.get('id')
+				if (!id) {
+					console.error('图片ID不存在')
+					return
+				}
+
+				const params = { id }
+
+				// 检查缓存
+				const cacheKey = record.thumbnailImage
+				if (imageCache.has(cacheKey)) {
+					record.imageSrc = imageCache.get(cacheKey)
+					record.imageLoaded = true
+					return
+				}
+
+				const base64 = await fileApi.filePreview(params)
+				if (base64?.base64) {
+					// 存入缓存
+					imageCache.set(cacheKey, base64.base64)
+					record.imageSrc = base64.base64
+					record.imageLoaded = true
+				} else {
+					throw new Error('获取图片失败')
+				}
 			}
+
 		} catch (e) {
 			console.error('图片加载失败:', e)
 			record.imageSrc = ''
