@@ -356,9 +356,15 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
     }
 
     @Override
-    public BizEquipmentBasicInfo getEquipmentByBillCode(String billCode){
+    public BizEquipmentBasicInfo getEquipmentByBillCode(String billCode, String doMain){
         try{
-            tenApi.put("1899294321018982401");
+            if(ObjectUtil.isEmpty(doMain)){
+                tenApi.put("1899294321018982401");
+            }else{
+                String tenId = tenApi.getTenIdByDoMain(doMain);
+                tenApi.put(tenId);
+            }
+
             LambdaQueryWrapper<BizEquipmentBasicInfo> queryWarpper = new LambdaQueryWrapper<BizEquipmentBasicInfo>();
             queryWarpper.eq(BizEquipmentBasicInfo::getEquipmentBillCode, billCode);
             return this.getOne(queryWarpper);

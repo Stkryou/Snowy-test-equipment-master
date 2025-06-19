@@ -71,4 +71,6 @@ public interface TenApi {
     void put(String tenantId);
 
     void remove();
+
+    String getTenIdByDoMain(String doMain);
 }

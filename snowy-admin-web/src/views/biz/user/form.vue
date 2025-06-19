@@ -116,6 +116,29 @@
 							</a-form-item>
 						</a-col>
 					</a-row>
+					<a-row :gutter="16" v-if="formData.workStatus === 'OFF_DUTY'">
+						<a-col :span="8">
+							<a-form-item label="离职时间：" name="leaveDate">
+								<a-date-picker
+									v-model:value="formData.leaveDate"
+									value-format="YYYY-MM-DD"
+									style="width: 100%"
+									disabled
+								/>
+							</a-form-item>
+						</a-col>
+						<a-col :span="16">
+							<a-form-item label="离职原因：" name="leaveReason">
+								<a-textarea
+									v-model:value="formData.leaveReason"
+									placeholder="请输入离职原因"
+									:auto-size="{ minRows: 2, maxRows: 5 }"
+									allow-clear
+									disabled
+								/>
+							</a-form-item>
+						</a-col>
+					</a-row>
 					<a-form-item label="任职信息" name="positionJson">
 						<a-row :gutter="10" class="form-row">
 							<a-col :span="7" class="form-row-con"> 机构 </a-col>

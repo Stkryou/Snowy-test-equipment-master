@@ -471,4 +471,9 @@ public class TenServiceImpl extends ServiceImpl<TenMapper, TenStorage> implement
             JdbcUtils.closeConnection(conn);
         }
     }
+
+    @Override
+    public TenStorage getTenIdByDoMain(String doMain){
+        return this.getOne(new QueryWrapper<TenStorage>().lambda().eq(TenStorage::getDomain, doMain));
+    }
 }

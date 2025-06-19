@@ -202,6 +202,11 @@ public class BizUser extends CommonEntity {
     @Schema(description = "离职日期")
     private Date leaveDate;
 
+    /** 离职原因 */
+    @Schema(description = "离职原因")
+    private String leaveReason;
+
+
     /** 机构id */
     @Schema(description = "机构id")
     @Trans(type = TransType.SIMPLE, target = BizOrg.class, fields = "name", alias = "org", ref = "orgName")

@@ -171,9 +171,9 @@ public class BizEquipmentBasicInfoController {
      * 根据设备条码获取设备信息
      */
     @GetMapping("/equipment/getEquipmentByBillCode")
-    public CommonResult<BizEquipmentBasicInfo> getEquipmentByBillCode(String billCode){
+    public CommonResult<BizEquipmentBasicInfo> getEquipmentByBillCode(String billCode, String doMain){
 
-        return CommonResult.data(equipmentEquipmentBasicInfoService.getEquipmentByBillCode(billCode));
+        return CommonResult.data(equipmentEquipmentBasicInfoService.getEquipmentByBillCode(billCode, doMain));
     }
 
 }

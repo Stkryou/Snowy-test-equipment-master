@@ -181,13 +181,27 @@
 		@ok="handleLeaveConfirm"
 		@cancel="handleLeaveCancel"
 	>
-		<a-date-picker
-			v-model:value="leaveDate"
-			show-time
-			type="date"
-			:placeholder="$t('请选择离职时间')"
-			style="width: 100%;"
-		/>
+	<a-form layout="vertical">
+		<a-form-item label="离职时间" required>
+			<a-date-picker
+				v-model:value="leaveDate"
+				show-time
+				type="date"
+				placeholder="请选择离职时间"
+				style="width: 100%;"
+			/>
+		</a-form-item>
+		<a-form-item label="离职原因">
+			<a-textarea
+				v-model:value="leaveReason"
+				placeholder="请输入离职原因（选填）"
+				:auto-size="{ minRows: 4, maxRows: 8 }"
+				allow-clear
+				maxlength="500"
+				show-count
+			/>
+		</a-form-item>
+	</a-form>
 	</a-modal>
 </template>
 <script setup name="bizUser">
@@ -456,6 +470,7 @@
 	// 离职相关状态和逻辑
 	const leaveModalVisible = ref(false)
 	const leaveDate = ref(null)
+	const leaveReason = ref('')
 	const selectedUserForLeave = ref(null)
 
 	// 打开离职弹窗
@@ -463,6 +478,7 @@
 		selectedUserForLeave.value = record
 		leaveModalVisible.value = true
 		leaveDate.value = null
+		leaveReason.value = ''
 	}
 
 	// 处理离职确认
@@ -475,7 +491,8 @@
 			id: selectedUserForLeave.value.id,
 			workStatus: 'OFF_DUTY',
 			userStatus: 'DISABLED',
-			leaveDate: leaveDate.value.format('YYYY-MM-DD HH:mm:ss') // 根据后端接口要求调整格式
+			leaveDate: leaveDate.value.format('YYYY-MM-DD HH:mm:ss'), // 根据后端接口要求调整格式
+			leaveReason: leaveReason.value
 		}
 		bizUserApi.userLeave(params).then(() => {
 			message.success('离职成功')

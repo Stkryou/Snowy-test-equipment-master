@@ -12,11 +12,13 @@
  */
 package vip.xiaonuo.ten.modular.provider;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import vip.xiaonuo.ten.api.TenApi;
 import vip.xiaonuo.ten.core.context.TenContextHolder;
 import vip.xiaonuo.ten.core.prop.TenProperties;
+import vip.xiaonuo.ten.modular.entity.TenStorage;
 import vip.xiaonuo.ten.modular.service.TenService;
 
 /**
@@ -72,5 +74,11 @@ public class TenApiProvider implements TenApi {
     @Override
     public void remove(){
         TenContextHolder.remove();
+    }
+
+    @Override
+    public String getTenIdByDoMain(String doMain) {
+        TenStorage tenStorage = tenService.getTenIdByDoMain(doMain);
+        return tenStorage.getId();
     }
 }

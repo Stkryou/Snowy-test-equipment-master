@@ -117,4 +117,6 @@ public interface TenService extends IService<TenStorage> {
      * @date 2022/7/11 17:53
      */
     List<TenDbsSelectorResult> dbsList();
+
+    TenStorage getTenIdByDoMain(String doMain);
 }

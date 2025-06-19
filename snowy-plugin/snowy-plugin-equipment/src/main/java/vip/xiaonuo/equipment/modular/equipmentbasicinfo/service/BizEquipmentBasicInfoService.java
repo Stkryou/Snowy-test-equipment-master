@@ -110,6 +110,6 @@ public interface BizEquipmentBasicInfoService extends IService<BizEquipmentBasic
     JSONObject importEquipment(MultipartFile file);
 
 
-    BizEquipmentBasicInfo getEquipmentByBillCode(String billCode);
+    BizEquipmentBasicInfo getEquipmentByBillCode(String billCode, String doMain);
 
 }

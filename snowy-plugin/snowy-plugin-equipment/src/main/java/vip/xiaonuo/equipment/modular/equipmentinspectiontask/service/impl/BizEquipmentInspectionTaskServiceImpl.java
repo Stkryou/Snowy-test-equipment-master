@@ -275,8 +275,9 @@ public class BizEquipmentInspectionTaskServiceImpl extends ServiceImpl<BizEquipm
             }//生成保养任务
             else {
                 List<String>  equipmentIds = equipmentEquipmentRelationService.getRelationTargetIdListByObjectId(bizEquipmentInspectionTask.getScheduleId());
+                bizEquipmentInspectionTask.setId(IdUtil.getSnowflakeNextIdStr());
                 for (String equipmentId : equipmentIds) {
-                    bizEquipmentInspectionTask.setId(IdUtil.getSnowflakeNextIdStr());
+//                    bizEquipmentInspectionTask.setId(IdUtil.getSnowflakeNextIdStr());
                     String equipmentResultId = IdUtil.getSnowflakeNextIdStr();
                     BizEquipmentResult bizEquipmentResult = new BizEquipmentResult();
                     bizEquipmentResult.setId(equipmentResultId);

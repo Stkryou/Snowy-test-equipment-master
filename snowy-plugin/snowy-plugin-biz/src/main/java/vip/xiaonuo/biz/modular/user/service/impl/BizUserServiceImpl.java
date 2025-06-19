@@ -849,7 +849,8 @@ public class BizUserServiceImpl extends ServiceImpl<BizUserMapper, BizUser> impl
                             bizUserLeaveParam.getId())
                     .set(BizUser::getUserStatus, BizUserStatusEnum.DISABLED.getValue())
                     .set(BizUser::getLeaveDate, bizUserLeaveParam.getLeaveDate())
-                    .set(BizUser::getWorkStatus, BizUserStatusEnum.OFF_DUTY.getValue()));
+                    .set(BizUser::getWorkStatus, BizUserStatusEnum.OFF_DUTY.getValue())
+                    .set(BizUser::getLeaveReason, bizUserLeaveParam.getLeaveReason()));
 //                    .set(BizUser::getHealthExpRefund, healthExpRefund));
         }catch(NullPointerException e){
             e.printStackTrace();
