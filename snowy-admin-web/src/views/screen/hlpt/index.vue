@@ -44,6 +44,25 @@
 			<ScreenHeader />
 
 			<div class="main">
+				<!-- 添加左侧文本框 -->
+				<div class="introduction">
+					<h3 class="h3-style">天基云联简介</h3>
+					<div class="left-area">
+						<div class="left-input-area">
+							<textarea
+								v-model="inputText"
+								class="custom-textarea"
+								placeholder="请输入内容..."
+								@input="handleInput"
+								@focus="handleFocus"
+							></textarea>
+							<div class="action-buttons" v-if="showButton">
+								<a-button style="margin-right: 25px" @click="onClose('Intro')">关闭</a-button>
+								<a-button type="primary" @click="saveText('Intro')">保存</a-button>
+							</div>
+						</div>
+					</div>
+				</div>
 				<div class="aimBox">
 					<div class="sphere">
 						<div class="sphere-bg"></div>
@@ -60,6 +79,59 @@
 						<span>{{ value }}</span>
 					</div>
 				</div>
+				<!-- 添加右侧图案 -->
+				<div class="imgtext">
+					<h3 class="h3-style">天基云联图片展示</h3>
+					<div class="img-area" ref="imageContainer" @scroll="handleScroll">
+						<a-carousel arrows autoplay dots class="slick-slide">
+							<template #prevArrow>
+								<div class="custom-slick-arrow" style="left: 10px; z-index: 1">
+									<left-circle-outlined />
+								</div>
+							</template>
+							<template #nextArrow>
+								<div class="custom-slick-arrow" style="right: 10px">
+									<right-circle-outlined />
+								</div>
+							</template>
+							<div class="carousel-item">
+								<img src="/src/assets/images/flw/535gqbottomright.png" class="carousel-image" />
+							</div>
+							<div class="carousel-item">
+								<img src="/src/assets/images/flw/53cloud.png" class="carousel-image" />
+							</div>
+							<div class="carousel-item">
+								<img src="/src/assets/images/fileImg/html.png" class="carousel-image" />
+							</div>
+							<div class="carousel-item">
+								<img src="/src/assets/images/fileImg/ppt.png" class="carousel-image" />
+							</div>
+						</a-carousel>
+						<!-- 图片处理展示 -->
+						<!-- <div class="img-list">
+							<div v-for="(img, index) in imageList" :key="img.id || index" class="single-image-wrapper">
+								<img :src="img.src" class="full-width-image" />
+								<div class="image-actions">
+									<delete-outlined @click.stop="deleteImage(index)" />
+								</div>
+							</div>
+						</div> -->
+						<!-- 图片上传 -->
+						<!-- <div class="img-input-area" :class="{ 'show-upload': showUploadButton }" @click="triggerImageUpload">
+							<input
+								type="file"
+								ref="imageInput"
+								accept="image/jpeg,image/png"
+								@change="handleImageUpload"
+								multiple
+								style="display: none"
+							/> -->
+						<!-- <div class="action-buttons" v-if="showimgButton">
+								<a-button type="primary" @click="saveImg('Intro')">上传图片</a-button>
+							</div> -->
+						<!-- </div> -->
+					</div>
+				</div>
 			</div>
 
 			<div class="menuContent">
@@ -70,17 +142,118 @@
 </template>
 
 <script setup>
+	import { ref, onMounted } from 'vue'
+	import { LeftCircleOutlined, RightCircleOutlined } from '@ant-design/icons-vue'
+	import { PlusOutlined, DeleteOutlined } from '@ant-design/icons-vue'
 	import ScreenHeader from './components/screenHeader.vue'
-	import bizEquipmentReportApi from '@/api/biz/bizEquipmentReportApi'
-	import bizEquipmentInspectionTaskApi from '@/api/biz/bizEquipmentInspectionTaskApi'
 	import configApi from '@/api/dev/configApi'
 
+	// import { debounce } from 'lodash' // 或者自己实现debounce
+	const saveStatus = ref('')
 	const container = ref(null)
 	const isFullscreen = ref(false)
-	const equipmentHours = ref([])
-	const equipmentPollingData = ref([])
 	const cultureValues = ref([])
+	// formdata的定义
+	const formData = ref({
+		IntroText: {
+			configValue: '请输入简介'
+		},
+		Images: null
+	})
+	// 文本框输入
+	const inputText = ref('') // 新增输入框绑定变量
+	const showButton = ref(false)
+	const handleFocus = () => {
+		showButton.value = true
+	}
+	// 修改onClose方法
+	const onClose = (type) => {
+		showButton.value = false
+		// 其他关闭逻辑...
+	}
 
+	// 修改saveText方法
+	const saveText = (type) => {
+		localStorage.setItem('IntroText', inputText.value)
+		showButton.value = false
+		console.log('操作成功')
+	}
+
+	// 上传图片
+	const imageContainer = ref(null)
+	const showUploadButton = ref(true)
+	const submitFiles = ref([])
+	const imgState = ref(false)
+
+	const imageList = ref([])
+	const imageInput = ref(null)
+	const triggerImageUpload = () => imageInput.value.click()
+	const handleScroll = () => {
+		if (imageContainer.value) {
+			const { scrollTop, scrollHeight, clientHeight } = imageContainer.value
+			showUploadButton.value = scrollHeight - (scrollTop + clientHeight) < 50
+		}
+	}
+	// 上传图片
+	const handleImageUpload = (e) => {
+		const files = Array.from(e.target.files)
+		if (!files.length) return
+
+		files.forEach((file) => {
+			const validTypes = ['image/jpeg', 'image/png']
+			if (!validTypes.includes(file.type) || file.size > 2 * 1024 * 1024) return
+			// 读取图片
+			const reader = new FileReader()
+			reader.onload = (event) => {
+				imageList.value.push({
+					id: Date.now() + Math.random().toString(36).substr(2, 9),
+					src: event.target.result,
+					file: file
+				})
+			}
+			reader.readAsDataURL(file)
+		})
+
+		e.target.value = '' // 清空input以便重复上传
+		//   await submitDataImg()
+	}
+	const submitDataImg = async () => {
+		const params = new FormData()
+		params.append('id', formData.value.Images?.id || '')
+		params.append('configKey', formData.value.Images?.configKey || 'IMG')
+		params.append('configValue', JSON.stringify(formData.value.Images?.configValue) || '无图片')
+		params.append('category', 'SYS_SCREEN')
+		params.append('sortCode', 99)
+		params.append('imgState', imgState.value)
+		// 逐个添加文件
+		// if (Array.isArray(submitFiles.value)) {
+		// 	for (const file of submitFiles.value) {
+		// 		params.append('files', file) // 'files' 是后端接收的字段名
+		// 	}
+		// } else if (submitFiles.value) {
+		// 	params.append('files', submitFiles.value) // 单个文件
+		// }
+
+		// await configApi.submitDataImg(params)
+		//清空内容
+		submitFiles.value = []
+	}
+	// 删除图片
+	// const deleteImage = async (index) => {
+	// 	imageList.value.splice(index, 1)
+	// }
+	// const deleteImgData = async (index) => {
+	// 	const params = {
+	// 		id: formData.value.Images.id || '',
+	// 		configKey: formData.value.Images.configKey || 'IMG',
+	// 		configValue: '不重要',
+	// 		category: 'SYS_SCREEN',
+	// 		sortCode: 99,
+	// 		devFileId: imageList.value[index].id
+	// 	}
+	// 	await configApi.deleteImg(params)
+	// 	imageList.value.splice(index, 1)
+	// }
 	// 获取大屏配置
 	const getScreenConfig = async () => {
 		try {
@@ -121,54 +294,15 @@
 		isFullscreen.value = !!document.fullscreenElement
 	}
 
-	// 获取设备故障维修工时数据
-	const getReportData = () => {
-		bizEquipmentReportApi.getHomeReportData().then((res) => {
-			if (res.repairHour) {
-				equipmentHours.value = res.repairHour.name.map((item, index) => ({
-					name: item,
-					value: res.repairHour.value[index]
-				}))
-			}
-		})
-	}
-
-	// 获取设备巡检任务数据
-	const getEquipmentPollingData = () => {
-		const taskTypeMap = {
-			0: '巡检',
-			1: '点检'
-		}
-		const taskStatusMap = {
-			0: '待开始',
-			1: '进行中',
-			2: '完成',
-			3: '作废',
-			4: '超期'
-		}
-
-		bizEquipmentInspectionTaskApi.bizEquipmentInspectionTaskPage({ taskType: '0,1' }).then((data) => {
-			if (data?.records?.length) {
-				equipmentPollingData.value = data.records.map((item) => [
-					item.taskNumber,
-					item.scheduleName,
-					taskTypeMap[item.taskType] || item.taskType,
-					taskStatusMap[item.taskStatus] || item.taskStatus,
-					item.startTime,
-					item.endTime
-				])
-			} else {
-				equipmentPollingData.value = []
-			}
-		})
-	}
-
 	onMounted(() => {
 		document.addEventListener('fullscreenchange', fullscreenChangeHandler)
 		document.addEventListener('webkitfullscreenchange', fullscreenChangeHandler)
 		getScreenConfig()
-		getReportData()
-		getEquipmentPollingData()
+		// getReportData()
+		const savedText = localStorage.getItem('IntroText')
+		if (savedText) {
+			inputText.value = savedText
+		}
 	})
 
 	onUnmounted(() => {
@@ -178,6 +312,7 @@
 </script>
 
 <style scoped lang="less">
+	// @import 'naive-ui/lib/index.css';
 	.dashboard-container {
 		position: relative;
 	}
@@ -244,6 +379,7 @@
 	}
 
 	.main {
+		height: 50%;
 		width: 100%; /* 修改: 从 100vw 改为 100% 避免水平滚动条 */
 		padding: 0; /* 修改: 移除原有的左右 2.5% 内边距 */
 		margin-top: 30px;
@@ -252,15 +388,218 @@
 		display: flex;
 		justify-content: center;
 		align-items: center;
+		.imgtext,
+		.introduction {
+			width: 25%;
+			height: 100%;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			padding: 10px;
+			margin: 0 0 0 4%;
+			flex-direction: column;
+			min-width: 25%;
 
+			.h3-style {
+				font-size: 24px;
+				font-family: Georgia, 'Times New Roman', Times, serif;
+				color: #fff;
+				justify-content: center;
+				align-items: center;
+			}
+			.img-area,
+			.left-area {
+				// flex: 0 0 300px; /* 固定宽度 */
+				width: 100%;
+				height: 80%;
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				align-items: center;
+				padding: 10px;
+				// margin: 0 0 0 5%;
+				.slick-slide {
+					width: 100%;
+					text-align: center;
+					height: 100%;
+					line-height: 160px;
+					// background: #a7c963;
+					overflow: hidden;
+
+					.carousel-item {
+						width: 100%;
+						height: 100%;
+						// display: flex;
+						// justify-content: center;
+						// align-items: center;
+						// position: relative;
+						// background-color: #323030;
+					}
+
+					.carousel-image {
+						max-width: 100%; /* 限制最大宽度为容器的80% */
+						max-height: 100%; /* 限制最大高度为容器的80% */
+						width: auto; /* 保持原始宽高比 */
+						height: auto; /* 保持原始宽高比 */
+						object-fit: contain; /* 保持图片比例完整显示 */
+						border-radius: 4px;
+						display: block;
+						margin: 10px auto;
+					}
+				}
+				.slick-arrow.custom-slick-arrow {
+					width: 25px;
+					height: 25px;
+					font-size: 25px;
+					color: #f9f7f7;
+					background-color: rgba(193, 102, 54, 0.11);
+					transition: ease all 0.3s;
+					opacity: 0.3;
+					z-index: 1;
+				}
+				.slick-arrow.custom-slick-arrow:before {
+					display: none;
+				}
+				.slick-arrow.custom-slick-arrow:hover {
+					color: #fbf9f9;
+					opacity: 0.5;
+				}
+
+				.slick-slide h3 {
+					color: #fff;
+				}
+				// .img-list {
+				// 	width: 100%;
+				// 	height: 100%;
+				// 	display: flex;
+				// 	flex-direction: column;
+				// 	gap: 10px;
+				// }
+				// .single-image-wrapper {
+				// 	position: relative;
+				// 	width: 100%;
+				// 	height: 100%;
+				// 	border: noen;
+				// 	border-radius: 8px;
+				// 	overflow: hidden;
+				// 	// background-color: #8b8a8a;
+				// 	.full-width-image {
+				// 		width: 100%;
+				// 		height: 100%;
+				// 		display: block;
+				// 	}
+				// 	.image-actions {
+				// 		position: absolute;
+				// 		top: 5px;
+				// 		right: 5px;
+				// 		background: rgba(0, 0, 0, 0.5);
+				// 		border-radius: 50%;
+				// 		width: 24px;
+				// 		height: 24px;
+				// 		display: flex;
+				// 		align-items: center;
+				// 		justify-content: center;
+				// 		cursor: pointer;
+
+				// 		&:hover {
+				// 			background: rgba(0, 0, 0, 0.7);
+				// 		}
+				// 	}
+				// }
+				.img-input-area,
+				.left-input-area {
+					// flex: 0 0 300px; /* 固定宽度 */
+					width: 100%;
+					height: 100%;
+					// min-width: 10%;
+					display: flex;
+					justify-content: center;
+					align-items: center;
+					padding: 10px;
+					flex-direction: column;
+					// margin: 0 0 0 5%;
+					// 左侧简介样式
+
+					.action-buttons {
+						margin-top: 0;
+						text-align: center;
+						transition: all 0.3s ease;
+						padding: 0 10px;
+						height: 20px;
+						font-size: 18px;
+						line-height: 18px;
+						margin: 5px 30px 10px 30px;
+						border: none;
+					}
+					.custom-textarea {
+						width: 100%;
+						height: 100%;
+						padding: 15px;
+						border-radius: 8px;
+						border: none;
+						// border: 1px solid rgba(255, 255, 255, 0.3);
+						background-color: rgba(0, 0, 0, 0.2);
+						color: rgb(213, 235, 244);
+						font-size: 20px;
+						line-height: normal;
+						resize: none; //禁止用户放大缩小文本框
+						outline: none;
+						transition: all 0.3s;
+						scrollbar-width: none;
+						user-select: text; //用于文本选择，复制粘贴选中操作
+						pointer-events: auto; //激活操作
+
+						&:focus {
+							border-color: #1890ff;
+							box-shadow: 0 0 10px rgba(24, 144, 255, 0.5);
+						}
+
+						&::placeholder {
+							color: rgba(255, 255, 255, 0.5);
+						}
+					}
+					// 右侧图片样式
+					// .upload-text {
+					// 	margin-top: 8px;
+					// 	color: #05a6bf;
+					// }
+					// .show-upload {
+					// 	bottom: 20px;
+					// 	opacity: 1;
+					// 	visibility: visible;
+					// }
+				}
+			}
+		}
+		:deep(.ant-carousel .slick-slider) {
+			height: 100% !important; /* 自定义高度 */
+		}
+		.img-area {
+			background-color: rgba(0, 0, 0, 0.2);
+		}
+		.img-input-area {
+			cursor: pointer;
+			transition: all 0.3s;
+		}
+		// .imgtext {
+		// 	width: 25%;
+		// 	height: 100%;
+		// 	display: flex;
+		// 	justify-content: center;
+		// 	align-items: center;
+		// 	padding: 10px;
+		// 	margin: 4% 0 0 4%;
+		// 	flex-direction: column;
+		// 	min-width: 25%;
+		// }
 		.aimBox {
-			width: 50%;
+			width: 100%;
 			max-width: 600px; /* 添加: 限制最大宽度 */
 			position: relative;
 			display: flex;
 			justify-content: center;
 			align-items: center;
-			margin: 0 auto; /* 添加: 水平居中 */
+			margin: 0 10% 0 10%; /* 添加: 水平居中 */
 			.sphere {
 				width: 380px;
 				height: 380px;
