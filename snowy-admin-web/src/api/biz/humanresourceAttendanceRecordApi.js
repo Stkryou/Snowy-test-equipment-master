@@ -40,5 +40,11 @@ export default {
 	// 获取人事管理-单日考勤数据详情
 	humanresourceAttendanceRecordTestday(data) {
 		return request('day', data, 'get')
+	},
+	//考勤事件导出
+	attendanceExport(data) {
+		return request('export', data, 'get', {
+			responseType: 'blob'
+		})
 	}
 }

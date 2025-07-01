@@ -85,35 +85,35 @@
 							<template v-if="column.dataIndex === 'imageBase64'">
 								<!-- 情况1：已有图片（已上传或服务器已有） -->
 								<template v-if="record.imageUpload || record.thumbnailImage">
-								<div class="image-cell">
-									<a-button type="link" @click="handleViewImage(record)">
-									{{ record.imageLoaded ? '查看图片' : '查看图片' }}
-									</a-button>
-									<a-upload
-									v-if="record.isImageUpload === '是'"
-									class="reupload-btn"
-									:show-upload-list="false"
-									:custom-request="(e) => handleUpload(e, record)"
-									accept="image/*"
-									>
-									<!-- <a-button type="link">重新上传</a-button> -->
-									</a-upload>
-								</div>
+									<div class="image-cell">
+										<a-button type="link" @click="handleViewImage(record)">
+											{{ record.imageLoaded ? '查看图片' : '查看图片' }}
+										</a-button>
+										<a-upload
+											v-if="record.isImageUpload === '是'"
+											class="reupload-btn"
+											:show-upload-list="false"
+											:custom-request="(e) => handleUpload(e, record)"
+											accept="image/*"
+										>
+											<!-- <a-button type="link">重新上传</a-button> -->
+										</a-upload>
+									</div>
 								</template>
 
 								<!-- 情况2：需要上传图片 -->
 								<template v-else-if="record.isImageUpload === '是'">
-								<a-upload
-									class="avatar-uploader"
-									:show-upload-list="false"
-									:custom-request="(e) => handleUpload(e, record)"
-									accept="image/*"
-								>
-									<div>
-									<plus-outlined />
-									<div style="margin-top: 8px">上传图片</div>
-									</div>
-								</a-upload>
+									<a-upload
+										class="avatar-uploader"
+										:show-upload-list="false"
+										:custom-request="(e) => handleUpload(e, record)"
+										accept="image/*"
+									>
+										<div>
+											<plus-outlined />
+											<div style="margin-top: 8px">上传图片</div>
+										</div>
+									</a-upload>
 								</template>
 
 								<!-- 情况3：不需要图片 -->
@@ -175,7 +175,15 @@
 	// 基础列定义
 	const baseColumns = [
 		{ title: '质检项目名称', dataIndex: 'projectName', align: 'center', width: 150, fixed: 'left' },
-		{ title: '工序名称', dataIndex: 'processName', align: 'center', width: 120 },
+		{
+			title: '工序名称',
+			dataIndex: 'processName',
+			align: 'center',
+			width: 120,
+			filters: [], // 这里会动态填充筛选选项
+			filterMultiple: false, // 允许多选
+			onFilter: (value, record) => record.processName === value // 筛选函数
+		},
 		{ title: '质检计划名称', dataIndex: 'inspectionName', align: 'center', width: 150 },
 		{ title: '上控制限', dataIndex: 'limitUp', align: 'center', width: 100 },
 		{ title: '下控制限', dataIndex: 'limitDown', align: 'center', width: 100 },
@@ -184,7 +192,20 @@
 		{ title: '图片是否上传', dataIndex: 'isImageUpload', align: 'center', width: 120 },
 		{ title: '图片上传', dataIndex: 'imageBase64', align: 'center' },
 		{ title: '检测工具', dataIndex: 'checkTool', align: 'center', width: 120 },
-		{ title: '质检结果', dataIndex: 'qualityCheckResult', align: 'center', width: 120, fixed: 'right' },
+		{
+			title: '质检结果',
+			dataIndex: 'qualityCheckResult',
+			align: 'center',
+			width: 120,
+			fixed: 'right',
+			filters: [
+				{ text: '合格', value: '合格' },
+				{ text: '不合格', value: '不合格' },
+				{ text: '未检验', value: '未检验' }
+			],
+			filterMultiple: false,
+			onFilter: (value, record) => record.qualityCheckResult === value
+		},
 		{ title: '质检结果数值', dataIndex: 'qualityCheckResultValue', align: 'center', width: 120, fixed: 'right' },
 		{ title: '操作', dataIndex: 'action', align: 'center', width: 80, fixed: 'right' }
 	]
@@ -199,7 +220,13 @@
 			currentPage.value = parameter.current || 1
 			pageSize.value = parameter.size || 10
 
-			const data = await qmsQualityManagmentInspectionTaskApi.bizQualityManagmentInspectionTaskPage(parameter)
+			// 添加筛选参数
+			const params = {
+				...parameter,
+				processName: parameter.processName // 添加工序名称筛选
+			}
+
+			const data = await qmsQualityManagmentInspectionTaskApi.bizQualityManagmentInspectionTaskPage(params)
 			total.value = data.total || 0
 
 			// 使用 Map 优化数据查找
@@ -222,6 +249,13 @@
 			// 		.filter((record) => record.thumbnailImage && !record.imageLoaded)
 			// 		.map((record) => loadImage(record))
 			// )
+			// 动态设置工序名称的筛选选项（从后端获取所有可能的工序名称）
+			const allProcessNames = await qmsQualityManagmentInspectionTaskApi.getAllProcessNames(parameter)
+			const processFilter = baseColumns.find((col) => col.dataIndex === 'processName')
+			processFilter.filters = allProcessNames.map((name) => ({
+				text: name,
+				value: name
+			}))
 
 			return data
 		} catch (error) {
@@ -263,14 +297,14 @@
 	const handleViewImage = async (record) => {
 		// 如果图片正在加载中，则直接返回（防止重复点击）
 		if (record.imageLoading) {
-        	return;
-    	}
+			return
+		}
 
-		 // 如果图片已经加载过，直接预览
-		 if (record.imageLoaded) {
-			previewImage(record);
-			return;
-    	}
+		// 如果图片已经加载过，直接预览
+		if (record.imageLoaded) {
+			previewImage(record)
+			return
+		}
 
 		try {
 			record.imageLoading = true
@@ -283,15 +317,15 @@
 	// 图片预览
 	const previewImage = (record) => {
 		if (!record.imageSrc) {
-			message.warning('图片尚未加载完成');
-			return;
+			message.warning('图片尚未加载完成')
+			return
 		}
 		Modal.info({
 			title: '图片预览',
 			width: '60%',
 			content: h('img', {
-			src: `data:image/jpeg;base64,${record.imageSrc}`,
-			style: { width: '100%' }
+				src: `data:image/jpeg;base64,${record.imageSrc}`,
+				style: { width: '100%' }
 			}),
 			okText: '关闭'
 		})
@@ -378,11 +412,11 @@
 	}
 
 	// 优化图片加载方法
-	const loadSingleImage  = async (record) => {
+	const loadSingleImage = async (record) => {
 		if (record.imageLoaded) return
 
 		try {
-			if(!record.thumbnailImage && record.imageSrc){
+			if (!record.thumbnailImage && record.imageSrc) {
 				//上传了图片但是没保存的时候
 				// 检查缓存
 				const cacheKey = record.thumbnailImage
@@ -394,7 +428,7 @@
 				// 存入缓存
 				imageCache.set(cacheKey, record.imageSrc)
 				record.imageLoaded = true
-			}else{
+			} else {
 				const searchParams = new URL(record.thumbnailImage).searchParams
 				const id = searchParams.get('id')
 				if (!id) {
@@ -422,7 +456,6 @@
 					throw new Error('获取图片失败')
 				}
 			}
-
 		} catch (e) {
 			console.error('图片加载失败:', e)
 			record.imageSrc = ''
@@ -498,7 +531,9 @@
 			size: pagination.pageSize,
 			current: pagination.current,
 			actionId: actionId.value,
-			checkType: formData.value.actionType
+			checkType: formData.value.actionType,
+			processName: filters.processName ? filters.processName[0] : null, // 添加筛选条件
+			qualityCheckResult: filters.qualityCheckResult ? filters.qualityCheckResult[0] : null // 添加质检结果筛选
 		}
 		loadData(params)
 	}

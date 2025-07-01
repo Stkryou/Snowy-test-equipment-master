@@ -17,12 +17,14 @@ import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.bind.annotation.GetMapping;
 import vip.xiaonuo.biz.modular.humanresourceattendancerecord.entity.HumanresourceAttendanceRecord;
 import vip.xiaonuo.biz.modular.humanresourceattendancerecord.param.*;
 import vip.xiaonuo.common.pojo.CommonResult;
 
 import javax.validation.Valid;
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -102,5 +104,10 @@ public interface HumanresourceAttendanceRecordService extends IService<Humanreso
      * @return
      */
     List<JSONObject> gePersonData(HumanresourceAttendanceRecordPersonParam personParam);
+
+    JSONObject getEventList(List<HumanresourceAttendanceOriginEventParam> originEventParams);
+
+    /**导出台账**/
+    void export(HumanresourceAttendanceRecordPageParam pageParam, String exportType, HttpServletResponse response) throws IOException;
 
 }

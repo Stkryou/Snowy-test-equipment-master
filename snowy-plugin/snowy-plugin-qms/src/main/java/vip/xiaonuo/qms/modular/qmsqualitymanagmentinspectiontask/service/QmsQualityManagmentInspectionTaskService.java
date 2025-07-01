@@ -90,4 +90,6 @@ public interface QmsQualityManagmentInspectionTaskService extends IService<QmsQu
      * 批量生成task
      */
     void generateTask(List<QmsQualityManagmentInspectionItem> qmsItemList, QmsQualityManagmentInspectionProductOrder product, String CheckType, String actionId);
+
+    List<String> getAllProcessName(QmsQualityManagmentInspectionTaskPageParam pageParam);
 }

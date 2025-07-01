@@ -62,4 +62,8 @@ public class QmsQualityManagmentInspectionTaskPageParam {
     @Schema(description = "质检定义模板ID")
     private String modelId;
 
+    /** 工序名称 */
+    @Schema(description = "工序名称")
+    private String processName;
+
 }

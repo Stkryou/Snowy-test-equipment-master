@@ -123,6 +123,13 @@ public class QmsQualityManagmentInspectionTaskController {
         return CommonResult.data(qmsQualityManagmentInspectionTaskService.detail(qmsQualityManagmentInspectionTaskIdParam));
     }
 
+    @Operation(summary = "获取所有可能工序名称")
+    @SaCheckPermission("/qms/qualitymanagmentinspectiontask/allProcessName")
+    @GetMapping("/qms/qualitymanagmentinspectiontask/allProcessName")
+    public CommonResult<List<String>> getAllProcessName(QmsQualityManagmentInspectionTaskPageParam pageParam) {
+        return CommonResult.data(qmsQualityManagmentInspectionTaskService.getAllProcessName(pageParam));
+    }
+
     /**
      * 批量生成质检任务
      */

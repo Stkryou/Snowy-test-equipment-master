@@ -16,6 +16,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.lang.tree.Tree;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -63,5 +64,11 @@ public class SysOrgApiProvider implements SysOrgApi {
         SysOrgSelectorOrgListParam sysOrgSelectorOrgListParam = new SysOrgSelectorOrgListParam();
         sysOrgSelectorOrgListParam.setParentId(parentId);
         return BeanUtil.toBean(sysOrgService.orgListSelector(sysOrgSelectorOrgListParam), Page.class);
+    }
+
+    @Override
+    public List<JSONObject> orgListByIdList(List<String> idList){
+        List<SysOrg>  orgList = sysOrgService.list(new QueryWrapper<SysOrg>().lambda().in(SysOrg::getId, idList));
+        return BeanUtil.copyToList(orgList, JSONObject.class);
     }
 }

@@ -27,7 +27,7 @@
 					<a-button type="primary" @click="handleSearch">查询</a-button>
 					<a-button style="margin: 0 8px" @click="reset">重置</a-button>
 					<a-button style="margin-left: 8px" type="dashed" @click="showSingleDayModal = true">单日考勤明细</a-button>
-					<a-button style="margin-left: 8px" type="dashed" @click="showPersonalModal = true">月度统计</a-button>
+					<!-- <a-button style="margin-left: 8px" type="dashed" @click="showPersonalModal = true">月度统计</a-button> -->
 				</a-col>
 			</a-row>
 		</a-form>
@@ -46,6 +46,10 @@
 		>
 			<template #operator>
 				<a-space>
+					<a-button type="primary" @click="handleExport()" v-if="hasPerm('humanresourceAttendanceRecorExport')">
+						<template #icon> <download-outlined /></template>
+						导出
+					</a-button>
 					<a-button type="primary" @click="formRef.onOpen()" v-if="hasPerm('humanresourceAttendanceRecordAdd')">
 						<template #icon><plus-outlined /></template>
 						新增
@@ -77,12 +81,9 @@
 						</a-popconfirm>
 					</a-space>
 				</template>
-				<!-- <template v-else-if="column.dataIndex === 'lateCount' && record.lateCount > 0">
-					<a-button type="link" @click="showLateDetail(record)">迟到明细</a-button>
-				</template> -->
-				<template v-else-if="column.dataIndex === 'name'">
+				<!-- <template v-else-if="column.dataIndex === 'name'">
 					<a-button type="link" @click="attendancetaskRef.onOpen(record)">{{ record.name }}</a-button>
-				</template>
+				</template> -->
 			</template>
 		</s-table>
 		<!-- </a-tab-pane>
@@ -102,9 +103,9 @@
 			</div>
 			<a-spin :spinning="singleDayLoading">
 				<div style="display: flex">
-					<div style="width: 350px; height: 300px">
+					<!-- <div style="width: 350px; height: 300px">
 						<AttendancePie :data="singleDayPieData" />
-					</div>
+					</div> -->
 					<a-table
 						:columns="todayColumns"
 						:data-source="singleDayDetails"
@@ -124,8 +125,8 @@
 				</div>
 			</a-spin>
 		</a-modal>
-		<!-- 个人月度统计弹窗 -->
-		<a-modal v-model:open="showPersonalModal" title="个人月度考勤统计" width="800px" @open="onPersonalModalOpen">
+		<!-- 月度统计弹窗 -->
+		<a-modal v-model:open="showPersonalModal" title="月度考勤统计" width="800px" @open="onPersonalModalOpen">
 			<div style="margin-bottom: 12px">
 				<a-date-picker
 					v-model:value="personalMonth"
@@ -155,10 +156,11 @@
 				/>
 			</div> -->
 		<!-- <a-table :columns="personalColumns" :data-source="personalIdDetails" :pagination="false" row-key="id" /> -->
-		<!-- </a-modal> -->
+		<!-- </a-modal>-->
 	</a-card>
 	<Form ref="formRef" @successful="tableRef.refresh(true)" />
 	<attendancetask ref="attendancetaskRef" />
+	<attenanceexport ref="exportRef" @importSuccess="tableRef.refresh(true)" />
 </template>
 
 <script setup name="humanresourceattendancerecord">
@@ -166,11 +168,14 @@
 	import { cloneDeep } from 'lodash-es'
 	import { ref, computed } from 'vue'
 	import Form from './form.vue'
+	import dayjs from 'dayjs'
 	import AttendancePie from './attendancepie.vue'
 	import humanresourceAttendanceRecordApi from '@/api/biz/humanresourceAttendanceRecordApi'
 	import { message } from 'ant-design-vue'
-	import dayjs from 'dayjs'
 	import attendancetask from './attendancetask.vue'
+	import attenanceexport from './attendanceexport.vue'
+
+	const exportRef = ref()
 	// 点击姓名显示详情按钮
 	const attendancetaskRef = ref()
 	// 显示当前时间样式
@@ -182,11 +187,13 @@
 	const tableRef = ref()
 	const formRef = ref()
 	const factoryOptions = [
-		{ label: 'A厂', value: 'A厂' },
-		{ label: 'B厂', value: 'B厂' },
-		{ label: 'C厂', value: 'C厂' }
+		{ label: '焦化厂', value: '焦化厂' },
+		{ label: '料场', value: '料厂' },
+		{ label: '电厂', value: '电厂' },
+		{ label: '烙铁厂', value: '烙铁厂' },
+		{ label: '化验室', value: '化验室' }
 	]
-	const userPermissions = ref(['C厂'])
+	const userPermissions = ref(new Set())
 	// 当前工厂tab
 	const activeFactory = ref(factoryOptions[0]?.value)
 	const showSingleDayModal = ref(false)
@@ -195,22 +202,29 @@
 	// 表格字段
 	const columns = [
 		{ title: '姓名', dataIndex: 'name', align: 'center' },
-		{ title: '岗位', dataIndex: 'position', align: 'center' },
+		// { title: '岗位', dataIndex: 'position', align: 'center' },
 		{ title: '打卡时间', dataIndex: 'punchTime', align: 'center' },
 		{ title: '考勤区域', dataIndex: 'attendanceArea', align: 'center' },
-		{ title: '部门名称', dataIndex: 'departmentName', align: 'center' },
-		{ title: '考勤时段', dataIndex: 'attendancePeriod', align: 'center' },
-		{ title: '打卡次数', dataIndex: 'punchCount', align: 'center' },
-		{ title: '应出勤天数', dataIndex: 'shouldAttendanceDays', align: 'center' },
-		{ title: '实际出勤天数', dataIndex: 'actualAttendanceDays', align: 'center' },
-		{ title: '应签次数', dataIndex: 'shouldSignCount', align: 'center' },
-		{ title: '实签次数', dataIndex: 'actualSignCount', align: 'center' },
-		{ title: '欠签次数', dataIndex: 'missingSignCount', align: 'center' },
-		{ title: '迟到次数', dataIndex: 'lateCount', align: 'center' },
-		{ title: '早退次数', dataIndex: 'leaveEarlyCount', align: 'center' },
-		{ title: '旷工时间（天）', dataIndex: 'absentDays', align: 'center' },
-		{ title: '请假时间（天）', dataIndex: 'leaveDays', align: 'center' },
-		{ title: '加班时间（天）', dataIndex: 'overtimeDays', align: 'center' }
+		{ title: '部门名称', dataIndex: 'department', align: 'center' },
+		{
+			title: '考勤日期',
+			dataIndex: 'attendanceDate',
+			align: 'center',
+			customRender: ({ text, record }) => {
+				return record?.attendanceDate?.slice(0, 10) || '-'
+			}
+		}
+		// { title: '打卡次数', dataIndex: 'punchCount', align: 'center' },
+		// { title: '应出勤天数', dataIndex: 'shouldAttendanceDays', align: 'center' },
+		// { title: '实际出勤天数', dataIndex: 'actualAttendanceDays', align: 'center' },
+		// { title: '应签次数', dataIndex: 'shouldSignCount', align: 'center' },
+		// { title: '实签次数', dataIndex: 'actualSignCount', align: 'center' },
+		// { title: '欠签次数', dataIndex: 'missingSignCount', align: 'center' },
+		// { title: '迟到次数', dataIndex: 'lateCount', align: 'center' },
+		// { title: '早退次数', dataIndex: 'leaveEarlyCount', align: 'center' },
+		// { title: '旷工时间（天）', dataIndex: 'absentDays', align: 'center' },
+		// { title: '请假时间（天）', dataIndex: 'leaveDays', align: 'center' },
+		// { title: '加班时间（天）', dataIndex: 'overtimeDays', align: 'center' }
 	]
 	if (hasPerm(['humanresourceAttendanceRecordEdit', 'humanresourceAttendanceRecordDelete'])) {
 		columns.push({
@@ -246,11 +260,20 @@
 		if (searchFormState.value.date && searchFormState.value.date.length === 2) {
 			showDefaultDate.value = false
 		}
+		// 清空旧权限
+		userPermissions.value.clear()
+
+		// 动态添加有权限的厂区
+		if (hasPerm('焦化厂')) userPermissions.value.add('焦化厂')
+		if (hasPerm('料场')) userPermissions.value.add('料场')
+		if (hasPerm('电厂')) userPermissions.value.add('电厂')
+		if (hasPerm('D')) userPermissions.value.add('D厂')
+		if (hasPerm('E')) userPermissions.value.add('E厂')
 		// 如果用户选择了厂区但没有权限
-		if (searchFormState.value.factory && !userPermissions.value.includes(searchFormState.value.factory)) {
+		if (searchFormState.value.factory && !userPermissions.value.has(searchFormState.value.factory)) {
 			message.warning(`您没有权限查询${searchFormState.value.factory}的数据`)
 			// 自动重置为有权限的厂区（第一个有权限的厂区）
-			const firstAllowed = factoryOptions.find((option) => userPermissions.value.includes(option.value))
+			const firstAllowed = factoryOptions.find((option) => userPermissions.value.has(option.value))
 			searchFormState.value.factory = firstAllowed?.value || null
 			return
 		}
@@ -277,7 +300,7 @@
 	const reset = () => {
 		searchFormRef.value.resetFields()
 		// 重置为第一个有权限的厂区
-		const firstAllowed = factoryOptions.find((opt) => userPermissions.value.includes(opt.value))
+		const firstAllowed = factoryOptions.find((opt) => userPermissions.value.has(opt.value))
 		searchFormState.value.factory = firstAllowed?.value || null
 		// 重置后显示默认日期
 		showDefaultDate.value = true
@@ -297,14 +320,37 @@
 		})
 	}
 
+	//导出操作
+	const handleExport = () => {
+		// 获取搜索表单中的具体字段
+		// const { number, name, specification } = cloneDeep(searchFormState.value)
+
+		// 合并搜索表单参数和表格参数
+		const exportParams = {
+			// number,
+			// name,
+			// specification,
+			// ...searchFormState.value,
+			factory: searchFormState.value.factory ?? undefined,
+			name: searchFormState.value.name ?? undefined,
+			startDate: searchFormState.value.date[0] ?? undefined,
+			endDate: searchFormState.value.date[1] ?? undefined,
+			size: tableRef.value?.pagination?.pageSize || 10,
+			current: tableRef.value?.pagination?.current || 1
+		}
+
+		// 传递给导出组件
+		exportRef.value.onOpen(exportParams)
+	}
+
 	// 单日考勤明细和饼图数据
 	const todayColumns = [
 		{ title: '姓名', dataIndex: 'name', align: 'center' },
-		{ title: '岗位', dataIndex: 'position', align: 'center' },
+		// { title: '岗位', dataIndex: 'position', align: 'center' },
 		{ title: '部门', dataIndex: 'departmentName', align: 'center' },
-		{ title: '打卡时间', dataIndex: 'punchTime', align: 'center' },
-		{ title: '状态', dataIndex: 'status', align: 'center' },
-		{ title: '备注', dataIndex: 'remark', align: 'center' }
+		{ title: '打卡时间', dataIndex: 'punchTime', align: 'center' }
+		// { title: '状态', dataIndex: 'status', align: 'center' },
+		// { title: '备注', dataIndex: 'remark', align: 'center' }
 	]
 
 	// 新增：单日选择

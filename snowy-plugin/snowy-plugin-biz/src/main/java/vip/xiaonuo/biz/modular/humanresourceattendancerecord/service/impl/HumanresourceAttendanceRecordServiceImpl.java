@@ -13,7 +13,9 @@
 package vip.xiaonuo.biz.modular.humanresourceattendancerecord.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
@@ -21,7 +23,9 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.servlet.http.HttpServletResponse;
 import org.apache.poi.hpsf.Decimal;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.biz.modular.humanresourceattendancerecord.param.*;
@@ -31,14 +35,20 @@ import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.biz.modular.humanresourceattendancerecord.entity.HumanresourceAttendanceRecord;
 import vip.xiaonuo.biz.modular.humanresourceattendancerecord.mapper.HumanresourceAttendanceRecordMapper;
 import vip.xiaonuo.biz.modular.humanresourceattendancerecord.service.HumanresourceAttendanceRecordService;
+import vip.xiaonuo.common.util.CommonExcelUtil;
+import vip.xiaonuo.common.util.CommonResponseUtil;
+import vip.xiaonuo.common.util.FieldHandler;
+import vip.xiaonuo.ten.api.TenApi;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -50,6 +60,8 @@ import java.util.stream.Collectors;
 @Service
 public class HumanresourceAttendanceRecordServiceImpl extends ServiceImpl<HumanresourceAttendanceRecordMapper, HumanresourceAttendanceRecord> implements HumanresourceAttendanceRecordService {
 
+    @Autowired
+    private TenApi tenApi;
 
     @Override
     public Page<HumanresourceAttendanceRecord> page(HumanresourceAttendanceRecordPageParam humanresourceAttendanceRecordPageParam) {
@@ -57,7 +69,7 @@ public class HumanresourceAttendanceRecordServiceImpl extends ServiceImpl<Humanr
         if(ObjectUtil.isNotEmpty(humanresourceAttendanceRecordPageParam.getFactory())){
             queryWrapper.lambda().like(HumanresourceAttendanceRecord::getFactory, humanresourceAttendanceRecordPageParam.getFactory());
         }else{
-//            return null;
+            return null;
         }
         if(ObjectUtil.isNotEmpty(humanresourceAttendanceRecordPageParam.getName())) {
             queryWrapper.lambda().like(HumanresourceAttendanceRecord::getName, humanresourceAttendanceRecordPageParam.getName());
@@ -76,13 +88,6 @@ public class HumanresourceAttendanceRecordServiceImpl extends ServiceImpl<Humanr
             Date endOfDay = Date.from(LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).minusNanos(1).toInstant());
             //3.日期筛选
             queryWrapper.lambda().between(HumanresourceAttendanceRecord::getAttendanceDate, startOfDay, endOfDay);
-        }
-        if(ObjectUtil.isAllNotEmpty(humanresourceAttendanceRecordPageParam.getSortField(), humanresourceAttendanceRecordPageParam.getSortOrder())) {
-            CommonSortOrderEnum.validate(humanresourceAttendanceRecordPageParam.getSortOrder());
-            queryWrapper.orderBy(true, humanresourceAttendanceRecordPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
-                    StrUtil.toUnderlineCase(humanresourceAttendanceRecordPageParam.getSortField()));
-        } else {
-            queryWrapper.lambda().orderByAsc(HumanresourceAttendanceRecord::getId);
         }
         return this.page(CommonPageRequest.defaultPage(), queryWrapper);
     }
@@ -371,6 +376,96 @@ public class HumanresourceAttendanceRecordServiceImpl extends ServiceImpl<Humanr
                 .collect(Collectors.toList());
 
         return result;
+    }
+
+    @Override
+    public JSONObject getEventList(List<HumanresourceAttendanceOriginEventParam> originEventParams){
+        try{
+            tenApi.put("1891402035136315393");
+            List<HumanresourceAttendanceEventParam> eventList = new ArrayList<>();
+            for(HumanresourceAttendanceOriginEventParam originEventParam: originEventParams){
+                HumanresourceAttendanceEventParam eventParam = new HumanresourceAttendanceEventParam();
+                eventParam.setFactory(originEventParam.getAreaName());
+                eventParam.setName(originEventParam.getName());
+                eventParam.setPunchTime(originEventParam.getEventTime());
+                eventParam.setDepartment(originEventParam.getDeptName());
+                eventParam.setId(originEventParam.getId());
+                eventParam.setPersonnelNo(originEventParam.getPin());
+                eventParam.setAttendanceArea(originEventParam.getAreaName());
+                eventParam.setAttendanceDate(originEventParam.getEventTime());
+
+                eventList.add(eventParam);
+            }
+            List<HumanresourceAttendanceRecord> recordList = BeanUtil.copyToList(eventList, HumanresourceAttendanceRecord.class, CopyOptions.create().ignoreCase());
+            this.saveOrUpdateBatch(recordList);
+            return JSONUtil.createObj().set("sucess", "插入"+recordList.size()+"条数据");
+        }catch (Exception e){
+            return JSONUtil.createObj().set("error", "插入失败").set("msg", e.getMessage());
+        }finally {
+            tenApi.remove();
+        }
+
+    }
+
+    @Override
+    public void export(HumanresourceAttendanceRecordPageParam pageParam, String exportType, HttpServletResponse response) throws IOException {
+        QueryWrapper<HumanresourceAttendanceRecord> queryWrapper = new QueryWrapper<HumanresourceAttendanceRecord>().checkSqlInjection();
+        if(ObjectUtil.isNotEmpty(pageParam.getFactory())) {
+            queryWrapper.lambda().like(HumanresourceAttendanceRecord::getFactory, pageParam.getFactory());
+        }
+        if(ObjectUtil.isNotEmpty(pageParam.getName())) {
+            queryWrapper.lambda().like(HumanresourceAttendanceRecord::getName, pageParam.getName());
+        }
+        if(ObjectUtil.isNotEmpty(pageParam.getStartDate())) {
+            queryWrapper.lambda().ge(HumanresourceAttendanceRecord::getPunchTime, pageParam.getStartDate());
+        }
+        if(ObjectUtil.isNotEmpty(pageParam.getEndDate())) {
+            queryWrapper.lambda().le(HumanresourceAttendanceRecord::getPunchTime, pageParam.getEndDate());
+        }
+        if(ObjectUtil.isAllNotEmpty(pageParam.getSortField(), pageParam.getSortOrder())) {
+            CommonSortOrderEnum.validate(pageParam.getSortOrder());
+            queryWrapper.orderBy(true, pageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
+                    StrUtil.toUnderlineCase(pageParam.getSortField()));
+        } else {
+            queryWrapper.lambda().orderByAsc(HumanresourceAttendanceRecord::getId);
+        }
+        //当页还是全部
+        List<HumanresourceAttendanceRecord> recordList = new ArrayList<>();
+        if(exportType.equals("current")){
+            recordList = this.page(CommonPageRequest.defaultPage(), queryWrapper).getRecords();
+        }else if(exportType.equals("all_pages")){
+            recordList = this.list(queryWrapper);
+        }else{
+            recordList = this.list(queryWrapper);
+        }
+
+        //获取日期后缀生成文件名称
+        String str = LocalDateTimeUtil.now().toString();
+        String suffix = str.replaceAll("[^0-9]", "").substring(0, 14);
+        String fileName = "考勤事件导出信息" + suffix + ".xlsx";
+        String encodeFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+        try{
+            List<FieldHandler<?>> fieldHandlers = Arrays.asList(
+                    new FieldHandler<>("工厂名称", backPart -> ((HumanresourceAttendanceRecord) backPart).getFactory()),
+                    new FieldHandler<>("员工编号", backPart -> ((HumanresourceAttendanceRecord) backPart).getPersonnelNo()),
+                    new FieldHandler<>("员工姓名", backPart -> ((HumanresourceAttendanceRecord) backPart).getName()),
+                    new FieldHandler<>("打卡时间", backPart -> {
+                        Date punchTime = ((HumanresourceAttendanceRecord) backPart).getPunchTime();
+                        return punchTime != null ? new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(punchTime) : "";
+                    }),
+                    new FieldHandler<>("考勤区域", backPart -> ((HumanresourceAttendanceRecord) backPart).getAttendanceArea()),
+                    new FieldHandler<>("部门名称", backPart -> ((HumanresourceAttendanceRecord) backPart).getDepartment()),
+                    new FieldHandler<>("考勤日期", backPart -> {
+                        Date attendanceDate = ((HumanresourceAttendanceRecord) backPart).getAttendanceDate();
+                        return attendanceDate != null ? new SimpleDateFormat("yyyy-MM-dd").format(attendanceDate) : "";
+                    })
+            );
+            CommonExcelUtil excelUtil = new CommonExcelUtil();
+            excelUtil.exportToExcel(recordList, encodeFileName, response, fieldHandlers);
+        }catch (Exception e){
+            log.error(">>> 导出失败：", e);
+            CommonResponseUtil.renderError(response, "导出失败");
+        }
     }
 
 }

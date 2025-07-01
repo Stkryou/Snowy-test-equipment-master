@@ -58,6 +58,7 @@ import java.awt.RenderingHints;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static org.apache.tomcat.util.codec.binary.Base64.decodeBase64;
 
@@ -145,6 +146,9 @@ public class QmsQualityManagmentInspectionTaskServiceImpl extends ServiceImpl<Qm
         }
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionTaskPageParam.getActionId())){
             queryWrapper.lambda().eq(QmsQualityManagmentInspectionTask::getActionId, qmsQualityManagmentInspectionTaskPageParam.getActionId());
+        }
+        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionTaskPageParam.getProcessName())){
+            queryWrapper.lambda().eq(QmsQualityManagmentInspectionTask::getProcessName, qmsQualityManagmentInspectionTaskPageParam.getProcessName());
         }
         if(ObjectUtil.isAllNotEmpty(qmsQualityManagmentInspectionTaskPageParam.getSortField(), qmsQualityManagmentInspectionTaskPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(qmsQualityManagmentInspectionTaskPageParam.getSortOrder());
@@ -285,5 +289,25 @@ public class QmsQualityManagmentInspectionTaskServiceImpl extends ServiceImpl<Qm
 
 
         return CommonResult.ok("质检任务生成成功");
+    }
+
+    @Override
+    public List<String> getAllProcessName(QmsQualityManagmentInspectionTaskPageParam pageParam){
+        QueryWrapper<QmsQualityManagmentInspectionTask> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionTask>().checkSqlInjection();
+        if(ObjectUtil.isNotEmpty(pageParam.getActionId())){
+            queryWrapper.lambda().eq(QmsQualityManagmentInspectionTask::getActionId, pageParam.getActionId());
+        }
+        if(ObjectUtil.isAllNotEmpty(pageParam.getSortField(), pageParam.getSortOrder())) {
+            CommonSortOrderEnum.validate(pageParam.getSortOrder());
+            queryWrapper.orderBy(true, pageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
+                    StrUtil.toUnderlineCase(pageParam.getSortField()));
+        }
+        else {
+            queryWrapper.lambda().orderByAsc(QmsQualityManagmentInspectionTask::getId);
+        }
+
+        List<QmsQualityManagmentInspectionTask> taskList = this.list(queryWrapper);
+
+        return taskList.stream().map(QmsQualityManagmentInspectionTask::getProcessName).distinct().collect(Collectors.toList());
     }
 }

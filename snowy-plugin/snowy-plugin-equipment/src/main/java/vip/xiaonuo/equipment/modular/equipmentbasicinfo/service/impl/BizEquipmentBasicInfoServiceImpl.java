@@ -32,6 +32,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.google.zxing.WriterException;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -373,6 +374,21 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
             throw new RuntimeException("外部访问失败");
         }finally {
             tenApi.remove();
+        }
+    }
+
+    @Override
+    public void pushEquipmentData(BizEquipmentBasicInfo equipmentBasicInfo){
+        // 先查询是否已存在相同ID的记录
+        BizEquipmentBasicInfo existing = this.queryEntity(equipmentBasicInfo.getId());
+
+        if (existing != null) {
+            // 更新操作：将新数据合并到已有对象
+            BeanUtils.copyProperties(equipmentBasicInfo, existing); // 使用Spring工具类拷贝属性
+            this.updateById(existing); // 或 saveOrUpdate(existing)
+        } else {
+            // 插入操作
+            this.save(equipmentBasicInfo);
         }
     }
 

@@ -112,4 +112,6 @@ public interface BizEquipmentBasicInfoService extends IService<BizEquipmentBasic
 
     BizEquipmentBasicInfo getEquipmentByBillCode(String billCode, String doMain);
 
+    void pushEquipmentData(BizEquipmentBasicInfo equipmentBasicInfo);
+
 }

@@ -17,6 +17,7 @@ import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,6 +32,8 @@ import vip.xiaonuo.biz.modular.humanresourceattendancerecord.service.Humanresour
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -157,6 +160,22 @@ public class HumanresourceAttendanceRecordController {
     @GetMapping("/biz/humanresourceattendancerecord/person")
     public CommonResult<List<JSONObject>> getPersonData(@Valid HumanresourceAttendanceRecordPersonParam personParam){
         return CommonResult.data(humanresourceAttendanceRecordService.gePersonData(personParam));
+    }
+
+    /**
+     * 插入考勤事件数据
+     */
+    @PostMapping("/biz/humanresourceattendancerecord/getEventList")
+    public CommonResult<JSONObject> getEventList(@RequestBody @Valid  List<HumanresourceAttendanceOriginEventParam> originEventParams){
+        return CommonResult.data(humanresourceAttendanceRecordService.getEventList(originEventParams));
+    }
+
+    /**打卡数据导出**/
+    @Operation(summary = "人事管理-打卡数据导出")
+    @SaCheckPermission("/biz/humanresourceattendancerecord/export")
+    @GetMapping("/biz/humanresourceattendancerecord/export")
+    public void export(HumanresourceAttendanceRecordPageParam pageParam, String exportType, HttpServletResponse response) throws IOException {
+        humanresourceAttendanceRecordService.export(pageParam, exportType, response);
     }
 
 }

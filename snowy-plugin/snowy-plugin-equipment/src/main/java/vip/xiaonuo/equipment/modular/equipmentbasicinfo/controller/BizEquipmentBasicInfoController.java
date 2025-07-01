@@ -176,4 +176,10 @@ public class BizEquipmentBasicInfoController {
         return CommonResult.data(equipmentEquipmentBasicInfoService.getEquipmentByBillCode(billCode, doMain));
     }
 
+    @PostMapping("/equipment/pushEquipmentData")
+    public void pushEquipmentData(@RequestBody @Valid BizEquipmentBasicInfo basicInfo){
+        equipmentEquipmentBasicInfoService.pushEquipmentData(basicInfo);
+    }
+
+
 }

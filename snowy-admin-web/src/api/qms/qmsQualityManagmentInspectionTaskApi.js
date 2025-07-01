@@ -29,4 +29,7 @@ export default {
 	// qualitymanagmentInspectionTaskGenerate(data) {
 	// 	return request('generate', data, 'post')
 	// }
+	getAllProcessNames(data) {
+		return request('allProcessName', data, 'get')
+	}
 }
