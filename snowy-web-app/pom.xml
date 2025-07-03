@@ -196,6 +196,30 @@
             <groupId>vip.xiaonuo</groupId>
             <artifactId>snowy-plugin-urp</artifactId>
         </dependency>
+        <!--即时同讯插件-->
+        <dependency>
+            <groupId>vip.xiaonuo</groupId>
+            <artifactId>snowy-plugin-im</artifactId>
+            <version>3.0.0</version>
+            <!--使用本地jar-->
+            <scope>system</scope>
+            <!--jar包地址-->
+            <systemPath>${project.basedir}/src/main/resources/libs/snowy-plugin-im-3.0.0.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>vip.xiaonuo</groupId>
+            <artifactId>snowy-plugin-im-api</artifactId>
+            <version>3.0.0</version>
+            <!--使用本地jar-->
+            <scope>system</scope>
+            <!--jar包地址-->
+            <systemPath>${project.basedir}/src/main/resources/libs/snowy-plugin-im-api-3.0.0.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>
@@ -212,6 +236,20 @@
                         <goals>
                             <goal>repackage</goal>
                         </goals>
+                    </execution>
+                    <execution>
+                        <id>enforce</id>
+                        <configuration>
+                            <rules>
+                                <banDuplicatePomDependencyVersions/>
+                                <!-- 禁用 systemPath 检查 -->
+                                <bannedDependencies>
+                                    <excludes>
+                                        <exclude>*:*:system</exclude>
+                                    </excludes>
+                                </bannedDependencies>
+                            </rules>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>

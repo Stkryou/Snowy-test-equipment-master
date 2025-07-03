@@ -324,6 +324,13 @@
                 <version>${snowy.version}</version>
             </dependency>
 
+            <!-- snowy-plugin-im-->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-websocket</artifactId>
+                <version>${spring-boot.version}</version>
+            </dependency>
+
             <!-- nashorn-core -->
             <dependency>
                 <groupId>org.openjdk.nashorn</groupId>

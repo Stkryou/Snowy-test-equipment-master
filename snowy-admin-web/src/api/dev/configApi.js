@@ -51,15 +51,15 @@ export default {
 		return request('videoConfig', data, 'post')
 	},
 	//删除视频
-	deleteVideo(data){
+	deleteVideo(data) {
 		return request('deleteVideo', data, 'post')
 	},
 	//提交图片
-	submitDataImg(data){
+	submitDataImg(data) {
 		return request('imgConfig', data, 'post')
 	},
 	//删除图片
-	deleteImg(data){
+	deleteImg(data) {
 		return request('imgDelete', data, 'post')
 	}
 }

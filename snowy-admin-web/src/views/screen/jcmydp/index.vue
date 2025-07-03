@@ -49,7 +49,7 @@
 				</div>
 				<!-- ②园区规划 -->
 				<div class="section park-plan">
-					<h3 style="font-size: 20px; text-align: center">园区规划</h3>
+					<h3 style="font-size: 20px; text-align: center">生产设施运行情况</h3>
 					<div class="plan-content">
 						<div class="chart-row">
 							<div class="chart-wrapper">
@@ -105,7 +105,7 @@
 			<!-- 中间视屏区 -->
 			<div class="center-panel">
 				<div class="section park-video-container">
-					<h3 style="font-size: 24px; text-align: center">园区视频</h3>
+					<h3 style="font-size: 24px; text-align: center">金属镁生产工艺</h3>
 					<video
 						ref="videoPlayer"
 						controls
@@ -141,7 +141,7 @@
 			<!-- 右侧产业区 -->
 			<div class="right-panel">
 				<div class="section industry-info">
-					<h3 style="font-size: 20px; text-align: center">产业园区介绍</h3>
+					<h3 style="font-size: 20px; text-align: center">荣誉介绍</h3>
 					<div class="vertical-image-container" ref="imageContainer" @scroll="handleScroll">
 						<div v-for="(img, index) in imageList" :key="img.id || index" class="single-image-wrapper">
 							<img :src="img.src" class="full-width-image" />
