@@ -1,6 +1,6 @@
 <template>
 	<div class="header-title">
-		<div class="header-left-space">
+		<div class="header-left-space" v-if="hasPerm('LOGOSHOW')">
 			<img
 				v-if="leftLogo"
 				style="max-height: 50px; max-width: 180px; height: auto; width: auto"
@@ -10,7 +10,7 @@
 			/>
 		</div>
 		<div class="title" v-html="screenName"></div>
-		<div class="header-title-right">
+		<div class="header-title-right" v-if="hasPerm('LOGOSHOW')">
 			<img
 				v-if="rightLogo"
 				style="max-height: 50px; max-width: 180px; height: auto; width: auto"

@@ -46,11 +46,11 @@
 			<div class="main">
 				<!-- 添加左侧文本框 -->
 				<div class="introduction">
-					<h3 class="h3-style">天基云联简介</h3>
-					<div class="left-area">
+					<div class="left-area" v-if="hasPerm('SHOWDETAIL')">
+						<h3 class="h3-style">天基云联简介</h3>
 						<div class="left-input-area">
 							<textarea
-								v-model="inputText"
+								v-model="inputText.configValue"
 								class="custom-textarea"
 								placeholder="请输入内容..."
 								@input="handleInput"
@@ -81,8 +81,8 @@
 				</div>
 				<!-- 添加右侧图案 -->
 				<div class="imgtext">
-					<h3 class="h3-style">天基云联图片展示</h3>
-					<div class="img-area" ref="imageContainer" @scroll="handleScroll">
+					<div class="img-area" ref="imageContainer" @scroll="handleScroll" v-if="hasPerm('SHOWDETAIL')">
+						<h3 class="h3-style">天基云联图片展示</h3>
 						<a-carousel arrows autoplay dots class="slick-slide">
 							<template #prevArrow>
 								<div class="custom-slick-arrow" style="left: 10px; z-index: 1">
@@ -161,11 +161,13 @@
 		Images: null
 	})
 	// 文本框输入
-	const inputText = ref('') // 新增输入框绑定变量
+	const inputText = ref({ configValue: '请输入简介' })
 	const showButton = ref(false)
 	const handleFocus = () => {
 		showButton.value = true
 	}
+	//新增与编辑状态
+	const textState = ref(false)
 	// 修改onClose方法
 	const onClose = (type) => {
 		showButton.value = false
@@ -173,9 +175,19 @@
 	}
 
 	// 修改saveText方法
-	const saveText = (type) => {
-		localStorage.setItem('IntroText', inputText.value)
-		showButton.value = false
+	const saveText = async (type) => {
+		// localStorage.setItem('IntroText', inputText.value)
+		// showButton.value = false
+		await configApi.submitForm(
+			{
+				id: inputText.value?.id || null,
+				configKey: inputText.value?.configKey || 'INPUTTEXT',
+				configValue: inputText.value?.configValue,
+				category: 'SYS_SCREEN',
+				sortCode: 99
+			},
+			textState.value
+		)
 		console.log('操作成功')
 	}
 
@@ -257,20 +269,22 @@
 	// 获取大屏配置
 	const getScreenConfig = async () => {
 		try {
-			const data = await configApi.configList({ category: 'SYS_SCREEN' })
-			if (data?.length) {
-				const configMap = new Map(data.map((item) => [item.configKey, item.configValue]))
-				const cultureStr = configMap.get('SNOWY_SCREEN_CULTURE')
-				if (cultureStr) {
-					// 解析企业文化字符串，格式为：[共赢]、[创新]、[高效]、[诚信]
-					const matches = cultureStr.match(/\[(.*?)\]/g)
-					if (matches && matches.length > 0) {
-						cultureValues.value = matches.map((item) => item.slice(1, -1))
-					} else {
-						// 如果没有匹配到方括号格式，尝试按逗号分割
-						cultureValues.value = cultureStr.split(',').map((item) => item.trim())
+			const response = await configApi.configList({ category: 'BIZ_DEFINE' })
+			if (response?.length) {
+				response.forEach((item) => {
+					if (item.configKey === 'INPUTTEXT') {
+						textState.value = true
+						inputText.value = item
 					}
-				}
+					//  else if (item.configKey === 'IMG') {
+					// 	imgState.value = true
+					// 	formData.value.industryImages = {
+					// 		...item,
+					// 		configValue: item.configValue ? JSON.parse(item.configValue) : []
+					// 	}
+					// 	fetchAllImages()
+					// }
+				})
 			}
 		} catch (error) {
 			console.error('获取大屏配置失败:', error)
@@ -299,10 +313,10 @@
 		document.addEventListener('webkitfullscreenchange', fullscreenChangeHandler)
 		getScreenConfig()
 		// getReportData()
-		const savedText = localStorage.getItem('IntroText')
-		if (savedText) {
-			inputText.value = savedText
-		}
+		// const savedText = localStorage.getItem('IntroText')
+		// if (savedText) {
+		// 	inputText.value = savedText
+		// }
 	})
 
 	onUnmounted(() => {
