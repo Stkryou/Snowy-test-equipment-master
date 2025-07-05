@@ -43,6 +43,8 @@
 								<a-select v-model:value="formData.status" placeholder="请选择设备状态">
 									<a-select-option value="在用">在用</a-select-option>
 									<a-select-option value="闲置">闲置</a-select-option>
+									<a-select-option value="封存">封存</a-select-option>
+									<a-select-option value="维修">维修</a-select-option>
 								</a-select>
 							</a-form-item>
 						</a-col>
