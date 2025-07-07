@@ -102,6 +102,7 @@ public class CommonQrcodeUtil {
         g.setColor(Color.BLACK);
         g.setFont(new Font("Arial", Font.PLAIN, 10));
         g.drawString("ID:123", 5, height - 5);
+        drawText(g, "设备Id: " + jsObject.getStr("id"), 5, height - 45, 10, Color.GRAY);
         drawText(g, "设备名称：" + jsObject.getStr("equipmentName"), 5, height - 35, 10, Color.BLACK);       // 产品名称
         drawText(g, "设备编码: " + jsObject.getStr("equipmentNumber"), 5, height - 25, 10, Color.BLUE);
         drawText(g, "设备分类: " + jsObject.getStr("equipmentCategoryName"), 5, height - 15, 10, Color.RED);

@@ -52,10 +52,18 @@
 						<template #icon><import-outlined /></template>
 						<span>导入</span>
 					</a-button>
-					<a-button @click="exportData">
-						<template #icon><export-outlined /></template>
-						<span>导出</span>
-					</a-button>
+					<a-dropdown>
+						<a-button>
+							<template #icon><export-outlined /></template>
+							导出
+						</a-button>
+						<template #overlay>
+							<a-menu>
+								<a-menu-item key="1" @click="exportData('current')">导出当前页</a-menu-item>
+								<a-menu-item key="2" @click="exportData('all')">导出全部数据</a-menu-item>
+							</a-menu>
+						</template>
+					</a-dropdown>
 				</a-space>
 			</template>
 			<template #qrcode="{ row }">
@@ -216,6 +224,21 @@
 		pagerConfig: { perfect: true },
 		loading: false,
 		data: [],
+		pagerConfig: {
+			perfect: true,
+			visible: true, // 显示分页器
+			pageSize: 50, // 默认显示 50条/页（对应你图片中选中的值）
+			pageSizes: [10, 15, 20, 50, 100, 500], // 配置下拉选项（和你图片完全一致）
+			layouts: [
+				'Sizes', // 显示每页条数下拉框
+				'PrevJump',
+				'PrevPage',
+				'Number',
+				'NextPage',
+				'NextJump',
+				'Total'
+			]
+		},
 		proxyConfig: {
 			seq: true,
 			ajax: {
@@ -228,7 +251,7 @@
 							...searchFormState
 						})
 						.then((res) => ({
-							page: { total: res.total },
+							page: { total: res.total, pageSize: page.pageSize },
 							result: res.records
 						}))
 						.catch(() => message.error('获取数据失败，请稍后重试'))
@@ -286,15 +309,44 @@
 		refreshTable()
 	}
 
-	const exportData = () => {
-		tableRef.value.exportData({
-			filename: '设备台账列表',
-			type: 'xlsx',
-			mode: 'all',
-			original: false,
-			message: false,
-			isHeader: true
-		})
+	const exportData = async (mode = 'current') => {
+		try {
+			let exportPromise
+
+			if (mode === 'all') {
+				// 获取全部数据
+				const res = await bizEquipmentBasicInfoApi.bizEquipmentBasicInfoPage({
+					current: 1,
+					size: res.total, // 设置足够大的size获取所有数据
+					...searchFormState
+				})
+
+				// 使用静态数据导出
+				exportPromise = tableRef.value.exportData({
+					data: res.records,
+					filename: '设备台账列表(全部)',
+					type: 'xlsx',
+					original: false,
+					message: true,
+					isHeader: true
+				})
+			} else {
+				// 导出当前页
+				exportPromise = tableRef.value.exportData({
+					filename: '设备台账列表(当前页)',
+					type: 'xlsx',
+					mode: 'current',
+					original: false,
+					message: true,
+					isHeader: true
+				})
+			}
+
+			await exportPromise
+			message.success('导出成功')
+		} catch (error) {
+			message.error('导出失败: ' + error.message)
+		}
 	}
 
 	const showQrCodeModal = (row) => {

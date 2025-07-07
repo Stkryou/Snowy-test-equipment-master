@@ -125,13 +125,17 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
             queryWrapper.lambda().in(BizEquipmentBasicInfo::getId,equipmentInfoIdList);
         }
         //search end
-        Page<BizEquipmentBasicInfo> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<BizEquipmentBasicInfo> page = this.page(new Page<>(
+                equipmentEquipmentBasicInfoPageParam.getCurrent(), // 当前页
+                equipmentEquipmentBasicInfoPageParam.getSize()    // 每页条数（前端传入的 size）
+        ), queryWrapper);
 
         page.getRecords().forEach(item ->{
             //设备二维码
             try {
                 //减少传输数据
                 JSONObject jsObject = new JSONObject();
+                jsObject.set("id", item.getId());
                 jsObject.set("equipmentNumber", item.getEquipmentNumber());
                 jsObject.set("equipmentName", item.getEquipmentName());
                 jsObject.set("equipmentCategoryId", item.getEquipmentCategoryId());
