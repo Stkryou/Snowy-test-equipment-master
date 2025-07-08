@@ -750,6 +750,58 @@
 	      }
 	    }
 	  ]
+	},
+	{
+		"root": "uni_modules/snowy-mobile-im/components/snowy-mobile-im",
+		"pages": [{
+			"path": "index",
+			"style": {
+				"navigationBarTitleText": "IM首页",
+				//#ifdef H5
+				"navigationStyle": "custom"
+				//#endif
+			}
+		},{
+			"path": "chat/index",
+			"style": {
+				"navigationBarTitleText": "聊天页面",
+				//#ifdef H5
+				"navigationStyle": "custom"
+				//#endif
+			}
+		},{
+			"path": "contacts/groups",
+			"style": {
+				"navigationBarTitleText": "群聊",
+				//#ifdef H5
+				"navigationStyle": "custom"
+				//#endif
+			}
+		},{
+			"path": "contacts/group-setting",
+			"style": {
+				"navigationBarTitleText": "群聊设置",
+				//#ifdef H5
+				"navigationStyle": "custom"
+				//#endif
+			}
+		},{
+			"path": "components/group-member-select/index",
+			"style": {
+				"navigationBarTitleText": "群聊用户",
+				//#ifdef H5
+				"navigationStyle": "custom"
+				//#endif
+			}
+		},{
+			"path": "contacts/create-group",
+			"style": {
+				"navigationBarTitleText": "创建群聊",
+				//#ifdef H5
+				"navigationStyle": "custom"
+				//#endif
+			}
+		}]
 	}
 	
   ],
