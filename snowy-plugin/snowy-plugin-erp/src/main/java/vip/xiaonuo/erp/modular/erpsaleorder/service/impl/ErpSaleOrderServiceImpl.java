@@ -35,10 +35,7 @@ import vip.xiaonuo.erp.modular.erpproductproductplan.entity.ErpProductProductPla
 import vip.xiaonuo.erp.modular.erpproductproductplan.service.ErpProductProductPlanService;
 import vip.xiaonuo.erp.modular.erpsaleorder.entity.ErpSaleOrder;
 import vip.xiaonuo.erp.modular.erpsaleorder.mapper.ErpSaleOrderMapper;
-import vip.xiaonuo.erp.modular.erpsaleorder.param.ErpSaleOrderAddParam;
-import vip.xiaonuo.erp.modular.erpsaleorder.param.ErpSaleOrderEditParam;
-import vip.xiaonuo.erp.modular.erpsaleorder.param.ErpSaleOrderIdParam;
-import vip.xiaonuo.erp.modular.erpsaleorder.param.ErpSaleOrderPageParam;
+import vip.xiaonuo.erp.modular.erpsaleorder.param.*;
 import vip.xiaonuo.erp.modular.erpsaleorder.service.ErpSaleOrderService;
 import vip.xiaonuo.erp.modular.erpstock.entity.ErpStock;
 import vip.xiaonuo.erp.modular.erpstock.service.ErpStockService;
@@ -159,7 +156,7 @@ public class ErpSaleOrderServiceImpl extends ServiceImpl<ErpSaleOrderMapper, Erp
     }
 
     @Override
-    public JSONObject generateProductPlan(ErpSaleOrder saleOrder){
+    public JSONObject pushDownSCJH(ErpSaleOrderSCJHParam scjhParam){
         ErpProductProductPlan plan = new ErpProductProductPlan();
 
         List<ErpProductProductPlan> planList = planService.list(new QueryWrapper<ErpProductProductPlan>().lambda().isNotNull(ErpProductProductPlan::getNumber));
@@ -169,13 +166,13 @@ public class ErpSaleOrderServiceImpl extends ServiceImpl<ErpSaleOrderMapper, Erp
         boolean isExists[] = {false};
         planList.stream().forEach(productPlan ->{
             numberList.add(productPlan.getNumber());
-            if(productPlan.getSaleOrderId().equals(saleOrder.getId())){
+            if(productPlan.getSaleOrderId().equals(scjhParam.getId())){
                 isExists[0] = true;
             }
         });
 
         if(isExists[0]){
-            return JSONUtil.createObj().set("error", "该销售订单已生成了生产计划，不要重复生成");
+            return JSONUtil.createObj().set("warning", "该销售订单已生成了生产计划，不要重复生成");
         }
 
         //生产计划编码
@@ -185,25 +182,26 @@ public class ErpSaleOrderServiceImpl extends ServiceImpl<ErpSaleOrderMapper, Erp
         }
         plan.setNumber(number);
         //销售订单id
-        plan.setSaleOrderId(saleOrder.getId());
+        plan.setSaleOrderId(scjhParam.getId());
         //销售订单名称
-        plan.setSaleOrderName(saleOrder.getName());
+        plan.setSaleOrderName(scjhParam.getName());
         //客户编码
-        plan.setCustomNumber(saleOrder.getCustomNumber());
+        plan.setCustomNumber(scjhParam.getCustomNumber());
         //计划开始日期
         plan.setStartDate(new Date());
+        //TODO:计划结束日期
         //领料仓库
-//        plan.setStockId(saleOrder.getOutboundWarehouse());//不确定是不是同一个仓库
+        plan.setStockId(scjhParam.getOutboundWarehouse());//不确定是不是同一个仓库
 
         try{
             planService.save(plan);
         }catch (Exception e){
             e.printStackTrace();
-            return JSONUtil.createObj().set("error", "生成失败");
+            return JSONUtil.createObj().set("error", "下推错误，生产计划生产失败");
         }
 
 
-        return JSONUtil.createObj().set("sucess", "生成计划生成成功");
+        return JSONUtil.createObj().set("sucess", "生产计划生成成功");
     }
 
     @Override

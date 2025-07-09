@@ -146,7 +146,7 @@ public class ErpProductProductPlanServiceImpl extends ServiceImpl<ErpProductProd
         });
 
         if(isExists[0]){
-            return JSONUtil.createObj().set("error", "该生产计划已生成了工单，不要重复生成");
+            return JSONUtil.createObj().set("warning", "该生产计划已生成了工单，不要重复生成");
         }
 
         //生产工单编码

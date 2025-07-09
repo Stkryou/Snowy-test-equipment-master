@@ -58,6 +58,6 @@ public class ProcessFlowDetailAddParam {
 
     /** 电子作业指导书 */
     @Schema(description = "电子作业指导书")
-    private List<BizMesFile> sopUrl;
+    private List<BizMesFile> sopUrls;
 
 }

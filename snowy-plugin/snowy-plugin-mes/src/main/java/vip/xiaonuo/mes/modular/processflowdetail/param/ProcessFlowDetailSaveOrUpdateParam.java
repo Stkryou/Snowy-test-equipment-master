@@ -33,4 +33,28 @@ public class ProcessFlowDetailSaveOrUpdateParam {
     @Schema(description = "流程明细")
     private List<ProcessFlowDetailAddParam> details;
 
+    /** 工序Id */
+    @Schema(description = "工序Id")
+    private String processId;
+
+    /** 流程编码 */
+    @Schema(description = "流程图ID")
+    private String flowChatId;
+
+    /** pdf后缀 */
+    @Schema(description = "pdf后缀")
+    private String fileSuffix;
+
+    /** 文件标题 */
+    @Schema(description = "文件标题")
+    private String fileTitle;
+
+    /** 文件类型 */
+    @Schema(description = "文件类型")
+    private String fileType;
+
+    /** 文件地址 */
+    @Schema(description = "文件地址")
+    private String fileUrl;
+
 }

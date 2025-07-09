@@ -68,6 +68,6 @@ public class ProcessEditParam {
 
     /** 作业指导书 */
     @Schema(description = "作业指导书")
-    private List<BizMesFile> sopUrl;
+    private List<BizMesFile> sopUrls;
 
 }

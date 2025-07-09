@@ -286,6 +286,26 @@ public class ErpFinanceQuotationServiceImpl extends ServiceImpl<ErpFinanceQuotat
         order.setNumber(number);
         //报价单Id
         order.setQuotationId(quotation.getId());
+        //客户编码
+        order.setCustomNumber(quotation.getCustomNumber());
+        //出口仓库
+        order.setOutboundWarehouse(quotation.getOutboundWarehouse());
+        //定单签订时间
+        order.setOrderSigningDate(new Date());
+        //产品成本总价
+        order.setProductTotalCost(quotation.getTotalCost());
+        //销售原价总额（不含税）
+        order.setTotalOriginalPrice(quotation.getTotalOriginalPrice());
+        //优惠金额
+        order.setDiscountAmount(quotation.getDiscountAmount());
+        //整单折扣率
+        order.setDiscountRate(quotation.getDiscountRate());
+        //订单毛利率
+        order.setOrderGrossProfitMargin(quotation.getQuotationGrossMargin());
+        //销售订单金额
+        order.setAgreedTotalPrice(quotation.getAgreedTotalPrice());
+
+        // TODO: 2025/7/8 通过客户编码查询送货地址，结算期限信息
 
 
         saleOrderService.saveOrUpdate(order);

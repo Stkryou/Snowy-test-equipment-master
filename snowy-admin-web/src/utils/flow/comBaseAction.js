@@ -269,20 +269,15 @@ export const openNodeForm = (cell, nodeRef, isShow = true) => {
 		let data = {}
 		const uid = cell.id
 		let { shape } = cell
-		if (
-			shape === 'custom-node-task' 
-		
-		) {
+		if (shape === 'custom-node-task') {
 			data = { uid }
-			
-					nodeRef.nodeInfoRef.value.showDiag(uid, cell)
-				
-			
-			} else {
-				return
-			}
+
+			nodeRef.nodeInfoRef.value.showDiag(uid, cell)
+		} else {
+			return
 		}
 	}
+}
 /**
  * 打开线条
  * @param {*} edge

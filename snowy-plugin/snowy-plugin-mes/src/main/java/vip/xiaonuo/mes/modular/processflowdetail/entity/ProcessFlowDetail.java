@@ -66,5 +66,5 @@ public class ProcessFlowDetail extends CommonEntity {
     /** 电子作业指导书 */
     @Schema(description = "电子作业指导书")
     @TableField(exist = false)
-    private List<BizMesFile> sopUrl;;
+    private List<BizMesFile> sopUrls;;
 }

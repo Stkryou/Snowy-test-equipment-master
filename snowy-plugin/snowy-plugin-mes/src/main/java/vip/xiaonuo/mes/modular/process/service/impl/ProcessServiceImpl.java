@@ -14,6 +14,7 @@ package vip.xiaonuo.mes.modular.process.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -83,14 +84,16 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         process.setProcessCode(mesAutoinsService.getAutoIns("PR",false));
         this.save(process);
         if(ObjectUtil.isNotEmpty(processAddParam.getIfCommon()) && processAddParam.getIfCommon()){
-            BizMesFile sopUrl = processAddParam.getSopUrl().get(0);
-            sopUrl.setParentId(process.getId());
-            sopUrl.setParentId(process.getId());
-            sopUrl.setFileTitle(sopUrl.getFileTitle());
-            sopUrl.setFileUrl(sopUrl.getFileUrl());
-            sopUrl.setFileType(2);
-            sopUrl.setFileSuffix(sopUrl.getFileSuffix());
-            bizMesFileService.save(sopUrl);
+            // 保存所有SOP文件
+            for (BizMesFile sopFile : processAddParam.getSopUrls()) {
+                BizMesFile fileEntity = new BizMesFile();
+                fileEntity.setParentId(process.getId());
+                fileEntity.setFileTitle(sopFile.getFileTitle());
+                fileEntity.setFileUrl(sopFile.getFileUrl());
+                fileEntity.setFileType(2); // 2表示SOP文件类型
+                fileEntity.setFileSuffix(sopFile.getFileSuffix());
+                bizMesFileService.save(fileEntity);
+            }
         }
     }
 
@@ -101,14 +104,24 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         BeanUtil.copyProperties(processEditParam, process);
         this.updateById(process);
         if(processEditParam.getIfCommon()){
-            BizMesFile sopUrl = processEditParam.getSopUrl().get(0);
-            sopUrl.setParentId(process.getId());
-            sopUrl.setFileTitle(sopUrl.getFileTitle());
-            sopUrl.setFileUrl(sopUrl.getFileUrl());
-            sopUrl.setFileType(2);
-            sopUrl.setFileSuffix(sopUrl.getFileSuffix());
-            bizMesFileService.remove(new QueryWrapper<BizMesFile>().lambda().eq(BizMesFile::getParentId, processEditParam.getId()));
-            bizMesFileService.save(sopUrl);
+            // 先删除原有的SOP文件
+            bizMesFileService.remove(new QueryWrapper<BizMesFile>()
+                    .lambda()
+                    .eq(BizMesFile::getParentId, processEditParam.getId())
+                    .eq(BizMesFile::getFileType, 2)); // 只删除SOP类型的文件
+
+            // 保存新的SOP文件
+            if (CollectionUtil.isNotEmpty(processEditParam.getSopUrls())) {
+                for (BizMesFile sopFile : processEditParam.getSopUrls()) {
+                    BizMesFile fileEntity = new BizMesFile();
+                    fileEntity.setParentId(process.getId());
+                    fileEntity.setFileTitle(sopFile.getFileTitle());
+                    fileEntity.setFileUrl(sopFile.getFileUrl());
+                    fileEntity.setFileType(2); // 2表示SOP文件类型
+                    fileEntity.setFileSuffix(sopFile.getFileSuffix());
+                    bizMesFileService.save(fileEntity);
+                }
+            }
         }
     }
 
@@ -145,7 +158,18 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     }
 
     private void extracted(Process x) {
-        BizMesFile esopFile = bizMesFileService.getOne(new QueryWrapper<BizMesFile>().lambda().eq(BizMesFile::getParentId, x.getId()).orderByDesc(BizMesFile::getId).last("limit 1"), true);
-        Optional.ofNullable(esopFile).ifPresent(y-> x.setSopUrl(ListUtil.of(y)));
+        // 1. 查询所有关联的SOP文件（不再限制数量）
+        List<BizMesFile> sopFiles = bizMesFileService.list(
+                new QueryWrapper<BizMesFile>()
+                        .lambda()
+                        .eq(BizMesFile::getParentId, x.getId())
+                        .eq(BizMesFile::getFileType, 2) // 2表示SOP文件类型
+                        .orderByDesc(BizMesFile::getId) // 保持按ID降序
+        );
+
+        // 2. 设置到Process对象中
+        if (CollectionUtil.isNotEmpty(sopFiles)) {
+            x.setSopUrls(sopFiles); // 改为setSopUrls接收列表
+        }
     }
 }

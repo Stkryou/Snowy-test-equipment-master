@@ -26,7 +26,11 @@ export default {
 		return request('detail', data, 'get')
 	},
 	//销售订单确认
-	erpSaleOrderConform(data){
+	erpSaleOrderConform(data) {
 		return request('conform', data, 'post')
+	},
+	//销售定单下推-生成计划
+	erpSaleOrderPushDownPlan(data) {
+		return request('pushDownSCJH', data, 'post')
 	}
 }

@@ -25,10 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.erp.modular.erpsaleorder.entity.ErpSaleOrder;
-import vip.xiaonuo.erp.modular.erpsaleorder.param.ErpSaleOrderAddParam;
-import vip.xiaonuo.erp.modular.erpsaleorder.param.ErpSaleOrderEditParam;
-import vip.xiaonuo.erp.modular.erpsaleorder.param.ErpSaleOrderIdParam;
-import vip.xiaonuo.erp.modular.erpsaleorder.param.ErpSaleOrderPageParam;
+import vip.xiaonuo.erp.modular.erpsaleorder.param.*;
 import vip.xiaonuo.erp.modular.erpsaleorder.service.ErpSaleOrderService;
 
 import jakarta.annotation.Resource;
@@ -125,12 +122,12 @@ public class ErpSaleOrderController {
     /**
      * 销售订单生成生产计划
      */
-    @Operation(summary = "销售订单生成生产计划")
-    @SaCheckPermission("/erp/erpsaleorder/toproductplan")
-    @PostMapping("/erp/erpsaleorder/toproductplan")
-    public CommonResult<JSONObject> generateProductPlan(@RequestBody @Valid ErpSaleOrder saleOrder){
-        return CommonResult.data(erpSaleOrderService.generateProductPlan(saleOrder));
-    }
+//    @Operation(summary = "销售订单生成生产计划")
+//    @SaCheckPermission("/erp/erpsaleorder/toproductplan")
+//    @PostMapping("/erp/erpsaleorder/toproductplan")
+//    public CommonResult<JSONObject> generateProductPlan(@RequestBody @Valid ErpSaleOrder saleOrder){
+//        return CommonResult.data(erpSaleOrderService.generateProductPlan(saleOrder));
+//    }
 
     /**
      * 销售订单确认
@@ -140,6 +137,13 @@ public class ErpSaleOrderController {
     @PostMapping("/erp/erpsaleorder/conform")
     public CommonResult<JSONObject> saleOrderConform(@RequestBody @Valid ErpSaleOrder saleOrder){
         return CommonResult.data(erpSaleOrderService.saleOrderConform(saleOrder));
+    }
+
+    @Operation(summary = "销售订单下推-生产计划")
+    @SaCheckPermission("/erp/erpsaleorder/pushDownSCJH")
+    @PostMapping("/erp/erpsaleorder/pushDownSCJH")
+    public CommonResult<JSONObject> pushDownSCJH(@RequestBody @Valid ErpSaleOrderSCJHParam scjhParam){
+        return CommonResult.data(erpSaleOrderService.pushDownSCJH(scjhParam));
     }
 
 }

@@ -16,10 +16,7 @@ import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import vip.xiaonuo.erp.modular.erpsaleorder.entity.ErpSaleOrder;
-import vip.xiaonuo.erp.modular.erpsaleorder.param.ErpSaleOrderAddParam;
-import vip.xiaonuo.erp.modular.erpsaleorder.param.ErpSaleOrderEditParam;
-import vip.xiaonuo.erp.modular.erpsaleorder.param.ErpSaleOrderIdParam;
-import vip.xiaonuo.erp.modular.erpsaleorder.param.ErpSaleOrderPageParam;
+import vip.xiaonuo.erp.modular.erpsaleorder.param.*;
 
 import java.util.List;
 
@@ -84,7 +81,7 @@ public interface ErpSaleOrderService extends IService<ErpSaleOrder> {
      * @param saleOrder
      * @return
      */
-    JSONObject generateProductPlan(ErpSaleOrder saleOrder);
+//    JSONObject generateProductPlan(ErpSaleOrder saleOrder);
 
     /**
      * 销售订单确认
@@ -92,5 +89,7 @@ public interface ErpSaleOrderService extends IService<ErpSaleOrder> {
      * @return
      */
     JSONObject saleOrderConform(ErpSaleOrder saleOrder);
+
+    JSONObject pushDownSCJH(ErpSaleOrderSCJHParam scjhParam);
 
 }

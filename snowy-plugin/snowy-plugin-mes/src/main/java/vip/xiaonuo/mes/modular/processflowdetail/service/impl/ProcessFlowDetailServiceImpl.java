@@ -15,6 +15,7 @@ package vip.xiaonuo.mes.modular.processflowdetail.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -124,12 +125,16 @@ public class ProcessFlowDetailServiceImpl extends ServiceImpl<ProcessFlowDetailM
 
     @Override
     public List<BizMesFile> getEsopByProcessDetailId(String flowChatId,String processId) {
-        List<BizMesFile> list = bizMesFileService.list(new QueryWrapper<BizMesFile>().lambda().eq(BizMesFile::getParentId, flowChatId).orderByDesc(BizMesFile::getId).last("limit 1"));
+        List<BizMesFile> list = bizMesFileService.list(new QueryWrapper<BizMesFile>().lambda().eq(BizMesFile::getParentId, flowChatId).orderByDesc(BizMesFile::getId));
         if(CollUtil.isEmpty(list)) {
             Process process = processService.queryEntity(processId);
             if(ObjectUtil.isNotNull(process) && process.getIfCommon()) {
                 return bizMesFileService.list(new QueryWrapper<BizMesFile>().lambda().eq(BizMesFile::getParentId, processId));
             }
+//            ProcessFlowDetail processFlowDetail = this.getById(processId);
+//            if(ObjectUtil.isNotNull(processFlowDetail)) {
+//                return bizMesFileService.list(new QueryWrapper<BizMesFile>().lambda().eq(BizMesFile::getParentId, processId));
+//            }
         }
         return list;
     }
@@ -137,24 +142,48 @@ public class ProcessFlowDetailServiceImpl extends ServiceImpl<ProcessFlowDetailM
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void saveOrUpdate(ProcessFlowDetailSaveOrUpdateParam saveOrUpdateParam) {
-        ProcessFlow processFlow = processFlowService.queryEntity(saveOrUpdateParam.getId());
-        processFlow.setCells(saveOrUpdateParam.getCells());
-        processFlowService.saveOrUpdate(processFlow);
-        this.remove(new QueryWrapper<ProcessFlowDetail>().lambda().in(ProcessFlowDetail::getFlowCode,processFlow.getFlowCode()));
-        List<ProcessFlowDetailAddParam> details = saveOrUpdateParam.getDetails();
-        if(CollUtil.isNotEmpty(details)) {
-            List<ProcessFlowDetail> processFlowDetails = BeanUtil.copyToList(details, ProcessFlowDetail.class);
-            processFlowDetails.forEach(y->y.setFlowCode(processFlow.getFlowCode()));
-            this.saveOrUpdateBatch(processFlowDetails);
-            processFlowDetails.stream().forEach(x->{
-                if (CollUtil.isNotEmpty(x.getSopUrl())){
-                    x.getSopUrl().stream().forEach(sop->{
-                        sop.setParentId(x.getFlowChartId());
-                    });
-                    bizMesFileService.saveBatch(x.getSopUrl());
-                }
-            });
+        if(ObjectUtil.isNotEmpty(saveOrUpdateParam.getProcessId())){
+            Process process = processService.queryEntity(saveOrUpdateParam.getProcessId());
+            if(ObjectUtil.isNotEmpty(process)){
+                    // 先删除原有的SOP文件
+//                    bizMesFileService.remove(new QueryWrapper<BizMesFile>()
+//                            .lambda()
+//                            .eq(BizMesFile::getParentId, saveOrUpdateParam.getFlowChatId())
+//                            .eq(BizMesFile::getFileType, 2)); // 只删除SOP类型的文件
+                    // 保存新的SOP文件
+                    if (ObjectUtil.isNotEmpty(saveOrUpdateParam.getFileUrl())) {
+//                        for (BizMesFile sopFile : .getSopUrls()) {
+                            BizMesFile fileEntity = new BizMesFile();
+                            fileEntity.setParentId(saveOrUpdateParam.getFlowChatId());
+                            fileEntity.setFileTitle(saveOrUpdateParam.getFileTitle());
+                            fileEntity.setFileUrl(saveOrUpdateParam.getFileUrl());
+                            fileEntity.setFileType(2); // 2表示SOP文件类型
+                            fileEntity.setFileSuffix(saveOrUpdateParam.getFileSuffix());
+                            bizMesFileService.save(fileEntity);
+//                        }
+                    }
+            }
+        }else{
+            ProcessFlow processFlow = processFlowService.queryEntity(saveOrUpdateParam.getId());
+            processFlow.setCells(saveOrUpdateParam.getCells());
+            processFlowService.saveOrUpdate(processFlow);
+            this.remove(new QueryWrapper<ProcessFlowDetail>().lambda().in(ProcessFlowDetail::getFlowCode,processFlow.getFlowCode()));
+            List<ProcessFlowDetailAddParam> details = saveOrUpdateParam.getDetails();
+            if(CollUtil.isNotEmpty(details)) {
+                List<ProcessFlowDetail> processFlowDetails = BeanUtil.copyToList(details, ProcessFlowDetail.class);
+                processFlowDetails.forEach(y->y.setFlowCode(processFlow.getFlowCode()));
+                this.saveOrUpdateBatch(processFlowDetails);
+                processFlowDetails.stream().forEach(x->{
+                    if (CollUtil.isNotEmpty(x.getSopUrls())){
+                        x.getSopUrls().stream().forEach(sop->{
+                            sop.setParentId(x.getFlowChartId());
+                        });
+                        bizMesFileService.saveBatch(x.getSopUrls());
+                    }
+                });
+            }
         }
+
     }
 
     @Override
