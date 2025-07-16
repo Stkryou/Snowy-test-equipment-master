@@ -155,16 +155,18 @@
 		const ids = selectedRowKeys.value
 		if (!ids || ids.length === 0) {
 			message.warn('请至少选中一个模版导出')
+			return
 		}
-		try {
-			const res = qualityManagementInspectionDefModelApi.exportModel(ids)
-			downloadUtil.resultDownloadZip(res)
-			if (res.status === 200) {
+
+		qualityManagementInspectionDefModelApi
+			.exportModel(ids)
+			.then((res) => {
+				downloadUtil.resultDownloadZip(res)
 				message.success('导出成功')
-			}
-		} catch (error) {
-			message.error('导出失败: ' + error.message)
-		}
+			})
+			.catch((error) => {
+				message.error('导出失败: ' + (error.message || '未知错误'))
+			})
 	}
 
 	// 处理搜索
