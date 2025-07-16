@@ -16,6 +16,9 @@ import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.erp.modular.erpbasicprocess.entity.ErpBasicProcess;
+import vip.xiaonuo.erp.modular.erpbasicproduct.entity.ErpBasicProduct;
+
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -120,4 +123,24 @@ public class ErpBasicProductBom {
     @Schema(description = "更新用户")
     @TableField(fill = FieldFill.UPDATE)
     private String updateUser;
+
+    // 父产品
+    private String parentProductId;
+    @TableField(exist = false)
+    private ErpBasicProduct parentProduct;
+
+    // 子组件
+    private String componentProductId;
+    @TableField(exist = false)
+    private ErpBasicProduct componentProduct;
+
+    // 工序
+//    private String processId;
+    @TableField(exist = false)
+    private ErpBasicProcess process;
+
+    private BigDecimal quantity; // 组件数量
+    private Integer level;      // BOM层级
+
+
 }

@@ -91,4 +91,11 @@ public interface QmsQualityManagementInspectionDefModelService extends IService<
      * @param response
      */
     void getQmsModTemplate(HttpServletResponse response) throws IOException;
+
+    /**
+     * 导出模版
+     * @param ids
+     * @param response
+     */
+    void exportModel(String[] ids, HttpServletResponse response) throws IOException;
 }

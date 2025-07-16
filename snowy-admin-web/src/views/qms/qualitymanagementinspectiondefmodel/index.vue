@@ -35,6 +35,7 @@
 						<template #icon><plus-outlined /></template>
 						新增
 					</a-button>
+					<a-button type="primary" @click="exportModel"> 导出模版 </a-button>
 					<a-button @click="handleImport">
 						<template #icon><import-outlined /></template>
 						<span>{{ $t('common.imports') }}</span>
@@ -85,6 +86,8 @@
 	import Form from './components/form.vue'
 	import qualityManagementInspectionDefModelApi from '@/api/qms/qualityManagementInspectionDefModelApi'
 	import Qualitymanagementimport from './components/qualitymanagementimport.vue'
+	import { message } from 'ant-design-vue'
+	import downloadUtil from '@/utils/downloadUtil'
 
 	// 组件引用
 	const searchFormRef = ref()
@@ -146,6 +149,22 @@
 		return qualityManagementInspectionDefModelApi
 			.qualityManagementInspectionDefModelPage(Object.assign(parameter, searchFormParam))
 			.then((data) => data)
+	}
+
+	const exportModel = () => {
+		const ids = selectedRowKeys.value
+		if (!ids || ids.length === 0) {
+			message.warn('请至少选中一个模版导出')
+		}
+		try {
+			const res = qualityManagementInspectionDefModelApi.exportModel(ids)
+			downloadUtil.resultDownloadZip(res)
+			if (res.status === 200) {
+				message.success('导出成功')
+			}
+		} catch (error) {
+			message.error('导出失败: ' + error.message)
+		}
 	}
 
 	// 处理搜索

@@ -14,6 +14,7 @@ package vip.xiaonuo.erp.modular.erpbasicproduct.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.hutool.json.JSONObject;
+//import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -151,6 +152,14 @@ public class ErpBasicProductController {
     public void exportProduct(HttpServletResponse response) throws IOException {
         erpBasicProductService.exportProduct(response);
     }
+
+    @Operation(summary = "获取产品属性分类信息")
+    @SaCheckPermission("/erp/erpbasicproduct/getProductCategories")
+    @GetMapping("/erp/erpbasicproduct/getProductCategories")
+    public CommonResult<JSONObject> getProductCategories(){
+        return CommonResult.data(erpBasicProductService.getProductCategories());
+    }
+
 
 
 

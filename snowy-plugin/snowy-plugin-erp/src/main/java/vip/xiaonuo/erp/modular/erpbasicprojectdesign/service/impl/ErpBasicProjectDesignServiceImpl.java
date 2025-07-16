@@ -38,9 +38,13 @@ import vip.xiaonuo.erp.modular.erpbasicprojectdesign.param.ErpBasicProjectDesign
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.param.ErpBasicProjectDesignIdParam;
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.param.ErpBasicProjectDesignPageParam;
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.service.ErpBasicProjectDesignService;
+import vip.xiaonuo.erp.modular.erpbasicprojectproduct.entity.ErpBasicProjectProduct;
+import vip.xiaonuo.erp.modular.erpbasicprojectproduct.param.ErpBasicProjectProductAddParam;
+import vip.xiaonuo.erp.modular.erpbasicprojectproduct.service.ErpBasicProjectProductService;
 import vip.xiaonuo.erp.modular.erpfinancequotation.service.ErpFinanceQuotationService;
 
 import java.io.File;
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -54,6 +58,9 @@ public class ErpBasicProjectDesignServiceImpl extends ServiceImpl<ErpBasicProjec
 
     @Autowired
     private ErpFinanceQuotationService financeQuotationService;
+
+    @Autowired
+    private ErpBasicProjectProductService projectProductService;
 
     @Override
     public Page<ErpBasicProjectDesign> page(ErpBasicProjectDesignPageParam erpBasicProjectDesignPageParam) {
@@ -192,6 +199,23 @@ public class ErpBasicProjectDesignServiceImpl extends ServiceImpl<ErpBasicProjec
             log.error(">>> 数据导入异常：", e);
             return JSONUtil.createObj().set("success", false).set("index", i + 1).set("msg", "数据导入异常");
         }
+    }
+
+    @Override
+    public void addProductToProject(String projectId, String productId, BigDecimal quantity) {
+        // 业务校验
+        QueryWrapper<ErpBasicProjectProduct> queryWrapper = new QueryWrapper<ErpBasicProjectProduct>().checkSqlInjection();
+        queryWrapper.lambda().eq(ErpBasicProjectProduct::getProjectId, projectId).eq(ErpBasicProjectProduct::getProductId, productId);
+        if (projectProductService.exists(queryWrapper)) {
+            throw new CommonException("该产品已存在于当前方案中");
+        }
+
+        // 创建关联
+        ErpBasicProjectProductAddParam rel = new ErpBasicProjectProductAddParam();
+        rel.setProjectId(projectId);
+        rel.setProductId(productId);
+        rel.setQuantity(quantity);
+        projectProductService.add(rel);
     }
 
 

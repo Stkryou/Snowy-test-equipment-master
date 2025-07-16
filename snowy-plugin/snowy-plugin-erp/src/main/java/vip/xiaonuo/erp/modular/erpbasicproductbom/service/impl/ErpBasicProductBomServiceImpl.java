@@ -31,9 +31,6 @@ import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
-import vip.xiaonuo.erp.modular.erpbasicprocess.entity.ErpBasicProcess;
-import vip.xiaonuo.erp.modular.erpbasicprocess.param.ErpBasicProcessAddParam;
-import vip.xiaonuo.erp.modular.erpbasicproduct.entity.ErpBasicProduct;
 import vip.xiaonuo.erp.modular.erpbasicproduct.service.ErpBasicProductService;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.entity.ErpBasicProductBom;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.mapper.ErpBasicProductBomMapper;
@@ -41,13 +38,15 @@ import vip.xiaonuo.erp.modular.erpbasicproductbom.param.ErpBasicProductBomAddPar
 import vip.xiaonuo.erp.modular.erpbasicproductbom.param.ErpBasicProductBomEditParam;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.param.ErpBasicProductBomIdParam;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.param.ErpBasicProductBomPageParam;
+import vip.xiaonuo.erp.modular.erpbasicproductbom.param.vo.BomNodeVO;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.service.ErpBasicProductBomService;
-import vip.xiaonuo.erp.modular.erpbasicprojectdesign.entity.ErpBasicProjectDesign;
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.service.ErpBasicProjectDesignService;
+import vip.xiaonuo.erp.modular.erpbasicprojectproduct.entity.ErpBasicProjectProduct;
+import vip.xiaonuo.erp.modular.erpbasicprojectproduct.service.ErpBasicProjectProductService;
 
 import java.io.File;
-import java.util.HashMap;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * ERP基础数据产品BOM表Service接口实现类
@@ -64,6 +63,9 @@ public class ErpBasicProductBomServiceImpl extends ServiceImpl<ErpBasicProductBo
 
     @Autowired
     private ErpBasicProductService productService;
+
+    @Autowired
+    private ErpBasicProjectProductService projectProductService;
 
     @Override
     public Page<ErpBasicProductBom> page(ErpBasicProductBomPageParam erpBasicProductBomPageParam) {
@@ -204,6 +206,43 @@ public class ErpBasicProductBomServiceImpl extends ServiceImpl<ErpBasicProductBo
             log.error(">>> 数据导入异常：", e);
             return JSONUtil.createObj().set("success", false).set("index", i + 1).set("msg", "数据导入异常");
         }
+    }
+
+    @Override
+    public List<BomNodeVO> getBomTree(String productId) {
+        List<ErpBasicProductBom> childBoms = this.findByParentProductId(productId);
+        return childBoms.stream()
+                .map(bom -> {
+                    BomNodeVO node = new BomNodeVO();
+                    node.setProduct(productService.getById(bom.getComponentProductId()));
+                    node.setQuantity(bom.getQuantity());
+                    node.setChildren(getBomTree(bom.getComponentProductId())); // 递归调用
+                    return node;
+                })
+                .collect(Collectors.toList());
+    }
+
+    private List<ErpBasicProductBom> findByParentProductId(String productId){
+        QueryWrapper<ErpBasicProductBom> queryWrapper = new QueryWrapper<ErpBasicProductBom>().checkSqlInjection();
+        queryWrapper.lambda().eq(ErpBasicProductBom::getParentProductId, productId);
+
+        return this.list(queryWrapper);
+    }
+
+    @Override
+    public List<BomNodeVO> generateProjectBom(String projectId) {
+        List<ErpBasicProjectProduct> projectProducts = projectProductService.list(
+                new QueryWrapper<ErpBasicProjectProduct>().lambda().eq(ErpBasicProjectProduct::getProjectId, projectId)
+        );
+        return projectProducts.stream()
+                .map(pp -> {
+                    BomNodeVO root = new BomNodeVO();
+                    root.setProduct(productService.getById(pp.getProductId()));
+                    root.setQuantity(pp.getQuantity());
+                    root.setChildren(this.getBomTree(pp.getProductId())); // 调用BomService
+                    return root;
+                })
+                .collect(Collectors.toList());
     }
 
 }

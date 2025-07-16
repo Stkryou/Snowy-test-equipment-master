@@ -125,6 +125,7 @@
 			const result = await qualityManagmentInspectionItemApi.qualityManagmentInspectionItemPage({
 				...parameter,
 				productNumber: formData.value.productNumber,
+				modelId: formData.value.modelId,
 				checkType: formData.value.checkType
 			})
 

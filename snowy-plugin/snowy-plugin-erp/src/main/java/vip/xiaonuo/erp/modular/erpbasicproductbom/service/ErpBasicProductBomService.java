@@ -21,6 +21,7 @@ import vip.xiaonuo.erp.modular.erpbasicproductbom.param.ErpBasicProductBomAddPar
 import vip.xiaonuo.erp.modular.erpbasicproductbom.param.ErpBasicProductBomEditParam;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.param.ErpBasicProductBomIdParam;
 import vip.xiaonuo.erp.modular.erpbasicproductbom.param.ErpBasicProductBomPageParam;
+import vip.xiaonuo.erp.modular.erpbasicproductbom.param.vo.BomNodeVO;
 
 import java.util.List;
 
@@ -82,4 +83,7 @@ public interface ErpBasicProductBomService extends IService<ErpBasicProductBom> 
 
     JSONObject importBom(MultipartFile file);
 
+    List<BomNodeVO> getBomTree(String productId);
+
+    List<BomNodeVO> generateProjectBom(String projectId);
 }

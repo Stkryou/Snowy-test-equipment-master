@@ -13,6 +13,7 @@
 package vip.xiaonuo.erp.modular.erpbasicproduct.service;
 
 import cn.hutool.json.JSONObject;
+//import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import jakarta.servlet.http.HttpServletResponse;
@@ -92,5 +93,8 @@ public interface ErpBasicProductService extends IService<ErpBasicProduct> {
 
     //导出产品信息
     void exportProduct(HttpServletResponse response) throws IOException;
+
+    //导出分类信息
+    JSONObject getProductCategories();
 
 }

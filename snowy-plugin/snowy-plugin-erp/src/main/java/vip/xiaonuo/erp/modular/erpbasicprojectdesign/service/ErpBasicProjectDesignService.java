@@ -22,6 +22,7 @@ import vip.xiaonuo.erp.modular.erpbasicprojectdesign.param.ErpBasicProjectDesign
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.param.ErpBasicProjectDesignIdParam;
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.param.ErpBasicProjectDesignPageParam;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -81,4 +82,6 @@ public interface ErpBasicProjectDesignService extends IService<ErpBasicProjectDe
     ErpBasicProjectDesign queryEntity(String id);
 
     JSONObject importProjectDesign(MultipartFile file);
+
+    void addProductToProject(String projectId, String productId, BigDecimal quantity);
 }

@@ -201,22 +201,16 @@ public class BizEquipmentBasicInfo extends CommonEntity {
     private String category;
 
     /**
+     * 是否需要校准
+     */
+    @Schema(description = "是否需要校准")
+    private Boolean needCalibration;
+
+    /**
      * 校准日期
      */
     @Schema(description = "校准日期")
     private Date calibrationDate;
-
-    /**
-     * 校准证书编号
-     */
-    @Schema(description = "校准证书编号")
-    private String calibrationCertificateNumber;
-
-    /**
-     * 校准结果
-     */
-    @Schema(description = "校准结果")
-    private String calibrationResult;
 
     /**
      * 校验周期
@@ -229,6 +223,24 @@ public class BizEquipmentBasicInfo extends CommonEntity {
      */
     @Schema(description = "计划校准日期")
     private Date scheduledCalibrationDate;
+
+    /**
+     * 校准预警
+     */
+    @Schema(description = "校准预警")
+    private String calibrationWarning;
+
+    /**
+     * 校准证书编号
+     */
+    @Schema(description = "校准证书编号")
+    private String calibrationCertificateNumber;
+
+    /**
+     * 校准结果
+     */
+    @Schema(description = "校准结果")
+    private String calibrationResult;
 
     /**
      * 报告有效性

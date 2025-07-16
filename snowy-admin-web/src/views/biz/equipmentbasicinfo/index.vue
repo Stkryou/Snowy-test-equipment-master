@@ -317,7 +317,7 @@
 				// 获取全部数据
 				const res = await bizEquipmentBasicInfoApi.bizEquipmentBasicInfoPage({
 					current: 1,
-					size: res.total, // 设置足够大的size获取所有数据
+					size: 9999, // 设置足够大的size获取所有数据
 					...searchFormState
 				})
 

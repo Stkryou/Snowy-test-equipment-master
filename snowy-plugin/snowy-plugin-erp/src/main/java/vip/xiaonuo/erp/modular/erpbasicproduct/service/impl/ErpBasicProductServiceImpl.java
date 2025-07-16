@@ -18,6 +18,7 @@ import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.qrcode.QrCodeException;
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
@@ -28,9 +29,11 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
@@ -41,10 +44,7 @@ import vip.xiaonuo.common.util.CommonResponseUtil;
 import vip.xiaonuo.common.util.FieldHandler;
 import vip.xiaonuo.erp.modular.erpbasicproduct.entity.ErpBasicProduct;
 import vip.xiaonuo.erp.modular.erpbasicproduct.mapper.ErpBasicProductMapper;
-import vip.xiaonuo.erp.modular.erpbasicproduct.param.ErpBasicProductAddParam;
-import vip.xiaonuo.erp.modular.erpbasicproduct.param.ErpBasicProductEditParam;
-import vip.xiaonuo.erp.modular.erpbasicproduct.param.ErpBasicProductIdParam;
-import vip.xiaonuo.erp.modular.erpbasicproduct.param.ErpBasicProductPageParam;
+import vip.xiaonuo.erp.modular.erpbasicproduct.param.*;
 import vip.xiaonuo.erp.modular.erpbasicproduct.service.ErpBasicProductService;
 import vip.xiaonuo.erp.modular.erpbasicprojectdesign.service.ErpBasicProjectDesignService;
 
@@ -52,10 +52,10 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * ERP基础数据产品表Service接口实现类
@@ -74,6 +74,9 @@ public class ErpBasicProductServiceImpl extends ServiceImpl<ErpBasicProductMappe
         QueryWrapper<ErpBasicProduct> queryWrapper = new QueryWrapper<ErpBasicProduct>().checkSqlInjection();
         if(ObjectUtil.isNotEmpty(erpBasicProductPageParam.getNumber())) {
             queryWrapper.lambda().eq(ErpBasicProduct::getNumber, erpBasicProductPageParam.getNumber());
+        }
+        if(ObjectUtil.isNotEmpty(erpBasicProductPageParam.getAttribute())) {
+            queryWrapper.lambda().eq(ErpBasicProduct::getAttribute, erpBasicProductPageParam.getAttribute());
         }
         if(ObjectUtil.isNotEmpty(erpBasicProductPageParam.getType())) {
             queryWrapper.lambda().eq(ErpBasicProduct::getType, erpBasicProductPageParam.getType());
@@ -274,4 +277,112 @@ public class ErpBasicProductServiceImpl extends ServiceImpl<ErpBasicProductMappe
         }
     }
 
+    @Override
+    public JSONObject getProductCategories() {
+        // 1. 查询所有产品数据
+        QueryWrapper<ErpBasicProduct> queryWrapper = new QueryWrapper<ErpBasicProduct>().checkSqlInjection();
+        queryWrapper.lambda().select(ErpBasicProduct::getAttribute, ErpBasicProduct::getType);
+        List<ErpBasicProduct> productList = this.list(queryWrapper);
+
+        if (CollectionUtils.isEmpty(productList)) {
+            // 使用 Hutool 的 put 方法替代 fluentPut
+            return new JSONObject().set("data", Collections.emptyList());
+        }
+
+        // 2. 按 attribute 分组 type
+        Map<String, List<ErpBasicProduct>> productsByAttribute = productList.stream()
+                .collect(Collectors.groupingBy(ErpBasicProduct::getAttribute));
+
+        // 3. 构建结果（带去重）
+        List<CategoryResponseDTO> result = new ArrayList<>();
+
+        // 用于生成唯一 code 的计数器
+        Map<String, Integer> attributeCodeCounter = new HashMap<>();
+        Map<String, Integer> categoryCodeCounter = new HashMap<>();
+
+        for (Map.Entry<String, List<ErpBasicProduct>> entry : productsByAttribute.entrySet()) {
+            String attribute = entry.getKey();
+            List<ErpBasicProduct> products = entry.getValue();
+
+            // 生成 attributeCode (A001 格式)
+            String attributeCode = generateCode("A", attributeCodeCounter);
+
+            // attributeName 直接使用 attribute 字段的值
+            String attributeName = attribute; // 如果需要映射，可以在这里转换
+
+            // 使用 TreeSet 对 categories 进行去重，基于 categoryName
+            // 注意：TreeSet 需要一个 Comparator，我们基于 categoryName 进行比较
+            Set<CategoryDTO> uniqueCategories = products.stream()
+                    .map(product -> {
+                        // 生成 categoryCode (C001格式)
+                        String categoryCode = generateCode("C", categoryCodeCounter);
+                        return new CategoryDTO(categoryCode, product.getType());
+                    })
+                    .collect(Collectors.toCollection(
+                            () -> new TreeSet<>(
+                                    Comparator.comparing(CategoryDTO::getCategoryName) // 基于 categoryName 去重
+                            )
+                    ));
+
+            // 构建响应 DTO
+            CategoryResponseDTO responseDTO = new CategoryResponseDTO();
+            responseDTO.setAttributeCode(attributeCode);
+            responseDTO.setAttributeName(attributeName);
+            responseDTO.setCategories(new ArrayList<>(uniqueCategories));
+
+            result.add(responseDTO);
+        }
+
+        // 4. 构建最终返回的 JSON 结构（使用 put 替代 fluentPut）
+        JSONObject response = new JSONObject();
+        response.set("data", result); // 关键修改：用 put 替代 fluentPut
+
+        return response;
+    }
+
+    /**
+     * 生成唯一编码（A001、C001 等格式）
+     */
+    private String generateCode(String prefix, Map<String, Integer> counter) {
+        int count = counter.getOrDefault(prefix, 0) + 1;
+        counter.put(prefix, count);
+        return prefix + String.format("%03d", count);
+    }
+
+    // DTO 定义（保持不变）
+    @Data
+    class CategoryResponseDTO {
+        private String attributeCode;
+        private String attributeName;
+        private List<CategoryDTO> categories;
+    }
+
+    @Data
+    class CategoryDTO {
+        private String categoryCode;
+        private String categoryName;
+
+        public CategoryDTO(String categoryCode, String categoryName) {
+            this.setCategoryCode(categoryCode);
+            this.setCategoryName(categoryName);
+        }
+        /**
+         * 重写 equals 方法，仅基于 categoryName 判断是否相等
+         */
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (o == null || getClass() != o.getClass()) return false;
+            CategoryDTO that = (CategoryDTO) o;
+            return Objects.equals(categoryName, that.categoryName);
+        }
+
+        /**
+         * 重写 hashCode 方法，仅基于 categoryName 生成哈希码
+         */
+        @Override
+        public int hashCode() {
+            return Objects.hash(categoryName);
+        }
+    }
 }

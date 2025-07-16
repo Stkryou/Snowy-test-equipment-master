@@ -24,5 +24,9 @@ export default {
 	// 获取ERP基础数据产品表详情
 	erpBasicProductDetail(data) {
 		return request('detail', data, 'get')
+	},
+	//获取erp基础数据产品分类信息
+	getProductCategories(data) {
+		return request('getProductCategories', data, 'get')
 	}
 }

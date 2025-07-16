@@ -45,6 +45,7 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualit
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualityManagmentInspectionItemPageParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.service.QmsQualityManagmentInspectionItemService;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectiontask.constants.QmsQualityManagmentInspectionConstants;
+import vip.xiaonuo.ten.api.TenApi;
 
 import java.io.File;
 import java.util.List;
@@ -64,6 +65,9 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
     @Autowired
     private QmsQualityManagementInspectionDefModelService qmsQualityManagementInspectionDefModelService;
 
+    @Autowired
+    private TenApi tenApi;
+
     @Override
     public Page<QmsQualityManagmentInspectionItem> page(QmsQualityManagmentInspectionItemPageParam qmsQualityManagmentInspectionItemPageParam) {
         QueryWrapper<QmsQualityManagmentInspectionItem> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionItem>().checkSqlInjection();
@@ -71,7 +75,7 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getProductName())) {
             QueryWrapper<QmsQualityManagementInspectionDefModel> query = new QueryWrapper<QmsQualityManagementInspectionDefModel>().checkSqlInjection();
             QmsQualityManagementInspectionDefModel model = qmsQualityManagementInspectionDefModelService.getOne(query.lambda().eq(QmsQualityManagementInspectionDefModel::getProductName,
-                    qmsQualityManagmentInspectionItemPageParam.getProductName()));
+                    qmsQualityManagmentInspectionItemPageParam.getProductName()).eq(QmsQualityManagementInspectionDefModel::getId, qmsQualityManagmentInspectionItemPageParam.getModelId()));
             if(ObjectUtil.isNotEmpty(model)) {
                 queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getModelId, model.getId());
             }else{
@@ -82,7 +86,7 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getProductNumber())) {
             QueryWrapper<QmsQualityManagementInspectionDefModel> query = new QueryWrapper<QmsQualityManagementInspectionDefModel>().checkSqlInjection();
             QmsQualityManagementInspectionDefModel model = qmsQualityManagementInspectionDefModelService.getOne(query.lambda().eq(QmsQualityManagementInspectionDefModel::getProductNumber,
-                    qmsQualityManagmentInspectionItemPageParam.getProductNumber()));
+                    qmsQualityManagmentInspectionItemPageParam.getProductNumber()).eq(QmsQualityManagementInspectionDefModel::getId, qmsQualityManagmentInspectionItemPageParam.getModelId()));
             if(ObjectUtil.isNotEmpty(model)) {
                 queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getModelId, model.getId());
             }else{

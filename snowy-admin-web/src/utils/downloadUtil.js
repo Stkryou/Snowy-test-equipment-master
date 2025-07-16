@@ -11,70 +11,79 @@
 import { message } from 'ant-design-vue'
 
 export default {
-	/**
-	 * 处理并下载响应内容
-	 * @param {Object} res - 响应对象，包含data和headers
-	 * @param {string} [defaultFileName='download'] - 默认文件名
-	 */
-	resultDownload(res, defaultFileName = 'download') {
-		if (!res || !res.data) {
-			message.error('下载失败：响应数据为空')
+	// 对下载的流进行处理，直接从浏览器下载下来
+	resultDownload(res) {
+		if (res.data.type === 'application/json') {
+			// 错误以及无权限
+			const reader = new FileReader(res.data)
+			reader.readAsText(res.data)
+			reader.onload = () => {
+				const result = JSON.parse(reader.result)
+				message.error(result.msg)
+			}
+		} else {
+			const blob = new Blob([res.data], { type: 'application/octet-stream;charset=UTF-8' })
+			const contentDisposition = res.headers['content-disposition']
+			const patt = new RegExp('filename=([^;]+\\.[^\\.;]+);*')
+			const $link = document.createElement('a')
+			$link.href = URL.createObjectURL(blob)
+			$link.download = decodeURIComponent(patt.exec(contentDisposition)[1])
+			$link.click()
+			document.body.appendChild($link)
+			document.body.removeChild($link) // 下载完成移除元素
+			window.URL.revokeObjectURL($link.href) // 释放掉blob对象
+		}
+	},
+
+	resultDownloadZip(res) {
+		// 处理JSON错误响应
+		if (res.data.type === 'application/json') {
+			const reader = new FileReader()
+			reader.readAsText(res.data)
+			reader.onload = () => {
+				try {
+					const result = JSON.parse(reader.result)
+					message.error(result.msg || '请求失败')
+				} catch (err) {
+					message.error('未知错误，请检查控制台')
+					console.error('解析JSON失败:', err)
+				}
+			}
 			return
 		}
 
-		try {
-			// 检查是否为错误响应（JSON格式）
-			if (res.data.type === 'application/json') {
-				const reader = new FileReader()
-				reader.onload = () => {
-					try {
-						const result = JSON.parse(reader.result)
-						message.error(result.msg || '下载失败')
-					} catch (e) {
-						message.error('解析错误信息失败')
-					}
-				}
-				reader.onerror = () => message.error('读取错误信息失败')
-				reader.readAsText(res.data)
-				return
+		// 创建Blob对象，明确设置为ZIP类型
+		const blob = new Blob([res.data], { type: 'application/zip' })
+
+		// 获取文件名
+		let filename = '下载文件.zip' // 默认文件名
+
+		// 尝试从响应头中获取文件名
+		const contentDisposition = res.headers['content-disposition']
+		if (contentDisposition) {
+			const match = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/)
+			if (match != null && match[1]) {
+				filename = match[1].replace(/['"]/g, '')
 			}
-
-			// 创建下载的Blob对象
-			const blob = new Blob([res.data], { type: res.headers?.['content-type'] || 'application/octet-stream' })
-
-			// 从响应头中提取文件名
-			let filename = defaultFileName
-			const contentDisposition = res.headers?.['content-disposition']
-			if (contentDisposition) {
-				// 支持更多文件名格式，包括带引号的情况
-				const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/i
-				const matches = filenameRegex.exec(contentDisposition)
-				if (matches && matches[1]) {
-					filename = matches[1].replace(/['"]/g, '')
-					filename = decodeURIComponent(filename)
-				}
-			}
-
-			// 使用URL.createObjectURL创建Blob URL
-			const blobUrl = URL.createObjectURL(blob)
-
-			// 创建并点击下载链接
-			const link = document.createElement('a')
-			link.style.display = 'none'
-			link.href = blobUrl
-			link.download = filename
-
-			// 添加到DOM、触发点击并清理
-			document.body.appendChild(link)
-			link.click()
-
-			// 使用setTimeout确保下载开始后再清理
-			setTimeout(() => {
-				document.body.removeChild(link)
-				URL.revokeObjectURL(blobUrl)
-			}, 100)
-		} catch (error) {
-			message.error('下载文件失败，请稍后重试')
 		}
+
+		// 创建下载链接
+		const $link = document.createElement('a')
+		if ($link.download !== undefined) {
+			// 支持download属性的浏览器
+			$link.href = URL.createObjectURL(blob)
+			$link.download = filename
+			document.body.appendChild($link)
+			$link.click()
+			document.body.removeChild($link)
+		} else {
+			// 兼容IE10及以下
+			window.navigator.msSaveBlob(blob, filename)
+		}
+
+		// 释放URL对象
+		setTimeout(() => {
+			window.URL.revokeObjectURL($link.href)
+		}, 100)
 	}
 }

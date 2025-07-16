@@ -16,8 +16,12 @@ import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.erp.modular.erpbasicproductbom.entity.ErpBasicProductBom;
+import vip.xiaonuo.erp.modular.erpbasicprojectdesign.entity.ErpBasicProjectDesign;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * ERP基础数据产品表实体
@@ -136,4 +140,14 @@ public class ErpBasicProduct {
     @Schema(description = "更新用户")
     @TableField(fill = FieldFill.UPDATE)
     private String updateUser;
+
+    // 新增关联字段
+    @TableField(exist = false)
+    private List<ErpBasicProjectDesign> projects; // 所属方案
+
+    @TableField(exist = false)
+    private List<ErpBasicProductBom> bomAsParent;   // 作为父件的BOM
+
+    @TableField(exist = false)
+    private List<ErpBasicProductBom> bomAsComponent; // 作为组件的BOM
 }

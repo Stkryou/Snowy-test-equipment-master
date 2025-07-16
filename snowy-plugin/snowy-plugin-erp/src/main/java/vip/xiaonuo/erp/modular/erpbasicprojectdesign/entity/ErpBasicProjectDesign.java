@@ -16,10 +16,12 @@ import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.erp.modular.erpbasicproduct.entity.ErpBasicProduct;
 import vip.xiaonuo.erp.modular.erpfinancequotation.entity.ErpFinanceQuotation;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * ERP基础数据方案设计表实体
@@ -94,4 +96,11 @@ public class ErpBasicProjectDesign {
     @Schema(description = "更新用户")
     @TableField(fill = FieldFill.UPDATE)
     private String updateUser;
+
+    // 新增关联字段
+    @TableField(exist = false)
+    private List<ErpBasicProduct> products; // 包含的产品
+
+    @TableField(exist = false)
+    private List<ErpBasicProjectDesign> projectProducts; // 关联详情
 }

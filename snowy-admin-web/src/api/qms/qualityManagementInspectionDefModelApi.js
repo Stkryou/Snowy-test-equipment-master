@@ -31,5 +31,9 @@ export default {
 	//下载导入模版
 	getQmsModTemplate(data) {
 		return request('getQmsModTemplate', data, 'get', { responseType: 'blob' })
+	},
+	//导出模版
+	exportModel(data) {
+		return request('exportModel', data, 'get', { responseType: 'blob' })
 	}
 }

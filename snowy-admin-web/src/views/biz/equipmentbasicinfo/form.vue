@@ -142,6 +142,64 @@
 							</a-form-item>
 						</a-col>
 					</a-row>
+					<!-- 新增条件性校准信息区域 -->
+					<template v-if="isTestEquipment && hasPerm('CALIBRATION')">
+						<a-divider orientation="left">校准信息(提前15天预警)</a-divider>
+						<a-row :gutter="24">
+							<a-col :span="8">
+								<a-form-item label="是否需要校准：" name="needCalibration">
+									<a-select v-model:value="formData.needCalibration" placeholder="请选择">
+										<a-select-option :value="true">是</a-select-option>
+										<a-select-option :value="false">否</a-select-option>
+									</a-select>
+								</a-form-item>
+							</a-col>
+							<a-col :span="8" v-if="formData.needCalibration">
+								<a-form-item label="校准周期：" name="calibrationCycle">
+									<a-input-number
+										v-model:value="formData.calibrationCycle"
+										placeholder="请输入校准周期"
+										:min="1"
+										addon-after="月"
+										style="width: 100%"
+									/>
+								</a-form-item>
+							</a-col>
+							<a-col :span="8" v-if="formData.needCalibration">
+								<a-form-item label="上次校准日期：" name="calibrationDate">
+									<a-date-picker
+										v-model:value="formData.calibrationDate"
+										value-format="YYYY-MM-DD HH:mm:ss"
+										placeholder="请选择上次校准日期"
+										style="width: 100%"
+									/>
+								</a-form-item>
+							</a-col>
+						</a-row>
+						<a-row :gutter="24" v-if="formData.needCalibration">
+							<a-col :span="8">
+								<a-form-item label="下次校准日期：" name="scheduledCalibrationDate">
+									<a-date-picker
+										v-model:value="formData.scheduledCalibrationDate"
+										value-format="YYYY-MM-DD HH:mm:ss"
+										placeholder="自动计算"
+										style="width: 100%"
+										disabled
+									/>
+								</a-form-item>
+							</a-col>
+							<a-col :span="8">
+								<a-form-item label="校准预警：" name="calibrationWarning">
+									<a-tag :color="getCalibrationWarningColor(formData.calibrationWarning)">
+										{{ formData.calibrationWarning || '未设置' }}
+									</a-tag>
+									<span v-if="formData.scheduledCalibrationDate && formData.calibrationDaysDiff !== null">
+										{{ formatCalibrationDaysText(formData.calibrationDaysDiff) }}
+									</span>
+								</a-form-item>
+							</a-col>
+						</a-row>
+					</template>
 				</a-tab-pane>
 				<a-tab-pane :key="1" tab="出厂信息" v-if="formData.id">
 					<a-row :gutter="24">
@@ -206,6 +264,9 @@
 				<a-tab-pane :key="4" tab="保养项目" v-if="formData.id">
 					<mainanceform :equipmentInfoId="formData.id" />
 				</a-tab-pane>
+				<a-tab-pane :key="5" tab="调拨迁移" v-if="formData.id">
+					<transferform :equipmentInfo="formData" />
+				</a-tab-pane>
 			</a-tabs>
 		</a-form>
 		<template #footer>
@@ -224,6 +285,9 @@
 	import equipmentparameter from '../equipmentparameter/index.vue'
 	import equipmentfile from './equipmentfile/index.vue'
 	import mainanceform from './mainanceform.vue'
+	import transferform from './equipmenttransfer/transferform.vue'
+	import { computed, watch } from 'vue'
+	import dayjs from 'dayjs'
 	// 抽屉状态
 	const open = ref(false)
 	const emit = defineEmits({ successful: null })
@@ -235,6 +299,17 @@
 			default: () => []
 		}
 	})
+
+	// 计算属性：判断是否为测试设备
+	const isTestEquipment = computed(() => {
+		if (!formData.value.equipmentCategoryId || !categoryData.value.length) return false
+
+		const selectedCategory = categoryData.value.find((item) => item.value === formData.value.equipmentCategoryId)
+
+		// 假设测试设备的分类名称为"测试设备"，可根据实际情况调整
+		return selectedCategory?.label === '测试设备'
+	})
+
 	// 表单数据
 	const formData = ref({
 		equipmentName: '',
@@ -249,7 +324,15 @@
 		equipmentLaibel: '',
 		equipmentLaibelDept: '',
 		equipmentRemark: '',
-		equipmentBillCode: ''
+		equipmentBillCode: '',
+
+		//校准特有
+		needCalibration: false,
+		calibrationCycle: null,
+		calibrationDate: '',
+		scheduledCalibrationDate: '',
+		calibrationWarning: '',
+		calibrationDaysDiff: null
 	})
 	const submitLoading = ref(false)
 	const categoryData = ref([])
@@ -267,13 +350,118 @@
 		formData.value = {}
 		open.value = false
 	}
+
+	// 计算校准预警状态
+	const calculateCalibrationWarning = () => {
+		if (!formData.value.needCalibration || !formData.value.scheduledCalibrationDate) {
+			formData.value.calibrationWarning = ''
+			formData.value.calibrationDaysDiff = null
+			return
+		}
+
+		const now = dayjs()
+		const scheduledCalibrationDate = dayjs(formData.value.scheduledCalibrationDate)
+		formData.value.calibrationDaysDiff = scheduledCalibrationDate.diff(now, 'day')
+
+		if (formData.value.calibrationDaysDiff < 0) {
+			formData.value.calibrationWarning = '已过期'
+		} else if (formData.value.calibrationDaysDiff <= 15) {
+			formData.value.calibrationWarning = '即将到期'
+		} else {
+			formData.value.calibrationWarning = '正常'
+		}
+	}
+
+	// 添加格式化天数文本的方法
+	const formatCalibrationDaysText = (daysDiff) => {
+		if (daysDiff > 0) {
+			return `(剩余${daysDiff}天)`
+		} else if (daysDiff < 0) {
+			return `(已超${Math.abs(daysDiff)}天)`
+		} else {
+			return '(今天到期)'
+		}
+	}
+
+	// 获取预警标签颜色
+	const getCalibrationWarningColor = (warning) => {
+		switch (warning) {
+			case '已过期':
+				return 'red'
+			case '即将到期':
+				return 'orange'
+			case '正常':
+				return 'green'
+			default:
+				return 'gray'
+		}
+	}
+
+	// 监听相关字段变化
+	watch(
+		() => [formData.value.calibrationDate, formData.value.calibrationCycle, formData.value.needCalibration],
+		([date, cycle, needCalibration]) => {
+			if (needCalibration && date && cycle) {
+				// 计算下次校准日期
+				const nextDate = dayjs(date).add(cycle, 'month').format('YYYY-MM-DD HH:mm:ss')
+				formData.value.scheduledCalibrationDate = nextDate
+
+				// 立即计算天数差
+				const now = dayjs()
+				const scheduledDate = dayjs(nextDate)
+				formData.value.calibrationDaysDiff = scheduledDate.diff(now, 'day')
+			} else {
+				formData.value.scheduledCalibrationDate = ''
+				formData.value.calibrationDaysDiff = null
+			}
+			// 计算预警状态
+			calculateCalibrationWarning()
+		},
+		{ deep: true, immediate: true }
+	)
+
+	// 监听设备分类变化，重置校准信息
+	watch(
+		() => formData.value.equipmentCategoryId,
+		(newVal, oldVal) => {
+			if (!isTestEquipment.value) {
+				formData.value.needCalibration = false
+				formData.value.calibrationCycle = null
+				formData.value.calibrationDate = ''
+				formData.value.scheduledCalibrationDate = ''
+				formData.value.calibrationWarning = ''
+			}
+		}
+	)
 	// 默认要校验的
 	const formRules = {
 		equipmentName: [{ required: true, message: '请输入设备名称', trigger: 'blur' }],
 		equipmentCategoryId: [{ required: true, message: '请选择设备分类', trigger: 'blur' }],
 		status: [{ required: true, message: '请输入设备状态', trigger: 'blur' }],
 		buyTime: [{ required: true, message: '请选择购买时间', trigger: 'blur' }],
-		equipmentSupplier: [{ required: true, message: '请输入设备供应商', trigger: 'blur' }]
+		equipmentSupplier: [{ required: true, message: '请输入设备供应商', trigger: 'blur' }],
+		calibrationCycle: [
+			{
+				validator: (rule, value) => {
+					if (isTestEquipment.value && formData.value.needCalibration && !value) {
+						return Promise.reject('请输入校准周期')
+					}
+					return Promise.resolve()
+				},
+				trigger: 'blur'
+			}
+		],
+		calibrationDate: [
+			{
+				validator: (rule, value) => {
+					if (isTestEquipment.value && formData.value.needCalibration && !value) {
+						return Promise.reject('请选择上次校准日期')
+					}
+					return Promise.resolve()
+				},
+				trigger: 'blur'
+			}
+		]
 	}
 	// 验证并提交数据
 	const onSubmit = () => {

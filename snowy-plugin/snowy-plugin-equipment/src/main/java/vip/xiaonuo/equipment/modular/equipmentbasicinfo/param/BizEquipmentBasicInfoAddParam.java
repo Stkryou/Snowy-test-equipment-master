@@ -178,12 +178,6 @@ public class BizEquipmentBasicInfoAddParam {
     private String category;
 
     /**
-     * 校准日期
-     */
-    @Schema(description = "校准日期")
-    private Date calibrationDate;
-
-    /**
      * 校准证书编号
      */
     @Schema(description = "校准证书编号")
@@ -196,6 +190,18 @@ public class BizEquipmentBasicInfoAddParam {
     private String calibrationResult;
 
     /**
+     * 是否需要校准
+     */
+    @Schema(description = "是否需要校准")
+    private Boolean needCalibration;
+
+    /**
+     * 校准日期
+     */
+    @Schema(description = "校准日期")
+    private Date calibrationDate;
+
+    /**
      * 校验周期
      */
     @Schema(description = "校验周期")
@@ -206,6 +212,12 @@ public class BizEquipmentBasicInfoAddParam {
      */
     @Schema(description = "计划校准日期")
     private Date scheduledCalibrationDate;
+
+    /**
+     * 校准预警
+     */
+    @Schema(description = "校准预警")
+    private String calibrationWarning;
 
     /**
      * 报告有效性

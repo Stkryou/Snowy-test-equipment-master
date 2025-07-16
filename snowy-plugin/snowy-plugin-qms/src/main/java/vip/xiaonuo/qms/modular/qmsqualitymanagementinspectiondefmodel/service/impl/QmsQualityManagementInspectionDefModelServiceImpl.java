@@ -23,7 +23,9 @@ import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.ExcelWriter;
 import com.alibaba.excel.enums.CellExtraTypeEnum;
+import com.alibaba.excel.write.metadata.WriteSheet;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -38,19 +40,22 @@ import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.common.util.CommonDownloadUtil;
 import vip.xiaonuo.common.util.CommonResponseUtil;
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.entity.QmsQualityManagementInspectionDefModel;
+import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.param.*;
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.util.ParseExcelListener;
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.mapper.QmsQualityManagementInspectionDefModelMapper;
-import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.param.QmsQualityManagementInspectionDefModelAddParam;
-import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.param.QmsQualityManagementInspectionDefModelEditParam;
-import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.param.QmsQualityManagementInspectionDefModelIdParam;
-import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.param.QmsQualityManagementInspectionDefModelPageParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.service.QmsQualityManagementInspectionDefModelService;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.http.HttpResponse;
+import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.entity.QmsQualityManagmentInspectionItem;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualityManagmentInspectionItemAddParam;
@@ -214,6 +219,80 @@ public class QmsQualityManagementInspectionDefModelServiceImpl extends ServiceIm
         } catch (Exception e) {
             log.error(">>> 下载质检定义导入模板失败：", e);
             CommonResponseUtil.renderError(response, "下载质检定义导入模板失败");
+        }
+    }
+
+    @Override
+    public void exportModel(String[] ids, HttpServletResponse response) throws IOException {
+        //获取选中的质检模版
+        QueryWrapper<QmsQualityManagementInspectionDefModel> qw = new QueryWrapper<QmsQualityManagementInspectionDefModel>().checkSqlInjection();
+        if(ObjectUtil.isNotEmpty(ids)){
+            qw.lambda().in(QmsQualityManagementInspectionDefModel::getId, Arrays.stream(ids).collect(Collectors.toList()));
+        }
+
+        List<QmsQualityManagementInspectionDefModel> modelList = this.list(qw);
+
+        if(ObjectUtil.isNotEmpty(modelList)){
+            try {
+                // 设置响应头
+                String fileName = URLEncoder.encode("质检模板数据", "UTF-8").replaceAll("\\+", "%20");
+                response.setContentType("application/zip");
+                response.setCharacterEncoding("utf-8");
+                response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".zip");
+
+                // 创建ZIP输出流
+                ZipOutputStream zipOut = new ZipOutputStream(response.getOutputStream());
+
+                // 为每个model创建单独的Excel文件
+                for (QmsQualityManagementInspectionDefModel model : modelList) {
+                    QueryWrapper<QmsQualityManagmentInspectionItem> itemQW = new QueryWrapper<QmsQualityManagmentInspectionItem>().checkSqlInjection();
+                    itemQW.lambda().eq(QmsQualityManagmentInspectionItem::getModelId, model.getId());
+                    List<QmsQualityManagmentInspectionItem> itemList = qmsQualityManagmentInspectionItemService.list(itemQW);
+                    List<QmsQualityManagementInspectionDefModelExportParam> exportList = new ArrayList<>();
+
+                    if (ObjectUtil.isNotEmpty(itemList)) {
+                        for (QmsQualityManagmentInspectionItem item : itemList) {
+                            QmsQualityManagementInspectionDefModelExportParam exportParam = new QmsQualityManagementInspectionDefModelExportParam();
+                            BeanUtil.copyProperties(item, exportParam);
+                            exportParam.setProductNumber(model.getProductNumber());
+                            exportParam.setProductName(model.getProductName());
+                            exportParam.setProductSpecification(model.getProductSpecification());
+                            exportList.add(exportParam);
+                        }
+                    }
+
+                    // 创建Excel文件到内存
+                    ByteArrayOutputStream excelOut = new ByteArrayOutputStream();
+                    ExcelWriter excelWriter = EasyExcel.write(excelOut)
+                            .head(QmsQualityManagementInspectionDefModelExportParam.class)
+                            .build();
+
+                    WriteSheet writeSheet = EasyExcel.writerSheet("Sheet1")
+                            .head(QmsQualityManagementInspectionDefModelExportParam.class)
+                            .build();
+
+                    excelWriter.write(exportList, writeSheet);
+                    excelWriter.close();
+
+                    // 将Excel文件添加到ZIP
+                    String safeSheetName = model.getMoudleName().replaceAll("[\\\\/:*?\"<>|]", "_");
+                    if (safeSheetName.length() > 31) {
+                        safeSheetName = safeSheetName.substring(0, 31); // 限制文件名长度
+                    }
+                    ZipEntry zipEntry = new ZipEntry(safeSheetName + ".xlsx");
+                    zipOut.putNextEntry(zipEntry);
+                    zipOut.write(excelOut.toByteArray());
+                    zipOut.closeEntry();
+                    excelOut.close();
+                }
+
+                // 完成ZIP打包
+                zipOut.finish();
+                zipOut.close();
+            } catch (IOException e) {
+                throw new RuntimeException("导出Excel失败", e);
+            }
+
         }
     }
 

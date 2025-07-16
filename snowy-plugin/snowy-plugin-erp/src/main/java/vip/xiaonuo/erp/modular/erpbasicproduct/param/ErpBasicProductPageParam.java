@@ -48,6 +48,10 @@ public class ErpBasicProductPageParam {
     @Schema(description = "关键词")
     private String searchKey;
 
+    /** 产品属性 */
+    @Schema(description = "产品属性")
+    private String attribute;
+
     /** 产品编码 */
     @Schema(description = "产品编码")
     private String number;
