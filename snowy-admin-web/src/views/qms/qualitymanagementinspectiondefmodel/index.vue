@@ -152,14 +152,21 @@
 	}
 
 	const exportModel = () => {
-		const ids = selectedRowKeys.value
-		if (!ids || ids.length === 0) {
+		if (!selectedRowKeys.value || selectedRowKeys.value.length === 0) {
 			message.warn('请至少选中一个模版导出')
 			return
 		}
+		const params = {
+			ids: selectedRowKeys.value
+				.map((m) => {
+					return m
+				})
+				.join()
+		}
+		// const ids = selectedRowKeys.value
 
 		qualityManagementInspectionDefModelApi
-			.exportModel(ids)
+			.exportModel(params)
 			.then((res) => {
 				downloadUtil.resultDownloadZip(res)
 				message.success('导出成功')

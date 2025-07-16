@@ -56,16 +56,16 @@ export default {
 		const blob = new Blob([res.data], { type: 'application/zip' })
 
 		// 获取文件名
-		let filename = '下载文件.zip' // 默认文件名
+		let filename = '模版数据文件.zip' // 默认文件名
 
 		// 尝试从响应头中获取文件名
-		const contentDisposition = res.headers['content-disposition']
-		if (contentDisposition) {
-			const match = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/)
-			if (match != null && match[1]) {
-				filename = match[1].replace(/['"]/g, '')
-			}
-		}
+		// const contentDisposition = res.headers['content-disposition']
+		// if (contentDisposition) {
+		// 	const match = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/)
+		// 	if (match != null && match[1]) {
+		// 		filename = match[1].replace(/['"]/g, '')
+		// 	}
+		// }
 
 		// 创建下载链接
 		const $link = document.createElement('a')

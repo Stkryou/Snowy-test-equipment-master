@@ -153,7 +153,7 @@ public class QmsQualityManagementInspectionDefModelController {
     @Operation(summary = "导出质检定义模版")
     @CommonLog("导出质检定义模版")
     @GetMapping(value = "/qms/qmsqualitymanagementinspectiondefmodel/exportModel", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
-    public void exportModel(String[] ids, HttpServletResponse response) throws IOException {
+    public void exportModel(@RequestParam String[] ids, HttpServletResponse response) throws IOException {
         qmsQualityManagementInspectionDefModelService.exportModel(ids, response);
     }
 
