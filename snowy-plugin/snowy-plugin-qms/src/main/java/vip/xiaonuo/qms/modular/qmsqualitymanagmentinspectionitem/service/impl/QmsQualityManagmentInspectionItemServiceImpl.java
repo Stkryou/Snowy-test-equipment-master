@@ -85,8 +85,16 @@ public class QmsQualityManagmentInspectionItemServiceImpl extends ServiceImpl<Qm
         //产品编码
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getProductNumber())) {
             QueryWrapper<QmsQualityManagementInspectionDefModel> query = new QueryWrapper<QmsQualityManagementInspectionDefModel>().checkSqlInjection();
-            QmsQualityManagementInspectionDefModel model = qmsQualityManagementInspectionDefModelService.getOne(query.lambda().eq(QmsQualityManagementInspectionDefModel::getProductNumber,
-                    qmsQualityManagmentInspectionItemPageParam.getProductNumber()).eq(QmsQualityManagementInspectionDefModel::getId, qmsQualityManagmentInspectionItemPageParam.getModelId()));
+            QmsQualityManagementInspectionDefModel model = null;
+            if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionItemPageParam.getModelId())){
+                model = qmsQualityManagementInspectionDefModelService.getOne(query.lambda().eq(QmsQualityManagementInspectionDefModel::getProductNumber,
+                        qmsQualityManagmentInspectionItemPageParam.getProductNumber()).eq(QmsQualityManagementInspectionDefModel::getId, qmsQualityManagmentInspectionItemPageParam.getModelId()));
+            }else{
+                model = qmsQualityManagementInspectionDefModelService.getOne(query.lambda().eq(QmsQualityManagementInspectionDefModel::getProductNumber,
+                        qmsQualityManagmentInspectionItemPageParam.getProductNumber())
+                        .orderByDesc(QmsQualityManagementInspectionDefModel::getCreateTime) // 按创建时间降序
+                        .last("LIMIT 1"));
+            }
             if(ObjectUtil.isNotEmpty(model)) {
                 queryWrapper.lambda().eq(QmsQualityManagmentInspectionItem::getModelId, model.getId());
             }else{

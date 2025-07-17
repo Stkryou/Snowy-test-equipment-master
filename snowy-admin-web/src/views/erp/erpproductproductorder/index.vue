@@ -52,6 +52,8 @@
 				<template v-if="column.dataIndex === 'action'">
 					<a-space>
 						<a @click="formRef.onOpen(record)" v-if="hasPerm('erpProductProductOrderEdit')">编辑</a>
+						<a-button @click="changeStatus(record)" v-if="record.state == '待启用'"> 启动 </a-button>
+						<a-button @click="testformRef.onOpen()" v-if="record.state == '已完成'"> 质检 </a-button>
 						<a-divider
 							type="vertical"
 							v-if="hasPerm(['erpProductProductOrderEdit', 'erpProductProductOrderDelete'], 'and')"
@@ -65,6 +67,7 @@
 		</s-table>
 	</a-card>
 	<Form ref="formRef" @successful="tableRef.refresh(true)" />
+	<TestForm ref="testformRef" @successful="tableRef.refresh(true)" />
 </template>
 
 <script setup name="erpproductproductorder">
@@ -75,11 +78,14 @@
 	import { message } from 'ant-design-vue'
 	import { onMounted } from 'vue'
 	import { useRouter } from 'vue-router' // 导入路由
+	import TestForm from '../erpconcretetesting/form.vue'
+
 	const router = useRouter() // 获取路由实例
 	const searchFormState = ref({})
 	const searchFormRef = ref()
 	const tableRef = ref()
 	const formRef = ref()
+	const testformRef = ref()
 	const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 	const columns = [
 		{
@@ -180,6 +186,14 @@
 		erpProductProductOrderApi.erpProductProductOrderDelete(params).then(() => {
 			tableRef.value.clearRefreshSelected()
 		})
+	}
+	//切换状态
+	const changeStatus = (record) => {
+		const params = {
+			...record,
+			state: '已完成'
+		}
+		erpProductProductOrderApi.erpProductProductOrderSubmitForm(params, true)
 	}
 	// 监听路由变化
 	watch(
