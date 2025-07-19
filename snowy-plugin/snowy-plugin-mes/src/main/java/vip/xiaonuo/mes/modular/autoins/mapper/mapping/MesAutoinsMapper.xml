@@ -3,6 +3,6 @@
 <mapper namespace="vip.xiaonuo.mes.modular.autoins.mapper.MesAutoinsMapper">
 
     <select id="getAutoIns" resultType="java.lang.String">
-        SELECT getAutoIns(#{insName},#{needDate}) FROM DUAL;
-    </select>
+    SELECT getAutoIns(#{insName},#{needDate}) FROM DUAL;
+</select>
 </mapper>

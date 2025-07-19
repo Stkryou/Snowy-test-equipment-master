@@ -366,7 +366,10 @@
 			.validateFields()
 			.then((values) => {
 				submitLoading.value = true
-				const formDataParam = cloneDeep(values)
+				const formDataParam = {
+					...cloneDeep(values),
+					id: formData.value.id
+				}
 				humanresourceRecordApi
 					.humanresourceRecordSubmitForm(formDataParam, formDataParam.id)
 					.then(() => {
