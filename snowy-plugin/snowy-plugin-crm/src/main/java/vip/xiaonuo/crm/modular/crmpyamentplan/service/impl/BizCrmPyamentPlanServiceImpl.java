@@ -39,6 +39,11 @@ import vip.xiaonuo.crm.modular.oafile.entity.BizOAFile;
 import vip.xiaonuo.crm.modular.oafile.service.CrmOAFileService;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * 收款计划Service接口实现类
@@ -91,7 +96,37 @@ public class BizCrmPyamentPlanServiceImpl extends ServiceImpl<BizCrmPyamentPlanM
                 item.setAttachment(bizOAFiles);
             }
         });
+        fillContractFields(page.getRecords());
         return page;
+    }
+
+    /**
+     * 批量填充合同信息（解决N+1问题）
+     */
+    private void fillContractFields(List<BizCrmPyamentPlan> plans) {
+        // 1. 提取所有合同ID（去重）
+        Set<String> contractIds = plans.stream()
+                .map(BizCrmPyamentPlan::getContractId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        if (CollUtil.isEmpty(contractIds)) {
+            return;
+        }
+
+        // 2. 批量查询合同信息（单次查询）
+        Map<String, CrmContract> contractMap = crmContractService.listByIds(contractIds)
+                .stream()
+                .collect(Collectors.toMap(CrmContract::getId, Function.identity()));
+
+        // 3. 直接赋值（无需反射）
+        plans.forEach(plan -> {
+            CrmContract contract = contractMap.get(plan.getContractId());
+            if (contract != null) {
+                plan.setContractName(contract.getContractName()); // 直接调用Setter
+                plan.setContractNumber(contract.getContractNumber());
+            }
+        });
     }
 
     @Transactional(rollbackFor = Exception.class)

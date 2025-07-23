@@ -51,6 +51,10 @@ public class BizCrmPyamentPlan extends CommonEntity {
     @Trans(type = TransType.SIMPLE, target = CrmContract.class, fields = "contractName", alias = "contractId", ref = "contractName")
     private String contractId;
 
+    @Schema(description = "合同编号")
+    @TableField(exist = false)
+    private String contractNumber;
+
     @Schema(description = "合同名称")
     @TableField(exist = false)
     private String contractName;
