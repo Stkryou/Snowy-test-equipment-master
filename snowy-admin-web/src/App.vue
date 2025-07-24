@@ -88,6 +88,7 @@
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 	cursor: pointer;
 	transition: background-color 0.3s ease;
+	font-size:30px;
 
 	&:hover {
 		background-color: #f0f0f0;
@@ -108,6 +109,7 @@
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 	cursor: pointer;
 	transition: background-color 0.3s ease;
+	font-size:30px;
 
 	&:hover {
 		background-color: #f0f0f0;
