@@ -16,7 +16,7 @@
 			<router-view />
 		</a-watermark>
 	</a-config-provider>
-	<div class="admin-dialog">
+	<div class="admin-dialog" @click="$router.push('/im')">
 		<!-- <a-button class="admin-im" type="link">客服助手</a-button> -->
 		 <CommentOutlined />
 	</div>
@@ -27,6 +27,8 @@
 	import i18n from '@/locales'
 	import { globalStore } from '@/store'
 	import { theme } from 'ant-design-vue'
+	import router from '@/router'
+	
 	const store = globalStore()
 	store.initTheme()
 	const locale = i18n.global.messages.value[i18n.global.locale.value].lang
