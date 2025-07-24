@@ -17,7 +17,8 @@
 		</a-watermark>
 	</a-config-provider>
 	<div class="admin-dialog">
-		<a-button class="admin-im" type="link">客服助手</a-button>
+		<!-- <a-button class="admin-im" type="link">客服助手</a-button> -->
+		 <CommentOutlined />
 	</div>
 	
 </template>
