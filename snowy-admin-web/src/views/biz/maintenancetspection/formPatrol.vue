@@ -144,7 +144,7 @@
 		// 表格会自动调用loadData方法，因为参数已经更新
 	}
 	const resetSearch = () => {
-		filterParams = {
+		filterParams.value = {
 			equipmentName: ''
 		}
 	}

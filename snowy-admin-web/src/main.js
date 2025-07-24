@@ -26,8 +26,8 @@ import App from './App.vue'
 import './tailwind.css'
 import DataVVue3 from '@kjgl77/datav-vue3'
 import './assets/iconfont/iconfont.css'
-import { SnowyIm } from 'snowy-im'
-import 'snowy-im/dist/style.css'
+// import { SnowyIm } from 'snowy-im'
+// import 'snowy-im/dist/style.css'
 
 VxeUI.use(VxeUIPluginExportXLSX, {
 	ExcelJS
@@ -43,6 +43,6 @@ app.use(DataVVue3)
 app.use(VxeUITable)
 app.use(VxeUIAll)
 
-app.use(SnowyIm) // 全局注册组件
+// app.use(SnowyIm) // 全局注册组件s
 // 挂载app
 app.mount('#app')

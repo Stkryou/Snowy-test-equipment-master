@@ -16,6 +16,10 @@
 			<router-view />
 		</a-watermark>
 	</a-config-provider>
+	<div class="admin-dialog">
+		<a-button class="admin-im" type="link">客服助手</a-button>
+	</div>
+	
 </template>
 
 <script setup name="App">
@@ -38,3 +42,31 @@
 		return store.roundedCornerStyleOpen
 	})
 </script>
+<style lang="less" scoped>
+// .admin-im{
+// 	position: fixed;
+// 	right: -20px;
+// 	bottom: 50%;
+// }
+
+.admin-dialog{
+	position: fixed;
+	right: 20px;
+	bottom: 20px;
+	z-index: 9999;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 50px;
+	height: 50px;
+	border-radius: 50%;
+	background-color: #fff;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+	cursor: pointer;
+	transition: background-color 0.3s ease;
+
+	&:hover {
+		background-color: #f0f0f0;
+	}
+}
+</style>
