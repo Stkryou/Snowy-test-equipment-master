@@ -12,14 +12,18 @@
  */
 package vip.xiaonuo.qms.modular.qmscommonfirtstfinalinspection.param;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.qms.modular.qmscommondefetiveitem.param.QmsCommonDefetiveItemAddParam;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * qms首末检验表添加参数
@@ -86,5 +90,9 @@ public class QmsCommonFirtstFinalInspectionAddParam {
     /** 结论 */
     @Schema(description = "结论")
     private String conclusion;
+
+    @Schema(description = "子表增加")
+    @TableField(exist = false)
+    private List<QmsCommonDefetiveItemAddParam> detailsList;
 
 }

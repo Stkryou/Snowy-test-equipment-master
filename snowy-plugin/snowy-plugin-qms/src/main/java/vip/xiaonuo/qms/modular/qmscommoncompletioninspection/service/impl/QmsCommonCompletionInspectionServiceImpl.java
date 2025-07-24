@@ -19,6 +19,7 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -31,6 +32,9 @@ import vip.xiaonuo.qms.modular.qmscommoncompletioninspection.param.QmsCommonComp
 import vip.xiaonuo.qms.modular.qmscommoncompletioninspection.param.QmsCommonCompletionInspectionIdParam;
 import vip.xiaonuo.qms.modular.qmscommoncompletioninspection.param.QmsCommonCompletionInspectionPageParam;
 import vip.xiaonuo.qms.modular.qmscommoncompletioninspection.service.QmsCommonCompletionInspectionService;
+import vip.xiaonuo.qms.modular.qmscommonregistrationdetails.entity.QmsCommonRegistrationDetails;
+import vip.xiaonuo.qms.modular.qmscommonregistrationdetails.param.QmsCommonRegistrationDetailsAddParam;
+import vip.xiaonuo.qms.modular.qmscommonregistrationdetails.service.QmsCommonRegistrationDetailsService;
 
 import java.util.List;
 
@@ -43,6 +47,8 @@ import java.util.List;
 @Service
 public class QmsCommonCompletionInspectionServiceImpl extends ServiceImpl<QmsCommonCompletionInspectionMapper, QmsCommonCompletionInspection> implements QmsCommonCompletionInspectionService {
 
+    @Autowired
+    private QmsCommonRegistrationDetailsService detailsService;
 
     @Override
     public Page<QmsCommonCompletionInspection> page(QmsCommonCompletionInspectionPageParam qmsCommonCompletionInspectionPageParam) {
@@ -60,7 +66,17 @@ public class QmsCommonCompletionInspectionServiceImpl extends ServiceImpl<QmsCom
         } else {
             queryWrapper.lambda().orderByAsc(QmsCommonCompletionInspection::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<QmsCommonCompletionInspection>  page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        // 遍历分页结果，查询每个检验单的明细
+        page.getRecords().forEach(inspection -> {
+            List<QmsCommonRegistrationDetails> details = detailsService.lambdaQuery()
+                    .eq(QmsCommonRegistrationDetails::getInspectionId, inspection.getId())
+                    .list();
+            inspection.setDetailsList(details);
+        });
+
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -68,6 +84,15 @@ public class QmsCommonCompletionInspectionServiceImpl extends ServiceImpl<QmsCom
     public void add(QmsCommonCompletionInspectionAddParam qmsCommonCompletionInspectionAddParam) {
         QmsCommonCompletionInspection qmsCommonCompletionInspection = BeanUtil.toBean(qmsCommonCompletionInspectionAddParam, QmsCommonCompletionInspection.class);
         this.save(qmsCommonCompletionInspection);
+
+        //更新明细
+        if(ObjectUtil.isNotEmpty(qmsCommonCompletionInspectionAddParam.getDetailsList())){
+            List<QmsCommonRegistrationDetailsAddParam> details = qmsCommonCompletionInspectionAddParam.getDetailsList();
+            for(QmsCommonRegistrationDetailsAddParam detail : details){
+                detail.setInspectionId(qmsCommonCompletionInspection.getId());
+                detailsService.add(detail);
+            }
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -76,6 +101,17 @@ public class QmsCommonCompletionInspectionServiceImpl extends ServiceImpl<QmsCom
         QmsCommonCompletionInspection qmsCommonCompletionInspection = this.queryEntity(qmsCommonCompletionInspectionEditParam.getId());
         BeanUtil.copyProperties(qmsCommonCompletionInspectionEditParam, qmsCommonCompletionInspection);
         this.updateById(qmsCommonCompletionInspection);
+
+        //更新明细
+        QueryWrapper<QmsCommonRegistrationDetails> queryWrapper = new QueryWrapper<QmsCommonRegistrationDetails>().checkSqlInjection();
+        detailsService.remove(queryWrapper.lambda().eq(QmsCommonRegistrationDetails::getInspectionId, qmsCommonCompletionInspectionEditParam.getId()));
+        if(ObjectUtil.isNotEmpty(qmsCommonCompletionInspectionEditParam.getDetailsList())){
+            List<QmsCommonRegistrationDetailsAddParam> details = qmsCommonCompletionInspectionEditParam.getDetailsList();
+            for(QmsCommonRegistrationDetailsAddParam detail : details){
+                detail.setInspectionId(qmsCommonCompletionInspection.getId());
+                detailsService.add(detail);
+            }
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)

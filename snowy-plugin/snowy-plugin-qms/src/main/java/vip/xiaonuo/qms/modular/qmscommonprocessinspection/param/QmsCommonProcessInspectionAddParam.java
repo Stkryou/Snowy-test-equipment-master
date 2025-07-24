@@ -12,14 +12,19 @@
  */
 package vip.xiaonuo.qms.modular.qmscommonprocessinspection.param;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.qms.modular.qmscommoninspectionitem.entity.QmsCommonInspectionItem;
+import vip.xiaonuo.qms.modular.qmscommoninspectionitem.param.QmsCommonInspectionItemAddParam;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * qms过程巡检添加参数
@@ -78,5 +83,9 @@ public class QmsCommonProcessInspectionAddParam {
     /** 检验方式 */
     @Schema(description = "检验方式")
     private String checkType;
+
+    @Schema(description = "子表列表")
+    @TableField(exist = false)
+    private List<QmsCommonInspectionItemAddParam> detailsList;
 
 }

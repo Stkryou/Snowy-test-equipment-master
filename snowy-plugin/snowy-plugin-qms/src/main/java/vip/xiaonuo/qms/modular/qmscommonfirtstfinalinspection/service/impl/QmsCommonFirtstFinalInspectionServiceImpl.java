@@ -19,11 +19,15 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.qms.modular.qmscommondefetiveitem.entity.QmsCommonDefetiveItem;
+import vip.xiaonuo.qms.modular.qmscommondefetiveitem.param.QmsCommonDefetiveItemAddParam;
+import vip.xiaonuo.qms.modular.qmscommondefetiveitem.service.QmsCommonDefetiveItemService;
 import vip.xiaonuo.qms.modular.qmscommonfirtstfinalinspection.entity.QmsCommonFirtstFinalInspection;
 import vip.xiaonuo.qms.modular.qmscommonfirtstfinalinspection.mapper.QmsCommonFirtstFinalInspectionMapper;
 import vip.xiaonuo.qms.modular.qmscommonfirtstfinalinspection.param.QmsCommonFirtstFinalInspectionAddParam;
@@ -31,6 +35,8 @@ import vip.xiaonuo.qms.modular.qmscommonfirtstfinalinspection.param.QmsCommonFir
 import vip.xiaonuo.qms.modular.qmscommonfirtstfinalinspection.param.QmsCommonFirtstFinalInspectionIdParam;
 import vip.xiaonuo.qms.modular.qmscommonfirtstfinalinspection.param.QmsCommonFirtstFinalInspectionPageParam;
 import vip.xiaonuo.qms.modular.qmscommonfirtstfinalinspection.service.QmsCommonFirtstFinalInspectionService;
+import vip.xiaonuo.qms.modular.qmscommonregistrationdetails.entity.QmsCommonRegistrationDetails;
+import vip.xiaonuo.qms.modular.qmscommonregistrationdetails.param.QmsCommonRegistrationDetailsAddParam;
 
 import java.util.List;
 
@@ -43,6 +49,8 @@ import java.util.List;
 @Service
 public class QmsCommonFirtstFinalInspectionServiceImpl extends ServiceImpl<QmsCommonFirtstFinalInspectionMapper, QmsCommonFirtstFinalInspection> implements QmsCommonFirtstFinalInspectionService {
 
+    @Autowired
+    private QmsCommonDefetiveItemService itemService;
 
     @Override
     public Page<QmsCommonFirtstFinalInspection> page(QmsCommonFirtstFinalInspectionPageParam qmsCommonFirtstFinalInspectionPageParam) {
@@ -60,7 +68,17 @@ public class QmsCommonFirtstFinalInspectionServiceImpl extends ServiceImpl<QmsCo
         } else {
             queryWrapper.lambda().orderByAsc(QmsCommonFirtstFinalInspection::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<QmsCommonFirtstFinalInspection> page =  this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        // 遍历分页结果，查询每个检验单的明细
+        page.getRecords().forEach(inspection -> {
+            List<QmsCommonDefetiveItem> items = itemService.lambdaQuery()
+                    .eq(QmsCommonDefetiveItem::getInspectionId, inspection.getId())
+                    .list();
+            inspection.setDetailsList(items);
+        });
+
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -68,6 +86,15 @@ public class QmsCommonFirtstFinalInspectionServiceImpl extends ServiceImpl<QmsCo
     public void add(QmsCommonFirtstFinalInspectionAddParam qmsCommonFirtstFinalInspectionAddParam) {
         QmsCommonFirtstFinalInspection qmsCommonFirtstFinalInspection = BeanUtil.toBean(qmsCommonFirtstFinalInspectionAddParam, QmsCommonFirtstFinalInspection.class);
         this.save(qmsCommonFirtstFinalInspection);
+
+        //更新明细
+        if(ObjectUtil.isNotEmpty(qmsCommonFirtstFinalInspectionAddParam.getDetailsList())){
+            List<QmsCommonDefetiveItemAddParam> items = qmsCommonFirtstFinalInspectionAddParam.getDetailsList();
+            for(QmsCommonDefetiveItemAddParam item : items){
+                item.setInspectionId(qmsCommonFirtstFinalInspection.getId());
+                items.add(item);
+            }
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -76,6 +103,17 @@ public class QmsCommonFirtstFinalInspectionServiceImpl extends ServiceImpl<QmsCo
         QmsCommonFirtstFinalInspection qmsCommonFirtstFinalInspection = this.queryEntity(qmsCommonFirtstFinalInspectionEditParam.getId());
         BeanUtil.copyProperties(qmsCommonFirtstFinalInspectionEditParam, qmsCommonFirtstFinalInspection);
         this.updateById(qmsCommonFirtstFinalInspection);
+
+        //更新明细
+        QueryWrapper<QmsCommonDefetiveItem> queryWrapper = new QueryWrapper<QmsCommonDefetiveItem>().checkSqlInjection();
+        itemService.remove(queryWrapper.lambda().eq(QmsCommonDefetiveItem::getInspectionId, qmsCommonFirtstFinalInspection.getId()));
+        if(ObjectUtil.isNotEmpty(qmsCommonFirtstFinalInspectionEditParam.getDetailsList())){
+            List<QmsCommonDefetiveItemAddParam> items = qmsCommonFirtstFinalInspectionEditParam.getDetailsList();
+            for(QmsCommonDefetiveItemAddParam item : items){
+                item.setInspectionId(qmsCommonFirtstFinalInspection.getId());
+                items.add(item);
+            }
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)

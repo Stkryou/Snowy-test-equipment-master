@@ -12,14 +12,19 @@
  */
 package vip.xiaonuo.qms.modular.qmscommoncompletioninspection.param;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.qms.modular.qmscommonregistrationdetails.entity.QmsCommonRegistrationDetails;
+import vip.xiaonuo.qms.modular.qmscommonregistrationdetails.param.QmsCommonRegistrationDetailsAddParam;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * qms完工检验表编辑参数
@@ -107,5 +112,9 @@ public class QmsCommonCompletionInspectionEditParam {
     /** 备注 */
     @Schema(description = "备注")
     private String remarks;
+
+    @Schema(description = "子表列表")
+    @TableField(exist = false)
+    private List<QmsCommonRegistrationDetailsAddParam> detailsList;
 
 }

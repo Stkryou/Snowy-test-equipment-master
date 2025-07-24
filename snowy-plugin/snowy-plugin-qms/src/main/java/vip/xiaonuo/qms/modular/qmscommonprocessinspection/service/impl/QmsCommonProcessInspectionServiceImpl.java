@@ -19,11 +19,17 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.qms.modular.qmscommondefetiveitem.entity.QmsCommonDefetiveItem;
+import vip.xiaonuo.qms.modular.qmscommondefetiveitem.param.QmsCommonDefetiveItemAddParam;
+import vip.xiaonuo.qms.modular.qmscommoninspectionitem.entity.QmsCommonInspectionItem;
+import vip.xiaonuo.qms.modular.qmscommoninspectionitem.param.QmsCommonInspectionItemAddParam;
+import vip.xiaonuo.qms.modular.qmscommoninspectionitem.service.QmsCommonInspectionItemService;
 import vip.xiaonuo.qms.modular.qmscommonprocessinspection.entity.QmsCommonProcessInspection;
 import vip.xiaonuo.qms.modular.qmscommonprocessinspection.mapper.QmsCommonProcessInspectionMapper;
 import vip.xiaonuo.qms.modular.qmscommonprocessinspection.param.QmsCommonProcessInspectionAddParam;
@@ -43,6 +49,8 @@ import java.util.List;
 @Service
 public class QmsCommonProcessInspectionServiceImpl extends ServiceImpl<QmsCommonProcessInspectionMapper, QmsCommonProcessInspection> implements QmsCommonProcessInspectionService {
 
+    @Autowired
+    private QmsCommonInspectionItemService itemService;
 
     @Override
     public Page<QmsCommonProcessInspection> page(QmsCommonProcessInspectionPageParam qmsCommonProcessInspectionPageParam) {
@@ -60,7 +68,17 @@ public class QmsCommonProcessInspectionServiceImpl extends ServiceImpl<QmsCommon
         } else {
             queryWrapper.lambda().orderByAsc(QmsCommonProcessInspection::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<QmsCommonProcessInspection>  page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        // 遍历分页结果，查询每个检验单的明细
+        page.getRecords().forEach(inspection -> {
+            List<QmsCommonInspectionItem> items = itemService.lambdaQuery()
+                    .eq(QmsCommonInspectionItem::getInspectionId, inspection.getId())
+                    .list();
+            inspection.setDetailsList(items);
+        });
+
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -68,6 +86,15 @@ public class QmsCommonProcessInspectionServiceImpl extends ServiceImpl<QmsCommon
     public void add(QmsCommonProcessInspectionAddParam qmsCommonProcessInspectionAddParam) {
         QmsCommonProcessInspection qmsCommonProcessInspection = BeanUtil.toBean(qmsCommonProcessInspectionAddParam, QmsCommonProcessInspection.class);
         this.save(qmsCommonProcessInspection);
+
+        //更新明细
+        if(ObjectUtil.isNotEmpty(qmsCommonProcessInspectionAddParam.getDetailsList())){
+            List<QmsCommonInspectionItemAddParam> items = qmsCommonProcessInspectionAddParam.getDetailsList();
+            for(QmsCommonInspectionItemAddParam item : items){
+                item.setInspectionId(qmsCommonProcessInspection.getId());
+                items.add(item);
+            }
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -76,6 +103,17 @@ public class QmsCommonProcessInspectionServiceImpl extends ServiceImpl<QmsCommon
         QmsCommonProcessInspection qmsCommonProcessInspection = this.queryEntity(qmsCommonProcessInspectionEditParam.getId());
         BeanUtil.copyProperties(qmsCommonProcessInspectionEditParam, qmsCommonProcessInspection);
         this.updateById(qmsCommonProcessInspection);
+
+        //更新明细
+        QueryWrapper<QmsCommonInspectionItem> queryWrapper = new QueryWrapper<QmsCommonInspectionItem>().checkSqlInjection();
+        itemService.remove(queryWrapper.lambda().eq(QmsCommonInspectionItem::getInspectionId, qmsCommonProcessInspection.getId()));
+        if(ObjectUtil.isNotEmpty(qmsCommonProcessInspectionEditParam.getDetailsList())){
+            List<QmsCommonInspectionItemAddParam> items = qmsCommonProcessInspectionEditParam.getDetailsList();
+            for(QmsCommonInspectionItemAddParam item : items){
+                item.setInspectionId(qmsCommonProcessInspection.getId());
+                items.add(item);
+            }
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
