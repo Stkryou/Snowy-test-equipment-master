@@ -2,6 +2,11 @@
 	<a-card :bordered="false">
 		<a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
 			<a-row :gutter="24">
+				<!-- <a-col :span="6">
+					<a-form-item label="合同id" name="id">
+						<a-input v-model:value="searchFormState.id" placeholder="请输入合同名称" />
+					</a-form-item>
+				</a-col> -->
 				<a-col :span="6">
 					<a-form-item label="合同名称" name="contractName">
 						<a-input v-model:value="searchFormState.contractName" placeholder="请输入合同名称" />
@@ -100,6 +105,12 @@
 			width: 60,
 			customRender: ({ index }) => index + 1
 		},
+		// {
+		// 	title: '合同id',
+		// 	dataIndex: 'id',
+		// 	align: 'center',
+		// 	width: 200
+		// },
 		{
 			title: '合同名称',
 			dataIndex: 'contractName',

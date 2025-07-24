@@ -37,13 +37,13 @@
 						<template #icon><plus-outlined /></template>
 						新增
 					</a-button>
-					<xn-batch-button
+					<!-- <xn-batch-button
 						buttonName="批量删除"
 						icon="DeleteOutlined"
 						buttonDanger
 						:selectedRowKeys="selectedRowKeys"
 						@batchCallBack="deleteBatchTen"
-					/>
+					/> -->
 				</a-space>
 			</template>
 			<template #bodyCell="{ column, record }">
@@ -54,10 +54,10 @@
 				</template>
 				<template v-if="column.dataIndex === 'action'">
 					<a @click="formRef.onOpen(record)">编辑</a>
-					<a-divider type="vertical" />
-					<a-popconfirm title="确定删除此租户？" @confirm="remove(record)">
+					<!-- <a-divider type="vertical" /> -->
+					<!-- <a-popconfirm title="确定删除此租户？" @confirm="remove(record)">
 						<a-button type="link" danger size="small">删除</a-button>
-					</a-popconfirm>
+					</a-popconfirm> -->
 				</template>
 			</template>
 		</s-table>
