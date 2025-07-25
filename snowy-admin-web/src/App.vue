@@ -21,7 +21,7 @@
 		 <CommentOutlined style="font-size:20px;" />
 		 <span class="float-text">企讯通</span>
 	</div>
-	<div class="float-button" @click="openServiceModal">
+	<div class="float-button" onclick="window.open('http://1.95.83.9:48168/ai/app/guest/AI001', '_blank')">
 		 <AndroidOutlined style="font-size:20px;" />
 		 <span class="float-text">AI客服</span> 
 	</div>
@@ -35,18 +35,6 @@
 		 <FormOutlined style="font-size:20px;"/>
 		 <span class="float-text">反馈</span> 
 	</div>
-	<a-modal
-			v-model:visible="serviceVisible"
-			width="540px"
-			:footer="null"
-			@cancel="handleCancel">
-			<iframe 
-				:src="externalUrl"
-				frameborder="0"
-				allowfullscreen
-				class="iframe-content"
-			></iframe>
-		</a-modal>
 	</div>
 	
 	
@@ -57,13 +45,7 @@
 	import { globalStore } from '@/store'
 	import { theme } from 'ant-design-vue'
   import router from '@/router'
-	const serviceVisible = ref(false);
-  const externalUrl = ref('http://1.95.83.9:48168/ai/app/guest/AI001'); // 替换为你的外链
 
-	const openServiceModal = () => {
-		serviceVisible.value = true;
-	};
-	
 	const store = globalStore()
 	store.initTheme()
 	const locale = i18n.global.messages.value[i18n.global.locale.value].lang
