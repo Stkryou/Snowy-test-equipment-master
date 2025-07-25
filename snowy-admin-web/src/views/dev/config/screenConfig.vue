@@ -11,9 +11,9 @@
 							:custom-request="handleLeftLogoUpload"
 							accept="image/png, image/jpeg, image/jpg"
 							@remove="handleLeftLogoRemove"
+							:max-count="1"
 						>
-							<img v-if="leftLogoUrl" :src="leftLogoUrl" alt="左上角LOGO" class="uploaded-image" />
-							<div v-else class="upload-placeholder">
+							<div class="upload-placeholder">
 								<plus-outlined />
 								<div class="ant-upload-text">上传</div>
 							</div>
@@ -30,9 +30,27 @@
 							:custom-request="handleRightLogoUpload"
 							accept="image/png, image/jpeg, image/jpg"
 							@remove="handleRightLogoRemove"
+							:max-count="1"
 						>
-							<img v-if="rightLogoUrl" :src="rightLogoUrl" alt="右上角LOGO" class="uploaded-image" />
-							<div v-else class="upload-placeholder">
+							<div class="upload-placeholder">
+								<plus-outlined />
+								<div class="ant-upload-text">上传</div>
+							</div>
+						</a-upload>
+					</a-form-item>
+				</a-col>
+				<a-col :span="6">
+					<a-form-item label="图片简介（建议尺寸：400x300）：" name="SNOWY_SCREEN_IMAGE">
+						<a-upload
+							v-model:file-list="formData.SNOWY_SCREEN_IMAGE"
+							list-type="picture-card"
+							:show-upload-list="true"
+							:custom-request="handleImageUpload"
+							accept="image/png, image/jpeg, image/jpg"
+							multiple
+							@remove="handleImageRemove"
+						>
+							<div class="upload-placeholder">
 								<plus-outlined />
 								<div class="ant-upload-text">上传</div>
 							</div>
@@ -80,12 +98,12 @@
 	// 响应式状态
 	const formRef = ref(null)
 	const formData = ref({
+		SNOWY_SCREEN_IMAGE: [],
 		SNOWY_SCREEN_NAME: '数字化平台',
 		SNOWY_SCREEN_CULTURE: '[共赢]、[创新]、[高效]、[诚信]'
 	})
 	const submitLoading = ref(false)
-	const leftLogoUrl = ref('')
-	const rightLogoUrl = ref('')
+	const imageUrl = ref([])
 	const menuTreeSelectRef = ref()
 	const loadSpinning = ref(true)
 	const store = globalStore()
@@ -97,6 +115,7 @@
 	const CONFIG_KEYS = {
 		LEFT_LOGO: 'SNOWY_SCREENLEFT_LOGO',
 		RIGHT_LOGO: 'SNOWY_SCREENRIGHT_LOGO',
+		SCREEN_IMAGE: 'SNOWY_SCREEN_IMAGE',
 		SCREEN_NAME: 'SNOWY_SCREEN_NAME',
 		SCREEN_CULTURE: 'SNOWY_SCREEN_CULTURE'
 	}
@@ -129,10 +148,32 @@
 			;[CONFIG_KEYS.LEFT_LOGO, CONFIG_KEYS.RIGHT_LOGO].forEach((key) => {
 				const value = configMap.get(key)
 				if (value) {
-					formData.value[key] = [value]
-					key === CONFIG_KEYS.LEFT_LOGO ? (leftLogoUrl.value = value) : (rightLogoUrl.value = value)
+					formData.value[key] = [{ uid: tool.snowyUuid(), name: 'logo.png', status: 'done', url: value }]
 				}
 			})
+
+			// 处理图片简介
+			const imageConfigValue = configMap.get(CONFIG_KEYS.SCREEN_IMAGE)
+			if (imageConfigValue) {
+				try {
+					const imageUrls = JSON.parse(imageConfigValue)
+					if (Array.isArray(imageUrls)) {
+						formData.value.SNOWY_SCREEN_IMAGE = imageUrls.map((url) => ({
+							uid: tool.snowyUuid(),
+							name: 'image.png',
+							status: 'done',
+							url: url
+						}))
+						imageUrl.value = imageUrls
+					}
+				} catch (e) {
+					// 兼容旧的单图数据
+					formData.value.SNOWY_SCREEN_IMAGE = [
+						{ uid: tool.snowyUuid(), name: 'image.png', status: 'done', url: imageConfigValue }
+					]
+					imageUrl.value = [imageConfigValue]
+				}
+			}
 
 			// 处理其他配置
 			;[CONFIG_KEYS.SCREEN_NAME, CONFIG_KEYS.SCREEN_CULTURE].forEach((key) => {
@@ -153,22 +194,38 @@
 		try {
 			const base64 = await getBase64(data.file)
 			const key = isLeft ? CONFIG_KEYS.LEFT_LOGO : CONFIG_KEYS.RIGHT_LOGO
-			const urlRef = isLeft ? leftLogoUrl : rightLogoUrl
 
 			// 确保base64是一个有效的字符串
 			if (typeof base64 === 'string' && base64.startsWith('data:image')) {
-				urlRef.value = base64
-				formData.value[key] = [base64]
+				const newFile = { uid: data.file.uid, name: data.file.name, status: 'done', url: base64 }
+				formData.value[key] = [newFile]
+				data.onSuccess(newFile)
 			} else {
 				throw new Error('无效的图片格式')
 			}
 		} catch (error) {
 			message.error('图片上传失败：' + error.message)
+			data.onError(error)
 		}
 	}
 
 	const handleLeftLogoUpload = (data) => handleLogoUpload(data, true)
 	const handleRightLogoUpload = (data) => handleLogoUpload(data, false)
+
+	const handleImageUpload = async ({ file, onSuccess, onError }) => {
+		try {
+			const base64 = await getBase64(file)
+			if (typeof base64 === 'string' && base64.startsWith('data:image')) {
+				file.url = base64 // 只赋值，不push
+				onSuccess()
+			} else {
+				throw new Error('无效的图片格式')
+			}
+		} catch (error) {
+			message.error('图片上传失败：' + error.message)
+			onError(error)
+		}
+	}
 
 	// 文件转base64
 	const getBase64 = (file) => {
@@ -189,11 +246,21 @@
 			const submitParam = cloneDeep(formData.value)
 			const param = Object.entries(submitParam).map(([configKey, configValue]) => ({
 				configKey,
-				configValue: Array.isArray(configValue) ? configValue[0] : configValue,
+				configValue: (() => {
+					if (!Array.isArray(configValue)) {
+						return configValue
+					}
+					if (configKey === CONFIG_KEYS.SCREEN_IMAGE) {
+						// 只取有url的
+						return JSON.stringify(configValue.filter((f) => f.url).map((file) => file.url))
+					}
+					return configValue.length > 0 ? configValue[0].url : ''
+				})(),
 				category: category
 			}))
 
 			await configApi.configEditForm(param)
+			message.success('保存成功')
 		} catch (error) {
 			message.error('保存失败')
 		} finally {
@@ -204,9 +271,9 @@
 	// 重置表单
 	const resetForm = () => {
 		formRef.value?.resetFields()
-		leftLogoUrl.value = ''
-		rightLogoUrl.value = ''
+		imageUrl.value = []
 		formData.value = {
+			SNOWY_SCREEN_IMAGE: [],
 			SNOWY_SCREEN_NAME: '数字化平台',
 			SNOWY_SCREEN_CULTURE: '[共赢]、[创新]、[高效]、[诚信]'
 		}
@@ -215,14 +282,19 @@
 	// 处理LOGO删除
 	const handleLogoRemove = (isLeft = true) => {
 		const key = isLeft ? CONFIG_KEYS.LEFT_LOGO : CONFIG_KEYS.RIGHT_LOGO
-		const urlRef = isLeft ? leftLogoUrl : rightLogoUrl
 
 		formData.value[key] = []
-		urlRef.value = ''
 	}
 
 	const handleLeftLogoRemove = () => handleLogoRemove(true)
 	const handleRightLogoRemove = () => handleLogoRemove(false)
+
+	const handleImageRemove = (file) => {
+		const index = formData.value.SNOWY_SCREEN_IMAGE.findIndex((item) => item.uid === file.uid)
+		if (index !== -1) {
+			formData.value.SNOWY_SCREEN_IMAGE.splice(index, 1)
+		}
+	}
 
 	// 初始化
 	initData()
