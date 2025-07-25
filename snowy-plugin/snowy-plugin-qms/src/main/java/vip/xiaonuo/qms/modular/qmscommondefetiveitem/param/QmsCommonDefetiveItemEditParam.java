@@ -56,4 +56,7 @@ public class QmsCommonDefetiveItemEditParam {
     @Schema(description = "备注")
     private String remarks;
 
+    @Schema(description = "排序id")
+    private String uid;
+
 }

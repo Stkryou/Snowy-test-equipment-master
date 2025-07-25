@@ -88,4 +88,7 @@ public class QmsCommonDefetiveItem {
     @Schema(description = "更新用户")
     @TableField(fill = FieldFill.UPDATE)
     private String updateUser;
+
+    @Schema(description = "排序id")
+    private String uid;
 }

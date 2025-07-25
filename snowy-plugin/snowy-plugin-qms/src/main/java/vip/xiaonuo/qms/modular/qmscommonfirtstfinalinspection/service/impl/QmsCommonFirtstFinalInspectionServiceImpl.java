@@ -92,7 +92,7 @@ public class QmsCommonFirtstFinalInspectionServiceImpl extends ServiceImpl<QmsCo
             List<QmsCommonDefetiveItemAddParam> items = qmsCommonFirtstFinalInspectionAddParam.getDetailsList();
             for(QmsCommonDefetiveItemAddParam item : items){
                 item.setInspectionId(qmsCommonFirtstFinalInspection.getId());
-                items.add(item);
+                itemService.add(item);
             }
         }
     }
@@ -111,7 +111,7 @@ public class QmsCommonFirtstFinalInspectionServiceImpl extends ServiceImpl<QmsCo
             List<QmsCommonDefetiveItemAddParam> items = qmsCommonFirtstFinalInspectionEditParam.getDetailsList();
             for(QmsCommonDefetiveItemAddParam item : items){
                 item.setInspectionId(qmsCommonFirtstFinalInspection.getId());
-                items.add(item);
+                itemService.add(item);
             }
         }
     }

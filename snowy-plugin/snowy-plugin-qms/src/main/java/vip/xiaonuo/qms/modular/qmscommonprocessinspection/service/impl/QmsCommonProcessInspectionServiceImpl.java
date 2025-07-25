@@ -92,7 +92,7 @@ public class QmsCommonProcessInspectionServiceImpl extends ServiceImpl<QmsCommon
             List<QmsCommonInspectionItemAddParam> items = qmsCommonProcessInspectionAddParam.getDetailsList();
             for(QmsCommonInspectionItemAddParam item : items){
                 item.setInspectionId(qmsCommonProcessInspection.getId());
-                items.add(item);
+                itemService.add(item);
             }
         }
     }
@@ -111,7 +111,7 @@ public class QmsCommonProcessInspectionServiceImpl extends ServiceImpl<QmsCommon
             List<QmsCommonInspectionItemAddParam> items = qmsCommonProcessInspectionEditParam.getDetailsList();
             for(QmsCommonInspectionItemAddParam item : items){
                 item.setInspectionId(qmsCommonProcessInspection.getId());
-                items.add(item);
+                itemService.add(item);
             }
         }
     }

@@ -71,6 +71,9 @@ public class QmsCommonRegistrationDetails {
     @Schema(description = "结论")
     private String conclusion;
 
+    @Schema(description = "排序id")
+    private String uid;
+
     /** 备注 */
     @Schema(description = "备注")
     private String remarks;
