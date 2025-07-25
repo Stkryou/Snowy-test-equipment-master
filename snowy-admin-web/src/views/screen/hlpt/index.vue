@@ -94,17 +94,8 @@
 									<right-circle-outlined />
 								</div>
 							</template>
-							<div class="carousel-item">
-								<img src="/src/assets/images/flw/535gqbottomright.png" class="carousel-image" />
-							</div>
-							<div class="carousel-item">
-								<img src="/src/assets/images/flw/53cloud.png" class="carousel-image" />
-							</div>
-							<div class="carousel-item">
-								<img src="/src/assets/images/fileImg/html.png" class="carousel-image" />
-							</div>
-							<div class="carousel-item">
-								<img src="/src/assets/images/fileImg/ppt.png" class="carousel-image" />
+							<div v-for="(image, index) in screenImages" :key="index" class="carousel-item">
+								<img :src="image" class="carousel-image" />
 							</div>
 						</a-carousel>
 						<!-- 图片处理展示 -->
@@ -153,6 +144,7 @@
 	const container = ref(null)
 	const isFullscreen = ref(false)
 	const cultureValues = ref([])
+	const screenImages = ref([])
 	// formdata的定义
 	const formData = ref({
 		IntroText: {
@@ -176,18 +168,16 @@
 
 	// 修改saveText方法
 	const saveText = async (type) => {
-		// localStorage.setItem('IntroText', inputText.value)
-		// showButton.value = false
-		await configApi.submitForm(
-			{
-				id: inputText.value?.id || null,
-				configKey: inputText.value?.configKey || 'INPUTTEXT',
-				configValue: inputText.value?.configValue,
-				category: 'SYS_SCREEN',
-				sortCode: 99
-			},
-			textState.value
-		)
+		const params = {
+			id: inputText.value?.id || null,
+			configKey: inputText.value?.configKey || 'INPUTTEXT',
+			configValue: inputText.value?.configValue,
+			category: 'SYS_SCREEN',
+			sortCode: 99
+		}
+
+		await configApi.submitForm(params, textState.value)
+
 		console.log('操作成功')
 	}
 
@@ -269,21 +259,38 @@
 	// 获取大屏配置
 	const getScreenConfig = async () => {
 		try {
-			const response = await configApi.configList({ category: 'BIZ_DEFINE' })
+			// 并行获取不同分类的配置
+			const [screenResponse, introResponse] = await Promise.all([
+				configApi.configList({ category: 'SYS_SCREEN' }),
+				configApi.configList({ category: 'BIZ_DEFINE' })
+			])
+			// 合并结果
+			const response = [...(screenResponse || []), ...(introResponse || [])]
+
 			if (response?.length) {
 				response.forEach((item) => {
 					if (item.configKey === 'INPUTTEXT') {
 						textState.value = true
 						inputText.value = item
+					} else if (item.configKey === 'SNOWY_SCREEN_IMAGE') {
+						try {
+							const images = JSON.parse(item.configValue)
+							if (Array.isArray(images)) {
+								screenImages.value = images
+							}
+						} catch (e) {
+							console.error('Error parsing SNOWY_SCREEN_IMAGE:', e)
+						}
+					} else if (item.configKey === 'SNOWY_SCREEN_CULTURE') {
+						try {
+							const culture = JSON.parse(item.configValue)
+							if (Array.isArray(culture)) {
+								cultureValues.value = culture
+							}
+						} catch (e) {
+							console.error('Error parsing SNOWY_SCREEN_CULTURE:', e)
+						}
 					}
-					//  else if (item.configKey === 'IMG') {
-					// 	imgState.value = true
-					// 	formData.value.industryImages = {
-					// 		...item,
-					// 		configValue: item.configValue ? JSON.parse(item.configValue) : []
-					// 	}
-					// 	fetchAllImages()
-					// }
 				})
 			}
 		} catch (error) {
