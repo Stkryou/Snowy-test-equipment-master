@@ -16,12 +16,24 @@
 			<router-view />
 		</a-watermark>
 	</a-config-provider>
-	<div class="admin-dialog" @click="$router.push('/im')">
-		<!-- <a-button class="admin-im" type="link">客服助手</a-button> -->
-		 <CommentOutlined />
+	<div class="admin-float-buttons">
+    <div class="float-button" @click="$router.push('/im')" style="border-radius: 10px 0 0 0; ">
+		 <CommentOutlined style="font-size:20px;" />
+		 <span class="float-text">企讯通</span>
 	</div>
-	<div class="admin-dialog2" @click="openServiceModal">
-		 <AndroidOutlined/> 
+	<div class="float-button" @click="openServiceModal">
+		 <AndroidOutlined style="font-size:20px;" />
+		 <span class="float-text">AI客服</span> 
+	</div>
+	<div class="float-button">
+		<a-tooltip placement="leftBottom" color="#4096ff" title="销售电话:13568260788">
+     <PhoneOutlined style="font-size:20px;margin-left:15px;"/>
+		 <span class="float-text" style="margin-left:2px;">联系销售</span> 
+  </a-tooltip>	
+	</div>
+	<div class="float-button"  @click="$router.push('/biz/aftersalesworkorder')" style="border-radius: 0 0 0 10px; ">
+		 <FormOutlined style="font-size:20px;"/>
+		 <span class="float-text">反馈</span> 
 	</div>
 	<a-modal
 			v-model:visible="serviceVisible"
@@ -35,6 +47,8 @@
 				class="iframe-content"
 			></iframe>
 		</a-modal>
+	</div>
+	
 	
 </template>
 
@@ -67,37 +81,20 @@
 	})
 </script>
 <style lang="less" scoped>
-// .admin-im{
-// 	position: fixed;
-// 	right: -20px;
-// 	bottom: 50%;
-// }
+.admin-float-buttons{
+	position: fixed;
+  right: 0px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+  transition: all 0.3s ease;
+}
 
 .admin-dialog{
 	position: fixed;
 	right: 20px;
 	bottom: 80px;
-	z-index: 9999;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 50px;
-	height: 50px;
-	border-radius: 50%;
-	background-color: #fff;
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-	cursor: pointer;
-	transition: background-color 0.3s ease;
-	font-size:30px;
-
-	&:hover {
-		background-color: #f0f0f0;
-	}
-}
- .admin-dialog2{
-	position: fixed;
-	right: 20px;
-	bottom: 20px;
 	z-index: 9999;
 	display: flex;
 	align-items: center;
@@ -122,4 +119,40 @@
 		border-radius: 4px;
 		margin-top:20px;
 	}
+	.float-button {
+  width: 50px;
+  height: 70px;
+	color: #333;
+	background-color: #fff;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+	cursor: pointer;
+	transition: background-color 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+
+	.float-text{
+		font-size:11px;
+		display: inline-block;
+		margin-top:4px;
+	}
+}
+
+.float-button:hover {
+  //background: #e43130;
+	background-color: #1677ff;
+  color: white;
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.float-button i {
+  font-size: 20px;
+  margin-bottom: 3px;
+}
+
 </style>
