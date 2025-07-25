@@ -81,7 +81,7 @@
 				</div>
 				<!-- 添加右侧图案 -->
 				<div class="imgtext">
-					<h3 class="h3-style">图片展示</h3>
+					<h3 class="h3-style" style="padding-top:10px;">图片展示</h3>
 					<div class="img-area" ref="imageContainer" @scroll="handleScroll">
 						<a-carousel arrows autoplay dots class="slick-slide">
 							<template #prevArrow>
@@ -414,10 +414,9 @@
 			width: 25%;
 			height: 100%;
 			display: flex;
-			justify-content: center;
 			align-items: center;
 			padding: 10px;
-			margin: 0 0 0 4%;
+			margin: 0 0 0 10px;
 			flex-direction: column;
 			min-width: 25%;
 
@@ -591,9 +590,6 @@
 					// }
 				}
 			}
-		}
-		:deep(.ant-carousel .slick-slider) {
-			height: 100% !important; /* 自定义高度 */
 		}
 		.img-area {
 			background-color: rgba(0, 0, 0, 0.2);
