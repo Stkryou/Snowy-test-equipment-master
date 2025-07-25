@@ -47,7 +47,7 @@
 				<!-- 添加左侧文本框 -->
 				<div class="introduction">
 					<div class="left-area" v-if="hasPerm('SHOWDETAIL')">
-						<h3 class="h3-style">天基云联简介</h3>
+						<h3 class="h3-style">简介</h3>
 						<div class="left-input-area">
 							<textarea
 								v-model="inputText.configValue"
@@ -81,8 +81,8 @@
 				</div>
 				<!-- 添加右侧图案 -->
 				<div class="imgtext">
-					<div class="img-area" ref="imageContainer" @scroll="handleScroll" v-if="hasPerm('SHOWDETAIL')">
-						<h3 class="h3-style">天基云联图片展示</h3>
+					<h3 class="h3-style">图片展示</h3>
+					<div class="img-area" ref="imageContainer" @scroll="handleScroll">
 						<a-carousel arrows autoplay dots class="slick-slide">
 							<template #prevArrow>
 								<div class="custom-slick-arrow" style="left: 10px; z-index: 1">
