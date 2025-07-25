@@ -1,7 +1,7 @@
 <template>
     <xn-form-container
         :title="formData.id ? '编辑qms完工检验表' : '增加qms完工检验表'"
-        :width="1300"
+        :width="1400"
         v-model:open="open"
         :destroy-on-close="true"
         @close="onClose"
@@ -140,39 +140,48 @@
     const columns = [
         {
             title: '检验项目',
-            dataIndex: 'checkProject'
+            dataIndex: 'checkProject',
+            minWidth:150
         },
         {
             title: '标准要求',
-            dataIndex: 'standard'
+            dataIndex: 'standard',
+            minWidth:150
         },
         {
             title: '规格上线',
-            dataIndex: 'specificationOn'
+            dataIndex: 'specificationOn',
+            minWidth:150
         },
         {
             title: '规格下线',
-            dataIndex: 'specificationDown'
+            dataIndex: 'specificationDown',
+            minWidth:150
         },
         {
             title: '检验工具',
-            dataIndex: 'checkTool'
+            dataIndex: 'checkTool',
+            minWidth:150
         },
         {
             title: '缺陷判断',
-            dataIndex: 'judgment'
+            dataIndex: 'judgment',
+            minWidth:150
         },
         {
             title: '结果',
-            dataIndex: 'result'
+            dataIndex: 'result',
+            minWidth:150
         },
         {
             title: '结论',
-            dataIndex: 'conclusion'
+            dataIndex: 'conclusion',
+            minWidth:150
         },
         {
             title: '备注',
-            dataIndex: 'remarks'
+            dataIndex: 'remarks',
+            minWidth:150
         },
         {
             title: '操作',
@@ -244,7 +253,6 @@
     const onOpen = (record) => {
         open.value = true
         if (record) {
-            console.log(record,'66666666666')
             let recordData = cloneDeep(record)
             formData.value = Object.assign({}, recordData)
             tableData.value =recordData.detailsList
@@ -254,6 +262,7 @@
     const onClose = () => {
         formRef.value.resetFields()
         formData.value = {}
+        tableData.value=[]
         open.value = false
     }
     // 默认要校验的

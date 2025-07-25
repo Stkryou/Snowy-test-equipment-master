@@ -1,7 +1,7 @@
 <template>
     <xn-form-container
         :title="formData.id ? '编辑qms-IQC检验' : '增加qms-IQC检验'"
-        :width="700"
+        :width="1300"
         v-model:open="open"
         :destroy-on-close="true"
         @close="onClose"
@@ -70,6 +70,35 @@
                 </a-col>
             </a-row>
         </a-form>
+        <a-divider>质检明细</a-divider>
+        <a-space style="margin-bottom: 16px">
+            <a-button type="primary" @click="addRow">
+                <template #icon><plus-outlined /></template>
+                添加
+            </a-button>
+            <a-button type="primary" @click="deleteBatchBizCrmClueRecord">
+                <template #icon><delete-outlined /></template>
+                批量删除
+            </a-button>
+        </a-space>
+        <a-table :columns="columns" :data-source="tableData" bordered :row-selection="rowSelection" rowKey="uid">
+            <template #bodyCell="{ column, record}">
+                <template v-if="['productId','visualInspection','fuctionInspection','conclusion','remarks'].includes(column.dataIndex)">
+                    <a-input v-model:value="record[column.dataIndex]" placeholder="请输入" allow-clear />
+                </template>
+                <template v-if="['registration'].includes(column.dataIndex)">
+                     <a-date-picker v-model:value="record[column.dataIndex]" value-format="YYYY-MM-DD HH:mm:ss"
+                        placeholder="请选择" style="width: 100%" disabled/>
+                </template>
+                <template v-if="column.dataIndex === 'action'">
+                    <a-space>
+                        <a-popconfirm title="确定要删除吗？" @confirm="deleteBizCrmClueRecord(record.uid)">
+                            <a-button type="link" danger size="small">删除</a-button>
+                        </a-popconfirm>
+                    </a-space>
+                </template>
+            </template>
+        </a-table>
         <template #footer>
             <a-button style="margin-right: 8px" @click="onClose">关闭</a-button>
             <a-button type="primary" @click="onSubmit" :loading="submitLoading">保存</a-button>
@@ -79,8 +108,93 @@
 
 <script setup name="qmsCommonIqcInspectionForm">
     import { cloneDeep } from 'lodash-es'
+import { message } from 'ant-design-vue'
+    import dayjs from 'dayjs'
     import { required } from '@/utils/formRules'
     import qmsCommonIqcInspectionApi from '@/api/qms/qmsCommonIqcInspectionApi'
+    const columns = [
+        {
+            title: '抽检产品Id',
+            dataIndex: 'productId'
+        },
+        {
+            title: '外观检验',
+            dataIndex: 'visualInspection'
+        },
+        {
+            title: '功能检验',
+            dataIndex: 'fuctionInspection'
+        },
+        {
+            title: '结论',
+            dataIndex: 'conclusion',
+            minWidth:'150'
+        },
+        {
+            title: '备注',
+            dataIndex: 'remarks',
+            minWidth:'150'
+        },
+        {
+            title: '登记时间',
+            dataIndex: 'registration',
+            width: 180, 
+        },
+        {
+            title: '操作',
+            dataIndex: 'action',
+            align: 'center',
+        }
+    ] 
+    const tableRef = ref()
+    const tableData = ref([])
+    const addRow = ()=>{
+        tableData.value.push({
+            productId: '',
+            visualInspection: '',
+            fuctionInspection: '',
+            conclusion: '',
+            registration:dayjs().format('YYYY-MM-DD HH:mm:ss'),
+            remarks: '',
+            action: '',
+            uid:`row_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+        })
+    }
+    // 选中的行keys（存储索引值）
+        const selectedRowKeys = ref([]);
+      const rowSelection = computed(() => {
+          return {
+            selectedRowKeys: selectedRowKeys.value,
+            onChange: (selectedKeys) => {
+              selectedRowKeys.value = selectedKeys;
+            },
+            getCheckboxProps: (record) => ({
+              disabled: record.status === 'inactive'
+            })
+          };
+        });
+    // 删除
+    const deleteBizCrmClueRecord = (uid) => {
+          const index = tableData.value.findIndex(item => item.uid === uid);
+          // 删除指定UID的数据
+          tableData.value = tableData.value.filter(item => item.uid !== uid);
+          // 从选中列表中移除
+        selectedRowKeys.value = selectedRowKeys.value.filter(key => key !== uid);
+        }
+       // 批量删除
+       const deleteBatchBizCrmClueRecord = () => {
+       if (selectedRowKeys.value.length === 0) {
+            message.warning('请选择要删除的项');
+            return;
+        }
+        // 过滤掉选中的项目
+              tableData.value = tableData.value.filter(
+                item => !selectedRowKeys.value.includes(item.uid)
+              );
+              
+              // 清空选中项
+              selectedRowKeys.value = [];
+    }
     // 抽屉状态
     const open = ref(false)
     const emit = defineEmits({ successful: null })
@@ -95,12 +209,14 @@
         if (record) {
             let recordData = cloneDeep(record)
             formData.value = Object.assign({}, recordData)
+            tableData.value = recordData.detailsList
         }
     }
     // 关闭抽屉
     const onClose = () => {
         formRef.value.resetFields()
         formData.value = {}
+        tableData.value=[]
         open.value = false
     }
     // 默认要校验的
@@ -111,6 +227,7 @@
         formRef.value.validate().then(() => {
             submitLoading.value = true
             const formDataParam = cloneDeep(formData.value)
+            formDataParam.detailsList = tableData.value
             qmsCommonIqcInspectionApi
                 .qmsCommonIqcInspectionSubmitForm(formDataParam, formDataParam.id)
                 .then(() => {

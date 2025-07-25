@@ -83,7 +83,7 @@
         </a-space>
         <a-table :columns="columns" :data-source="tableData" bordered :row-selection="rowSelection" rowKey="uid">
             <template #bodyCell="{ column, record}">
-                <template v-if="['inspectionId','checkProject','standard','specificationOn','specificationDown','checkTool','judgment','result','conclusion','remarks'].includes(column.dataIndex)">
+                <template v-if="['checkProject','standard','specificationOn','specificationDown','checkTool','judgment','result','conclusion','remarks'].includes(column.dataIndex)">
                     <a-input v-model:value="record[column.dataIndex]" placeholder="请输入" allow-clear />
                 </template>
                 <template v-if="column.dataIndex === 'action'">
@@ -110,39 +110,84 @@ import qmsCommonProcessInspectionApi from '@/api/qms/qmsCommonProcessInspectionA
     const columns = [
         {
             title: '检验项目',
-            dataIndex: 'checkProject'
+            dataIndex: 'checkProject',
+            customCell: () => ({
+            style: { 
+              minWidth: "100px",
+            }
+          })
         },
         {
             title: '标准要求',
-            dataIndex: 'standard'
+            dataIndex: 'standard',
+            customCell: () => ({
+            style: { 
+              minWidth: "150px",
+            }
+          })
         },
         {
             title: '规格上线',
-            dataIndex: 'specificationOn'
+            dataIndex: 'specificationOn',
+            customCell: () => ({
+            style: { 
+              minWidth: "100px",
+            }
+          })
         },
         {
             title: '规格下线',
-            dataIndex: 'specificationDown'
+            dataIndex: 'specificationDown',
+            customCell: () => ({
+            style: { 
+              minWidth: "100px",
+            }
+          })
         },
         {
             title: '检验工具',
-            dataIndex: 'checkTool'
+            dataIndex: 'checkTool',
+            customCell: () => ({
+            style: { 
+              minWidth: "100px",
+            }
+          })
         },
         {
             title: '缺陷判断',
-            dataIndex: 'judgment'
+            dataIndex: 'judgment',
+            customCell: () => ({
+            style: { 
+              minWidth: "100px",
+            }
+          })
         },
         {
             title: '结果',
-            dataIndex: 'result'
+            dataIndex: 'result',
+            customCell: () => ({
+            style: { 
+              minWidth: "100px",
+            }
+          })
         },
         {
             title: '结论',
-            dataIndex: 'conclusion'
+            dataIndex: 'conclusion',
+            customCell: () => ({
+            style: { 
+              minWidth: "100px",
+            }
+          })
         },
         {
             title: '备注',
-            dataIndex: 'remarks'
+            dataIndex: 'remarks',
+            customCell: () => ({
+            style: { 
+              minWidth: "100px",
+            }
+          })
         },
         {
             title: '操作',
@@ -223,6 +268,7 @@ import qmsCommonProcessInspectionApi from '@/api/qms/qmsCommonProcessInspectionA
     const onClose = () => {
         formRef.value.resetFields()
         formData.value = {}
+        tableData.value= []
         open.value = false
     }
     // 默认要校验的

@@ -78,92 +78,182 @@
 		{
 			title: '生产任务',
 			dataIndex: 'productTask',
-			align: 'center'
+			align: 'center',
+			customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
 		},
 		{
 			title: '生产线',
 			dataIndex: 'line',
-			align: 'center'
+			align: 'center',
+			customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
 		},
 		{
 			title: '工序',
 			dataIndex: 'process',
-			align: 'center'
+			align: 'center',
+			customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
 		},
 		{
 			title: '班次',
 			dataIndex: 'workShift',
-			align: 'center'
+			align: 'center',
+			customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
 		},
 		{
 			title: '产品编码',
 			dataIndex: 'productNumber',
-			align: 'center'
+			align: 'center',
+			customCell: () => ({
+				style: { 
+					minWidth: "180px",
+				}
+			})
 		},
 		{
 			title: '产品名称',
 			dataIndex: 'productName',
-			align: 'center'
+			align: 'center',
+			customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
 		},
 		{
 			title: '规格型号',
 			dataIndex: 'specifications',
-			align: 'center'
+			align: 'center',
+			customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
 		},
 		{
 			title: '单据编号',
 			dataIndex: 'documentNubmer',
-			align: 'center'
+			align: 'center',
+			customCell: () => ({
+				style: { 
+					minWidth: "150px",
+				}
+			})
 		},
 		{
 			title: '检验数量',
 			dataIndex: 'checkQuanitty',
-			align: 'center'
+			align: 'center',
+			customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
 		},
 		{
 			title: '不良数量',
 			dataIndex: 'defectiveQuantity',
-			align: 'center'
+			align: 'center',
+			customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
 		},
 		{
 			title: '检验员',
 			dataIndex: 'worker',
-			align: 'center'
+			align: 'center',
+			customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
 		},
 		{
 			title: '检验日期',
 			dataIndex: 'checkDate',
-			align: 'center'
+			align: 'center',
+			customCell: () => ({
+				style: { 
+					minWidth: "150px",
+				}
+			})
 		},
 		{
 			title: '检验方式',
 			dataIndex: 'checkType',
-			align: 'center'
+			align: 'center',
+			customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
 		},
 		{
 			title: '外观检验',
 			dataIndex: 'visualInspection',
-			align: 'center'
+			align: 'center',
+			customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
 		},
 		{
 			title: '尺寸检验',
 			dataIndex: 'sizeInspection',
-			align: 'center'
+			align: 'center',
+			customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
 		},
 		{
 			title: '平台测试',
 			dataIndex: 'platformInspection',
-			align: 'center'
+			align: 'center',
+			customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
 		},
 		{
 			title: '模版',
 			dataIndex: 'model',
-			align: 'center'
+			align: 'center',
+			customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
 		},
 		{
 			title: '备注',
 			dataIndex: 'remarks',
-			align: 'center'
+			align: 'center',
+			customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
 		}
 	]
 	// 操作栏通过权限判断是否显示
@@ -172,7 +262,8 @@
 			title: '操作',
 			dataIndex: 'action',
 			align: 'center',
-			width: '150px'
+			width: '100px',
+			fixed: 'right',
 		})
 	}
 	const selectedRowKeys = ref([])

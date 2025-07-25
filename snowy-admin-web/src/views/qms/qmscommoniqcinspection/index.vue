@@ -79,62 +79,122 @@
         {
             title: '采购单号',
             dataIndex: 'purchaseOrderNubmer',
-            align:'center'
+            align: 'center',
+            customCell: () => ({
+				style: { 
+					minWidth: "180px",
+				}
+			})
         },
         {
             title: '物料编码',
             dataIndex: 'materialCode',
-            align:'center'
+            align: 'center',
+            customCell: () => ({
+				style: { 
+					minWidth: "180px",
+				}
+			})
         },
         {
             title: '物料名称',
             dataIndex: 'materialName',
-            align:'center'
+            align: 'center',
+            customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
         },
         {
             title: '规格型号',
             dataIndex: 'specifications',
-            align:'center'
+            align: 'center',
+            customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
         },
         {
             title: '批号',
             dataIndex: 'pch',
-            align:'center'
+            align: 'center',
+            customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
         },
         {
             title: '供应商',
             dataIndex: 'supplier',
-            align:'center'
+            align: 'center',
+            customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
         },
         {
             title: '检验结果',
             dataIndex: 'checkResult',
-            align:'center'
+            align: 'center',
+            customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
         },
         {
             title: '单位',
             dataIndex: 'unit',
-            align:'center'
+            align: 'center',
+            customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
         },
         {
             title: '来料数量',
             dataIndex: 'materialCount',
-            align:'center'
+            align: 'center',
+            customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
         },
         {
             title: '检验数量',
             dataIndex: 'checkQuantity',
-            align:'center'
+            align: 'center',
+            customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
         },
         {
             title: '合格数量',
             dataIndex: 'passQuantity',
-            align:'center'
+            align: 'center',
+            customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
         },
         {
             title: '不合格数量',
             dataIndex: 'denyQauntity',
-            align:'center'
+            align: 'center',
+            customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
         },
     ]
     // 操作栏通过权限判断是否显示
@@ -143,7 +203,8 @@
             title: '操作',
             dataIndex: 'action',
             align: 'center',
-            width: '150px'
+            width: '100px',
+            fixed: 'right',
         })
     }
     const selectedRowKeys = ref([])

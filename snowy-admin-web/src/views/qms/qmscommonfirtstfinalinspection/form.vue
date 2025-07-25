@@ -1,7 +1,7 @@
 <template>
     <xn-form-container
         :title="formData.id ? '编辑qms首末检验表' : '增加qms首末检验表'"
-        :width="900"
+        :width="1000"
         v-model:open="open"
         :destroy-on-close="true"
         @close="onClose"
@@ -120,11 +120,13 @@ import qmsCommonFirtstFinalInspectionApi from '@/api/qms/qmsCommonFirtstFinalIns
     const columns = [
         {
             title: '条码',
-            dataIndex: 'billCode'
+            dataIndex: 'billCode',
+            nimWidth:200
         },
         {
             title: '问题描述',
-            dataIndex: 'questionDescription'
+            dataIndex: 'questionDescription',
+            nimWidth:250
         },
         {
             title: '缺陷数',
@@ -208,6 +210,7 @@ import qmsCommonFirtstFinalInspectionApi from '@/api/qms/qmsCommonFirtstFinalIns
     const onClose = () => {
         formRef.value.resetFields()
         formData.value = {}
+        tableData.value = []
         open.value = false
     }
     // 默认要校验的
