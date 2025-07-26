@@ -75,13 +75,29 @@
 					<div class="cicle5"></div>
 					<div class="cicle6"></div>
 					<div class="cicle7"></div>
+					<div class="cicle8">
+						<span>质量第一</span>
+						<!-- <p>第一</p> -->
+					</div>
+					<div class="cicle9">
+						<span>服务快速</span>
+						<!-- <p>快速</p> -->
+					</div>
+					<div class="cicle10">
+						<span>数字科技</span>
+						<!-- <p>科技</p> -->
+					</div>
+					<div class="cicle11">
+						<span>引领未来</span>
+						<!-- <p>未来</p> -->
+					</div>
 					<div v-for="(value, index) in cultureValues" :key="index" :class="`cicle${index + 8}`">
 						<span>{{ value }}</span>
 					</div>
 				</div>
 				<!-- 添加右侧图案 -->
 				<div class="imgtext">
-					<h3 class="h3-style" style="padding-top:10px;">图片展示</h3>
+					<h3 class="h3-style" style="padding-top: 10px">图片展示</h3>
 					<div class="img-area" ref="imageContainer" @scroll="handleScroll">
 						<a-carousel arrows autoplay dots class="slick-slide">
 							<template #prevArrow>
