@@ -21,7 +21,7 @@
 		 <CommentOutlined style="font-size:20px;" />
 		 <span class="float-text">企讯通</span>
 	</div>
-	<div class="float-button" onclick="window.open('http://1.95.83.9:48168/ai/app/guest/AI001', '_blank')">
+	<div class="float-button"  @click="openNewWindow">
 		 <!-- <AndroidOutlined style="font-size:20px;" /> -->
 		 
 		<svg t="1753433423196" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="9020" width="20" height="20">
@@ -35,7 +35,7 @@
 		 <span class="float-text">AI客服</span> 
 	</div>
 	<div class="float-button">
-		<a-tooltip placement="leftBottom" color="#4096ff" title="销售电话:13568260788">
+		<a-tooltip placement="leftBottom" color="#4096ff" :title="`销售电话:${tel}`">
      <PhoneOutlined style="font-size:20px;margin-left:15px;"/>
 		 <span class="float-text" style="margin-left:2px;">联系销售</span> 
   </a-tooltip>	
@@ -52,9 +52,17 @@
 <script setup name="App">
 	import i18n from '@/locales'
 	import { globalStore } from '@/store'
-	import { theme } from 'ant-design-vue'
+  import { theme } from 'ant-design-vue'
+	import tool from '@/utils/tool'
   import router from '@/router'
-
+	
+	const tel=ref('')
+  tel.value = tool.dictTypeData('FLOATING_ICON', 'TEL')
+  const url = ref('')
+  url.value = tool.dictTypeData('FLOATING_ICON', 'AI _CUSTOMER_SERVICE')
+	const openNewWindow = () => {
+  window.open(url.value, '_blank');
+  };
 	const store = globalStore()
 	store.initTheme()
 	const locale = i18n.global.messages.value[i18n.global.locale.value].lang
@@ -82,27 +90,6 @@
   transition: all 0.3s ease;
 }
 
-.admin-dialog{
-	position: fixed;
-	right: 20px;
-	bottom: 80px;
-	z-index: 9999;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 50px;
-	height: 50px;
-	border-radius: 50%;
-	background-color: #fff;
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-	cursor: pointer;
-	transition: background-color 0.3s ease;
-	font-size:30px;
-
-	&:hover {
-		background-color: #f0f0f0;
-	}
-}
 .iframe-content {
 		width: 500px;
 		height: 600px;
