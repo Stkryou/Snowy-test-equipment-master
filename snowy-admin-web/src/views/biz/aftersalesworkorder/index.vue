@@ -94,7 +94,7 @@
 		},
 		{
 			title: '合同订单',
-			dataIndex: 'contractTitle',
+			dataIndex: 'translateContractTitle',
 			align: 'center'
 		},
 		{

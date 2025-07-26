@@ -1,0 +1,91 @@
+/*
+ * Copyright [2022] [https://www.xiaonuo.vip]
+ *
+ * Snowy采用APACHE LICENSE 2.0开源协议，您在使用过程中，需要注意以下几点：
+ *
+ * 1.请不要删除和修改根目录下的LICENSE文件。
+ * 2.请不要删除和修改Snowy源码头部的版权声明。
+ * 3.本项目代码可免费商业使用，商业使用请保留源码和相关描述文件的项目出处，作者声明等。
+ * 4.分发源码时候，请注明软件出处 https://www.xiaonuo.vip
+ * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
+ * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
+ */
+package vip.xiaonuo.qms.modular.qmscommonprocessinspection.param;
+
+import com.baomidou.mybatisplus.annotation.TableField;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
+import lombok.Setter;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import vip.xiaonuo.qms.modular.qmscommoninspectionitem.entity.QmsCommonInspectionItem;
+import vip.xiaonuo.qms.modular.qmscommoninspectionitem.param.QmsCommonInspectionItemAddParam;
+
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.List;
+
+/**
+ * qms过程巡检添加参数
+ *
+ * @author zhangp
+ * @date  2025/07/24 10:58
+ **/
+@Getter
+@Setter
+public class QmsCommonProcessInspectionAddParam {
+
+    /** 生产任务 */
+    @Schema(description = "生产任务")
+    private String productTask;
+
+    /** 生产线 */
+    @Schema(description = "生产线")
+    private String line;
+
+    /** 工序 */
+    @Schema(description = "工序")
+    private String process;
+
+    /** 班次 */
+    @Schema(description = "班次")
+    private String workShift;
+
+    /** 产品编码 */
+    @Schema(description = "产品编码")
+    private String productNubmer;
+
+    /** 产品名称 */
+    @Schema(description = "产品名称")
+    private String productName;
+
+    /** 规格型号 */
+    @Schema(description = "规格型号")
+    private String specifications;
+
+    /** 单据编号 */
+    @Schema(description = "单据编号")
+    private String documentNubmer;
+
+    /** 检验数量 */
+    @Schema(description = "检验数量")
+    private Integer checkQuanitty;
+
+    /** 不良数量 */
+    @Schema(description = "不良数量")
+    private Integer defectiveQuantity;
+
+    /** 检验日期 */
+    @Schema(description = "检验日期")
+    private Date checkDate;
+
+    /** 检验方式 */
+    @Schema(description = "检验方式")
+    private String checkType;
+
+    @Schema(description = "子表列表")
+    @TableField(exist = false)
+    private List<QmsCommonInspectionItemAddParam> detailsList;
+
+}

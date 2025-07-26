@@ -88,7 +88,11 @@ public class BizSealBorrowServiceImpl extends ServiceImpl<BizSealBorrowMapper, B
             throw new CommonException("该印章已被停用，请选择其他印章");
         }
         BizSealBorrow bizSealBorrow = BeanUtil.toBean(bizSealBorrowAddParam, BizSealBorrow.class);
-        bizSealBorrow.setBorrowTime(new Date());
+        if(ObjectUtil.isEmpty(bizSealBorrowAddParam.getBorrowTime())){
+            bizSealBorrow.setBorrowTime(new Date());
+        }else {
+            bizSealBorrow.setBorrowTime(bizSealBorrowAddParam.getBorrowTime());
+        }
         this.save(bizSealBorrow);
         bizSeal.setBorrowStatus(true);
         bizSealService.updateById(bizSeal);
@@ -99,7 +103,11 @@ public class BizSealBorrowServiceImpl extends ServiceImpl<BizSealBorrowMapper, B
     public void edit(BizSealBorrowEditParam bizSealBorrowEditParam) {
         BizSealBorrow bizSealBorrow = this.queryEntity(bizSealBorrowEditParam.getId());
         BeanUtil.copyProperties(bizSealBorrowEditParam, bizSealBorrow);
-        bizSealBorrow.setReturnTime(new Date());
+        if(ObjectUtil.isEmpty(bizSealBorrowEditParam.getReturnTime())){
+            bizSealBorrow.setReturnTime(new Date());
+        }else {
+            bizSealBorrow.setReturnTime(bizSealBorrowEditParam.getReturnTime());
+        }
 
         this.updateById(bizSealBorrow);
         BizSeal bizSeal = bizSealService.queryEntity(bizSealBorrow.getSealId());

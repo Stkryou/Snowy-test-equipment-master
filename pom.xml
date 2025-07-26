@@ -671,7 +671,6 @@
                 <artifactId>mysql-connector-j</artifactId>
                 <version>8.3.0</version>
             </dependency>
-
             <!-- postgresql -->
             <!--<dependency>
                 <groupId>org.postgresql</groupId>
@@ -711,6 +710,17 @@
                 <artifactId>mssql-jdbc</artifactId>
                 <version>12.4.2.jre11</version>
             </dependency>-->
+            <dependency>
+                <groupId>vip.xiaonuo</groupId>
+                <artifactId>snowy-plugin-im-api</artifactId>
+                <version>${snowy.version}</version>
+            </dependency>
+            <!-- snowy-plugin-im -->
+            <dependency>
+                <groupId>vip.xiaonuo</groupId>
+                <artifactId>snowy-plugin-im</artifactId>
+                <version>${snowy.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 

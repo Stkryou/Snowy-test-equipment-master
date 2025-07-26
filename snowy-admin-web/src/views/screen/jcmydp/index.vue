@@ -49,8 +49,16 @@
 				</div>
 				<!-- ②园区规划 -->
 				<div class="section park-plan">
-					<h3 style="font-size: 20px; text-align: center">生产设施运行情况</h3>
-					<div class="plan-content">
+					<div class="notice-style">
+						<Notice />
+					</div>
+					<!-- <h3 style="font-size: 20px; text-align: center">园区规划</h3> -->
+					<!-- <PublicBorderBox :width="'100%'" :height="data1.height" :title="'生产设施运行情况'">
+						<template #content>
+							<EchartsTable :headers="equipmentPollingColumns" :data="equipmentPollingData" />
+						</template>
+					</PublicBorderBox> -->
+					<!-- <div class="plan-content">
 						<div class="chart-row">
 							<div class="chart-wrapper">
 								<div class="chart-container">
@@ -89,17 +97,62 @@
 								</div>
 							</div>
 						</div>
-					</div>
+					</div> -->
 				</div>
 				<!-- ④企业库 -->
 				<div class="section company-info">
-					<h3 style="font-size: 20px; text-align: center">企业库</h3>
+					<!-- <a-card
+						style="width: 100%"
+						title="Card title"
+						:tab-list="tabList"
+						:active-tab-key="key"
+						@tabChange="(key) => onTabChange(key, 'key')"
+					>
+						<template #customTab="item">
+							<span v-if="item.key === 'tab1'">
+								<home-outlined />
+								{{ item.key }}
+							</span>
+						</template>
+						<template #extra>
+							<a href="#">More</a>
+						</template>
+						{{ contentList[key] }}
+					</a-card>
+					<br />
+					<br /> -->
+					<a-card
+						style="width: 100%; height: 100%"
+						:class="['custom-card', activeTabKey]"
+						:tab-list="tabListNoTitle"
+						:active-tab-key="noTitleKey"
+						@tabChange="(key) => onTabChange(key, 'noTitleKey')"
+					>
+						<template v-if="noTitleKey === 'article'">
+							<iframe
+								:src="externalUrl"
+								style="width: 100%; height: 100%; border: none"
+								frameborder="0"
+								allowfullscreen
+							></iframe>
+						</template>
+						<template v-else-if="noTitleKey === 'app'">
+							<p>公司新闻内容</p>
+						</template>
+						<template v-else>
+							<p>通知公式内容</p>
+						</template>
+						<!-- <template #tabBarExtraContent>
+							<a href="#">More</a>
+						</template> -->
+					</a-card>
+					<!-- <h3 style="font-size: 20px; text-align: center">企业库</h3>
 					<div class="enterprise-stats">
 						<div v-for="(item, index) in enterpriseData" :key="index" class="stat-item">
 							<div class="stat-value">{{ item.value }}</div>
 							<div class="stat-label">{{ item.name }}</div>
 						</div>
-					</div>
+					</div> -->
 				</div>
 			</div>
 			<!-- 中间视屏区 -->
@@ -216,6 +269,9 @@
 </template>
 
 <script setup>
+	import Notice from './notice/index.vue'
+	import PublicBorderBox from './component/publicBorderBox.vue'
+	import EchartsTable from './component/EchartsTable.vue'
 	import screenHeader from './component/screenHeader.vue'
 	import { ref, nextTick, onMounted, onUnmounted } from 'vue'
 	import { PlusOutlined, DeleteOutlined } from '@ant-design/icons-vue'
@@ -224,6 +280,120 @@
 	import fileApi from '@/api/dev/fileApi'
 	import sysConfig from '@/config/index'
 	import { convertUrl } from '@/utils/apiAdaptive'
+	import bizEquipmentInspectionTaskApi from '@/api/biz/bizEquipmentInspectionTaskApi'
+	import { HomeOutlined } from '@ant-design/icons-vue'
+	// const tabList = [
+	// 	{
+	// 		key: 'tab1',
+	// 		tab: 'tab1'
+	// 	},
+	// 	{
+	// 		key: 'tab2',
+	// 		tab: 'tab2'
+	// 	}
+	// ]
+	// const contentList = {
+	// 	tab1: 'content1',
+	// 	tab2: 'content2'
+	// }
+	const tabListNoTitle = [
+		{
+			key: 'article',
+			tab: '公司新闻'
+		},
+		{
+			key: 'app',
+			tab: '通知公式'
+		},
+		{
+			key: 'project',
+			tab: '行业信息'
+		}
+	]
+	// const key = ref('tab1')
+	const externalUrl = ref('http://www.bpmqms.cn:365/')
+	const noTitleKey = ref('app')
+
+	const onTabChange = (key) => {
+		noTitleKey.value = key
+	}
+	// 表格内容
+	const data1 = ref({
+		width: '100%',
+		height: '100%',
+		title: '123',
+		data: {
+			grid: {
+				top: '25%',
+				left: '10%',
+				right: '10%',
+				bottom: '15%'
+			},
+			tooltip: {
+				trigger: 'axis',
+				backgroundColor: 'rgba(0,0,0,0.7)'
+			},
+			xAxis: {
+				type: 'category',
+				axisLabel: { color: '#fff' },
+				axisLine: { lineStyle: { color: '#4A90E2' } }
+			},
+			yAxis: {
+				type: 'value',
+				axisLabel: { color: '#fff' },
+				splitLine: { lineStyle: { color: 'rgba(255,255,255,0.2)' } }
+			},
+			series: [
+				{
+					type: 'bar',
+					data: [10, 20, 30, 40, 50, 60, 70]
+				}
+			]
+		}
+	})
+	// 设备相关状态
+	let equipmentPollingData = ref([])
+	const equipmentPollingColumns = ['设施编号', '任务状态', '开始时间', '结束时间']
+	// 设备巡检任务
+	const getEquipmentPollingData = () => {
+		let params = {
+			taskType: '0,1'
+		}
+		bizEquipmentInspectionTaskApi.bizEquipmentInspectionTaskPage(params).then((data) => {
+			console.log(data)
+			if (data && data.records.length) {
+				data.records.forEach((item, index) => {
+					if (item.taskType == '0') {
+						item.taskType = '巡检'
+					} else {
+						item.taskType = '点检'
+					}
+					if (item.taskStatus == '0') {
+						item.taskStatus = '待开始'
+					} else if (item.taskStatus == '1') {
+						item.taskStatus = '进行中'
+					} else if (item.taskStatus == '2') {
+						item.taskStatus = '完成'
+					} else if (item.taskStatus == '3') {
+						item.taskStatus = '作废'
+					} else {
+						item.taskStatus = '超期'
+					}
+					equipmentPollingData.value[index] = [
+						item.taskNumber,
+						item.scheduleName,
+						item.taskType,
+						item.taskStatus,
+						item.startTime,
+						item.endTime
+					]
+				})
+			} else {
+				equipmentPollingData.value = []
+			}
+			// console.log(equipmentPollingData.value);
+		})
+	}
 	//新增与编辑状态
 	const textState = ref(false)
 	const videoState = ref(false)
@@ -244,16 +414,16 @@
 			configValue: []
 		}
 	})
-	const pieData = ref([
-		{ value: 40, name: 'A' },
-		{ value: 20, name: 'B' },
-		{ value: 40, name: 'F' }
-	])
-	const pieData1 = ref([
-		{ value: 50, name: 'C' },
-		{ value: 30, name: 'D' },
-		{ value: 20, name: 'E' }
-	])
+	// const pieData = ref([
+	// 	{ value: 40, name: 'A' },
+	// 	{ value: 20, name: 'B' },
+	// 	{ value: 40, name: 'F' }
+	// ])
+	// const pieData1 = ref([
+	// 	{ value: 50, name: 'C' },
+	// 	{ value: 30, name: 'D' },
+	// 	{ value: 20, name: 'E' }
+	// ])
 	const enterpriseData = ref([
 		{ name: '入驻企业', value: 120 },
 		{ name: '线上企业', value: 40 },
@@ -575,6 +745,7 @@
 		if (imageContainer.value && imageContainer.value.scrollHeight <= imageContainer.value.clientHeight) {
 			showUploadButton.value = true
 		}
+		getEquipmentPollingData()
 	})
 	onUnmounted(() => {
 		document.removeEventListener('fullscreenchange', fullscreenChangeHandler)
@@ -688,7 +859,7 @@
 	}
 
 	.section.park-intro {
-		height: 35%;
+		height: 30%;
 		border-radius: 10px;
 		padding: 18px;
 		font-size: large;
@@ -745,7 +916,7 @@
 	}
 
 	.section.company-info {
-		height: 30%;
+		height: 40%;
 	}
 
 	.park-video-container {
@@ -840,13 +1011,27 @@
 
 	.section.park-plan {
 		display: flex;
-		height: 35%;
+		height: 30%;
 		flex: none;
 		flex-direction: column;
-		gap: clamp(10px, 2vw, 20px);
+		/* gap: clamp(10px, 2vw, 20px); */
+	}
+	.notice-style {
+		height: 100%;
+		width: 100%;
+	}
+	@media (max-width: 768px) {
+		.section.park-plan {
+			height: 250px;
+		}
 	}
 
-	.plan-content {
+	@media (min-width: 1200px) {
+		.section.park-plan {
+			height: 350px;
+		}
+	}
+	/* .plan-content {
 		display: flex;
 		flex-direction: column;
 		flex-wrap: nowrap;
@@ -863,9 +1048,9 @@
 		gap: 20px;
 		height: 100%;
 		width: 100%;
-	}
+	} */
 
-	.chart-wrapper {
+	/* .chart-wrapper {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -873,25 +1058,25 @@
 		height: 100%;
 		border-radius: 12px;
 		margin: 10px 0px 0px 0px;
-	}
+	} */
 
-	.chart-container {
+	/* .chart-container {
 		width: 100%;
 		max-height: 300px;
 		display: flex;
 		flex-direction: row;
 		flex-wrap: wrap;
-	}
+	} */
 
-	.chartEc-hartsPie {
+	/* .chartEc-hartsPie {
 		width: 100%;
 		height: 150px;
 		display: flex;
 		flex-direction: row;
 		flex-wrap: wrap;
-	}
+	} */
 
-	.data-display {
+	/* .data-display {
 		display: flex;
 		flex-direction: column;
 		width: 100%;
@@ -905,9 +1090,9 @@
 		display: flex;
 		justify-content: space-around;
 		width: 100%;
-	}
+	} */
 
-	.data-value {
+	/* .data-value {
 		font-size: 30px;
 		font-weight: bold;
 		color: #05a6bf;
@@ -922,7 +1107,7 @@
 		text-align: center;
 		flex: 1;
 		padding: 5px 0;
-	}
+	} */
 
 	@media (max-width: 768px) {
 		.chart-row {
@@ -945,18 +1130,46 @@
 			font-size: 12px;
 		}
 
-		.chart-container {
+		/* .chart-container {
 			height: 100px;
 			min-width: 10px;
-		}
+		} */
 
-		.chartEc-hartsPie {
+		/* .chartEc-hartsPie {
 			height: 20px;
 			width: 20px;
-		}
+		} */
+	}
+	/* 使用深度选择器覆盖卡片样式 */
+	:deep(.ant-card) {
+		background: transparent;
+		border: none;
+		color: white; /* 默认字体颜色为白色 */
 	}
 
-	.enterprise-stats {
+	/* 卡片头部样式 */
+	:deep(.ant-card-head) {
+		background: transparent;
+		border-bottom: none;
+	}
+
+	/* 标签页样式 */
+	:deep(.ant-tabs-tab) {
+		color: white !important; /* 非激活标签字体颜色 */
+	}
+	:deep(.ant-card .ant-card-body) {
+		height: 90%;
+	}
+	/* 激活标签样式 */
+	.custom-card :deep(.ant-tabs-tab-active) .ant-tabs-tab-btn {
+		color: #1890ff !important; /* 激活标签字体颜色 */
+	}
+
+	/* 内容区域样式 */
+	.custom-card :deep(.ant-card-body) {
+		color: white; /* 内容区域字体颜色 */
+	}
+	/* .enterprise-stats {
 		display: flex;
 		justify-content: center;
 		flex-wrap: wrap;
@@ -966,9 +1179,9 @@
 		min-width: 10px;
 		transform: translateY(70%);
 		flex-direction: row-reverse;
-	}
+	} */
 
-	.stat-item {
+	/* .stat-item {
 		flex: 1 1 auto;
 		min-width: 10px;
 		max-width: 120px;
@@ -990,17 +1203,17 @@
 		font-size: 24px;
 		margin-bottom: 5px;
 		flex-shrink: 1;
-	}
+	} */
 
-	.stat-label {
+	/* .stat-label {
 		font-size: 14px;
 		color: rgba(255, 255, 255, 0.8);
 		white-space: wrap;
-	}
+	} */
 
-	.stat-item:hover {
+	/* .stat-item:hover {
 		background: rgba(5, 166, 191, 0.3);
-	}
+	} */
 
 	@media (max-width: 768px) {
 		.enterprise-stats {

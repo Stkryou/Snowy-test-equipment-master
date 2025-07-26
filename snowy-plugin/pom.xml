@@ -74,5 +74,7 @@
 
         <!-- erp资源管理插件-->
         <module>snowy-plugin-erp</module>
+
+        <module>snowy-plugin-im</module>
     </modules>
 </project>

@@ -76,5 +76,7 @@
         <!-- ERP进销存插件api接口-->
         <module>snowy-plugin-erp-api</module>
 
+        <module>snowy-plugin-im-api</module>
+
     </modules>
 </project>

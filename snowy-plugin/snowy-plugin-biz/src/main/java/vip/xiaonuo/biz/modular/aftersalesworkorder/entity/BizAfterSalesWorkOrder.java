@@ -45,7 +45,6 @@ public class BizAfterSalesWorkOrder extends CommonEntity {
 
     /** 合同订单id */
     @Schema(description = "合同订单id")
-    @Trans(type = TransType.SIMPLE, target = BizAfterSalesOrder.class, fields = "contractTitle", alias = "contractTitle", ref = "contractTitle")
     private String orderId;
 
     /** 故障现象 */
@@ -100,5 +99,5 @@ public class BizAfterSalesWorkOrder extends CommonEntity {
     /** 合同名称 */
     @Schema(description = "合同名称")
     @TableField(exist = false)
-    private String contractTitle;
+    private String translateContractTitle;
 }

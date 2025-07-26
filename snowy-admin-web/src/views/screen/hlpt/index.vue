@@ -47,7 +47,7 @@
 				<!-- 添加左侧文本框 -->
 				<div class="introduction">
 					<div class="left-area" v-if="hasPerm('SHOWDETAIL')">
-						<h3 class="h3-style">天基云联简介</h3>
+						<h3 class="h3-style">简介</h3>
 						<div class="left-input-area">
 							<textarea
 								v-model="inputText.configValue"
@@ -75,14 +75,30 @@
 					<div class="cicle5"></div>
 					<div class="cicle6"></div>
 					<div class="cicle7"></div>
+					<div class="cicle8">
+						<span>质量第一</span>
+						<!-- <p>第一</p> -->
+					</div>
+					<div class="cicle9">
+						<span>服务快速</span>
+						<!-- <p>快速</p> -->
+					</div>
+					<div class="cicle10">
+						<span>数字科技</span>
+						<!-- <p>科技</p> -->
+					</div>
+					<div class="cicle11">
+						<span>引领未来</span>
+						<!-- <p>未来</p> -->
+					</div>
 					<div v-for="(value, index) in cultureValues" :key="index" :class="`cicle${index + 8}`">
 						<span>{{ value }}</span>
 					</div>
 				</div>
 				<!-- 添加右侧图案 -->
 				<div class="imgtext">
-					<div class="img-area" ref="imageContainer" @scroll="handleScroll" v-if="hasPerm('SHOWDETAIL')">
-						<h3 class="h3-style">天基云联图片展示</h3>
+					<h3 class="h3-style" style="padding-top: 10px">图片展示</h3>
+					<div class="img-area" ref="imageContainer" @scroll="handleScroll">
 						<a-carousel arrows autoplay dots class="slick-slide">
 							<template #prevArrow>
 								<div class="custom-slick-arrow" style="left: 10px; z-index: 1">
@@ -94,17 +110,8 @@
 									<right-circle-outlined />
 								</div>
 							</template>
-							<div class="carousel-item">
-								<img src="/src/assets/images/flw/535gqbottomright.png" class="carousel-image" />
-							</div>
-							<div class="carousel-item">
-								<img src="/src/assets/images/flw/53cloud.png" class="carousel-image" />
-							</div>
-							<div class="carousel-item">
-								<img src="/src/assets/images/fileImg/html.png" class="carousel-image" />
-							</div>
-							<div class="carousel-item">
-								<img src="/src/assets/images/fileImg/ppt.png" class="carousel-image" />
+							<div v-for="(image, index) in screenImages" :key="index" class="carousel-item">
+								<img :src="image" class="carousel-image" />
 							</div>
 						</a-carousel>
 						<!-- 图片处理展示 -->
@@ -153,6 +160,7 @@
 	const container = ref(null)
 	const isFullscreen = ref(false)
 	const cultureValues = ref([])
+	const screenImages = ref([])
 	// formdata的定义
 	const formData = ref({
 		IntroText: {
@@ -176,18 +184,16 @@
 
 	// 修改saveText方法
 	const saveText = async (type) => {
-		// localStorage.setItem('IntroText', inputText.value)
-		// showButton.value = false
-		await configApi.submitForm(
-			{
-				id: inputText.value?.id || null,
-				configKey: inputText.value?.configKey || 'INPUTTEXT',
-				configValue: inputText.value?.configValue,
-				category: 'SYS_SCREEN',
-				sortCode: 99
-			},
-			textState.value
-		)
+		const params = {
+			id: inputText.value?.id || null,
+			configKey: inputText.value?.configKey || 'INPUTTEXT',
+			configValue: inputText.value?.configValue,
+			category: 'SYS_SCREEN',
+			sortCode: 99
+		}
+
+		await configApi.submitForm(params, textState.value)
+
 		console.log('操作成功')
 	}
 
@@ -269,21 +275,38 @@
 	// 获取大屏配置
 	const getScreenConfig = async () => {
 		try {
-			const response = await configApi.configList({ category: 'BIZ_DEFINE' })
+			// 并行获取不同分类的配置
+			const [screenResponse, introResponse] = await Promise.all([
+				configApi.configList({ category: 'SYS_SCREEN' }),
+				configApi.configList({ category: 'BIZ_DEFINE' })
+			])
+			// 合并结果
+			const response = [...(screenResponse || []), ...(introResponse || [])]
+
 			if (response?.length) {
 				response.forEach((item) => {
 					if (item.configKey === 'INPUTTEXT') {
 						textState.value = true
 						inputText.value = item
+					} else if (item.configKey === 'SNOWY_SCREEN_IMAGE') {
+						try {
+							const images = JSON.parse(item.configValue)
+							if (Array.isArray(images)) {
+								screenImages.value = images
+							}
+						} catch (e) {
+							console.error('Error parsing SNOWY_SCREEN_IMAGE:', e)
+						}
+					} else if (item.configKey === 'SNOWY_SCREEN_CULTURE') {
+						try {
+							const culture = JSON.parse(item.configValue)
+							if (Array.isArray(culture)) {
+								cultureValues.value = culture
+							}
+						} catch (e) {
+							console.error('Error parsing SNOWY_SCREEN_CULTURE:', e)
+						}
 					}
-					//  else if (item.configKey === 'IMG') {
-					// 	imgState.value = true
-					// 	formData.value.industryImages = {
-					// 		...item,
-					// 		configValue: item.configValue ? JSON.parse(item.configValue) : []
-					// 	}
-					// 	fetchAllImages()
-					// }
 				})
 			}
 		} catch (error) {
@@ -407,10 +430,9 @@
 			width: 25%;
 			height: 100%;
 			display: flex;
-			justify-content: center;
 			align-items: center;
 			padding: 10px;
-			margin: 0 0 0 4%;
+			margin: 0 0 0 10px;
 			flex-direction: column;
 			min-width: 25%;
 
@@ -584,9 +606,6 @@
 					// }
 				}
 			}
-		}
-		:deep(.ant-carousel .slick-slider) {
-			height: 100% !important; /* 自定义高度 */
 		}
 		.img-area {
 			background-color: rgba(0, 0, 0, 0.2);

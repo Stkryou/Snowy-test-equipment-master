@@ -345,7 +345,8 @@
 </template>
 
 <script setup lang="ts">
-	import { ref, reactive, onMounted, watch, nextTick, defineProps, h ,defineEmits  } from 'vue'
+import { ref, reactive, onMounted, watch, nextTick, defineProps, h ,defineEmits  } from 'vue'
+import { useMenuStore } from '@/store/menu'
 	import { notification } from 'ant-design-vue'
 	import { MessageOutlined, TeamOutlined, SettingOutlined } from '@ant-design/icons-vue'
 	import '@imengyu/vue3-context-menu/lib/vue3-context-menu.css'
@@ -361,6 +362,7 @@
 	import XnImWebSocket from './components/XnImWebSocket/index.vue'
 	import XnImFilePreview from './components/XnImFilePreview/index.vue'
 	import XnImEditGroup from './components/XnImEditGroup/index.vue'
+	import router from '@/router'
 
 	const props = defineProps({
 		baseRequest: {
@@ -533,9 +535,10 @@
 	const handleMenuClick = (e) => {
 		leftSelectedKeys.value = e.key
 	}
-	const handleClose = () => {
-		open.value = false
-	}
+const handleClose = () => {
+	open.value = false
+	router.go(-1)
+}
 
 	const onlineFunc = (data) => {
 		return onlineUserList.includes(data) > 0
@@ -1347,7 +1350,7 @@
 	.message-text {
 		margin: 0;
 		word-wrap: break-word;
-    word-break:break-all;
+	word-break:break-all;
 	}
 	.message-box-column {
 		display: flex;

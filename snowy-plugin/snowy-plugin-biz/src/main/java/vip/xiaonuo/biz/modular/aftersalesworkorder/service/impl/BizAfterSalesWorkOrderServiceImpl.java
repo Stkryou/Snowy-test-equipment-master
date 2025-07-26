@@ -36,6 +36,7 @@ import vip.xiaonuo.biz.modular.aftersalesworkorder.param.BizAfterSalesWorkOrderE
 import vip.xiaonuo.biz.modular.aftersalesworkorder.param.BizAfterSalesWorkOrderIdParam;
 import vip.xiaonuo.biz.modular.aftersalesworkorder.param.BizAfterSalesWorkOrderPageParam;
 import vip.xiaonuo.biz.modular.aftersalesworkorder.service.BizAfterSalesWorkOrderService;
+import vip.xiaonuo.biz.modular.aftersalesorder.service.BizAfterSalesOrderService;
 
 import java.util.List;
 
@@ -50,6 +51,9 @@ public class BizAfterSalesWorkOrderServiceImpl extends ServiceImpl<BizAfterSales
 
     @Resource
     private BizOAFileService bizOAFileService;
+
+    @Resource
+    private BizAfterSalesOrderService bizAfterSalesOrderService;
 
     @Override
     public Page<BizAfterSalesWorkOrder> page(BizAfterSalesWorkOrderPageParam bizAfterSalesWorkOrderPageParam) {
@@ -71,6 +75,16 @@ public class BizAfterSalesWorkOrderServiceImpl extends ServiceImpl<BizAfterSales
             if (CollUtil.isNotEmpty(fileList)){
                 salesWorkOrder.setSalesWorkOrderFiles(fileList);
             }
+            // 设置translateContractTitle
+            String orderId = salesWorkOrder.getOrderId();
+            String contractTitle = null;
+            if (ObjectUtil.isNotEmpty(orderId)) {
+                BizAfterSalesOrder order = bizAfterSalesOrderService.getById(orderId);
+                if (order != null && ObjectUtil.isNotEmpty(order.getContractTitle())) {
+                    contractTitle = order.getContractTitle();
+                }
+            }
+            salesWorkOrder.setTranslateContractTitle(ObjectUtil.isNotEmpty(contractTitle) ? contractTitle : orderId);
         });
         return page;
     }
