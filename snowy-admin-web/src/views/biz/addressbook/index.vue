@@ -25,7 +25,7 @@
 					/>
 					<div
 						style="display: flex; justify-content: flex-end; align-items: center; gap: 8px"
-						v-if="hasPerm('bizCommunication')"
+						
 					>
 						<span style="font-size: 14px; color: #333">内部通讯录：</span>
 						<snowy-im :baseRequest="baseRequest" :config="imConfig" />
