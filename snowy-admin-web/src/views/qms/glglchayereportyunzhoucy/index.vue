@@ -79,7 +79,7 @@
     import tool from '@/utils/tool'
     import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
-    import bizGlglChayeReportYunzhouCyApi from '@/api/bizGlglChayeReport/bizGlglChayeReportYunzhouCyApi'
+    import bizGlglChayeReportYunzhouCyApi from '@/api/qms/bizGlglChayeReportYunzhouCyApi'
 	import processMyApi from '@/api/flw/processMyApi'
 	import startProcess from '@/views/flw/task/newTask/startProcess.vue'
 	import {message} from "ant-design-vue";
@@ -230,7 +230,9 @@
             searchFormParam.endScrq = searchFormParam.scrq[1]
             delete searchFormParam.scrq
         }
+
         return bizGlglChayeReportYunzhouCyApi.bizGlglChayeReportYunzhouCyPage(Object.assign(parameter, searchFormParam)).then((data) => {
+
             return data
         })
     }

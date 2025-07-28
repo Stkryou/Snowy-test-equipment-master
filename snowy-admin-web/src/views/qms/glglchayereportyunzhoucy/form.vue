@@ -65,7 +65,7 @@
 <script setup name="bizGlglChayeReportYunzhouCyForm">
     import { cloneDeep } from 'lodash-es'
     import { required } from '@/utils/formRules'
-    import bizGlglChayeReportYunzhouCyApi from '@/api/bizGlglChayeReport/bizGlglChayeReportYunzhouCyApi'
+    import bizGlglChayeReportYunzhouCyApi from '@/api/qms/bizGlglChayeReportYunzhouCyApi'
     // 抽屉状态
     const open = ref(false)
     const emit = defineEmits({ successful: null })
