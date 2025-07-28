@@ -28,6 +28,9 @@
 				</a-col>
 			</a-row>
 		</a-form>
+		<s-table ref="tableRef1" :columns="columns1" :data="list" :alert="options.alert.show" bordered
+			:row-key="(record) => record.id" :tool-config="toolConfig" v-if="list.length > 0">
+		</s-table>
 		<s-table
 			ref="tableRef"
 			:columns="columns"
@@ -79,15 +82,87 @@
 	import { cloneDeep } from 'lodash-es'
 	import Taskform from './components/taskform.vue'
 	import TaskResultForm from './components/taskresultform.vue'
-	import { ref } from 'vue'
+  import { ref } from 'vue'
+	import { useRoute } from 'vue-router'
 	import qualityManagmentInspectionActionApi from '@/api/qms/qualityManagmentInspectionActionApi'
 	const searchFormState = ref({})
 	const searchFormRef = ref()
 	const tableRef = ref()
-
+  
 	const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 	const taskformRef = ref()
-	const taskresultRef = ref()
+  const taskresultRef = ref()
+	const Route = useRoute()
+	onMounted(() => {
+		if (Route.query.list) {
+			list.value = Route.query.list
+			taskCode
+		}
+	})
+	const list = ref([])
+	const columns1 = [
+	{
+		title: '生产任务',
+		dataIndex: 'taskCode',
+		align: 'center',
+		fixed: 'left',
+		width: 200,
+	},
+	{
+		title: '产品编码',
+		dataIndex: 'productNumber',
+		align: 'center'
+	},
+	{
+		title: '产品名称',
+		dataIndex: 'productName',
+		align: 'center',
+		width: 200,
+	},
+	{
+		title: '规格型号',
+		dataIndex: 'productSpecification',
+		align: 'center',
+		width: 200,
+	},
+	{
+		title: '生产车间',
+		dataIndex: 'workshop',
+		align: 'center'
+	},
+	{
+		title: '生产线',
+		dataIndex: 'productLine',
+		align: 'center'
+	},
+	{
+		title: '计划数量',
+		dataIndex: 'plannedQuantity',
+		align: 'center'
+	},
+	{
+		title: '任务状态',
+		dataIndex: 'taskState',
+		align: 'center',
+		customRender: ({ text }) => {
+			const status = statusMap[text];
+			return status ? status.text : text;
+		},
+	},
+	{
+		title: '创建时间',
+		dataIndex: 'createTime',
+		align: 'center',
+		customRender: ({ text }) => {
+			return dayjs(text).format('YY-MM-DD HH:mm:ss');
+		}
+	},
+	{
+		title: '创建人',
+		dataIndex: 'createUserName',
+		align: 'center'
+	}
+]
 	const columns = [
 		{
 			title: '清单类型',
