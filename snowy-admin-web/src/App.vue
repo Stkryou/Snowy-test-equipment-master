@@ -17,7 +17,7 @@
 		</a-watermark>
 	</a-config-provider>
 	<div class="admin-float-buttons">
-    <div class="float-button" @click="$router.push('/im')" style="border-radius: 10px 0 0 0; ">
+    <div class="float-button" @click="$router.push('/system/im')" style="border-radius: 10px 0 0 0; ">
 		 <CommentOutlined style="font-size:20px;" />
 		 <span class="float-text">企讯通</span>
 	</div>
