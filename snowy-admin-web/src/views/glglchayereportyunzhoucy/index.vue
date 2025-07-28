@@ -71,6 +71,7 @@
         </s-table>
     </a-card>
     <Form ref="formRef" @successful="tableRef.refresh(true)" />
+	<startProcess ref="startProcessRef" @successful="tableRef ? tableRef.refresh() : undefined" />
 </template>
 
 <script setup name="glglchayereportyunzhoucy">
@@ -80,6 +81,7 @@
     import Form from './form.vue'
     import bizGlglChayeReportYunzhouCyApi from '@/api/bizGlglChayeReport/bizGlglChayeReportYunzhouCyApi'
 	import processMyApi from '@/api/flw/processMyApi'
+	import startProcess from '@/views/flw/task/newTask/startProcess.vue'
 	import {message} from "ant-design-vue";
 	import {ref} from "vue";
 
@@ -114,7 +116,6 @@
 				})
 				return
 			}
-
 			startProcessRef.value.onOpen(flow.id, 'NEW')
 		} catch (error) {
 			message.error({
