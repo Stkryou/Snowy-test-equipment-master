@@ -16,9 +16,12 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.biz.modular.glglchayereportyunzhoucy.entity.BizGlglChayeReportYunzhouCy;
@@ -31,9 +34,15 @@ import vip.xiaonuo.biz.modular.glglchayereportyunzhoucy.service.BizGlglChayeRepo
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.common.util.CommonPdfExport;
+import vip.xiaonuo.sys.api.SysUserApi;
 
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 质量管理-云州茶业检验报告Service接口实现类
@@ -44,6 +53,8 @@ import java.util.List;
 @Service
 public class BizGlglChayeReportYunzhouCyServiceImpl extends ServiceImpl<BizGlglChayeReportYunzhouCyMapper, BizGlglChayeReportYunzhouCy> implements BizGlglChayeReportYunzhouCyService {
 
+    @Autowired
+    private SysUserApi sysUserApi;
 
     @Override
     public Page<BizGlglChayeReportYunzhouCy> page(BizGlglChayeReportYunzhouCyPageParam bizGlglChayeReportYunzhouCyPageParam) {
@@ -104,6 +115,30 @@ public class BizGlglChayeReportYunzhouCyServiceImpl extends ServiceImpl<BizGlglC
             throw new CommonException("质量管理-云州茶业检验报告不存在，id值为：{}", id);
         }
         return bizGlglChayeReportYunzhouCy;
+    }
+
+    @Override
+    public void exportPdf(BizGlglChayeReportYunzhouCyIdParam idParam, HttpServletResponse response) throws IOException {
+        if(ObjectUtil.isEmpty(idParam)){
+            throw new CommonException("该报告不存在");
+        }
+        BizGlglChayeReportYunzhouCy report = this.getById(idParam.getId());
+
+        // 转换为Map
+        Map<String, Object> reportData = BeanUtil.beanToMap(report);
+        // 可以添加额外数据
+        reportData.put("currentDate", new Date());
+
+        response.setContentType("application/pdf");
+        response.setHeader("Content-Disposition", "inline; filename=inspection-report-" + reportData.get("name") + ".pdf");
+
+        String templateName = "inspection-report-yunzhou";
+        byte[] pdfBytes = CommonPdfExport.generateInspectionReport(templateName, reportData);
+
+        try (OutputStream out = response.getOutputStream()) {
+            out.write(pdfBytes);
+            out.flush();
+        }
     }
 
 }

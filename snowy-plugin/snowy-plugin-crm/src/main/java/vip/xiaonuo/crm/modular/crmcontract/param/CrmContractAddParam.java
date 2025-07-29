@@ -95,4 +95,7 @@ public class CrmContractAddParam {
     @Schema(description = "扩展信息")
     private String extJson;
 
+    /** 备注 */
+    @Schema(description = "备注")
+    private String maker;
 }

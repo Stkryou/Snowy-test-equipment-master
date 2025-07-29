@@ -16,6 +16,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -34,6 +35,8 @@ import vip.xiaonuo.common.pojo.CommonResult;
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -122,4 +125,17 @@ public class BizGlglChayeReportYunzhouCyController {
         return CommonResult.data(bizGlglChayeReportYunzhouCyService.detail(bizGlglChayeReportYunzhouCyIdParam));
     }
 
+
+    /**
+     * 获取质量管理-云州茶叶检验报告pdf打印
+     *
+     * @author zhangp
+     * @date  2025/05/29 15:02
+     */
+    @Operation(summary = "获取质量管理-云州茶叶检验报告淀粉pdf打印")
+    @SaCheckPermission("/bizGlglChayeReport/glglchayereportyunzhoucy/exportpdf")
+    @GetMapping("/bizGlglChayeReport/glglchayereportyunzhoucy/exportpdf")
+    public void exportPdf(BizGlglChayeReportYunzhouCyIdParam idParam, HttpServletResponse response) throws IOException {
+        bizGlglChayeReportYunzhouCyService.exportPdf(idParam, response);
+    }
 }

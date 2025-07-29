@@ -65,10 +65,25 @@
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteBizGlglChayeReportYunzhouCy(record)">
                             <a-button type="link" danger size="small" v-if="hasPerm('bizGlglChayeReportYunzhouCyDelete')">删除</a-button>
                         </a-popconfirm>
+						<a @click="printReport(record)" v-if="hasPerm('bizGlglChayeReportYunzhouCyPrint')">打印</a>
                     </a-space>
                 </template>
             </template>
         </s-table>
+		<!-- 添加PDF预览模态框 -->
+		<a-modal
+			v-model:open="previewVisible"
+			title="云州茶叶质量报告预览"
+			width="80%"
+			:footer="null"
+			@cancel="handlePreviewCancel"
+		>
+			<iframe v-if="pdfUrl" :src="pdfUrl" style="width: 100%; height: 70vh; border: none"></iframe>
+			<div style="text-align: center; margin-top: 16px">
+				<!--<a-button type="primary" @click="printPdf">打印</a-button>-->
+				<a-button style="margin-left: 8px" @click="handlePreviewCancel">关闭</a-button>
+			</div>
+		</a-modal>
     </a-card>
     <Form ref="formRef" @successful="tableRef.refresh(true)" />
 	<startProcess ref="startProcessRef" @successful="tableRef ? tableRef.refresh() : undefined" />
@@ -187,7 +202,7 @@
 		},
     ]
     // 操作栏通过权限判断是否显示
-    if (hasPerm(['bizGlglChayeReportYunzhouCyEdit', 'bizGlglChayeReportYunzhouCyDelete'])) {
+    if (hasPerm(['bizGlglChayeReportYunzhouCyEdit', 'bizGlglChayeReportYunzhouCyDelete','bizGlglChayeReportYunzhouCyPrint'])) {
         columns.push({
             title: '操作',
             dataIndex: 'action',
@@ -258,4 +273,40 @@
             tableRef.value.clearRefreshSelected()
         })
     }
+
+	//pdf预览
+	const previewVisible = ref(false)
+	const pdfUrl = ref('')
+	// 添加打印方法
+	const printReport = async (record) => {
+		try {
+			// 显示加载中
+			const hide = message.loading('正在生成报告...', 0)
+
+			// 测试PDF生成接口
+			const testResponse =
+				await bizGlglChayeReportYunzhouCyApi.bizGlglChayeReportYunzhouCyPrint({id: record.id})
+			if (!testResponse.status === '200') {
+				throw new Error('生成PDF失败')
+			}
+			debugger
+			// 将响应数据转换为Blob对象
+			const pdfBlob = new Blob([testResponse.data], { type: 'application/pdf' })
+
+			// 设置PDF URL并显示预览
+			const blobUrl = URL.createObjectURL(pdfBlob)
+			pdfUrl.value = blobUrl
+			previewVisible.value = true
+
+			hide() // 关闭加载中
+			message.success('报告生成成功')
+		} catch (error) {
+			console.error('打印出错:', error)
+			message.error('生成打印预览失败: ' + error.message)
+		}
+	}
+	const handlePreviewCancel = () => {
+		previewVisible.value = false
+		pdfUrl.value = ''
+	}
 </script>

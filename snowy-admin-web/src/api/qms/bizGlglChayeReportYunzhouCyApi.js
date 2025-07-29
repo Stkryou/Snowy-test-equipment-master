@@ -24,5 +24,11 @@ export default {
 	// 获取质量管理-云州茶业检验报告详情
 	bizGlglChayeReportYunzhouCyDetail(data) {
 		return request('detail', data, 'get')
+	},
+	// 打印
+	bizGlglChayeReportYunzhouCyPrint(data){
+		return request('exportpdf', data, 'get', {
+			responseType:'blob'
+		})
 	}
 }

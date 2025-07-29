@@ -124,6 +124,13 @@
 					</a-form-item>
 				</a-col>
 			</a-row>
+			<a-row>
+				<a-col>
+					<a-form-item label="备注：" name="maker">
+						<a-input v-model:value="formData.maker" placeholder="请输入备注" allow-clear />
+					</a-form-item>
+				</a-col>
+			</a-row>
 		</a-form>
 		<template #footer>
 			<a-button style="margin-right: 8px" @click="onClose">关闭</a-button>

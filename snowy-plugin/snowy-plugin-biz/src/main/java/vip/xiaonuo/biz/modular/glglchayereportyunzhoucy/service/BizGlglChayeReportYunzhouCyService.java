@@ -14,6 +14,7 @@ package vip.xiaonuo.biz.modular.glglchayereportyunzhoucy.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import jakarta.servlet.http.HttpServletResponse;
 import vip.xiaonuo.biz.modular.glglchayereportyunzhoucy.entity.BizGlglChayeReportYunzhouCy;
 import vip.xiaonuo.biz.modular.glglchayereportyunzhoucy.param.BizGlglChayeReportYunzhouCyAddParam;
 import vip.xiaonuo.biz.modular.glglchayereportyunzhoucy.param.BizGlglChayeReportYunzhouCyEditParam;
@@ -21,6 +22,7 @@ import vip.xiaonuo.biz.modular.glglchayereportyunzhoucy.param.BizGlglChayeReport
 import vip.xiaonuo.biz.modular.glglchayereportyunzhoucy.param.BizGlglChayeReportYunzhouCyPageParam;
 
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -79,4 +81,5 @@ public interface BizGlglChayeReportYunzhouCyService extends IService<BizGlglChay
      **/
     BizGlglChayeReportYunzhouCy queryEntity(String id);
 
+    void exportPdf(BizGlglChayeReportYunzhouCyIdParam idParam, HttpServletResponse response) throws IOException;
 }
