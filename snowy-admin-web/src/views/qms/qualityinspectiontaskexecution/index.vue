@@ -86,6 +86,7 @@ import Formzjzx from './formzjzx.vue'
 import { ref, computed } from 'vue'
 import qualityManagmentInspectionProductOrderApi from '@/api/qms/qualityManagmentInspectionProductOrderApi'
 import { Tag } from 'ant-design-vue';
+import { useRouter } from 'vue-router';
 const searchFormState = ref({})
 const searchFormRef = ref()
 const tableRef = ref()
@@ -169,7 +170,7 @@ const columns = [
 		title: '执行检查任务',
 		dataIndex: 'generateInspectionTask',
 		align: 'center',
-		width: '100px',
+		width: '120px',
 		fixed: 'right'
 	}
 ]
@@ -194,14 +195,25 @@ const visibleColumns = computed(() => {
 const toggleColumn = (dataIndex) => {
 	columnVisibility.value[dataIndex] = !columnVisibility.value[dataIndex]
 }
+const router = useRouter();
 //执行检查
 const generateInspectionTask = (record) => {
-	console.log(record, checkType)
-	this.$router.push({
+  console.log(record)
+	router.push({
   path: '/qms/qualitymanagmentinspectionaction', // 使用路由名称
   query: {
-    list: record
-  }
+    // taskCode: record.taskCode,
+    // productNumber: record.productNumber,
+    // productName: record.productName,
+    // productSpecification: record.productSpecification,
+    // workshop: record.workshop,
+    // productLine: record.productLine,
+    // plannedQuantity: record.plannedQuantity,
+    // taskState: record.taskState,
+    // createTime: record.createTime,
+    // createUserName: record.createUserName,
+    data: JSON.stringify(record)
+    }
 })
 }
 
