@@ -22,8 +22,6 @@
 		 <span class="float-text">企讯通</span>
 	</div>
 	<div class="float-button"  @click="openNewWindow">
-		 <!-- <AndroidOutlined style="font-size:20px;" /> -->
-		 
 		<svg t="1753433423196" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="9020" width="20" height="20">
 			<path d="M196.437333 627.456c0 77.226667-34.432 139.818667-76.885333 139.818667S42.666667 704.682667 42.666667 627.456c0-77.184 34.432-139.776 76.885333-139.776s76.885333 62.592 76.885333 139.776z" fill="#0F62FE" p-id="9021"></path>
 			<path d="M769.536 627.456c0 77.226667 37.546667 139.818667 83.882667 139.818667 46.336 0 83.882667-62.592 83.882666-139.818667 0-77.184-37.546667-139.776-83.882666-139.776-46.336 0-83.882667 62.592-83.882667 139.776z" fill="#0F62FE" p-id="9022"></path>
@@ -45,8 +43,12 @@
 		 <span class="float-text">反馈</span> 
 	</div>
 	</div>
-	
-	
+	<div class="iframe-modal" v-if="isOpen">
+		<div class="modal-header">
+			<button class="close-btn" @click="closeModal">×</button>
+		</div>
+		<iframe :src="url" class="iframe-content" allow="camera;microphone"></iframe>
+  </div>
 </template>
 
 <script setup name="App">
@@ -56,13 +58,18 @@
 	import tool from '@/utils/tool'
   import router from '@/router'
 	
-	const tel=ref('')
+  const tel = ref('')
+  const isOpen = ref(false);
   tel.value = tool.dictTypeData('FLOATING_ICON', 'TEL')
-  const url = ref('')
-  url.value = tool.dictTypeData('FLOATING_ICON', 'AI _CUSTOMER_SERVICE')
+	const url = ref('')
 	const openNewWindow = () => {
-  window.open(url.value, '_blank');
-  };
+		isOpen.value = true;
+    url.value = tool.dictTypeData('FLOATING_ICON', 'AI _CUSTOMER_SERVICE')
+	}
+	// 关闭模态框
+	const closeModal = () => {
+		isOpen.value = false;
+	};
 	const store = globalStore()
 	store.initTheme()
 	const locale = i18n.global.messages.value[i18n.global.locale.value].lang
@@ -121,17 +128,59 @@
 }
 
 .float-button:hover {
-  //background: #e43130;
 	background-color: #1677ff;
   color: white;
   transform: translateY(-3px);
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
 }
 
-
 .float-button i {
   font-size: 20px;
   margin-bottom: 3px;
 }
 
+/* 浮窗容器 */
+.iframe-modal {
+  position: fixed;
+  bottom: 60px;
+  right: 60px;
+  width: 30%;
+  max-width: 900px;
+  height: 70vh;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  z-index: 101;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 浮窗头部 */
+.modal-header {
+  padding: 8px 8px;
+  display: flex;
+	flex-direction: row-reverse; 
+}
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #6c757d;
+  padding: 0 8px;
+  line-height: 1;
+}
+
+.close-btn:hover {
+  color: #495057;
+}
+
+/* iframe 内容 */
+.iframe-content {
+  flex: 1;
+  width: 100%;
+  border: none;
+	margin-top:0px;
+}
 </style>
