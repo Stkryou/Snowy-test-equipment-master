@@ -85,6 +85,10 @@
             <scope>system</scope>
             <systemPath>${pom.basedir}/src/main/resources/lib/apigwclient-0.1.5.jar</systemPath>
         </dependency>
-  </dependencies>
+        <dependency>
+            <groupId>vip.xiaonuo</groupId>
+            <artifactId>snowy-plugin-ten</artifactId>
+        </dependency>
+    </dependencies>
 
 </project>

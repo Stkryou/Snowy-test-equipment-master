@@ -19,6 +19,7 @@ import vip.xiaonuo.qms.modular.meserpinspectionsheet.param.BizMesErpInspectionSh
 import vip.xiaonuo.qms.modular.meserpinspectionsheet.param.BizMesErpInspectionSheetEditParam;
 import vip.xiaonuo.qms.modular.meserpinspectionsheet.param.BizMesErpInspectionSheetIdParam;
 import vip.xiaonuo.qms.modular.meserpinspectionsheet.param.BizMesErpInspectionSheetPageParam;
+import vip.xiaonuo.qms.modular.meserpinspectionsheet.vo.BizMesErpInspectionSheetDetailVO;
 
 import java.util.List;
 
@@ -26,7 +27,7 @@ import java.util.List;
  * 待检单_金元纸业Service接口
  *
  * @author wsx
- * @date  2025/07/30 14:25
+ * @date 2025/07/30 14:25
  **/
 public interface BizMesErpInspectionSheetService extends IService<BizMesErpInspectionSheet> {
 
@@ -34,7 +35,7 @@ public interface BizMesErpInspectionSheetService extends IService<BizMesErpInspe
      * 获取待检单_金元纸业分页
      *
      * @author wsx
-     * @date  2025/07/30 14:25
+     * @date 2025/07/30 14:25
      */
     Page<BizMesErpInspectionSheet> page(BizMesErpInspectionSheetPageParam bizMesErpInspectionSheetPageParam);
 
@@ -42,7 +43,7 @@ public interface BizMesErpInspectionSheetService extends IService<BizMesErpInspe
      * 添加待检单_金元纸业
      *
      * @author wsx
-     * @date  2025/07/30 14:25
+     * @date 2025/07/30 14:25
      */
     void add(BizMesErpInspectionSheetAddParam bizMesErpInspectionSheetAddParam);
 
@@ -50,7 +51,7 @@ public interface BizMesErpInspectionSheetService extends IService<BizMesErpInspe
      * 编辑待检单_金元纸业
      *
      * @author wsx
-     * @date  2025/07/30 14:25
+     * @date 2025/07/30 14:25
      */
     void edit(BizMesErpInspectionSheetEditParam bizMesErpInspectionSheetEditParam);
 
@@ -58,7 +59,7 @@ public interface BizMesErpInspectionSheetService extends IService<BizMesErpInspe
      * 删除待检单_金元纸业
      *
      * @author wsx
-     * @date  2025/07/30 14:25
+     * @date 2025/07/30 14:25
      */
     void delete(List<BizMesErpInspectionSheetIdParam> bizMesErpInspectionSheetIdParamList);
 
@@ -66,15 +67,15 @@ public interface BizMesErpInspectionSheetService extends IService<BizMesErpInspe
      * 获取待检单_金元纸业详情
      *
      * @author wsx
-     * @date  2025/07/30 14:25
+     * @date 2025/07/30 14:25
      */
-    BizMesErpInspectionSheet detail(BizMesErpInspectionSheetIdParam bizMesErpInspectionSheetIdParam);
+    BizMesErpInspectionSheetDetailVO detail(BizMesErpInspectionSheetIdParam bizMesErpInspectionSheetIdParam);
 
     /**
      * 获取待检单_金元纸业详情
      *
      * @author wsx
-     * @date  2025/07/30 14:25
+     * @date 2025/07/30 14:25
      **/
     BizMesErpInspectionSheet queryEntity(String id);
 

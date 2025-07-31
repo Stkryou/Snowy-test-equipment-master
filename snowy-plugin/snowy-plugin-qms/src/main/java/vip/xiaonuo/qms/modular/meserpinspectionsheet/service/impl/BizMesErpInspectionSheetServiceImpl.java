@@ -31,23 +31,33 @@ import vip.xiaonuo.qms.modular.meserpinspectionsheet.param.BizMesErpInspectionSh
 import vip.xiaonuo.qms.modular.meserpinspectionsheet.param.BizMesErpInspectionSheetIdParam;
 import vip.xiaonuo.qms.modular.meserpinspectionsheet.param.BizMesErpInspectionSheetPageParam;
 import vip.xiaonuo.qms.modular.meserpinspectionsheet.service.BizMesErpInspectionSheetService;
+import vip.xiaonuo.qms.modular.meserpinspectionsheet.vo.BizMesErpInspectionSheetDetailVO;
+import vip.xiaonuo.ten.core.context.TenContextHolder;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
  * 待检单_金元纸业Service接口实现类
  *
  * @author wsx
- * @date  2025/07/30 14:25
+ * @date 2025/07/30 14:25
  **/
 @Service
 public class BizMesErpInspectionSheetServiceImpl extends ServiceImpl<BizMesErpInspectionSheetMapper, BizMesErpInspectionSheet> implements BizMesErpInspectionSheetService {
 
+    /**
+     * 默认租户ID
+     */
+    private static final String DEFAULT_TENANT_ID = "1938788979860103170";
 
     @Override
     public Page<BizMesErpInspectionSheet> page(BizMesErpInspectionSheetPageParam bizMesErpInspectionSheetPageParam) {
+        // 设置默认租户ID
+        TenContextHolder.put(DEFAULT_TENANT_ID);
+
         QueryWrapper<BizMesErpInspectionSheet> queryWrapper = new QueryWrapper<BizMesErpInspectionSheet>().checkSqlInjection();
-        if(ObjectUtil.isAllNotEmpty(bizMesErpInspectionSheetPageParam.getSortField(), bizMesErpInspectionSheetPageParam.getSortOrder())) {
+        if (ObjectUtil.isAllNotEmpty(bizMesErpInspectionSheetPageParam.getSortField(), bizMesErpInspectionSheetPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(bizMesErpInspectionSheetPageParam.getSortOrder());
             queryWrapper.orderBy(true, bizMesErpInspectionSheetPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
                     StrUtil.toUnderlineCase(bizMesErpInspectionSheetPageParam.getSortField()));
@@ -60,6 +70,9 @@ public class BizMesErpInspectionSheetServiceImpl extends ServiceImpl<BizMesErpIn
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void add(BizMesErpInspectionSheetAddParam bizMesErpInspectionSheetAddParam) {
+        // 设置默认租户ID
+        TenContextHolder.put(DEFAULT_TENANT_ID);
+
         BizMesErpInspectionSheet bizMesErpInspectionSheet = BeanUtil.toBean(bizMesErpInspectionSheetAddParam, BizMesErpInspectionSheet.class);
         this.save(bizMesErpInspectionSheet);
     }
@@ -67,6 +80,9 @@ public class BizMesErpInspectionSheetServiceImpl extends ServiceImpl<BizMesErpIn
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void edit(BizMesErpInspectionSheetEditParam bizMesErpInspectionSheetEditParam) {
+        // 设置默认租户ID
+        TenContextHolder.put(DEFAULT_TENANT_ID);
+
         BizMesErpInspectionSheet bizMesErpInspectionSheet = this.queryEntity(bizMesErpInspectionSheetEditParam.getId());
         BeanUtil.copyProperties(bizMesErpInspectionSheetEditParam, bizMesErpInspectionSheet);
         this.updateById(bizMesErpInspectionSheet);
@@ -75,19 +91,43 @@ public class BizMesErpInspectionSheetServiceImpl extends ServiceImpl<BizMesErpIn
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void delete(List<BizMesErpInspectionSheetIdParam> bizMesErpInspectionSheetIdParamList) {
+        // 设置默认租户ID
+        TenContextHolder.put(DEFAULT_TENANT_ID);
+
         // 执行删除
         this.removeByIds(CollStreamUtil.toList(bizMesErpInspectionSheetIdParamList, BizMesErpInspectionSheetIdParam::getId));
     }
 
     @Override
-    public BizMesErpInspectionSheet detail(BizMesErpInspectionSheetIdParam bizMesErpInspectionSheetIdParam) {
-        return this.queryEntity(bizMesErpInspectionSheetIdParam.getId());
+    public BizMesErpInspectionSheetDetailVO detail(BizMesErpInspectionSheetIdParam bizMesErpInspectionSheetIdParam) {
+        // 设置默认租户ID
+        TenContextHolder.put(DEFAULT_TENANT_ID);
+
+        BizMesErpInspectionSheet bizMesErpInspectionSheet = this.queryEntity(bizMesErpInspectionSheetIdParam.getId());
+        
+        // 转换为VO对象
+        BizMesErpInspectionSheetDetailVO detailVO = BeanUtil.toBean(bizMesErpInspectionSheet, BizMesErpInspectionSheetDetailVO.class);
+        
+        // 设置8个虚拟字段的技术指标值
+        detailVO.setWhitenessTechnicalIndicator(new BigDecimal("90.00"));
+        detailVO.setThicknessTechnicalIndicator(new BigDecimal("1.0"));
+        detailVO.setSoftnessTechnicalIndicator(new BigDecimal("420.0"));
+        detailVO.setElongationTechnicalIndicator(new BigDecimal("20.0"));
+        detailVO.setLongitudinalWetResistanceTechnicalIndicator(new BigDecimal("20.0"));
+        detailVO.setTransverseWetResistanceTechnicalIndicator(new BigDecimal("20.0"));
+        detailVO.setLongitudinalTensileIndexTechnicalIndicator(new BigDecimal("2.8"));
+        detailVO.setTransverseTensileIndexTechnicalIndicator(new BigDecimal("1.8"));
+        
+        return detailVO;
     }
 
     @Override
     public BizMesErpInspectionSheet queryEntity(String id) {
+        // 设置默认租户ID
+        TenContextHolder.put(DEFAULT_TENANT_ID);
+
         BizMesErpInspectionSheet bizMesErpInspectionSheet = this.getById(id);
-        if(ObjectUtil.isEmpty(bizMesErpInspectionSheet)) {
+        if (ObjectUtil.isEmpty(bizMesErpInspectionSheet)) {
             throw new CommonException("待检单_金元纸业不存在，id值为：{}", id);
         }
         return bizMesErpInspectionSheet;
