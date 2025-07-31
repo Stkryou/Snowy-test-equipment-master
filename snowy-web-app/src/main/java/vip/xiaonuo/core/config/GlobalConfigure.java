@@ -180,6 +180,10 @@ public class GlobalConfigure implements WebMvcConfigurer {
             "/qms/meserpinspectionsheet/**",
 
 
+            "/equipment/pushEquipmentData",
+
+            /*有人Iot*/
+            "/youren/*"
     };
 
     /**
