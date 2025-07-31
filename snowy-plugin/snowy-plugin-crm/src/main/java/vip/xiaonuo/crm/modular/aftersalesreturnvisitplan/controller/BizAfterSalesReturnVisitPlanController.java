@@ -120,5 +120,17 @@ public class BizAfterSalesReturnVisitPlanController {
     public CommonResult<BizAfterSalesReturnVisitPlan> detail(@Valid BizAfterSalesReturnVisitPlanIdParam bizAfterSalesReturnVisitPlanIdParam) {
         return CommonResult.data(bizAfterSalesReturnVisitPlanService.detail(bizAfterSalesReturnVisitPlanIdParam));
     }
+    /**
+     * 获取售后管理-回访计划列表
+     *
+     * @author wsx
+     * @date  2025/07/24 16:24
+     */
+    @Operation(summary = "获取售后管理-回访计划列表")
+    @SaCheckPermission("/biz/aftersalesreturnvisitplan/list")
+    @GetMapping("/biz/aftersalesreturnvisitplan/list")
+    public CommonResult<List<BizAfterSalesReturnVisitPlan>> list() {
+        return CommonResult.data(bizAfterSalesReturnVisitPlanService.list());
+    }
 
 }

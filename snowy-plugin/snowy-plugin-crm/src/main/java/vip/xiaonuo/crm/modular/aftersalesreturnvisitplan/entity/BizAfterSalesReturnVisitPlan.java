@@ -13,9 +13,12 @@
 package vip.xiaonuo.crm.modular.aftersalesreturnvisitplan.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.pojo.CommonEntity;
 
 import java.math.BigDecimal;
@@ -39,6 +42,7 @@ public class BizAfterSalesReturnVisitPlan extends CommonEntity {
 
     /** 客户Id */
     @Schema(description = "客户Id")
+    @Trans(type = TransType.RPC, targetClassName = "vip.xiaonuo.crm.modular.crmcustomer.entity.BizCrmCustomer", fields = {"customerName"})
     private String customerId;
 
     /** 计划编号 */
@@ -47,6 +51,7 @@ public class BizAfterSalesReturnVisitPlan extends CommonEntity {
 
     /** 订单ID */
     @Schema(description = "订单ID")
+    @Trans(type = TransType.RPC, targetClassName = "vip.xiaonuo.biz.modular.aftersalesorder.entity.BizAfterSalesOrder", fields = {"contractTitle","contractCode"})
     private String orderId;
 
     /** 产品ID */

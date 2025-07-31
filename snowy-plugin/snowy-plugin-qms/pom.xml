@@ -70,6 +70,21 @@
 <!--            <groupId>vip.xiaonuo</groupId>-->
 <!--            <artifactId>snowy-plugin-biz-api</artifactId>-->
 <!--        </dependency>-->
+
+        <dependency>
+            <groupId>kingdee-xw-openapi</groupId>
+            <artifactId>kingdee-xw-openapi</artifactId>
+            <version>1.0.0</version>
+            <scope>system</scope>
+            <systemPath>${pom.basedir}/src/main/resources/lib/kingdee-xw-openapi-1.0.0-jar-with-dependencies.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>apigwclient</groupId>
+            <artifactId>apigwclient</artifactId>
+            <version>0.1.5</version>
+            <scope>system</scope>
+            <systemPath>${pom.basedir}/src/main/resources/lib/apigwclient-0.1.5.jar</systemPath>
+        </dependency>
   </dependencies>
 
 </project>

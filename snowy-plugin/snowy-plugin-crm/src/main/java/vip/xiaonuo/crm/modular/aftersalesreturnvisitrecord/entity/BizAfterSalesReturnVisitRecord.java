@@ -13,10 +13,13 @@
 package vip.xiaonuo.crm.modular.aftersalesreturnvisitrecord.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fhs.core.trans.anno.Trans;
+import com.fhs.core.trans.constant.TransType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import vip.xiaonuo.common.pojo.CommonEntity;
+import vip.xiaonuo.crm.modular.aftersalesreturnvisitplan.entity.BizAfterSalesReturnVisitPlan;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -39,6 +42,7 @@ public class BizAfterSalesReturnVisitRecord extends CommonEntity {
 
     /** 计划Id */
     @Schema(description = "计划Id")
+    @Trans(type = TransType.SIMPLE,target =  BizAfterSalesReturnVisitPlan.class, fields = "planNo")
     private String planId;
 
     /** 回访时间 */
