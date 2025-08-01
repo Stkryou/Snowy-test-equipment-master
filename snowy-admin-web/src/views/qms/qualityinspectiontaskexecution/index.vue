@@ -67,8 +67,7 @@
 					</a-space>
 				</template>
 				<template v-if="column.dataIndex === 'generateInspectionTask'">
-					<!-- <a-button type="link" size="small" @click="generateInspectionTask(record)">质检</a-button> -->
-					<a-button type="link" size="small" @click="formiotRef.onOpen()">IOT数据</a-button>
+					<a-button type="link" size="small" @click="generateInspectionTask(record)">质检</a-button>
 				</template>
 
 			</template>
@@ -76,7 +75,6 @@
 	</a-card>
 	<Form ref="formRef" @successful="tableRef.refresh(true)" />
 	<Formzjzx ref="formzjzxRef" @successful="tableRef.refresh(true)" />
-	<Formiot ref="formiotRef" @successful="tableRef.refresh(true)" />
 	
 </template>
 
@@ -86,7 +84,6 @@ import dayjs from 'dayjs'
 import { cloneDeep } from 'lodash-es'
 import Form from './form.vue'
 import Formzjzx from './formzjzx.vue'
-import Formiot from './formiot.vue'
 import { ref, computed } from 'vue'
 import qualityManagmentInspectionProductOrderApi from '@/api/qms/qualityManagmentInspectionProductOrderApi'
 import { Tag } from 'ant-design-vue';
