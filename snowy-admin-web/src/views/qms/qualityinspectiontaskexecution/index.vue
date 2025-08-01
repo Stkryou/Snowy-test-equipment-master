@@ -67,7 +67,8 @@
 					</a-space>
 				</template>
 				<template v-if="column.dataIndex === 'generateInspectionTask'">
-					<a-button type="link" size="small" @click="generateInspectionTask(record)">质检</a-button>
+					<!-- <a-button type="link" size="small" @click="generateInspectionTask(record)">质检</a-button> -->
+					<a-button type="link" size="small" @click="formiotRef.onOpen()">IOT数据</a-button>
 				</template>
 
 			</template>
@@ -75,6 +76,8 @@
 	</a-card>
 	<Form ref="formRef" @successful="tableRef.refresh(true)" />
 	<Formzjzx ref="formzjzxRef" @successful="tableRef.refresh(true)" />
+	<Formiot ref="formiotRef" @successful="tableRef.refresh(true)" />
+	
 </template>
 
 <script setup name="qualityinspectiontaskexecution">
@@ -83,15 +86,18 @@ import dayjs from 'dayjs'
 import { cloneDeep } from 'lodash-es'
 import Form from './form.vue'
 import Formzjzx from './formzjzx.vue'
+import Formiot from './formiot.vue'
 import { ref, computed } from 'vue'
 import qualityManagmentInspectionProductOrderApi from '@/api/qms/qualityManagmentInspectionProductOrderApi'
 import { Tag } from 'ant-design-vue';
 import { useRouter } from 'vue-router';
+
 const searchFormState = ref({})
 const searchFormRef = ref()
 const tableRef = ref()
 const formRef = ref()
 const formzjzxRef = ref()
+const formiotRef = ref()
 const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 // 列配置对象（key为dataIndex，value为显示状态）
 const columnVisibility = ref({
@@ -202,21 +208,14 @@ const generateInspectionTask = (record) => {
 	router.push({
   path: '/qms/qualitymanagmentinspectionaction', // 使用路由名称
   query: {
-    // taskCode: record.taskCode,
-    // productNumber: record.productNumber,
-    // productName: record.productName,
-    // productSpecification: record.productSpecification,
-    // workshop: record.workshop,
-    // productLine: record.productLine,
-    // plannedQuantity: record.plannedQuantity,
-    // taskState: record.taskState,
-    // createTime: record.createTime,
-    // createUserName: record.createUserName,
     data: JSON.stringify(record)
     }
 })
 }
 
+	const onClose = () => {
+		visible.value = false
+	}
 const selectedRowKeys = ref([])
 // 列表选择配置
 const options = {
