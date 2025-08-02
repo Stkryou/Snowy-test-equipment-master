@@ -136,18 +136,13 @@ const columns = [
 		width: 200,
 	},
 	{
-		title: '生产车间',
-		dataIndex: 'workshop',
-		align: 'center'
-	},
-	{
-		title: '生产线',
-		dataIndex: 'productLine',
-		align: 'center'
-	},
-	{
 		title: '计划数量',
 		dataIndex: 'plannedQuantity',
+		align: 'center'
+	},
+	{
+		title: '完成数量',
+		dataIndex: 'finalNum',
 		align: 'center'
 	},
 	{

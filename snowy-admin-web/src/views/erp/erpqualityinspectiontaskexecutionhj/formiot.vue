@@ -88,7 +88,16 @@
 					</a-form-item>
 				</a-form>
 				<a-table :columns="columns" :dataSource="dataSources1" :row-key="record => record.id"
-					:loading="submitLoading"></a-table>
+					:loading="submitLoading" :pagination="false"></a-table>
+                                        <div class="pagination">
+                                                 <a-pagination
+                                                        v-model:current="current"
+                                                        v-model:page-size="pageSizeData"
+                                                        :total="total"
+                                                        showSizeChanger
+                                                        @change="paginationChange"
+                                                />
+                                        </div>
 			</a-tab-pane>
 		</a-tabs>
         <template #footer>
@@ -127,7 +136,7 @@ const columns = [
 
 	},
 	{
-		title: '原始值',
+		title: '值',
 		dataIndex: 'value',
 		align: 'center',
 
@@ -171,7 +180,7 @@ const getIOTData = async () => {
             }
           }
 		);
-    if (response.data.status == 200) {
+    if (res.data.status == 200) {
       formData.value = await res.data.result
       formData.value.onlineTime = dayjs(formData.value.onlineTime).format('YYYY-MM-DD')
 		  formData.value.offlineTime = dayjs(formData.value.offlineTime).format('YYYY-MM-DD')
@@ -198,6 +207,16 @@ const getTableData = async () => {
       dataSources.value = await res.data.result
     }
 }
+// 分页相关
+const current = ref(1) // 当前页数
+const pageSizeData = ref(10) // 每页条数
+const total = ref(0) // 数据总数
+// pageSize改变回调分页事件
+const paginationChange =  (page, pageSize) => {
+        current.value = page
+        pageSizeData.value = pageSize
+        getTableDataOld()
+}
 const getTableDataOld = async () => {
   let arr = JSON.parse(formData.value.metadata)
 		let properties = []
@@ -219,8 +238,8 @@ const getTableDataOld = async () => {
     `http://113.250.162.61:8848/open-api/device/FDTJ-ZS001/property/${data.productId}/_query`,
     {
       "where": data.where,
-      "pageIndex": 0,
-      "pageSize": 1
+      "pageIndex": current.value,
+      "pageSize": pageSizeData.value
           },
           {
             headers: {
@@ -231,7 +250,7 @@ const getTableDataOld = async () => {
 		);
     if (res.data.status == 200) {
       dataSources1.value =await res.data.result.data
-      
+      total.value = await res.data.result.total
     }
 }
     // 关闭抽屉
@@ -247,3 +266,10 @@ defineExpose({
 	onOpen
 })
 </script>
+<style lang="less">
+.pagination{
+  display: flex;
+  flex-direction: row-reverse;
+  margin-top:16px;
+}
+</style>
