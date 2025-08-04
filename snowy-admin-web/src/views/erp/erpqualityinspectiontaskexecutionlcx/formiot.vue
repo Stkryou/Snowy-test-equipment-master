@@ -83,6 +83,50 @@ const activeKey = ref('1')
 const searchFormData = ref({})
 const searchFormRef = ref()
 const tableRef = ref()
+const statusDict = {
+  HD0:'左加热时间',
+  HD1: 'A延迟吹泡',
+  HD2:'A延迟下模',
+  HD3: 'A吹堡泡时间',
+  HD4:'A延迟真空',
+  HD5: 'A真空时间',
+  HD6:'A延迟冷风',
+  HD7: 'A冷风时间',
+  HD8:'A模具冷风时间',
+  HD9: 'A底风时间',
+  HD10:'A延迟底风',
+  HD11: 'A延迟下模下',
+  HD12:'A慢真空时间',
+  HD13: 'A延迟上压框上',
+  HD14:'A延迟冷模具',
+  HD15: 'A延迟上压框',
+  HD16:'A二次底风时间',
+  HD17: 'A智能加热时间',
+  HD18:'B二次底风时间',
+  HD19: 'B智能加热时间',
+  HD20:'右加热时间',
+  HD21: 'B延迟吹泡',
+  HD22:'B延迟下模',
+  HD23: 'B吹泡时间',
+  HD24:'B延迟真空',
+  HD25: 'B真空时间',
+  HD26:'A延迟冷风',
+  HD27: 'B冷风时间',
+  HD28:'B模具冷风时间',
+  HD29: 'B底风时间',
+  HD30:'B延迟上压框上',
+  HD31: 'B延迟底风',
+  HD32:'B延迟下模下',
+  HD33: 'B慢真空时间',
+  HD34:'B延迟冷模具',
+  HD35: 'B延迟上压框',
+  HD36:'A延时推框',
+  HD37: 'B延时推框',
+  HD38: 'A加热保护延时',
+  HD39:'B加热保护延时',
+  HD40: 'A原点时间',
+  HD41:'B原点时间',
+};
 const columns = [
 	{
 		title: '序号',
@@ -100,15 +144,13 @@ const columns = [
 	{
 		title: '属性名称',
 		dataIndex: 'variableName',
-		align: 'center',
-		
-
+    align: 'center',
+    customRender: ({ record }) => statusDict[record.variableName] || record.variableName
 	},
 	{
 		title: '值',
 		dataIndex: 'value',
-		align: 'center',
-
+    align: 'center',
 	},
 ]
   let timer = ref()
@@ -208,7 +250,8 @@ const getDataPointInfoForCusdeviceNo = async () => {
 		);
     if (res.status == 200) {
             const data = await res.data.data.cusdeviceDataPointList
-            let list =[]
+            let list = []
+            cusdeviceDataPointList.value =[]
             if (data.length > 0) {
                 data.forEach(item => {
                cusdeviceDataPointList.value.push({cusdeviceNo:item.cusdeviceNo, dataPointId:item.dataPointRelId })
@@ -312,6 +355,8 @@ const getTableDataOld = async () => {
         formRef.value.resetFields()
         formData.value = {}
         searchFormData.value = {}
+        dataSources.value =[]
+        dataSources1.value =[]
         open.value = false
         clearInterval(timer.value)
         activeKey.value ='1'
