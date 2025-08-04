@@ -141,7 +141,7 @@
 			dataIndex: 'productSpecification',
 			align: 'center',
 			fixed: 'left',
-			width: 200
+			width: 150
 		},
 		{
 			title: '工序名称',
@@ -161,7 +161,8 @@
 		{
 			title: '标准值',
 			dataIndex: 'targetValue',
-			align: 'center'
+			align: 'center',
+			width: 150
 		},
 		{
 			title: '上控制限',
@@ -223,7 +224,7 @@
 				title: '操作',
 				dataIndex: 'action',
 				align: 'center',
-				width: '150px',
+				width: '100px',
 				fixed: 'right'
 			})
 		}
