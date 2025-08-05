@@ -93,13 +93,8 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
         if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getProductName())) {
             queryWrapper.lambda().like(QmsQualityManagmentInspectionProductOrder::getProductName, qmsQualityManagmentInspectionProductOrderPageParam.getProductName());
         }
-        if(ObjectUtil.isAllNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getSortField(), qmsQualityManagmentInspectionProductOrderPageParam.getSortOrder())) {
-            CommonSortOrderEnum.validate(qmsQualityManagmentInspectionProductOrderPageParam.getSortOrder());
-            queryWrapper.orderBy(true, qmsQualityManagmentInspectionProductOrderPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
-                    StrUtil.toUnderlineCase(qmsQualityManagmentInspectionProductOrderPageParam.getSortField()));
-        } else {
-            queryWrapper.lambda().orderByAsc(QmsQualityManagmentInspectionProductOrder::getId);
-        }
+
+        queryWrapper.lambda().orderByDesc(QmsQualityManagmentInspectionProductOrder::getId);
         //批量获取userId
 
         Page<QmsQualityManagmentInspectionProductOrder> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
