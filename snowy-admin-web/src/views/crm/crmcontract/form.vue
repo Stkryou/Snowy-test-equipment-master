@@ -43,6 +43,12 @@
 							<a-select-option value="采购合同">采购合同</a-select-option>
 							<a-select-option value="销售合同">销售合同</a-select-option>
 							<a-select-option value="临时合同">临时合同</a-select-option>
+							<a-select-option value="茶叶购销">茶叶购销</a-select-option>
+							<a-select-option value="鲜叶购销">鲜叶购销</a-select-option>
+							<a-select-option value="茶苗购销">茶苗购销</a-select-option>
+							<a-select-option value="机械合同">机械合同</a-select-option>
+							<a-select-option value="品牌建设">品牌建设</a-select-option>
+							<a-select-option value="研发投入">研发投入</a-select-option>
 						</a-select>
 					</a-form-item>
 				</a-col>
