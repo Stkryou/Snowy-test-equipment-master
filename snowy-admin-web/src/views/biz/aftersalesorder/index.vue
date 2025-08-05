@@ -60,7 +60,7 @@
 	<Form ref="formRef" @successful="tableRef.refresh(true)" />
 </template>
 
-<script setup name="aftersalesorder">
+<script setup name="crmAfterSalesOrder">
 	import { cloneDeep } from 'lodash-es'
 	import Form from './form.vue'
 	import bizAfterSalesOrderApi from '@/api/biz/bizAfterSalesOrderApi'
