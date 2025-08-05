@@ -1,7 +1,7 @@
 <template>
 	<xn-form-container
 		:title="title"
-		:width="1000"
+		:width="'90%'"
 		v-model:open="open"
 		:destroy-on-close="true"
 		@click.stop

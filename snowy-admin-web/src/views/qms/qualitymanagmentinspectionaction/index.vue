@@ -1,4 +1,6 @@
 <template>
+	<a-table ref="tableRef1" :columns="columns1" :data-source="list" :pagination="false" bordered v-if="list.length>0">
+	</a-table>
 	<a-card :bordered="false">
 		<a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
 			<a-row :gutter="24">
@@ -79,15 +81,137 @@
 	import { cloneDeep } from 'lodash-es'
 	import Taskform from './components/taskform.vue'
 	import TaskResultForm from './components/taskresultform.vue'
-	import { ref } from 'vue'
+  import { ref } from 'vue'
+  import { useRoute } from 'vue-router'
+  import { onMounted } from 'vue'
+	import dayjs from 'dayjs'
 	import qualityManagmentInspectionActionApi from '@/api/qms/qualityManagmentInspectionActionApi'
 	const searchFormState = ref({})
 	const searchFormRef = ref()
 	const tableRef = ref()
-
+  
 	const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 	const taskformRef = ref()
-	const taskresultRef = ref()
+  const taskresultRef = ref()
+  const route = useRoute()
+  const list = ref([])
+	//任务状态显示增强
+	const statusMap = {
+		'0': { text: '新单', color: 'block' },
+		'2': { text: '在制', color: 'blue' },
+		'5': { text: '完工', color: 'green' },
+		'02': { text: '返工', color: 'red' },
+};
+const tableRef1 = ref(null);
+ onMounted(() => {
+		// 从路由的query参数中获取传递过来的数据
+	 const dataStr = route.query.data
+		if (dataStr) {
+			try {
+				// 解析JSON字符串
+				list.value[0] = JSON.parse(dataStr);
+			  const data= JSON.parse(dataStr)
+				searchFormState.value.actionName = data.productName
+				tableRef.value.refresh(true)
+			  } catch (e) {
+				console.error('解析数据失败', e);
+			}
+		} else {
+			searchFormState.value.actionName = ""
+			list.value = []
+			nextTick()
+			tableRef.value.refresh(true)
+		}
+ })
+	watch(
+		() => route.query.data,
+		(newValue) => {
+			
+			nextTick(() => {
+				if (newValue == undefined) {
+					searchFormState.value.actionName = ""
+					list.value = []
+					tableRef.value.refresh(true)
+				} else {
+				// 解析JSON字符串
+				list.value[0] = JSON.parse(newValue);
+			  const data= JSON.parse(newValue)
+				searchFormState.value.actionName = data.productName
+				tableRef.value.refresh(true)
+			}		
+			})
+		}
+	)
+	const columns1 = [
+	{
+		title: '生产任务',
+		dataIndex: 'taskCode',
+		align: 'center',
+		fixed: 'left',
+		width: 100,
+	},
+	{
+		title: '产品编码',
+		dataIndex: 'productNumber',
+		align: 'center',
+		width: 120,
+	},
+	{
+		title: '产品名称',
+		dataIndex: 'productName',
+		align: 'center',
+		width: 150,
+	},
+	{
+		title: '规格型号',
+		dataIndex: 'productSpecification',
+		align: 'center',
+		width: 120,
+	},
+	{
+		title: '生产车间',
+		dataIndex: 'workshop',
+		align: 'center',
+		width: 120,
+	},
+	{
+		title: '生产线',
+		dataIndex: 'productLine',
+		align: 'center',
+		width: 120,
+	},
+	{
+		title: '计划数量',
+		dataIndex: 'plannedQuantity',
+		align: 'center',
+		width: 90,
+	},
+	{
+		title: '任务状态',
+		dataIndex: 'taskState',
+		align: 'center',
+		width: 120,
+		customRender: ({ text }) => {
+			const status = statusMap[text];
+			return status ? status.text : text;
+		},
+	},
+	{
+		title: '创建时间',
+		dataIndex: 'createTime',
+		align: 'center',
+		width: 150,
+		customRender: ({ text }) => {
+			return dayjs(text).format('YY-MM-DD HH:mm:ss');
+		}
+	},
+	{
+		title: '创建人',
+		dataIndex: 'createUserName',
+		align: 'center',
+		width: 120,
+	}
+]
 	const columns = [
 		{
 			title: '清单类型',

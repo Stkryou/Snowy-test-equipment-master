@@ -170,6 +170,12 @@
 			dataIndex: 'secondParty',
 			align: 'center',
 			width: 200
+		},
+		{
+			title: '备注',
+			dataIndex: 'maker',
+			align: 'center',
+			width: 200
 		}
 	]
 	// 操作栏通过权限判断是否显示

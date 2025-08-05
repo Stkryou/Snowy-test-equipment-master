@@ -6,7 +6,7 @@
 	</div>
 </template>
 
-<script setup>
+<script setup name="im">
 	// 必须提供的参数
 	import { baseRequest } from '@/utils/request'
 		import config from '@/config/index'
