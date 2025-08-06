@@ -16,6 +16,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.Date;
+
 /**
  * 质检产品工单添加参数
  *
@@ -46,10 +48,14 @@ public class QmsQualityManagmentInspectionProductOrderAddParam {
     @Schema(description = "车间代码")
     private String workshop;
 
+    /** 完成数量 */
+    @Schema(description = "完成数量")
+    private Integer finalNum;
+
 
     /** 生产线 */
     @Schema(description = "生产线")
-    private Integer productLine;
+    private String productLine;
 
     /** 计划数 */
     @Schema(description = "计划数")
@@ -58,6 +64,14 @@ public class QmsQualityManagmentInspectionProductOrderAddParam {
     /** 生产状态 */
     @Schema(description = "生产状态")
     private String taskState;
+
+    /** 计划生产时间 */
+    @Schema(description = "计划生产时间")
+    private Date planProductionTime;
+
+    /** 计划完成时间 */
+    @Schema(description = "计划完成时间")
+    private Date planCompleteTime;
 
     /** 产出数 */
 //    @Schema(description = "产出数")
