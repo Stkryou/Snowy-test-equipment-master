@@ -22,13 +22,15 @@ import jakarta.validation.constraints.NotBlank;
  * 待检单_金元纸业Id参数
  *
  * @author wsx
- * @date  2025/07/30 14:25
+ * @date 2025/07/30 14:25
  **/
 @Getter
 @Setter
 public class BizMesErpInspectionSheetIdParam {
 
-    /** 主键 */
+    /**
+     * 主键
+     */
     @Schema(description = "主键")
     @NotBlank(message = "id不能为空")
     private String id;
