@@ -108,4 +108,8 @@ public class ErpPurchaseRequisition {
     @Schema(description = "更新用户")
     @TableField(fill = FieldFill.UPDATE)
     private String updateUser;
+
+    /** 审核  **/
+    @Schema(description = "审核")
+    private Integer review;
 }

@@ -62,6 +62,9 @@ public interface ErpPurchaseRequisitionService extends IService<ErpPurchaseRequi
      */
     void delete(List<ErpPurchaseRequisitionIdParam> erpPurchaseRequisitionIdParamList);
 
+
+    void review(ErpPurchaseRequisition erpPurchaseRequisitionIdParamreview);
+
     /**
      * 获取ERP采购申请表详情
      *
