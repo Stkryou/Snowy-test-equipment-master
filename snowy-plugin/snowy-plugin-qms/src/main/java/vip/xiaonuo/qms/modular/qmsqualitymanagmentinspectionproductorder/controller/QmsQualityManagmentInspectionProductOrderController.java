@@ -137,7 +137,7 @@ public class QmsQualityManagmentInspectionProductOrderController {
 
     }
     /**
-     * 导出质检任务模版
+     * 下载导入质检任务模版
      */
     @ApiOperationSupport(order = 15)
     @Operation(summary = "下载质检任务导入模版")

@@ -172,7 +172,7 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
     @Override
     public void getQmsModTemplate(HttpServletResponse response) throws IOException {
         try {
-            InputStream inputStream = POICacheManager.getFile("qmsQualityManagmentInspectionItemTemplate.xlsx");
+            InputStream inputStream = POICacheManager.getFile("qmsqualitymanagementinspectiondefmodelTemplate.xlsx");
             byte[] bytes = IoUtil.readBytes(inputStream);
             CommonDownloadUtil.download("质检任务导入模板.xlsx", bytes, response);
         } catch (Exception e) {
