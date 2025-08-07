@@ -84,7 +84,7 @@ public class BizMesErpInspectionSheetEditParam {
      * 检测结果
      */
     @Schema(description = "检测结果")
-    private String testinfoTestingResult;
+    private Boolean testinfoTestingResult;
 
     /**
      * 定量值
@@ -358,5 +358,19 @@ public class BizMesErpInspectionSheetEditParam {
      */
     @Schema(description = "扩展信息")
     private String extJson;
+
+    @Schema(description = "送检数量")
+    private Integer submissionNum;
+
+
+    @Schema(description = "合格数量")
+    private Integer qualifiedNum;
+
+    @Schema(description = "不合格数量")
+    private Integer UnQualifiedNum;
+
+//
+//    @Schema(description = "结果")
+//    private Boolean erpinfoResult;
 
 }

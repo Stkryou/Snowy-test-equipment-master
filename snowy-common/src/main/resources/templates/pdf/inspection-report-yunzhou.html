@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>云州茶业检验报告</title>
+    <style>
+        body {
+            font-family: "Noto Sans SC", sans-serif;
+            font-size: 16px;
+            line-height: 1.1;
+            padding: 5px;
+            margin: 0;
+            position: relative;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .company-name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .report-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .report-info {
+            margin-bottom: 15px;
+            font-size: 14px;
+            overflow: hidden;
+        }
+        .sample-number {
+            display: inline-block;
+            margin-right: 100px;
+        }
+        .inspection-date {
+            display: inline-block;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 0;
+            font-size: 15px;
+        }
+        table, th, td {
+            border: 1px solid black;
+        }
+        th, td {
+            padding: 3px;
+            text-align: left;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .signature-table {
+            width: 100%;
+            margin-top: 20px;
+        }
+        .signature-table td {
+            border: none;
+            vertical-align: top;
+            width: 50%;
+        }
+        .category-column {
+            font-weight: bold;
+        }
+        @page {
+            size: A4;
+            margin: 1cm;
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <div class="company-name">云州茶业有限公司</div>
+    <div class="report-title">茶叶质量检验报告</div>
+    <div class="report-info">
+        <span class="sample-number">产品批号：<span th:text="${cpph}">CP20250101</span></span>
+        <span class="inspection-date">检验日期：<span th:text="${#dates.format(jyrq, 'yyyy年MM月dd日')}">2025年01月01日</span></span>
+    </div>
+</div>
+
+<table>
+    <colgroup>
+        <col style="width: 15%"/>
+        <col style="width: 35%"/>
+        <col style="width: 15%"/>
+        <col style="width: 35%"/>
+    </colgroup>
+    <tbody>
+    <tr>
+        <td>产品名称</td>
+        <td th:text="${cpmc}">云州绿茶</td>
+        <td>生产日期</td>
+        <td th:text="${#dates.format(scrq, 'yyyy年MM月dd日')}">2025年01月01日</td>
+    </tr>
+    <tr>
+        <td>产品批号</td>
+        <td th:text="${cpph}">CP20250101</td>
+        <td>批量（KG）</td>
+        <td th:text="${pl}">100</td>
+    </tr>
+    <tr>
+        <td>质量等级</td>
+        <td th:text="${zldj}">特级</td>
+        <td>检验日期</td>
+        <td th:text="${#dates.format(jyrq, 'yyyy年MM月dd日')}">2025年01月01日</td>
+    </tr>
+    <tr>
+        <td>检验结果</td>
+        <td th:text="${jyjl}">合格</td>
+        <td>备注</td>
+        <td th:text="${bz}">无</td>
+    </tr>
+    </tbody>
+</table>
+
+<table>
+    <thead>
+    <tr>
+        <th colspan="6" class="text-center">茶叶感官检验结果</th>
+    </tr>
+    <tr>
+        <th>序号</th>
+        <th>检验项目</th>
+        <th>检验结果</th>
+        <th>判定</th>
+        <th>标准要求</th>
+        <th>备注</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <td>1</td>
+        <td>条索</td>
+        <td th:text="${tsjg}">紧结匀整</td>
+        <td th:text="${tspd}">合格</td>
+        <td>紧结匀整，色泽绿润</td>
+        <td>-</td>
+    </tr>
+    <tr>
+        <td>2</td>
+        <td>整碎</td>
+        <td th:text="${zsjg}">匀整</td>
+        <td th:text="${zspd}">合格</td>
+        <td>匀整，无碎末</td>
+        <td>-</td>
+    </tr>
+    <tr>
+        <td>3</td>
+        <td>色泽</td>
+        <td th:text="${szjg}">绿润</td>
+        <td th:text="${szpd}">合格</td>
+        <td>绿润，有光泽</td>
+        <td>-</td>
+    </tr>
+    <tr>
+        <td>4</td>
+        <td>汤色</td>
+        <td th:text="${tsJg}">清澈明亮</td>
+        <td th:text="${tsPd}">合格</td>
+        <td>清澈明亮，绿中带黄</td>
+        <td>-</td>
+    </tr>
+    <tr>
+        <td>5</td>
+        <td>香气</td>
+        <td th:text="${xqjg}">清香持久</td>
+        <td th:text="${xqpd}">合格</td>
+        <td>清香持久，无异味</td>
+        <td>-</td>
+    </tr>
+    <tr>
+        <td>6</td>
+        <td>滋味</td>
+        <td th:text="${zwjg}">鲜爽回甘</td>
+        <td th:text="${zwpd}">合格</td>
+        <td>鲜爽回甘，无苦涩味</td>
+        <td>-</td>
+    </tr>
+    <tr>
+        <td>7</td>
+        <td>叶底</td>
+        <td th:text="${ydjg}">嫩绿匀整</td>
+        <td th:text="${ydpd}">合格</td>
+        <td>嫩绿匀整，有弹性</td>
+        <td>-</td>
+    </tr>
+    <tr>
+        <td>8</td>
+        <td>粉末</td>
+        <td th:text="${fmjg}">无</td>
+        <td th:text="${fmpd}">合格</td>
+        <td>无粉末</td>
+        <td>-</td>
+    </tr>
+    <tr>
+        <td>9</td>
+        <td>水分</td>
+        <td th:text="${sfjg}">≤7.0%</td>
+        <td th:text="${sfpd}">合格</td>
+        <td>≤7.0%</td>
+        <td>-</td>
+    </tr>
+    </tbody>
+</table>
+
+<table class="signature-table">
+    <tr>
+        <td>
+            <p>检验结论：该批产品经检验，所检项目符合茶叶质量标准要求。</p>
+            <p style="margin-top: 30px;">检验员签章：________________</p>
+        </td>
+        <td style="text-align: right;">
+            <p>公司盖章：________________</p>
+            <p style="margin-top: 20px;">日期：<span th:text="${#dates.format(jyrq, 'yyyy年MM月dd日')}">2025年01月01日</span></p>
+        </td>
+    </tr>
+</table>
+</body>
+</html> 

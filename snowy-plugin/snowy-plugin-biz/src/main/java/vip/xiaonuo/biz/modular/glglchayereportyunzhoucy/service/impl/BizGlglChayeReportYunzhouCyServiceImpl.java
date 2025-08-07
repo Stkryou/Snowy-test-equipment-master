@@ -130,7 +130,9 @@ public class BizGlglChayeReportYunzhouCyServiceImpl extends ServiceImpl<BizGlglC
         reportData.put("currentDate", new Date());
 
         response.setContentType("application/pdf");
-        response.setHeader("Content-Disposition", "inline; filename=inspection-report-" + reportData.get("name") + ".pdf");
+        // 使用产品名称作为文件名，如果没有则使用产品批号
+        String fileName = report.getCpmc() != null ? report.getCpmc() : report.getCpph();
+        response.setHeader("Content-Disposition", "inline; filename=inspection-report-" + fileName + ".pdf");
 
         String templateName = "inspection-report-yunzhou";
         byte[] pdfBytes = CommonPdfExport.generateInspectionReport(templateName, reportData);
