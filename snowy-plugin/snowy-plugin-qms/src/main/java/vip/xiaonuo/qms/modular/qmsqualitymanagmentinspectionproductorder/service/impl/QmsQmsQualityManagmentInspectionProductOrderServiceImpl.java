@@ -12,8 +12,10 @@
  */
 package vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.service.impl;
 
+import cn.afterturn.easypoi.cache.manager.POICacheManager;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
@@ -25,6 +27,7 @@ import com.baomidou.mybatisplus.core.toolkit.Assert;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.servlet.http.HttpServletResponse;
 import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -32,6 +35,8 @@ import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.common.util.CommonDownloadUtil;
+import vip.xiaonuo.common.util.CommonResponseUtil;
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.service.QmsQualityManagementInspectionDefModelService;
 import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.service.impl.QmsQualityManagementInspectionDefModelServiceImpl;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.entity.QmsQualityManagmentInspectionItem;
@@ -50,6 +55,8 @@ import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.service.QualityM
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.service.impl.QualityManagmentInspectionActionServiceImpl;
 import vip.xiaonuo.sys.api.SysUserApi;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
@@ -160,6 +167,18 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
             throw new CommonException("质检产品工单不存在，id值为：{}", id);
         }
         return qmsQualityManagmentInspectionProductOrder;
+    }
+
+    @Override
+    public void getQmsModTemplate(HttpServletResponse response) throws IOException {
+        try {
+            InputStream inputStream = POICacheManager.getFile("qmsQualityManagmentInspectionItemTemplate.xlsx");
+            byte[] bytes = IoUtil.readBytes(inputStream);
+            CommonDownloadUtil.download("质检任务导入模板.xlsx", bytes, response);
+        } catch (Exception e) {
+            log.error(">>> 下载质检任务导入模板失败：", e);
+            CommonResponseUtil.renderError(response, "下载质检任务导入模板失败");
+        }
     }
 
     //获取检查情况

@@ -14,8 +14,11 @@ package vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.contro
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,6 +36,8 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.service
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -130,6 +135,16 @@ public class QmsQualityManagmentInspectionProductOrderController {
     @GetMapping("/qms/qualitymanagmentinspectionproductorder/createTask")
     public void createTask(){
 
+    }
+    /**
+     * 导出质检任务模版
+     */
+    @ApiOperationSupport(order = 15)
+    @Operation(summary = "下载质检任务导入模版")
+    @CommonLog("下载质检任务导入模版")
+    @GetMapping(value = "/qms/qualitymanagmentinspectionproductorder/getQmsModTemplate", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public void getQmsModTemplate(HttpServletResponse response) throws IOException {
+        qmsQualityManagmentInspectionProductOrderService.getQmsModTemplate(response);
     }
 
 }
