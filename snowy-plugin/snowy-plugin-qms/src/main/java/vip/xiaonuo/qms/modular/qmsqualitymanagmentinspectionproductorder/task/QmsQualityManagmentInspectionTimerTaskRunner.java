@@ -217,7 +217,7 @@ public class QmsQualityManagmentInspectionTimerTaskRunner implements CommonTimer
             productOrder.setWorkshop(item.get("manufactory").toString());
         }
         if (item.containsKey("tasksquantity") && ObjectUtil.isNotEmpty(item.get("tasksquantity"))) {
-            productOrder.setProductLine((Double) item.get("tasksquantity"));
+            productOrder.setProductLine(item.get("tasksquantity").toString());
             productOrder.setPlannedQuantity((Double) item.get("tasksquantity"));
         }
     }

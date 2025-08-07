@@ -18,6 +18,8 @@ import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
 
+import java.util.Date;
+
 /**
  * 质检产品工单编辑参数
  *
@@ -60,6 +62,14 @@ public class QmsQualityManagmentInspectionProductOrderEditParam {
     /** 生产状态 */
     @Schema(description = "生产状态")
     private String taskState;
+
+    /** 计划生产时间 */
+    @Schema(description = "计划生产时间")
+    private Date planProductionTime;
+
+    /** 计划完成时间 */
+    @Schema(description = "计划完成时间")
+    private Date planCompleteTime;
 
     /** 产出数 */
 //    @Schema(description = "产出数")

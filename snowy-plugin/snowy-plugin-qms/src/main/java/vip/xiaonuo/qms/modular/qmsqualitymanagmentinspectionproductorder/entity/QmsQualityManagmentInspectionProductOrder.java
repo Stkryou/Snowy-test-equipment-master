@@ -65,11 +65,25 @@ public class QmsQualityManagmentInspectionProductOrder {
 
     /** 生产线 */
     @Schema(description = "生产线")
-    private Double productLine;
+    private String productLine;
 
     /** 计划数 */
     @Schema(description = "计划数")
     private Double plannedQuantity;
+
+//    /** 已计划数 */
+//    @Schema(description = "已计划数")
+//    private Double alreadyPlannedQuantity;
+
+    /** 计划生产时间 */
+    @Schema(description = "计划生产时间")
+    private Date planProductionTime;
+
+    /** 计划完成时间 */
+    @Schema(description = "计划完成时间")
+    private Date planCompleteTime;
+
+
 
 //    /** 产出数 */
 //    @Schema(description = "产出数")
@@ -94,6 +108,10 @@ public class QmsQualityManagmentInspectionProductOrder {
     /** 模板ID */
     @Schema(description = "模板ID")
     private String modelId;
+
+    /** 完成数量 */
+    @Schema(description = "完成数量")
+    private Integer finalNum;
 
     /** 检验状态 */
     @Schema(description = "检验状态")

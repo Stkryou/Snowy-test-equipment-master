@@ -89,6 +89,10 @@
             <groupId>vip.xiaonuo</groupId>
             <artifactId>snowy-plugin-ten</artifactId>
         </dependency>
+        <dependency>
+            <groupId>vip.xiaonuo</groupId>
+            <artifactId>snowy-plugin-ten</artifactId>
+        </dependency>
     </dependencies>
 
 </project>
