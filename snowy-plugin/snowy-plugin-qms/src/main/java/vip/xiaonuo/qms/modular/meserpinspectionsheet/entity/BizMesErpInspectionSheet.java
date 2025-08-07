@@ -343,6 +343,9 @@ public class BizMesErpInspectionSheet {
     @Schema(description = "分切规格测试设备")
     private String testinfoTequipmentFqgg;
 
+    /** 合格数 */
+    @Schema(description = "合格数")
+    private Integer testinfoQualifiedsnum;
 
     /**
      * 主键

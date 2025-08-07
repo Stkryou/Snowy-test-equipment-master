@@ -344,9 +344,11 @@ public class BizMesErpInspectionSheetEditParam {
     @Schema(description = "分切规格测试设备")
     private String testinfoTequipmentFqgg;
 
-    /**
-     * 主键
-     */
+    /** 合格数 */
+    @Schema(description = "合格数")
+    private Integer testinfoQualifiedsnum;
+
+    /** 主键 */
     @Schema(description = "主键", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotBlank(message = "id不能为空")
     private String id;
