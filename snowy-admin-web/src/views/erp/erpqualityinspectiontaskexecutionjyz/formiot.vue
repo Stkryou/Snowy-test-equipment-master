@@ -194,7 +194,7 @@ const getIOTData = async () => {
 		authToken.value = await response.data.data['X-Access-Token']
                 const res = await axios.post('https://openapi.mp.usr.cn/usrCloud/V6/cusdevice/getCusdeviceInfo',
                         {
-                        cusdeviceNo:"0000278668000001",
+                        cusdeviceNo:"0000278668000026",
                         },
                         {
                         headers: {
@@ -240,7 +240,7 @@ const getDataPointInfoForCusdeviceNo = async () => {
   const res = await axios.post(
           'https://openapi.mp.usr.cn/usrCloud/V6/cusdevice/getDataPointInfoForCusdeviceNo',
           {
-                cusdeviceNo: "0000278668000001",
+                cusdeviceNo: "0000278668000026",
                 pageNo: 1,
                 pageSize: 9999,
           },
@@ -258,7 +258,7 @@ const getDataPointInfoForCusdeviceNo = async () => {
             if (data.length > 0) {
                 data.forEach(item => {
                cusdeviceDataPointList.value.push({cusdeviceNo:item.cusdeviceNo, dataPointId:item.dataPointRelId })
-               list.push({name:item.name, dataPointId:item.dataPointRelId,cusdeviceNo: "0000278668000001" })
+               list.push({name:item.name, dataPointId:item.dataPointRelId,cusdeviceNo: "0000278668000026" })
             })
             }
              variableList.value = list.slice(6, 12);
