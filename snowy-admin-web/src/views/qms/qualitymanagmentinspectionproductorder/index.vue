@@ -37,6 +37,10 @@
 						<template #icon><plus-outlined /></template>
 						新增
 					</a-button>
+					<a-button @click="handleImport">
+						<template #icon><import-outlined /></template>
+						<span>{{ $t('common.imports') }}</span>
+					</a-button>
 					<!-- <xn-batch-button
 						v-if="hasPerm('qualityManagmentInspectionProductOrderBatchDelete')"
 						buttonName="批量删除"
@@ -84,6 +88,10 @@
 	</a-card>
 	<Form ref="formRef" @successful="tableRef.refresh(true)" />
 	<Formzjzx ref="formzjzxRef" @successful="tableRef.refresh(true)" />
+
+	<!-- 导入组件 -->
+	<Qualitymanagementimport ref="importRef" @importSuccess="handleImportSuccess" />
+
 </template>
 
 <script setup name="qualitymanagmentinspectionproductorder">
@@ -94,12 +102,15 @@ import Form from './form.vue'
 import Formzjzx from './formzjzx.vue'
 import { ref, computed } from 'vue'
 import qualityManagmentInspectionProductOrderApi from '@/api/qms/qualityManagmentInspectionProductOrderApi'
+import Qualitymanagementimport from './qualitymanagementimport.vue'
 import { Tag } from 'ant-design-vue';
+
 const searchFormState = ref({})
 const searchFormRef = ref()
 const tableRef = ref()
 const formRef = ref()
 const formzjzxRef = ref()
+const importRef = ref()
 const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 // 列配置对象（key为dataIndex，value为显示状态）
 const columnVisibility = ref({
@@ -258,6 +269,17 @@ const deleteBatchQualityManagmentInspectionProductOrder = (params) => {
 		tableRef.value.clearRefreshSelected()
 	})
 }
+
+//导入
+const handleImport = () => {
+
+		importRef.value.onOpen()
+	}
+//导入成功
+const handleImportSuccess = () => {
+	tableRef.value.refresh(true)
+}
+
 </script>
 
 <style>
