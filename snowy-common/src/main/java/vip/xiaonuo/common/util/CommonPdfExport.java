@@ -3,6 +3,8 @@ package vip.xiaonuo.common.util;
 import com.itextpdf.html2pdf.ConverterProperties;
 import com.itextpdf.html2pdf.HtmlConverter;
 import com.itextpdf.html2pdf.resolver.font.DefaultFontProvider;
+import com.itextpdf.io.font.FontProgram;
+import com.itextpdf.io.font.FontProgramFactory;
 import com.itextpdf.layout.font.FontProvider;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
@@ -54,7 +56,21 @@ public class CommonPdfExport {
             // 在调用HtmlConverter时指定中文字体
             ConverterProperties properties = new ConverterProperties();
             FontProvider fontProvider = new DefaultFontProvider(false, false, false);
-            fontProvider.addFont("fonts/NotoSerifCJKsc-Regular.ttf"); // 指定字体文件路径
+            
+            // 使用ClassLoader加载字体文件
+            try (InputStream fontStream = CommonPdfExport.class.getClassLoader().getResourceAsStream("fonts/NotoSerifCJKsc-Regular.ttf")) {
+                if (fontStream != null) {
+                    // 将InputStream转换为字节数组
+                    byte[] fontBytes = fontStream.readAllBytes();
+                    FontProgram fontProgram = FontProgramFactory.createFont(fontBytes);
+                    fontProvider.addFont(fontProgram);
+                } else {
+                    System.err.println("警告：无法找到字体文件 fonts/NotoSerifCJKsc-Regular.ttf，将使用默认字体");
+                }
+            } catch (Exception e) {
+                System.err.println("警告：加载字体文件失败，将使用默认字体: " + e.getMessage());
+            }
+            
             properties.setFontProvider(fontProvider);
             //强制单页输出
             properties.setCreateAcroForm(false);
