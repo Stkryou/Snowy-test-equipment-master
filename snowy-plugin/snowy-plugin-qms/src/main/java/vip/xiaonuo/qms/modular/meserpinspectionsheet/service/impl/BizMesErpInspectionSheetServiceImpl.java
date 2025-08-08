@@ -92,7 +92,6 @@ public class BizMesErpInspectionSheetServiceImpl extends ServiceImpl<BizMesErpIn
         this.save(bizMesErpInspectionSheet);
     }
 
-    @Transactional(rollbackFor = Exception.class)
     @Override
     public void edit(BizMesErpInspectionSheetEditParam bizMesErpInspectionSheetEditParam) {
         // 设置默认租户ID
