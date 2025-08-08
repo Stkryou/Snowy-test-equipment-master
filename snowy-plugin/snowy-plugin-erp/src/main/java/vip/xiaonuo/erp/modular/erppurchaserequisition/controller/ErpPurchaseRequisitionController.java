@@ -103,8 +103,18 @@ public class ErpPurchaseRequisitionController {
     @SaCheckPermission("/erp/erppurchaserequisition/delete")
     @PostMapping("/erp/erppurchaserequisition/delete")
     public CommonResult<String> delete(@RequestBody @Valid @NotEmpty(message = "集合不能为空")
-                                                   List<ErpPurchaseRequisitionIdParam> erpPurchaseRequisitionIdParamList) {
+                                               List<ErpPurchaseRequisitionIdParam> erpPurchaseRequisitionIdParamList) {
         erpPurchaseRequisitionService.delete(erpPurchaseRequisitionIdParamList);
+        return CommonResult.ok();
+    }
+
+    @Operation(summary = "审核ERP采购申请表")
+    @CommonLog("审核ERP采购申请表")
+    @SaCheckPermission("/erp/erppurchaserequisition/review")
+    @PostMapping("/erp/erppurchaserequisition/review")
+    public CommonResult<String> review(@RequestBody @Valid
+                                               ErpPurchaseRequisition erpPurchaseRequisitionIdreview) {
+        erpPurchaseRequisitionService.review(erpPurchaseRequisitionIdreview);
         return CommonResult.ok();
     }
 

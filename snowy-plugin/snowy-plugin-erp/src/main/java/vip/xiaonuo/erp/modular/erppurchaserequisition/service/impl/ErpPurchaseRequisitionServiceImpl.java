@@ -86,6 +86,15 @@ public class ErpPurchaseRequisitionServiceImpl extends ServiceImpl<ErpPurchaseRe
     }
 
     @Override
+    public void review(ErpPurchaseRequisition erpPurchaseRequisitionIdParamreview) {
+        if(erpPurchaseRequisitionIdParamreview.getReview()==0)
+            erpPurchaseRequisitionIdParamreview.setReview(1);
+        else
+            erpPurchaseRequisitionIdParamreview.setReview(0);
+        this.updateById(erpPurchaseRequisitionIdParamreview);
+    }
+
+    @Override
     public ErpPurchaseRequisition detail(ErpPurchaseRequisitionIdParam erpPurchaseRequisitionIdParam) {
         return this.queryEntity(erpPurchaseRequisitionIdParam.getId());
     }

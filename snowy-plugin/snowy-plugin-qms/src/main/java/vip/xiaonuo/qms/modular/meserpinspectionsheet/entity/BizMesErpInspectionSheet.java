@@ -83,7 +83,7 @@ public class BizMesErpInspectionSheet {
      * 检测结果
      */
     @Schema(description = "检测结果")
-    private String testinfoTestingResult;
+    private Boolean testinfoTestingResult;
 
     /**
      * 定量值
@@ -343,13 +343,18 @@ public class BizMesErpInspectionSheet {
     @Schema(description = "分切规格测试设备")
     private String testinfoTequipmentFqgg;
 
-    /** 合格数 */
-    @Schema(description = "合格数")
-    private Integer testinfoQualifiedsnum;
+//    /** 合格数 */
+//    @Schema(description = "合格数")
+//    private Integer testinfoQualifiedsnum;
 
     /**
      * 主键
      */
+    /** 审核状态 */
+    @Schema(description = "审核状态")
+    private String auditStatus;
+
+    /** 主键 */
     @TableId
     @Schema(description = "主键")
     private String id;
@@ -401,4 +406,18 @@ public class BizMesErpInspectionSheet {
     @Schema(description = "更新用户")
     @TableField(fill = FieldFill.UPDATE)
     private String updateUser;
+
+    @Schema(description = "送检数量")
+    private BigDecimal submissionNum;
+
+
+    @Schema(description = "合格数量")
+    private BigDecimal qualifiedNum;
+
+    @Schema(description = "不合格数量")
+    private BigDecimal unQualifiedNum;
+
+    @Schema(description = "项目指标模板")
+    private String templateName;
+
 }

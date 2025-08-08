@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.qms.modular.meserpinspectionsheet.service;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import vip.xiaonuo.qms.modular.meserpinspectionsheet.entity.BizMesErpInspectionSheet;
@@ -78,5 +79,13 @@ public interface BizMesErpInspectionSheetService extends IService<BizMesErpInspe
      * @date 2025/07/30 14:25
      **/
     BizMesErpInspectionSheet queryEntity(String id);
+
+    /**
+     * 获取ERP待检单详情
+     *
+     * @author wsx
+     * @date 2025/07/30 14:25
+     **/
+    JSONObject getErpInspectionSheetDetail(String id);
 
 }
