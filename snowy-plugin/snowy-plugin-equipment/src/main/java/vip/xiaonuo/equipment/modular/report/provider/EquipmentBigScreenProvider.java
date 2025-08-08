@@ -112,7 +112,7 @@ public class EquipmentBigScreenProvider implements EquipmentBigScreenApi {
             List<BizEquipmentRelation> value = entry.getValue();
             HashMap<String, Object> hashMap = new HashMap<>();
             hashMap.put("name",equipmentInfoMap.get(entry.getKey()));
-            hashMap.put("value",(value.size()*1.0)/bizEquipmentRelationList.size() *1.0);
+            hashMap.put("value",(value.size()*1.0)/bizEquipmentRelationList.size());
             results.add(hashMap);
         }
         return results;
