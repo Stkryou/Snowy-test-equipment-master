@@ -82,7 +82,7 @@
 	import { ref, defineEmits, defineExpose } from 'vue'
 	import { message } from 'ant-design-vue'
 	import { InboxOutlined } from '@ant-design/icons-vue'
-	import qualityManagementInspectionDefModelApi from '@/api/qms/qualityManagementInspectionDefModelApis'
+	import qualityManagmentInspectionProductOrderApi from '@/api/qms/qualityManagmentInspectionProductOrderApi'
 	import qualityManagmentInspectionItemApi from '@/api/qms/qualityManagmentInspectionItemApi'
 	import downloadUtil from '@/utils/downloadUtil'
 
@@ -125,7 +125,7 @@
 		fileData.append('file', data.file)
 
 		// 调用API解析文件
-		return qualityManagementInspectionDefModelApi
+		return qualityManagmentInspectionProductOrderApi
 			.qualityManagementInspectionDefModelParse(fileData)
 			.then((res) => {
 				// 保存数据供后续使用
@@ -175,7 +175,7 @@
 
 	// 下载用户导入模板
 	const downloadImportEquipmentTemplate = () => {
-		qualityManagementInspectionDefModelApi.getQmsModTemplate().then((res) => {
+		qualityManagmentInspectionProductOrderApi.getQmsModTemplate().then((res) => {
 			downloadUtil.resultDownload(res)
 		})
 	}
@@ -205,9 +205,6 @@
 			const fileData = new FormData()
 			fileData.append('file', importedExcelData.value.file)
 			fileData.append('modelId', modelId.value)
-
-			// 调用API执行重新导入
-			const res = await qualityManagmentInspectionItemApi.qualityManagmentDuplicateImport(fileData)
 
 			// 处理响应结果
 			if (res) {

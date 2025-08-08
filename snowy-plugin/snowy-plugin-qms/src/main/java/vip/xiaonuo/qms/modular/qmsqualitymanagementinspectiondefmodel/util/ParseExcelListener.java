@@ -15,23 +15,27 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class ParseExcelListener extends AnalysisEventListener<QmsQualityManagmentInspectionItemAddParam> {
+public class ParseExcelListener<T> extends AnalysisEventListener<T> {
 
     // 缓存已解析的行数据（行索引 -> 数据对象）
-    private final Map<Integer, QmsQualityManagmentInspectionItemAddParam> rowCache = new ConcurrentHashMap<>();
+    private final Map<Integer, T> rowCache = new ConcurrentHashMap<>();
 
     // 存储合并单元格范围信息
     private final List<MergeRange> mergeRanges = new ArrayList<>();
 
     @Override
-    public void invoke(QmsQualityManagmentInspectionItemAddParam data, AnalysisContext context) {
+    public void invoke(T data, AnalysisContext context) {
         try {
-            // 检查 limitUp 和 limitDown 是否合法
-            if (data.getLimitUp() == null) {
-                data.setLimitUp(0.0); // 默认值
-            }
-            if (data.getLimitDown() == null) {
-                data.setLimitDown(0.0); // 默认值
+            // 如果是QmsQualityManagmentInspectionItemAddParam类型，进行特殊处理
+            if (data instanceof QmsQualityManagmentInspectionItemAddParam) {
+                QmsQualityManagmentInspectionItemAddParam itemData = (QmsQualityManagmentInspectionItemAddParam) data;
+                // 检查 limitUp 和 limitDown 是否合法
+                if (itemData.getLimitUp() == null) {
+                    itemData.setLimitUp(0.0); // 默认值
+                }
+                if (itemData.getLimitDown() == null) {
+                    itemData.setLimitDown(0.0); // 默认值
+                }
             }
             //将当行数据存入缓存
             rowCache.put(context.readRowHolder().getRowIndex(), data);
@@ -58,7 +62,7 @@ public class ParseExcelListener extends AnalysisEventListener<QmsQualityManagmen
         // 所有数据解析完成后，统一处理合并单元格
         for (MergeRange range : mergeRanges) {
             // 获取合并区域的首行数据
-            QmsQualityManagmentInspectionItemAddParam firstRowData = rowCache.get(range.firstRow);
+            T firstRowData = rowCache.get(range.firstRow);
 
             if (firstRowData == null) {
                 continue; // 如果首行数据不存在则跳过
@@ -66,7 +70,7 @@ public class ParseExcelListener extends AnalysisEventListener<QmsQualityManagmen
 
             // 遍历合并区域的所有行（从首行+1开始）
             for (int rowIndex = range.firstRow + 1; rowIndex <= range.lastRow; rowIndex++) {
-                QmsQualityManagmentInspectionItemAddParam targetData = rowCache.get(rowIndex);
+                T targetData = rowCache.get(rowIndex);
                 if (targetData != null) {
                     // 复制合并字段的值
                     copyFieldValue(targetData, firstRowData, range.firstColumn);
@@ -86,12 +90,10 @@ public class ParseExcelListener extends AnalysisEventListener<QmsQualityManagmen
      * @param source    源对象（合并首行）
      * @param column    合并列索引
      */
-    private void copyFieldValue(QmsQualityManagmentInspectionItemAddParam target,
-                                QmsQualityManagmentInspectionItemAddParam source,
-                                int column) {
+    private void copyFieldValue(T target, T source, int column) {
         try {
             // 根据列索引获取字段名（需与实际Excel列对应）
-            String fieldName = getFieldNameByColumn(column);
+            String fieldName = getFieldNameByColumn(column, source.getClass());
             if (fieldName == null) return;
 
             // 获取字段并复制值
@@ -107,15 +109,20 @@ public class ParseExcelListener extends AnalysisEventListener<QmsQualityManagmen
     /**
      * 根据列索引映射字段名（需根据实际Excel列调整）
      */
-    private String getFieldNameByColumn(int columnIndex) {
-        switch (columnIndex) {
-            case 0: return "processName";    // 第0列 -> 工序名称
-            case 4: return "inspectionName";     // 第4列 -> 质检计划
-            case 5: return "projectName";     // 第5列 -> 质检项目
-            case 11: return "isImageUpload";     // 第11列 -> 是否图片上传
-            // 其他列...
-            default: return null;
+    private String getFieldNameByColumn(int columnIndex, Class<?> clazz) {
+        // 如果是QmsQualityManagmentInspectionItemAddParam类型
+        if (QmsQualityManagmentInspectionItemAddParam.class.isAssignableFrom(clazz)) {
+            switch (columnIndex) {
+                case 0: return "processName";    // 第0列 -> 工序名称
+                case 4: return "inspectionName";     // 第4列 -> 质检计划
+                case 5: return "projectName";     // 第5列 -> 质检项目
+                case 11: return "isImageUpload";     // 第11列 -> 是否图片上传
+                // 其他列...
+                default: return null;
+            }
         }
+        // 可以在这里添加其他类型的字段映射
+        return null;
     }
 
     // 合并单元格范围信息类

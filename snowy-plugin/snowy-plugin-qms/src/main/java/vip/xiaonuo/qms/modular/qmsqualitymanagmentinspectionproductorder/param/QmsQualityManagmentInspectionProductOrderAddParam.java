@@ -17,6 +17,10 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.Date;
+import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.util.ParseExcelConverter;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.format.DateTimeFormat;
 
 /**
  * 质检产品工单添加参数
@@ -26,51 +30,65 @@ import java.util.Date;
  **/
 @Getter
 @Setter
+@ExcelIgnoreUnannotated
 public class QmsQualityManagmentInspectionProductOrderAddParam {
 
     /** 生产任务名称 */
     @Schema(description = "生产任务名称")
+    @ExcelProperty(value = "生产任务", index = 0)
     private String taskCode;
 
     /** 产品编码 */
     @Schema(description = "产品编码")
+    @ExcelProperty(value = "产品编码", index = 1)
     private String productNumber;
 
     /** 产品名称 */
     @Schema(description = "产品名称")
+    @ExcelProperty(value = "产品名称", index = 2)
     private String productName;
 
     /** 规格型号 */
     @Schema(description = "规格型号")
+    @ExcelProperty(value = "规格型号", index = 3)
     private String productSpecification;
 
     /** 车间代码 */
     @Schema(description = "车间代码")
+    @ExcelProperty(value = "生产车间", index = 4)
     private String workshop;
 
     /** 完成数量 */
     @Schema(description = "完成数量")
+    // 模板中暂未提供该列，未标注则不参与映射
     private Integer finalNum;
 
 
     /** 生产线 */
     @Schema(description = "生产线")
+    @ExcelProperty(value = "生产线", index = 5)
     private String productLine;
 
     /** 计划数 */
     @Schema(description = "计划数")
-    private Integer plannedQuantity;
+    @ExcelProperty(value = "计划数量", index = 6, converter = ParseExcelConverter.class)
+    private Double plannedQuantity;
 
     /** 生产状态 */
     @Schema(description = "生产状态")
+    @ExcelProperty(value = "任务状态", index = 7)
     private String taskState;
 
     /** 计划生产时间 */
     @Schema(description = "计划生产时间")
+    @DateTimeFormat("yyyy-MM-dd HH:mm:ss")
+    // 模板中若无此列，不标注保持忽略
     private Date planProductionTime;
 
     /** 计划完成时间 */
     @Schema(description = "计划完成时间")
+    @DateTimeFormat("yyyy-MM-dd HH:mm:ss")
+    // 模板中若无此列，不标注保持忽略
     private Date planCompleteTime;
 
     /** 产出数 */
@@ -95,6 +113,7 @@ public class QmsQualityManagmentInspectionProductOrderAddParam {
 //
     /** 模板ID */
     @Schema(description = "模板ID")
+    // 不参与导入
     private String modelId;
 //
 //    /** 扩展信息 */

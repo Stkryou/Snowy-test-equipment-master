@@ -24,6 +24,7 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.enums.CellExtraTypeEnum;
+import com.alibaba.excel.support.ExcelTypeEnum;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
@@ -65,7 +66,9 @@ import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.service.QualityM
 import vip.xiaonuo.qms.modular.qualitymanagmentinspectionaction.service.impl.QualityManagmentInspectionActionServiceImpl;
 import vip.xiaonuo.sys.api.SysUserApi;
 
+import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
@@ -76,7 +79,7 @@ import java.util.List;
  * 质检产品工单Service接口实现类
  *
  * @author zhangp
- * @date  2025/03/26 14:35
+ * @date 2025/03/26 14:35
  **/
 @Service
 public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends ServiceImpl<QmsQualityManagmentInspectionProductOrderMapper, QmsQualityManagmentInspectionProductOrder> implements QmsQualityManagmentInspectionProductOrderService {
@@ -100,20 +103,19 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
     private QmsQualityManagmentInspectionProductOrderService qmsProductService;
 
 
-
     @Override
     public Page<QmsQualityManagmentInspectionProductOrder> page(QmsQualityManagmentInspectionProductOrderPageParam qmsQualityManagmentInspectionProductOrderPageParam) {
         QueryWrapper<QmsQualityManagmentInspectionProductOrder> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionProductOrder>().checkSqlInjection();
-        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getTaskCode())) {
+        if (ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getTaskCode())) {
             queryWrapper.lambda().like(QmsQualityManagmentInspectionProductOrder::getTaskCode, qmsQualityManagmentInspectionProductOrderPageParam.getTaskCode());
         }
-        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getWorkshop())) {
+        if (ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getWorkshop())) {
             queryWrapper.lambda().eq(QmsQualityManagmentInspectionProductOrder::getWorkshop, qmsQualityManagmentInspectionProductOrderPageParam.getWorkshop());
         }
-        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getProductNumber())) {
+        if (ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getProductNumber())) {
             queryWrapper.lambda().like(QmsQualityManagmentInspectionProductOrder::getProductNumber, qmsQualityManagmentInspectionProductOrderPageParam.getProductNumber());
         }
-        if(ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getProductName())) {
+        if (ObjectUtil.isNotEmpty(qmsQualityManagmentInspectionProductOrderPageParam.getProductName())) {
             queryWrapper.lambda().like(QmsQualityManagmentInspectionProductOrder::getProductName, qmsQualityManagmentInspectionProductOrderPageParam.getProductName());
         }
 
@@ -163,11 +165,11 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
     @Override
     public void delete(List<QmsQualityManagmentInspectionProductOrderIdParam> qmsQualityManagmentInspectionProductOrderIdParamList) {
         // 执行删除
-        for(QmsQualityManagmentInspectionProductOrderIdParam item: qmsQualityManagmentInspectionProductOrderIdParamList){
+        for (QmsQualityManagmentInspectionProductOrderIdParam item : qmsQualityManagmentInspectionProductOrderIdParamList) {
             QueryWrapper<QualityManagmentInspectionActionIdParam> queryWrapper = new QueryWrapper<QualityManagmentInspectionActionIdParam>().checkSqlInjection();
             List<QualityManagmentInspectionActionIdParam> itemIdList = qmsActionImplService.getBaseMapper().listByProductId(queryWrapper.eq("PRODUCT_ID", item.getId()));
             qmsActionService.delete(itemIdList);
-        };
+        }
         this.removeByIds(CollStreamUtil.toList(qmsQualityManagmentInspectionProductOrderIdParamList, QmsQualityManagmentInspectionProductOrderIdParam::getId));
     }
 
@@ -179,7 +181,7 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
     @Override
     public QmsQualityManagmentInspectionProductOrder queryEntity(String id) {
         QmsQualityManagmentInspectionProductOrder qmsQualityManagmentInspectionProductOrder = this.getById(id);
-        if(ObjectUtil.isEmpty(qmsQualityManagmentInspectionProductOrder)) {
+        if (ObjectUtil.isEmpty(qmsQualityManagmentInspectionProductOrder)) {
             throw new CommonException("质检产品工单不存在，id值为：{}", id);
         }
         return qmsQualityManagmentInspectionProductOrder;
@@ -188,7 +190,7 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
     @Override
     public void getQmsModTemplate(HttpServletResponse response) throws IOException {
         try {
-            InputStream inputStream = POICacheManager.getFile("qmsqualitymanagementinspectiondefmodelTemplate.xlsx");
+            InputStream inputStream = POICacheManager.getFile("qmsqualitymanagmentinspectionproductorderTemplate.xlsx");
             byte[] bytes = IoUtil.readBytes(inputStream);
             CommonDownloadUtil.download("质检任务导入模板.xlsx", bytes, response);
         } catch (Exception e) {
@@ -196,7 +198,6 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
             CommonResponseUtil.renderError(response, "下载质检任务导入模板失败");
         }
     }
-
 
 
     @Transactional(rollbackFor = Exception.class)
@@ -207,72 +208,119 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
         JSONArray errorDetail = JSONUtil.createArray();
         File tempFile = null;
         try {
-            QmsQualityManagmentInspectionProductOrder qmsQualityManagmentInspectionProductOrder = null;
-            String modelName = file.getOriginalFilename().substring(0, file.getOriginalFilename().lastIndexOf("."));
-
-            //模板是否存在
-            QueryWrapper<QmsQualityManagmentInspectionProductOrder> qw = new QueryWrapper<QmsQualityManagmentInspectionProductOrder>().checkSqlInjection();
-            qmsQualityManagmentInspectionProductOrder = this.getOne(qw.lambda().eq(QmsQualityManagmentInspectionProductOrder::getProductTaskName, modelName));
-            if(qmsQualityManagmentInspectionProductOrder != null){
-                return JSONUtil.createObj().set("success", false).set("msg", "模板已存在").set("modelID", qmsQualityManagmentInspectionProductOrder.getId());
+            // 获取文件扩展名
+            String originalFilename = file.getOriginalFilename();
+            String fileExtension = "";
+            if (originalFilename != null && originalFilename.contains(".")) {
+                fileExtension = originalFilename.substring(originalFilename.lastIndexOf(".")).toLowerCase();
             }
+
+            // 根据文件扩展名决定临时文件名
+            String tempFileName = "qmsqualitymanagmentinspectionproductorderTemplate" + fileExtension;
+
             // 创建临时文件
             tempFile = FileUtil.writeBytes(file.getBytes(), FileUtil.file(FileUtil.getTmpDir() +
-                    FileUtil.FILE_SEPARATOR + "qmsQualityManagmentInspectionProductOrderTemplate.xlsx"));
+                    FileUtil.FILE_SEPARATOR + tempFileName));
 
-            // 读取excel
-            List<QmsQualityManagmentInspectionProductOrderAddParam>  qmsQualityManagmentInspectionProductOrderAddParamList =  EasyExcel.read(tempFile).head(QmsQualityManagmentInspectionProductOrderAddParam.class)
-                    .registerReadListener(new ParseExcelListener()) //注册监听器
-                    .extraRead(CellExtraTypeEnum.MERGE) //合并单元格的处理
-                    .sheet(0)
-                    .headRowNumber(1)
-                    .doReadSync();
+            // 通过魔数检测真实文件类型，显式设置 excelType，兼容扩展名与实际格式不一致的情况
+            List<QmsQualityManagmentInspectionProductOrderAddParam> dataList;
+            try (BufferedInputStream bis = new BufferedInputStream(new FileInputStream(tempFile))) {
+                // 使用 POI FileMagic 检测魔数
+                org.apache.poi.poifs.filesystem.FileMagic fm = org.apache.poi.poifs.filesystem.FileMagic.valueOf(bis);
+                ExcelTypeEnum excelTypeEnum = (fm == org.apache.poi.poifs.filesystem.FileMagic.OLE2)
+                        ? ExcelTypeEnum.XLS
+                        : ExcelTypeEnum.XLSX; // 其余情况按 OOXML 处理
 
-            QmsQualityManagmentInspectionProductOrderAddParam temp = qmsQualityManagmentInspectionProductOrderAddParamList.get(0);
-            String productNumber = temp.getProductNumber();
-            String prodcutName = temp.getProductName();
-            String productSpecification = temp.getProductSpecification();
-            String workshop= temp.getWorkshop();
-            String productLine = temp.getProductLine();
-            Double plannedQuantitiy = temp.getPlannedQuantity().doubleValue();
-            String taskState = temp.getTaskState();
-            Date createTime=temp.getPlanProductionTime();
-
-            if(ObjectUtil.hasEmpty(prodcutName, productNumber, productSpecification, modelName,workshop)) {
-                return JSONUtil.createObj().set("success", false).set("msg", "模板必填字段存在空值，生产任务、产品编码、产品名称为必填");
+                dataList = EasyExcel.read(bis)
+                        .excelType(excelTypeEnum)
+                        .head(QmsQualityManagmentInspectionProductOrderAddParam.class)
+                        .registerReadListener(new ParseExcelListener<QmsQualityManagmentInspectionProductOrderAddParam>())
+                        .extraRead(CellExtraTypeEnum.MERGE)
+                        .autoTrim(true)
+                        .ignoreEmptyRow(true)
+                        .sheet(0)
+                        .headRowNumber(1)
+                        .doReadSync();
             }
 
-            //生成模板
-            qmsQualityManagmentInspectionProductOrder = new QmsQualityManagmentInspectionProductOrder();
-            qmsQualityManagmentInspectionProductOrder.setProductTaskName(modelName);
-            qmsQualityManagmentInspectionProductOrder.setProductNumber(productNumber);
-            qmsQualityManagmentInspectionProductOrder.setProductName(prodcutName);
-            qmsQualityManagmentInspectionProductOrder.setProductSpecification(productSpecification);
-            qmsQualityManagmentInspectionProductOrder.setWorkshop(workshop);
-            qmsQualityManagmentInspectionProductOrder.setProductLine(productLine);
-            qmsQualityManagmentInspectionProductOrder.setPlannedQuantity(plannedQuantitiy);
-            qmsQualityManagmentInspectionProductOrder.setTaskState(taskState);
-            qmsQualityManagmentInspectionProductOrder.setPlanProductionTime(createTime);
+            if (ObjectUtil.isEmpty(dataList)) {
+                return JSONUtil.createObj()
+                        .set("success", false)
+                        .set("msg", "模板中无可导入的数据");
+            }
+
+            // 循环导入每一行数据
+            for (int index = 0; index < dataList.size(); index++) {
+                QmsQualityManagmentInspectionProductOrderAddParam row = dataList.get(index);
+                try {
+                    String taskCode = row.getTaskCode();
+                    String productNumber = row.getProductNumber();
+                    String productName = row.getProductName();
+                    String productSpecification = row.getProductSpecification();
+                    String workshop = row.getWorkshop();
+                    String productLine = row.getProductLine();
+                    Double plannedQuantity = row.getPlannedQuantity() == null ? null : row.getPlannedQuantity().doubleValue();
+                    String taskState = row.getTaskState();
 
 
-            this.saveOrUpdate(qmsQualityManagmentInspectionProductOrder);
+                    // 必填校验（按现有模板：生产任务、产品编码、产品名称、规格型号、车间 为必填）
+                    if (ObjectUtil.hasEmpty(taskCode, productNumber, productName, productSpecification, workshop)) {
+                        errorCount += 1;
+                        errorDetail.add(JSONUtil.createObj()
+                                .set("row", index + 2) // +2：Excel行号（包含表头）
+                                .set("msg", "必填字段存在空值：生产任务、产品编码、产品名称、规格型号、车间"));
+                        continue;
+                    }
 
-            //生成任务明细
-//            for (int i = 0; i < qmsQualityManagmentInspectionProductOrderAddParamList.size(); i++) {
-//                JSONObject jsonObject = qmsQualityManagmentInspectionItemService.parseQmsItemModel(qmsQualityManagmentInspectionProductOrderAddParamList.get(i), i, qmsQualityManagmentInspectionProductOrder);
-//                if(jsonObject.getBool("success")) {
-//                    successCount += 1;
-//                } else {
-//                    errorCount += 1;
-//                    errorDetail.add(jsonObject);
-//                }
-//            }
+                    // 检查是否已存在相同的taskCode
+                    QueryWrapper<QmsQualityManagmentInspectionProductOrder> checkWrapper = new QueryWrapper<QmsQualityManagmentInspectionProductOrder>().checkSqlInjection();
+                    checkWrapper.lambda().eq(QmsQualityManagmentInspectionProductOrder::getTaskCode, taskCode);
+                    if (this.exists(checkWrapper)) {
+                        errorCount += 1;
+                        errorDetail.add(JSONUtil.createObj()
+                                .set("row", index + 2)
+                                .set("msg", "生产任务编号已存在：" + taskCode));
+                        continue;
+                    }
 
-            //更新生产生任务绑定的ModelId
-            qmsProductService.updateModeId();
+                    // 组装实体
+                    QmsQualityManagmentInspectionProductOrder entity = new QmsQualityManagmentInspectionProductOrder();
+                    entity.setTaskCode(taskCode);
+                    entity.setProductNumber(productNumber);
+                    entity.setProductName(productName);
+                    entity.setProductSpecification(productSpecification);
+                    entity.setWorkshop(workshop);
+                    entity.setProductLine(productLine);
+                    entity.setTaskState(taskState);
+                    entity.setPlannedQuantity(plannedQuantity);
+
+                    // 设置modelId - 通过产品编码获取模板ID
+                    String modelId = qmsModelServiceImpl.getBaseMapper().getIdByProductNumber(productNumber);
+                    entity.setModelId(modelId);
+
+
+                    // 保存
+                    boolean ok = this.save(entity);
+                    if (ok) {
+                        successCount += 1;
+                    } else {
+                        errorCount += 1;
+                        errorDetail.add(JSONUtil.createObj()
+                                .set("row", index + 2)
+                                .set("msg", "保存失败"));
+                        log.error("保存失败 - 产品编码: " + productNumber);
+                    }
+                } catch (Exception rowEx) {
+                    errorCount += 1;
+                    errorDetail.add(JSONUtil.createObj()
+                            .set("row", index + 2)
+                            .set("msg", "导入异常: " + rowEx.getMessage()));
+                }
+            }
+
 
             return JSONUtil.createObj()
-                    .set("totalCount", qmsQualityManagmentInspectionProductOrderAddParamList.size())
+                    .set("totalCount", dataList.size())
                     .set("successCount", successCount)
                     .set("errorCount", errorCount)
                     .set("errorDetail", errorDetail)
@@ -281,23 +329,25 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
 
         } catch (Exception e) {
             e.printStackTrace();
-            log.error(">>> 质量管理模板导入失败：", e);
-            throw new CommonException("质量管理模板导入失败: " + e.getMessage());
-        }finally {
+            log.error(">>> 质量任务模板导入失败：", e);
+            throw new CommonException("质量任务模板导入失败: " + e.getMessage());
+        } finally {
             FileUtil.del(tempFile);
         }
     }
 
     //获取检查情况
-    /** 质检状态
+
+    /**
+     * 质检状态
      * {
-     *     "CHECK_TYPE_FIRST":true,
-     *     "CHECK_TYPE_PATROL":true,
-     *     "CHECK_TYPE_SELF": 0,
-     *     "CHECK_TYPE_FINAL":true,
+     * "CHECK_TYPE_FIRST":true,
+     * "CHECK_TYPE_PATROL":true,
+     * "CHECK_TYPE_SELF": 0,
+     * "CHECK_TYPE_FINAL":true,
      * }
-     * */
-    public JSONObject setInspectionStatus(QmsQualityManagmentInspectionProductOrder productOrder){
+     */
+    public JSONObject setInspectionStatus(QmsQualityManagmentInspectionProductOrder productOrder) {
         JSONObject result = new JSONObject();
         result.set("CHECK_TYPE_FIRST", false);
         result.set("CHECK_TYPE_PATROL", false);
@@ -317,8 +367,8 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
                 .lt(QualityManagmentInspectionAction::getCreateTime, today.plusDays(1).atStartOfDay());
 
         //首检、巡检、末检一天一个工单只能生成一条
-        if(qmsActionService.exists(qwFirst)){
-            result.set("CHECK_TYPE_FIRST",true);
+        if (qmsActionService.exists(qwFirst)) {
+            result.set("CHECK_TYPE_FIRST", true);
         }
 
         //巡检
@@ -327,8 +377,8 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
         qwPtrol.lambda().eq(QualityManagmentInspectionAction::getActionType, QmsQualityManagmentInspectionConstants.CHECK_TYPE_PATROL)
                 .ge(QualityManagmentInspectionAction::getCreateTime, today.atStartOfDay())  // 当天开始时间
                 .lt(QualityManagmentInspectionAction::getCreateTime, today.plusDays(1).atStartOfDay());
-        if(qmsActionService.exists(qwPtrol)){
-            result.set("CHECK_TYPE_PATROL",true);
+        if (qmsActionService.exists(qwPtrol)) {
+            result.set("CHECK_TYPE_PATROL", true);
         }
 
         //末检
@@ -337,59 +387,38 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
         qwFinal.lambda().eq(QualityManagmentInspectionAction::getActionType, QmsQualityManagmentInspectionConstants.CHECK_TYPE_FINAL)
                 .ge(QualityManagmentInspectionAction::getCreateTime, today.atStartOfDay())  // 当天开始时间
                 .lt(QualityManagmentInspectionAction::getCreateTime, today.plusDays(1).atStartOfDay());
-        if(qmsActionService.exists(qwFinal)){
-            result.set("CHECK_TYPE_FINAL",true);
+        if (qmsActionService.exists(qwFinal)) {
+            result.set("CHECK_TYPE_FINAL", true);
         }
 
         //自检
         QueryWrapper<QualityManagmentInspectionAction> qwSelf = new QueryWrapper<QualityManagmentInspectionAction>().checkSqlInjection();
         qwSelf.lambda().eq(QualityManagmentInspectionAction::getProductId, productOrder.getTaskCode());
         qwSelf.lambda().eq(QualityManagmentInspectionAction::getActionType, QmsQualityManagmentInspectionConstants.CHECK_TYPE_SELF);
-        if(qmsActionService.exists(qwSelf)){
-            result.set("CHECK_TYPE_SELF",qmsActionService.count(qwSelf));
+        if (qmsActionService.exists(qwSelf)) {
+            result.set("CHECK_TYPE_SELF", qmsActionService.count(qwSelf));
         }
 
         //自检
         QueryWrapper<QmsQualityManagmentInspectionItem> qwSelfTotal = new QueryWrapper<QmsQualityManagmentInspectionItem>().checkSqlInjection();
         qwSelfTotal.lambda().eq(QmsQualityManagmentInspectionItem::getModelId, productOrder.getModelId());
         qwSelfTotal.lambda().isNotNull(QmsQualityManagmentInspectionItem::getSelfCheckNum);
-        if(qmsItemService.exists(qwSelfTotal)){
-            result.set("CHECK_TYPE_SELF_TOTAL",qmsItemService.count(qwSelfTotal));
+        if (qmsItemService.exists(qwSelfTotal)) {
+            result.set("CHECK_TYPE_SELF_TOTAL", qmsItemService.count(qwSelfTotal));
         }
 
         return result;
     }
 
-    public boolean saveOrUpdate(QmsQualityManagmentInspectionProductOrder entity) {
-        if (null == entity) {
-            return false;
-        } else {
-            TableInfo tableInfo = TableInfoHelper.getTableInfo(this.entityClass);
-            Assert.notNull(tableInfo, "error: can not execute. because can not find cache of TableInfo for entity!", new Object[0]);
-            String keyProperty = tableInfo.getKeyProperty();
-            Assert.notEmpty(keyProperty, "error: can not execute. because can not find column for id from entity!", new Object[0]);
-            Object idVal = tableInfo.getPropertyValue(entity, tableInfo.getKeyProperty());
-            //是否存在
-//            QueryWrapper<QmsQualityManagmentInspectionProductOrder> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionProductOrder>().checkSqlInjection();
-//            queryWrapper.lambda().eq(QmsQualityManagmentInspectionProductOrder::getTaskCode, entity.getTaskCode());
-//            boolean exists = this.getBaseMapper().selectCount(queryWrapper) > 0;
-            //写死源国
-            boolean exists = this.getBaseMapper().existsOrder(entity.getTaskCode());
-            return exists ? this.update(entity,new UpdateWrapper<QmsQualityManagmentInspectionProductOrder>().lambda().eq(QmsQualityManagmentInspectionProductOrder::getTaskCode, entity.getTaskCode())):
-                    this.save(entity);
-//            return !StringUtils.checkValNull(idVal) && !Objects.isNull(this.getById((Serializable)idVal)) ?
-//                    this.update(entity,new UpdateWrapper<QmsQualityManagmentInspectionProductOrder>().lambda().eq(QmsQualityManagmentInspectionProductOrder::getTaskCode, entity.getTaskCode())):
-//                    this.save(entity);
-        }
-    }
 
-    public void updateModeId(){
+
+    public void updateModeId() {
         QueryWrapper<QmsQualityManagmentInspectionProductOrder> queryWrapper = new QueryWrapper<QmsQualityManagmentInspectionProductOrder>().checkSqlInjection();
         queryWrapper.lambda().orderByAsc(QmsQualityManagmentInspectionProductOrder::getId);
 
         List<QmsQualityManagmentInspectionProductOrder> productOrderList = this.list(queryWrapper);
 
-        productOrderList.stream().forEach(item ->{
+        productOrderList.stream().forEach(item -> {
             //模板ID-通过产品编码即产品id获取，因为产品id和模板是一对一关系
             String modelId = qmsModelServiceImpl.getBaseMapper().getIdByProductNumber(item.getProductNumber());
             item.setModelId(modelId);

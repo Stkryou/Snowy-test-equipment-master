@@ -46,7 +46,7 @@ service.interceptors.request.use(
 			config.headers[sysConfig.TOKEN_NAME] = sysConfig.TOKEN_PREFIX + token
 		}
 		if (import.meta.env.MODE === 'development') {
-			config.headers['Domain'] = 'http://www.bpmqms.cn:5022'
+			config.headers['Domain'] = 'http://www.bpmqms.cn:365'
 		}
 		console.log(import.meta.env, 'meta')
 		if (!sysConfig.REQUEST_CACHE && config.method === 'get') {
@@ -165,10 +165,9 @@ export const baseRequest = (url, value = {}, method = 'post', options = {}) => {
 				},
 				...options
 			})
-		}else{
+		} else {
 			return service.post(url, value, options)
 		}
-
 	} else if (method === 'get') {
 		return service.get(url, { params: value, ...options })
 	} else if (method === 'formdata') {
