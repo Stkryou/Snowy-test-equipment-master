@@ -408,12 +408,16 @@ public class BizMesErpInspectionSheet {
     private String updateUser;
 
     @Schema(description = "送检数量")
-    private Integer submissionNum;
+    private BigDecimal submissionNum;
 
 
     @Schema(description = "合格数量")
-    private Integer qualifiedNum;
+    private BigDecimal qualifiedNum;
 
     @Schema(description = "不合格数量")
-    private Integer UnQualifiedNum;
+    private BigDecimal unQualifiedNum;
+
+    @Schema(description = "项目指标模板")
+    private String templateName;
+
 }

@@ -23,7 +23,12 @@ const chartOption = ref({
 		right: '10%',
 		bottom: '15%'
 	},
+	tooltip: {
+		trigger: 'axis',
+		backgroundColor: 'rgba(0,0,0,0.7)'
+	},
 	legend: {
+		show: true,
 		data: ['2024年', '2025年'],
 		textStyle: {
 			color: '#fff' // 设置文字颜色

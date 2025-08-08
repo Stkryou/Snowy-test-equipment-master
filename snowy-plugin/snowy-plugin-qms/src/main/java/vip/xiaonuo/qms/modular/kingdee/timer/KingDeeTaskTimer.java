@@ -91,7 +91,9 @@ public class KingDeeTaskTimer implements CommonTimerTaskRunner {
             headers.put("app-token", infoMap.get("token"));
             headers.put("X-GW-Router-Addr", "https://tf.jdy.com");
             syncTaskBillBySale(headers, infoMap);
-            syncQmsBille(headers, infoMap);
+            if (ObjectUtil.equal("2",flag)){
+                syncQmsBille(headers, infoMap);
+            }
         }else if (ObjectUtil.equal("云星空",version)){
             HashMap<String,String> xkInfo = new HashMap<>();
             xkInfo.put("clientId",clientId);
@@ -306,7 +308,7 @@ public class KingDeeTaskTimer implements CommonTimerTaskRunner {
         String url = "https://api.kingdee.com/mxocminimes/mxoc_qm/inspect_query?access_token=" + info.get("accessToken");
 
         JSONObject requestBody = new JSONObject();
-        requestBody.put("unpage", 0);
+        requestBody.put("unpage", 1);
         requestBody.put("pageSize", 10);
         requestBody.put("pageIndex", 1);
         requestBody.put("search", "");
@@ -325,7 +327,7 @@ public class KingDeeTaskTimer implements CommonTimerTaskRunner {
         JSONObject jsonObject = JSONUtil.toBean(response.body(), JSONObject.class);
 //        JSONObject jsonObject = JSONObject.parseObject(response.body());
         JSONArray data = jsonObject.getJSONArray("data");
-        if (data.isEmpty()){
+        if (data.size() == 0){
             return;
         }
         List<JSONObject> billList = data.stream()
@@ -340,7 +342,11 @@ public class KingDeeTaskTimer implements CommonTimerTaskRunner {
                         JSONObject jsonObject1 = mxocInspectentry.getJSONObject(0);
                         bill.setErpinfoProjectName(jsonObject1.getString("mxoc_materielnumber_name"));
                         bill.setErpinfoProductionSpecifications(jsonObject1.getString("mxoc_materielnumber_model"));
-                        Integer checkState = jsonObject1.getInteger("mxoc_enrtycheckstate)");
+                        bill.setUnQualifiedNum(jsonObject1.getBigDecimal("mxoc_unqualifiedsnum"));
+                        bill.setSubmissionNum(jsonObject1.getBigDecimal("mxco_inspectamount"));
+                        bill.setQualifiedNum(jsonObject1.getBigDecimal("mxoc_qualifieds"));
+                        String checkState = jsonObject1.getString("mxoc_enrtycheckstate");
+                        bill.setErpinfoSubmissionNumber(jsonObject1.getString("mxoc_qualityscheme_number"));
                         if (ObjectUtil.isNotEmpty(checkState)){
                             if (ObjectUtil.equal(1, checkState)){
                                 bill.setTestinfoTestingResult(true);
@@ -350,10 +356,12 @@ public class KingDeeTaskTimer implements CommonTimerTaskRunner {
                         }
                     }
                     bill.setId(item.getString("id"));
-                    bill.setErpinfoSubmissionNumber(item.getString("billno"));
-                    bill.setErpinfoProductionTime(detailJsonObject.getDate("auditdate"));
+                    bill.setErpinfoReceiptNumber(item.getString("billno"));
+                    bill.setErpinfoProductionTime(detailJsonObject.getDate("createtime"));
                     bill.setAuditStatus(item.getString("billstatus"));
                     bill.setCreateTime(item.getDate("createtime"));
+                    bill.setErpinfoSubmissionTime(item.getDate("billdate"));
+                    bill.setTestinfoInspectionPersonnel(item.getString("mxoc_user.name"));
 //                    bill.getErpinfoProductionSpecifications() ;
 //                    bill.setTaskCode(item.getString("bill_no"));
 //                    bill.setProductNumber(item.getString("customer_number"));
@@ -367,13 +375,14 @@ public class KingDeeTaskTimer implements CommonTimerTaskRunner {
         if (ObjectUtil.isNotEmpty(bizMesErpInspectionSheets)){
             bizMesErpInspectionSheetIds.addAll(bizMesErpInspectionSheets.stream().map(BizMesErpInspectionSheet::getId).toList());
         }
-        List<BizMesErpInspectionSheet> addList = BizMesErpInspectionSheetList.stream()
-                .filter(item -> !bizMesErpInspectionSheetIds.contains(item.getId()))
-                .collect(Collectors.toList());
-        if (CollUtil.isNotEmpty(addList)){
-            bizMesErpInspectionSheetService.saveOrUpdateBatch(addList);
-        }
-
+//        if (CollUtil.isNotEmpty(bizMesErpInspectionSheetIds)) {
+            List<BizMesErpInspectionSheet> addList = BizMesErpInspectionSheetList.stream()
+                    .filter(item -> !bizMesErpInspectionSheetIds.contains(item.getId()))
+                    .collect(Collectors.toList());
+            if (CollUtil.isNotEmpty(addList)){
+                bizMesErpInspectionSheetService.saveOrUpdateBatch(addList);
+            }
+//        }
     }
 
     public  Map<String, String> getDomain(String clientId,String outerInstanceId){

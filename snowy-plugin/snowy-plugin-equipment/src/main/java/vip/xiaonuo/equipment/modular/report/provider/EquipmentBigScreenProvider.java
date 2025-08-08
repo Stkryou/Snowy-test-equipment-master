@@ -62,7 +62,7 @@ public class EquipmentBigScreenProvider implements EquipmentBigScreenApi {
         ));
         QueryWrapper<BizEquipmentRepair> bizEquipmentRepairQueryWrapper = new QueryWrapper<>();
         bizEquipmentRepairQueryWrapper.lambda().eq(BizEquipmentRepair::getRepairStatus, 0);
-        List<BizEquipmentRepair> bizEquipmentRepairs = bizEquipmentRepairService.list();
+        List<BizEquipmentRepair> bizEquipmentRepairs = bizEquipmentRepairService.list(bizEquipmentRepairQueryWrapper);
 
         //待维修数量
         result.put("repairCount",bizEquipmentRepairs.size());
@@ -112,7 +112,7 @@ public class EquipmentBigScreenProvider implements EquipmentBigScreenApi {
             List<BizEquipmentRelation> value = entry.getValue();
             HashMap<String, Object> hashMap = new HashMap<>();
             hashMap.put("name",equipmentInfoMap.get(entry.getKey()));
-            hashMap.put("value",value.size()/bizEquipmentRelationList.size());
+            hashMap.put("value",(value.size()*1.0)/bizEquipmentRelationList.size());
             results.add(hashMap);
         }
         return results;

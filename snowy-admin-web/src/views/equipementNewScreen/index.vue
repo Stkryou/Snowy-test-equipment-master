@@ -65,7 +65,7 @@
 						<EchartsLinear :type="'odd'" :data="equipmentHours" />
 					</template>
 				</PublicBorderBox>
-				<PublicBorderBox :width="'49%'" :height="data1.height" :title="'设备故障排行'" :data="data1.data">
+				<PublicBorderBox :width="'49%'" :height="data1.height" :title="'设备故障占比'" :data="data1.data">
 					<template #content>
 						<EchartsPie :data="pieData" />
 					</template>

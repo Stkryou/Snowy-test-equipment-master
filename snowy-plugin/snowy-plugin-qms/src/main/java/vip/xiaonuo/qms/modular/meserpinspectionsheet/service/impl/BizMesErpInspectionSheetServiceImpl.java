@@ -92,7 +92,6 @@ public class BizMesErpInspectionSheetServiceImpl extends ServiceImpl<BizMesErpIn
         this.save(bizMesErpInspectionSheet);
     }
 
-    @Transactional(rollbackFor = Exception.class)
     @Override
     public void edit(BizMesErpInspectionSheetEditParam bizMesErpInspectionSheetEditParam) {
         // 设置默认租户ID
@@ -153,7 +152,9 @@ public class BizMesErpInspectionSheetServiceImpl extends ServiceImpl<BizMesErpIn
 
     @Override
     public com.alibaba.fastjson.JSONObject getErpInspectionSheetDetail(String id) {
-        HashMap<String,String>  info = (HashMap<String, String>) commonCacheOperator.get("kingdee_Info" + tenApi.getCurrentTenId());
+        HashMap<String,String>  info = (HashMap<String, String>) commonCacheOperator.get("kingdee_Info" + DEFAULT_TENANT_ID);
+//        HashMap<String,String>  info = (HashMap<String, String>) commonCacheOperator.get("kingdee_Info" + tenApi.getCurrentTenId());
+
         String url = "https://api.kingdee.com/mxocminimes/mxoc_qm/inspect_query?access_token=" + info.get("accessToken");
 
         com.alibaba.fastjson.JSONObject requestBody = new com.alibaba.fastjson.JSONObject();
@@ -180,7 +181,7 @@ public class BizMesErpInspectionSheetServiceImpl extends ServiceImpl<BizMesErpIn
 
 
     private void audit(BizMesErpInspectionSheetEditParam bizMesErpInspectionSheetEditParam) {
-        HashMap<String,String>  info = (HashMap<String, String>) commonCacheOperator.get("kingdee_Info" + tenApi.getCurrentTenId());
+        HashMap<String,String>  info = (HashMap<String, String>) commonCacheOperator.get("kingdee_Info" + DEFAULT_TENANT_ID);
         // 构建请求URL
         String url = "https://api.kingdee.com/mxocminimes/mxoc_pom/pomsaveandaudit?access_token=" + info.get("accessToken");
 
