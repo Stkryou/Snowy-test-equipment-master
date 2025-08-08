@@ -1,5 +1,5 @@
 <template>
-	<xn-form-container title="质检模板导入" :width="700" :visible="visible" :destroy-on-close="true" @close="onClose">
+	<xn-form-container title="生产订单信息导入" :width="700" :visible="visible" :destroy-on-close="true" @close="onClose">
 		<!-- 导入说明区域 -->
 		<div class="import-instruction">
 			<a-space>
@@ -82,7 +82,7 @@
 	import { ref, defineEmits, defineExpose } from 'vue'
 	import { message } from 'ant-design-vue'
 	import { InboxOutlined } from '@ant-design/icons-vue'
-	import qualityManagementInspectionDefModelApi from '@/api/qms/qualityManagementInspectionDefModelApi'
+	import qualityManagementInspectionDefModelApi from '@/api/qms/qualityManagementInspectionDefModelApis'
 	import qualityManagmentInspectionItemApi from '@/api/qms/qualityManagmentInspectionItemApi'
 	import downloadUtil from '@/utils/downloadUtil'
 
