@@ -78,6 +78,15 @@ public class SysUserApiProvider implements SysUserApi {
     }
 
     @Override
+    public JSONObject getUserByNameWithoutException(String userName) {
+        SysUser sysUser = sysUserService.getUserByName(userName);
+        if(ObjectUtil.isNotEmpty(sysUser)) {
+            return JSONUtil.parseObj(sysUser);
+        }
+        return null;
+    }
+
+    @Override
     public List<String> ownRole(String userId) {
         SysUserIdParam sysUserIdParam = new SysUserIdParam();
         sysUserIdParam.setId(userId);

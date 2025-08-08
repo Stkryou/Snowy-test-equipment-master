@@ -115,7 +115,18 @@ public class QmsQualityManagmentInspectionProductOrderAddParam {
     @Schema(description = "模板ID")
     // 不参与导入
     private String modelId;
-//
+
+    /** 创建时间 */
+    @Schema(description = "创建时间")
+    @ExcelProperty(value = "创建时间", index = 8)
+    @DateTimeFormat("yyyy-MM-dd HH:mm:ss")
+    private Date createTime;
+
+    /** 创建人 */
+    @Schema(description = "创建人")
+    @ExcelProperty(value = "创建人", index = 9)
+    private String createUserName;
+
 //    /** 扩展信息 */
 //    @Schema(description = "扩展信息")
 //    private String extJson;

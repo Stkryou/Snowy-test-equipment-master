@@ -72,6 +72,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 
@@ -261,6 +262,8 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
                     String productLine = row.getProductLine();
                     Double plannedQuantity = row.getPlannedQuantity() == null ? null : row.getPlannedQuantity().doubleValue();
                     String taskState = row.getTaskState();
+                    Date createTime = row.getCreateTime();
+                    String createUserName = row.getCreateUserName();
 
 
                     // 必填校验（按现有模板：生产任务、产品编码、产品名称、规格型号、车间 为必填）
@@ -297,6 +300,25 @@ public class QmsQmsQualityManagmentInspectionProductOrderServiceImpl extends Ser
                     // 设置modelId - 通过产品编码获取模板ID
                     String modelId = qmsModelServiceImpl.getBaseMapper().getIdByProductNumber(productNumber);
                     entity.setModelId(modelId);
+
+                    // 设置创建时间
+                    if (ObjectUtil.isNotEmpty(createTime)) {
+                        entity.setCreateTime(createTime.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDateTime());
+                    }
+
+                    // 设置创建人信息
+                    if (ObjectUtil.isNotEmpty(createUserName)) {
+                        // 通过用户名查询用户信息
+                        JSONObject userInfo = sysUserApi.getUserByNameWithoutException(createUserName);
+                        if (ObjectUtil.isNotEmpty(userInfo)) {
+                            entity.setCreateUser(userInfo.getStr("id"));
+                            entity.setCreateUserName(createUserName);
+                        } else {
+                            // 如果找不到用户，记录错误但不阻止导入
+                            log.warn("未找到用户: " + createUserName + "，将使用默认创建人信息");
+                            entity.setCreateUserName(createUserName);
+                        }
+                    }
 
 
                     // 保存

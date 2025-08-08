@@ -218,6 +218,11 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     }
 
     @Override
+    public SysUser getUserByName(String name) {
+        return this.getOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getName, name));
+    }
+
+    @Override
     public Page<SysUser> page(SysUserPageParam sysUserPageParam) {
         QueryWrapper<SysUser> queryWrapper = new QueryWrapper<SysUser>().checkSqlInjection();
         if (ObjectUtil.isNotEmpty(sysUserPageParam.getSearchKey())) {

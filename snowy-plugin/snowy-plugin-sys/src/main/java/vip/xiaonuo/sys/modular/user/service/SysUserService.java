@@ -70,6 +70,14 @@ public interface SysUserService extends IService<SysUser> {
     SysLoginUser getUserByEmail(String email);
 
     /**
+     * 根据姓名获取用户信息，查不到则返回null
+     *
+     * @author zhangp
+     * @date 2025/01/27 10:00
+     */
+    SysUser getUserByName(String name);
+
+    /**
      * 获取用户分页
      *
      * @author xuyuxiang

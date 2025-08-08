@@ -206,7 +206,7 @@
 			dataIndex: 'createTime',
 			align: 'center',
 			customRender: ({ text }) => {
-				return dayjs(text).format('YY-MM-DD HH:mm:ss')
+				return dayjs(text).format('YYYY-MM-DD')
 			}
 		},
 		{
