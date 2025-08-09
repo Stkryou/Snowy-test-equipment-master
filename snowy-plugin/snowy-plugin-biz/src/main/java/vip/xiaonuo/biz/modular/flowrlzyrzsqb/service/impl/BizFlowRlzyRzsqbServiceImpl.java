@@ -89,7 +89,9 @@ public class BizFlowRlzyRzsqbServiceImpl extends ServiceImpl<BizFlowRlzyRzsqbMap
                 String name = user.getStr("name");
                 BizFlowRlzyRzsqb record = recordMap.get(orgId);
                 if (record != null) {
-                    record.setDepartMent(name);
+                    record.setBm(name);
+                }else{
+                    record.setBm("");
                 }
             });
         }catch (Exception e){

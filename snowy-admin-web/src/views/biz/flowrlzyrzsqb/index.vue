@@ -96,6 +96,11 @@
 			align: 'center'
 		},
 		{
+			title: '部门',
+			dataIndex: 'bm',
+			align: 'center'
+		},
+		{
 			title: '入职时间',
 			dataIndex: 'rztime',
 			align: 'center'
@@ -113,6 +118,11 @@
 		{
 			title: '婚姻状态',
 			dataIndex: 'hyzt',
+			align: 'center'
+		},
+		{
+			title: '备注',
+			dataIndex: 'ext_json',
 			align: 'center'
 		}
 	]
