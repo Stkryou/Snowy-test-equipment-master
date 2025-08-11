@@ -162,10 +162,10 @@ const columns = [
     const formData = ref({})
     const submitLoading = ref(false)
     const authToken = ref('')
-    // 计算24小时时间范围
+    // 计算7天时间范围
         const getLast24HoursRange = () => {
           const end = dayjs(); // 当前时间
-          const start = end.subtract(24, 'hour'); // 24小时前
+          const start = end.subtract(7, 'days'); // 7天前
           return [start, end];
         };
     // 打开抽屉

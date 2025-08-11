@@ -167,7 +167,7 @@ const columns = [
     // 计算24小时时间范围
         const getLast24HoursRange = () => {
           const end = dayjs(); // 当前时间
-          const start = end.subtract(24, 'hour'); // 24小时前
+          const start = end.subtract(7, 'days'); // 24小时前
           return [start, end];
         };
     // 打开抽屉
