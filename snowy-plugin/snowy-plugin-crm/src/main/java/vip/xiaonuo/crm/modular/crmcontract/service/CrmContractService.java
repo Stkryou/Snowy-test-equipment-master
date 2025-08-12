@@ -15,12 +15,10 @@ package vip.xiaonuo.crm.modular.crmcontract.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import vip.xiaonuo.crm.modular.crmcontract.entity.CrmContract;
-import vip.xiaonuo.crm.modular.crmcontract.param.CrmContractAddParam;
-import vip.xiaonuo.crm.modular.crmcontract.param.CrmContractEditParam;
-import vip.xiaonuo.crm.modular.crmcontract.param.CrmContractIdParam;
-import vip.xiaonuo.crm.modular.crmcontract.param.CrmContractPageParam;
+import vip.xiaonuo.crm.modular.crmcontract.param.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * CRM合同管理Service接口
@@ -86,4 +84,11 @@ public interface CrmContractService extends IService<CrmContract> {
      **/
     List<CrmContract> list(CrmContractPageParam crmContractPageParam);
 
+    /**
+     * 获取CRM合同编号和名称
+     *
+     * @author anran
+     * @date  2025/02/22 19:26
+     **/
+    List<CrmContractNameCodeResult> getContractName();
 }

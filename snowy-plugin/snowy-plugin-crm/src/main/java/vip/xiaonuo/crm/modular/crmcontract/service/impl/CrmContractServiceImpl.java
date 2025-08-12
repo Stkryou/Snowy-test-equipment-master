@@ -28,13 +28,12 @@ import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.crm.modular.crmcontract.entity.CrmContract;
 import vip.xiaonuo.crm.modular.crmcontract.mapper.CrmContractMapper;
-import vip.xiaonuo.crm.modular.crmcontract.param.CrmContractAddParam;
-import vip.xiaonuo.crm.modular.crmcontract.param.CrmContractEditParam;
-import vip.xiaonuo.crm.modular.crmcontract.param.CrmContractIdParam;
-import vip.xiaonuo.crm.modular.crmcontract.param.CrmContractPageParam;
+import vip.xiaonuo.crm.modular.crmcontract.param.*;
 import vip.xiaonuo.crm.modular.crmcontract.service.CrmContractService;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * CRM合同管理Service接口实现类
@@ -139,4 +138,18 @@ public class CrmContractServiceImpl extends ServiceImpl<CrmContractMapper, CrmCo
         }
         return this.list(queryWrapper);
     }
+
+    @Override
+    public List<CrmContractNameCodeResult> getContractName() {
+        QueryWrapper<CrmContract> queryWrapper = new QueryWrapper<CrmContract>().checkSqlInjection();
+        List<CrmContract> contractList = this.list(queryWrapper);
+        System.out.println(contractList);
+        return contractList.stream().map(contract -> {
+            CrmContractNameCodeResult result = new CrmContractNameCodeResult();
+            result.setContractNumber(contract.getContractNumber());
+            result.setContractName(contract.getContractName());
+            return result;
+        }).collect(Collectors.toList());
+    }
+
 }
