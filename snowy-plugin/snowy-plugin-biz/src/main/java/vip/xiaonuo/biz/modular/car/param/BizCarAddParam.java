@@ -29,57 +29,85 @@ import java.util.List;
  * 车辆信息 添加参数
  *
  * @author yjy
- * @date  2025/01/21 12:15
+ * @date 2025/01/21 12:15
  **/
 @Getter
 @Setter
 public class BizCarAddParam {
 
-    /** 是否启用 */
+    /**
+     * 是否启用
+     */
     @Schema(description = "是否启用")
     private Integer carStatus;
 
-    /** 车辆名称 */
+    /**
+     * 车辆名称
+     */
     @Schema(description = "车辆名称")
     private String carName;
 
-    /** 车辆类型 */
+    /**
+     * 车辆类型
+     */
     @Schema(description = "车辆类型")
     private String carType;
 
-    /** 车辆型号 */
+    /**
+     * 车辆所属类型
+     */
+    @Schema(description = "车辆所属类型")
+    private String carVehicleType;
+
+    /**
+     * 车辆型号
+     */
     @Schema(description = "车辆型号")
     private String carModelNumber;
 
-    /** 车牌 */
+    /**
+     * 车牌
+     */
     @Schema(description = "车牌")
     private String carLicensePlate;
 
-    /** 车牌识别代码 */
+    /**
+     * 车牌识别代码
+     */
     @Schema(description = "车牌识别代码")
     private String carIdentificationNumber;
 
-    /** 购置价格 */
+    /**
+     * 购置价格
+     */
     @Schema(description = "购置价格")
     private Integer carPrice;
 
-    /** 年检时间 */
+    /**
+     * 年检时间
+     */
     @Schema(description = "年检时间")
     private Date carAnnualInspectionTime;
 
-    /** 保险过期时间时间 */
+    /**
+     * 保险过期时间时间
+     */
     @Schema(description = "保险过期时间时间")
     @JsonFormat
     private Date insuranceExpireTime;
 
-    /** 相关附件 */
+    /**
+     * 相关附件
+     */
     @Schema(description = "相关附件")
     private List<BizOAFile> carAnnex;
 
     @Schema(description = "车辆使用状态(0:闲置 1:使用中 2:维修 3:报废)")
     private Integer carUseStatus;
 
-    /** 扩展信息 */
+    /**
+     * 扩展信息
+     */
     @Schema(description = "扩展信息")
     private String extJson;
 

@@ -11,6 +11,10 @@
 						:rightText="dataSource.carType" />
 				</uni-list>
 				<uni-list>
+					<uni-list-item title="车类型"
+						:rightText="dataSource.carVehicleType" />
+				</uni-list>
+				<uni-list>
 					<uni-list-item title="车辆型号"
 						:rightText="dataSource.carModelNumber" />
 				</uni-list>

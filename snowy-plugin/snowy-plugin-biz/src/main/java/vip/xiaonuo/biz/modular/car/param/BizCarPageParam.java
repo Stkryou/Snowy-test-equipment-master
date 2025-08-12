@@ -15,6 +15,7 @@ package vip.xiaonuo.biz.modular.car.param;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -22,41 +23,63 @@ import java.util.Date;
  * 车辆信息 查询参数
  *
  * @author yjy
- * @date  2025/01/21 12:15
+ * @date 2025/01/21 12:15
  **/
 @Getter
 @Setter
 public class BizCarPageParam {
 
-    /** 当前页 */
+    /**
+     * 当前页
+     */
     @Schema(description = "当前页码")
     private Integer current;
 
-    /** 每页条数 */
+    /**
+     * 每页条数
+     */
     @Schema(description = "每页条数")
     private Integer size;
 
-    /** 排序字段 */
+    /**
+     * 排序字段
+     */
     @Schema(description = "排序字段，字段驼峰名称，如：userName")
     private String sortField;
 
-    /** 排序方式 */
+    /**
+     * 排序方式
+     */
     @Schema(description = "排序方式，升序：ASCEND；降序：DESCEND")
     private String sortOrder;
 
-    /** 关键词 */
+    /**
+     * 关键词
+     */
     @Schema(description = "关键词")
     private String searchKey;
 
-    /** 车辆名称 */
+    /**
+     * 车辆名称
+     */
     @Schema(description = "车辆名称")
     private String carName;
 
-    /** 车辆类型 */
+    /**
+     * 车辆类型
+     */
     @Schema(description = "车辆类型")
     private String carType;
 
-    /** 车牌 */
+    /**
+     * 车辆所属类型
+     */
+    @Schema(description = "车辆所属类型")
+    private String carVehicleType;
+
+    /**
+     * 车牌
+     */
     @Schema(description = "车牌")
     private String carLicensePlate;
 

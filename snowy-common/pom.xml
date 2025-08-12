@@ -178,6 +178,7 @@
                     <include>**/*.png</include>
                     <include>**/*.html</include>
                     <include>**/*.ttf</include>
+                    <include>**/*.xdb</include>
                 </includes>
             </resource>
         </resources>

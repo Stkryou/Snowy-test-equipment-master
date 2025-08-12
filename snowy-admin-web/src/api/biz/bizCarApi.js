@@ -17,7 +17,7 @@ export default {
 	bizCarSubmitForm(data, edit = false) {
 		return request(edit ? 'edit' : 'add', data)
 	},
-	// 删除车辆信息 
+	// 删除车辆信息
 	bizCarDelete(data) {
 		return request('delete', data)
 	},
