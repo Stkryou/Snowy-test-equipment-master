@@ -58,7 +58,9 @@
 				>
 				</a-tree-select>
 			</a-form-item>
-
+			<a-form-item label="出发里程：" name="carBeginMileage">
+				<a-input v-model:value="formData.carBeginMileage" placeholder="请输入出发里程" allow-clear />
+			</a-form-item>
 			<a-form-item label="出发位置：" name="carDepartureAddress">
 				<a-input v-model:value="formData.carDepartureAddress" placeholder="请输入出发位置" allow-clear />
 			</a-form-item>
@@ -131,6 +133,7 @@
 		carId: [{ required: true, message: '请选择车辆', trigger: 'change' }],
 		orgId: [{ required: true, message: '请选择用车部门', trigger: 'change' }],
 		carUseId: [{ required: true, message: '请选择用车人', trigger: 'change' }],
+		carBeginMileage: [{ required: true, message: '请输入出发里程', trigger: 'blur' }],
 		carDepartureAddress: [{ required: true, message: '请输入出发位置', trigger: 'blur' }],
 		carReason: [{ required: true, message: '请输入用车事由', trigger: 'blur' }]
 	}

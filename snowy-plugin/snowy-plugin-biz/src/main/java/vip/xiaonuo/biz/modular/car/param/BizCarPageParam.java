@@ -71,11 +71,6 @@ public class BizCarPageParam {
     @Schema(description = "车辆类型")
     private String carType;
 
-    /**
-     * 车辆所属类型
-     */
-    @Schema(description = "车辆所属类型")
-    private String carVehicleType;
 
     /**
      * 车牌
