@@ -63,6 +63,14 @@ public class BizRegistrationCarAddParam {
     @Schema(description = "停放位置")
     private String carPickingLocation;
 
+    /** 出发里程 */
+    @Schema(description = "出发里程")
+    private String carBeginMileage;
+
+    /** 还车里程 */
+    @Schema(description = "还车里程")
+    private String carEndMileage;
+
     /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
