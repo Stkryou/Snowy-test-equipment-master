@@ -357,7 +357,15 @@ public class FlwProcessServiceImpl implements FlwProcessService {
                             .forEach(historicVariableInstance -> variableJsonObject.set(historicVariableInstance.getName(),
                                     historicVariableInstance.getValue()));
                     flwProcessResult.setSn(variableJsonObject.getStr("initiatorProcessSn"));
-                    flwProcessResult.setTitle(variableJsonObject.getStr("initiatorProcessTitle"));
+                    // 处理标题，移除时间部分
+                    String title = variableJsonObject.getStr("initiatorProcessTitle");
+                    if (ObjectUtil.isNotEmpty(title)) {
+                        // 移除时间部分，通常格式为 "xxx 的 xxx - 时间"
+                        if (title.contains(" - ")) {
+                            title = title.substring(0, title.lastIndexOf(" - "));
+                        }
+                    }
+                    flwProcessResult.setTitle(title);
                     // 处理摘要，移除时间部分
                     String abstractTitle = variableJsonObject.getStr("initiatorProcessAbstract");
                     if (ObjectUtil.isNotEmpty(abstractTitle)) {
