@@ -56,17 +56,23 @@ public class YouRenController {
         return CommonResult.data(youRenService.devicePage(deviceQueryParam));
     }
 
-//    @Operation(summary = "推送校验")
-//    @GetMapping("/youren/pushCheck")
-//    public String pushCheck(String verify) {
-//        return youRenService.pushCheck(verify);
-//    }
-//
-//    @Operation(summary = "推送校验")
-//    @PostMapping("/youren/pushCheck")
-//    public String dataPush(String verify) {
-//        return youRenService.pushCheck(verify);
-//    }
+    @Operation(summary = "获取所有设备列表")
+    @GetMapping("/youren/getAllDevices")
+    public CommonResult<List<Map>> getAllDevices() {
+        return CommonResult.data(youRenService.getAllDevices());
+    }
+
+    //    @Operation(summary = "推送校验")
+    //    @GetMapping("/youren/pushCheck")
+    //    public String pushCheck(String verify) {
+    //        return youRenService.pushCheck(verify);
+    //    }
+    //
+    //    @Operation(summary = "推送校验")
+    //    @PostMapping("/youren/pushCheck")
+    //    public String dataPush(String verify) {
+    //        return youRenService.pushCheck(verify);
+    //    }
 
 
 }

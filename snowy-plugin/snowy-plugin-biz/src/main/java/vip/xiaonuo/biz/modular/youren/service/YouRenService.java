@@ -30,5 +30,12 @@ public interface YouRenService {
 
     Page<Map> devicePage(DeviceQueryParam deviceQueryParam);
 
+    /**
+     * 获取所有设备列表（不传参数）
+     *
+     * @return 设备列表
+     */
+    List<Map> getAllDevices();
+
     String pushCheck(String verify);
 }
