@@ -14,25 +14,28 @@ package vip.xiaonuo.biz.modular.flowrlzyrzsqb.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import vip.xiaonuo.biz.modular.flowrlzyrzsqb.param.*;
+import vip.xiaonuo.biz.modular.user.param.BizUserExportParam;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.biz.modular.flowrlzyrzsqb.entity.BizFlowRlzyRzsqb;
-import vip.xiaonuo.biz.modular.flowrlzyrzsqb.param.BizFlowRlzyRzsqbAddParam;
-import vip.xiaonuo.biz.modular.flowrlzyrzsqb.param.BizFlowRlzyRzsqbEditParam;
-import vip.xiaonuo.biz.modular.flowrlzyrzsqb.param.BizFlowRlzyRzsqbIdParam;
-import vip.xiaonuo.biz.modular.flowrlzyrzsqb.param.BizFlowRlzyRzsqbPageParam;
 import vip.xiaonuo.biz.modular.flowrlzyrzsqb.service.BizFlowRlzyRzsqbService;
 
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -121,4 +124,16 @@ public class BizFlowRlzyRzsqbController {
         return CommonResult.data(bizFlowRlzyRzsqbService.detail(bizFlowRlzyRzsqbIdParam));
     }
 
+    /**
+     * 入职申请表导出
+     *
+     * @author gouyu
+     * @date 2025/08/13 20:00
+     */
+    @Operation(summary = "入职申请表导出")
+    @SaCheckPermission("/biz/flowrlzyrzsqb/export")
+    @GetMapping( "/biz/flowrlzyrzsqb/export")
+    public void exportRlzyRzsqb(BizFlowRlzyRzsqbExportParam bizFlowRlzyRzsqbExportParam, HttpServletResponse response) throws IOException {
+        bizFlowRlzyRzsqbService.exportRlzyRzsqb(bizFlowRlzyRzsqbExportParam, response);
+    }
 }
