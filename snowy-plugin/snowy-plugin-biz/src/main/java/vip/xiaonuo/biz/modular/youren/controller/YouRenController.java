@@ -19,12 +19,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 import vip.xiaonuo.biz.modular.youren.param.DeviceQueryParam;
 import vip.xiaonuo.biz.modular.youren.service.YouRenService;
 import vip.xiaonuo.common.pojo.CommonResult;
+import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -34,6 +36,7 @@ import java.util.Map;
  * @author xuyuxiang
  * @date 2022/4/22 9:34
  **/
+@Slf4j
 @Tag(name = "人员控制器")
 @ApiSupport(author = "SNOWY_TEAM", order = 9)
 @RestController
@@ -73,6 +76,54 @@ public class YouRenController {
     //    public String dataPush(String verify) {
     //        return youRenService.pushCheck(verify);
     //    }
+    @Operation(summary = "获取设备统计信息")
+    @GetMapping("/youren/getCusdevicesInfo")
+    public CommonResult<List<Map<String, String>>> getCusdevicesInfo(String projectid) {
+        List<Map<String, String>> result = new ArrayList<>();
+        // 默认数据
+        Map<String, String> onlineDevice = new HashMap<>();
+        onlineDevice.put("backgroundColor", "#67C23A");
+        onlineDevice.put("prefixText", "在线设备");
+        onlineDevice.put("value", "0");
+        onlineDevice.put("suffixText", "个");
+        result.add(onlineDevice);
 
+        Map<String, String> normalDevice = new HashMap<>();
+        normalDevice.put("backgroundColor", "#409EFF");
+        normalDevice.put("prefixText", "正常设备");
+        normalDevice.put("value", "0");
+        normalDevice.put("suffixText", "个");
+        result.add(normalDevice);
 
+        Map<String, String> alarmDevice = new HashMap<>();
+        alarmDevice.put("backgroundColor", "#E6A23C");
+        alarmDevice.put("prefixText", "报警设备");
+        alarmDevice.put("value", "0");
+        alarmDevice.put("suffixText", "个");
+        result.add(alarmDevice);
+
+        Map<String, String> todayAlarm = new HashMap<>();
+        todayAlarm.put("backgroundColor", "#F56C6C");
+        todayAlarm.put("prefixText", "今日报警数");
+        todayAlarm.put("value", "0");
+        todayAlarm.put("suffixText", "次");
+        result.add(todayAlarm);
+        try {
+            List<Map> devices = youRenService.getAllDevices();
+            if (devices != null && !devices.isEmpty()) {
+                long onlineCount = devices.stream()
+                        .filter(device -> device != null && device.containsKey("projectId") &&
+                                projectid != null &&
+                                projectid.equals(String.valueOf(device.get("projectId"))))
+                        .filter(device -> device.containsKey("onlineOffline") &&
+                                "1".equals(String.valueOf(device.get("onlineOffline"))))
+                        .count();
+                int currentOnlineValue = Integer.parseInt(result.get(0).get("value"));
+                result.get(0).put("value", String.valueOf(currentOnlineValue + onlineCount));
+            }
+        } catch (Exception e) {
+        }
+
+        return CommonResult.data(result);
+    }
 }
