@@ -37,5 +37,13 @@ public interface YouRenService {
      */
     List<Map> getAllDevices();
 
+    /**
+     * 获取设备统计信息
+     *
+     * @param projectId 项目ID
+     * @return 设备统计信息列表
+     */
+    List<Map<String, String>> getDeviceStatistics(String projectId);
+
     String pushCheck(String verify);
 }
