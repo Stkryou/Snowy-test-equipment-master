@@ -23,6 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import vip.xiaonuo.biz.modular.youren.param.DeviceQueryParam;
 import vip.xiaonuo.biz.modular.youren.param.DeviceHistoryDataParam;
+import vip.xiaonuo.biz.modular.youren.param.DeviceLastDataPointParam;
 import vip.xiaonuo.biz.modular.youren.service.YouRenService;
 import vip.xiaonuo.common.cache.CommonCacheOperator;
 import vip.xiaonuo.common.exception.CommonException;
@@ -462,6 +463,102 @@ public class YouRenServiceImpl implements YouRenService {
         } catch (Exception e) {
             log.error("查询设备历史数据过程中发生异常，租户ID: {}, 设备编号: {}, 设备点编号: {}", tenApi.getCurrentTenId(), deviceHistoryDataParam.getCusdeviceNo(), deviceHistoryDataParam.getDataPointId(), e);
             throw new CommonException("查询设备历史数据失败: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public List<Map> getDeviceLastDataPoint(DeviceLastDataPointParam deviceLastDataPointParam) {
+        log.info("开始获取设备历史记录最新数据，租户ID: {}, 数据点数量: {}", tenApi.getCurrentTenId(), deviceLastDataPointParam.getDataPoints().size());
+
+        try {
+            // 获取历史数据服务器地址
+            String historyServerAddress = getHistoryServerAddress();
+            String lastDataPointUrl = historyServerAddress + "/history/cusdevice/lastDataPoint";
+
+            // 构建请求参数
+            Map<String, Object> requestBody = new HashMap<>();
+
+            // 构建数据点数组
+            List<Map<String, Object>> dataPoints = new ArrayList<>();
+            for (DeviceLastDataPointParam.DataPoint dataPoint : deviceLastDataPointParam.getDataPoints()) {
+                Map<String, Object> point = new HashMap<>();
+                point.put("cusdeviceNo", dataPoint.getCusdeviceNo());
+                point.put("dataPointId", dataPoint.getDataPointId());
+                dataPoints.add(point);
+            }
+            requestBody.put("dataPoints", dataPoints);
+
+            log.debug("发送最新数据查询请求，URL: {}, 请求参数: {}", lastDataPointUrl, JSONUtil.toJsonStr(requestBody));
+
+            // 发送HTTP请求
+            String response = buildAuthenticatedRequest(lastDataPointUrl).body(JSONUtil.toJsonStr(requestBody)).execute().body();
+
+            JSONObject responseJson = JSONUtil.parseObj(response);
+
+            if (!ObjectUtil.equal(responseJson.get("status"), 0)) {
+                String errorMsg = String.format("获取设备历史记录最新数据失败，响应状态: %s, 错误信息: %s", responseJson.get("status"), responseJson.get("message"));
+                log.error(errorMsg);
+                throw new CommonException(errorMsg);
+            }
+
+            // 解析最新数据
+            JSONArray lastDataList = responseJson.getJSONObject("data").getJSONArray("list");
+            List<Map> result = JSONUtil.toList(lastDataList, Map.class);
+
+            log.info("成功获取设备历史记录最新数据，数据点数量: {}, 返回数据条数: {}", deviceLastDataPointParam.getDataPoints().size(), result.size());
+
+            return result;
+
+        } catch (Exception e) {
+            log.error("获取设备历史记录最新数据过程中发生异常，租户ID: {}, 数据点数量: {}", tenApi.getCurrentTenId(), deviceLastDataPointParam.getDataPoints().size(), e);
+            throw new CommonException("获取设备历史记录最新数据失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 根据设备ID和变量ID获取最新数据值
+     *
+     * @param cusdeviceNo 设备ID
+     * @param dataPointId 变量ID
+     * @return 包含value值的Map对象
+     */
+    public Map<String, Object> getDeviceLastValue(String cusdeviceNo, String dataPointId) {
+        log.info("开始获取设备最新数据值，租户ID: {}, 设备ID: {}, 变量ID: {}", tenApi.getCurrentTenId(), cusdeviceNo, dataPointId);
+
+        try {
+            // 构建数据点参数
+            DeviceLastDataPointParam.DataPoint dataPoint = new DeviceLastDataPointParam.DataPoint();
+            dataPoint.setCusdeviceNo(cusdeviceNo);
+            dataPoint.setDataPointId(dataPointId);
+
+            List<DeviceLastDataPointParam.DataPoint> dataPoints = new ArrayList<>();
+            dataPoints.add(dataPoint);
+
+            DeviceLastDataPointParam param = new DeviceLastDataPointParam();
+            param.setDataPoints(dataPoints);
+
+            // 调用现有的获取最新数据点方法
+            List<Map> result = getDeviceLastDataPoint(param);
+
+            // 构建返回结果
+            Map<String, Object> response = new HashMap<>();
+
+            if (result != null && !result.isEmpty()) {
+                // 获取第一个数据点的value值
+                Object value = result.get(0).get("value");
+                response.put("value", value);
+                log.info("成功获取设备最新数据值，设备ID: {}, 变量ID: {}, 值: {}", cusdeviceNo, dataPointId, value);
+            } else {
+                // 如果没有数据，返回null值
+                response.put("value", null);
+                log.warn("未找到设备数据，设备ID: {}, 变量ID: {}", cusdeviceNo, dataPointId);
+            }
+
+            return response;
+
+        } catch (Exception e) {
+            log.error("获取设备最新数据值过程中发生异常，租户ID: {}, 设备ID: {}, 变量ID: {}", tenApi.getCurrentTenId(), cusdeviceNo, dataPointId, e);
+            throw new CommonException("获取设备最新数据值失败: " + e.getMessage());
         }
     }
 }

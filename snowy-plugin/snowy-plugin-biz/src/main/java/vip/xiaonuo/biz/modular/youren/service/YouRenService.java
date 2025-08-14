@@ -15,6 +15,7 @@ package vip.xiaonuo.biz.modular.youren.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import vip.xiaonuo.biz.modular.youren.param.DeviceQueryParam;
 import vip.xiaonuo.biz.modular.youren.param.DeviceHistoryDataParam;
+import vip.xiaonuo.biz.modular.youren.param.DeviceLastDataPointParam;
 
 import java.util.List;
 import java.util.Map;
@@ -62,4 +63,21 @@ public interface YouRenService {
      * @return 历史数据列表
      */
     List<Map> getDeviceHistoryData(DeviceHistoryDataParam deviceHistoryDataParam);
+
+    /**
+     * 获取设备历史记录最新数据
+     *
+     * @param deviceLastDataPointParam 查询参数
+     * @return 最新数据列表
+     */
+    List<Map> getDeviceLastDataPoint(DeviceLastDataPointParam deviceLastDataPointParam);
+
+    /**
+     * 根据设备ID和变量ID获取最新数据值
+     *
+     * @param cusdeviceNo 设备ID
+     * @param dataPointId 变量ID
+     * @return 包含value值的Map对象
+     */
+    Map<String, Object> getDeviceLastValue(String cusdeviceNo, String dataPointId);
 }

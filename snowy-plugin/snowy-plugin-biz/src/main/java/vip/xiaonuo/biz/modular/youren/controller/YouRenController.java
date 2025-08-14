@@ -19,8 +19,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import vip.xiaonuo.biz.modular.youren.param.DeviceQueryParam;
+import vip.xiaonuo.biz.modular.youren.param.DeviceLastDataPointParam;
+import vip.xiaonuo.biz.modular.youren.param.DeviceHistoryDataParam;
 import vip.xiaonuo.biz.modular.youren.service.YouRenService;
 import vip.xiaonuo.common.pojo.CommonResult;
 import lombok.extern.slf4j.Slf4j;
@@ -79,5 +83,23 @@ public class YouRenController {
     @GetMapping("/youren/getCusdevicesInfo")
     public CommonResult<List<Map<String, String>>> getCusdevicesInfo(String projectid) {
         return CommonResult.data(youRenService.getDeviceStatistics(projectid));
+    }
+
+    @Operation(summary = "获取设备历史记录最新数据")
+    @PostMapping("/youren/getDeviceLastDataPoint")
+    public CommonResult<List<Map>> getDeviceLastDataPoint(@RequestBody DeviceLastDataPointParam deviceLastDataPointParam) {
+        return CommonResult.data(youRenService.getDeviceLastDataPoint(deviceLastDataPointParam));
+    }
+
+    @Operation(summary = "获取设备历史数据")
+    @PostMapping("/youren/getDeviceHistoryData")
+    public CommonResult<List<Map>> getDeviceHistoryData(@RequestBody DeviceHistoryDataParam deviceHistoryDataParam) {
+        return CommonResult.data(youRenService.getDeviceHistoryData(deviceHistoryDataParam));
+    }
+
+    @Operation(summary = "根据设备ID和变量ID获取最新数据值")
+    @GetMapping("/youren/getDeviceLastValue")
+    public CommonResult<Map<String, Object>> getDeviceLastValue(String cusdeviceNo, String dataPointId) {
+        return CommonResult.data(youRenService.getDeviceLastValue(cusdeviceNo, dataPointId));
     }
 }
