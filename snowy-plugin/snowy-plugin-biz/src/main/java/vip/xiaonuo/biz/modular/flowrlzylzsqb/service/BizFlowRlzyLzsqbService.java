@@ -14,12 +14,11 @@ package vip.xiaonuo.biz.modular.flowrlzylzsqb.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import jakarta.servlet.http.HttpServletResponse;
 import vip.xiaonuo.biz.modular.flowrlzylzsqb.entity.BizFlowRlzyLzsqb;
-import vip.xiaonuo.biz.modular.flowrlzylzsqb.param.BizFlowRlzyLzsqbAddParam;
-import vip.xiaonuo.biz.modular.flowrlzylzsqb.param.BizFlowRlzyLzsqbEditParam;
-import vip.xiaonuo.biz.modular.flowrlzylzsqb.param.BizFlowRlzyLzsqbIdParam;
-import vip.xiaonuo.biz.modular.flowrlzylzsqb.param.BizFlowRlzyLzsqbPageParam;
+import vip.xiaonuo.biz.modular.flowrlzylzsqb.param.*;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -78,4 +77,6 @@ public interface BizFlowRlzyLzsqbService extends IService<BizFlowRlzyLzsqb> {
      **/
     BizFlowRlzyLzsqb queryEntity(String id);
 
+
+    void exportRlzyRzsqb(BizFlowRlzyLzsqbExportParam bizFlowRlzyLzsqbExportParam, HttpServletResponse response) throws IOException;
 }

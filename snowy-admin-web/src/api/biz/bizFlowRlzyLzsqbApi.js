@@ -24,5 +24,10 @@ export default {
 	// 获取工作流-人力资源-离职申请表详情
 	bizFlowRlzyLzsqbDetail(data) {
 		return request('detail', data, 'get')
-	}
+	},
+	lzsqbExport(data) {
+		return request('export', data, 'get', {
+			responseType: 'blob'
+		})
+	},
 }

@@ -14,12 +14,11 @@ package vip.xiaonuo.biz.modular.flowrlzyrzsqb.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import jakarta.servlet.http.HttpServletResponse;
 import vip.xiaonuo.biz.modular.flowrlzyrzsqb.entity.BizFlowRlzyRzsqb;
-import vip.xiaonuo.biz.modular.flowrlzyrzsqb.param.BizFlowRlzyRzsqbAddParam;
-import vip.xiaonuo.biz.modular.flowrlzyrzsqb.param.BizFlowRlzyRzsqbEditParam;
-import vip.xiaonuo.biz.modular.flowrlzyrzsqb.param.BizFlowRlzyRzsqbIdParam;
-import vip.xiaonuo.biz.modular.flowrlzyrzsqb.param.BizFlowRlzyRzsqbPageParam;
+import vip.xiaonuo.biz.modular.flowrlzyrzsqb.param.*;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -78,4 +77,11 @@ public interface BizFlowRlzyRzsqbService extends IService<BizFlowRlzyRzsqb> {
      **/
     BizFlowRlzyRzsqb queryEntity(String id);
 
+    /**
+     * 获取工作流-人力资源-入职申请表导出
+     *
+     * @author gouyu
+     * @date  2025/08/13 11:27
+     **/
+    void exportRlzyRzsqb(BizFlowRlzyRzsqbExportParam bizFlowRlzyRzsqbExportParam, HttpServletResponse response) throws IOException;
 }

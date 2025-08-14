@@ -14,6 +14,7 @@ package vip.xiaonuo.biz.modular.youren.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import vip.xiaonuo.biz.modular.youren.param.DeviceQueryParam;
+import vip.xiaonuo.biz.modular.youren.param.DeviceHistoryDataParam;
 
 import java.util.List;
 import java.util.Map;
@@ -46,4 +47,19 @@ public interface YouRenService {
     List<Map<String, String>> getDeviceStatistics(String projectId);
 
     String pushCheck(String verify);
+
+    /**
+     * 获取设备历史数据前缀URL地址
+     *
+     * @return 历史数据服务器地址
+     */
+    String getHistoryServerAddress();
+
+    /**
+     * 查询当天设备变量历史数据
+     *
+     * @param deviceHistoryDataParam 查询参数
+     * @return 历史数据列表
+     */
+    List<Map> getDeviceHistoryData(DeviceHistoryDataParam deviceHistoryDataParam);
 }
