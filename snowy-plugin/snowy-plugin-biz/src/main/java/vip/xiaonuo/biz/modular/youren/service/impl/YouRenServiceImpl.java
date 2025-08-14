@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import vip.xiaonuo.biz.modular.youren.param.DeviceQueryParam;
 import vip.xiaonuo.biz.modular.youren.param.DeviceHistoryDataParam;
 import vip.xiaonuo.biz.modular.youren.param.DeviceLastDataPointParam;
+import vip.xiaonuo.biz.modular.youren.param.DeviceHistoryChartParam;
 import vip.xiaonuo.biz.modular.youren.service.YouRenService;
 import vip.xiaonuo.common.cache.CommonCacheOperator;
 import vip.xiaonuo.common.exception.CommonException;
@@ -31,6 +32,7 @@ import vip.xiaonuo.ten.api.TenApi;
 
 import java.util.*;
 import java.util.Calendar;
+import java.util.LinkedHashSet;
 
 /**
  * 人员Service接口实现类
@@ -560,5 +562,168 @@ public class YouRenServiceImpl implements YouRenService {
             log.error("获取设备最新数据值过程中发生异常，租户ID: {}, 设备ID: {}, 变量ID: {}", tenApi.getCurrentTenId(), cusdeviceNo, dataPointId, e);
             throw new CommonException("获取设备最新数据值失败: " + e.getMessage());
         }
+    }
+
+    /**
+     * 获取两个设备的历史数据并按照图表格式返回（默认查询当天数据）
+     *
+     * @param device1Id    设备1 ID
+     * @param dataPoint1Id 设备1 数据点ID
+     * @param device1Name  设备1 名称
+     * @param device2Id    设备2 ID
+     * @param dataPoint2Id 设备2 数据点ID
+     * @param device2Name  设备2 名称
+     * @return 图表格式的数据
+     */
+    @Override
+    public Map<String, Object> getDeviceHistoryDataForChart(String device1Id, String dataPoint1Id, String device1Name, String device2Id, String dataPoint2Id, String device2Name) {
+        log.info("开始获取两个设备的历史数据用于图表显示，租户ID: {}, 设备1: {}({}), 设备2: {}({})", tenApi.getCurrentTenId(), device1Id, device1Name, device2Id, device2Name);
+
+        try {
+            // 获取历史数据服务器地址
+            String historyServerAddress = getHistoryServerAddress();
+            String historyDataUrl = historyServerAddress + "/history/cusdevice/dataPoint";
+
+            // 计算当天的时间范围
+            Calendar calendar = Calendar.getInstance();
+            calendar.set(Calendar.HOUR_OF_DAY, 0);
+            calendar.set(Calendar.MINUTE, 0);
+            calendar.set(Calendar.SECOND, 0);
+            calendar.set(Calendar.MILLISECOND, 0);
+            long startTime = calendar.getTimeInMillis();
+
+            calendar.set(Calendar.HOUR_OF_DAY, 23);
+            calendar.set(Calendar.MINUTE, 59);
+            calendar.set(Calendar.SECOND, 59);
+            calendar.set(Calendar.MILLISECOND, 999);
+            long endTime = calendar.getTimeInMillis();
+
+            // 构建请求参数
+            Map<String, Object> requestBody = new HashMap<>();
+            requestBody.put("start", startTime);
+            requestBody.put("end", endTime);
+            requestBody.put("timeSort", 1); // 按时间升序
+            requestBody.put("pageNo", 1);
+            requestBody.put("pageSize", 1000); // 设置较大的页面大小以获取更多数据
+
+            // 构建数据点数组
+            List<Map<String, Object>> dataPoints = new ArrayList<>();
+
+            // 添加设备1的数据点
+            Map<String, Object> dataPoint1 = new HashMap<>();
+            dataPoint1.put("cusdeviceNo", device1Id);
+            dataPoint1.put("dataPointId", dataPoint1Id);
+            dataPoints.add(dataPoint1);
+
+            // 添加设备2的数据点
+            Map<String, Object> dataPoint2 = new HashMap<>();
+            dataPoint2.put("cusdeviceNo", device2Id);
+            dataPoint2.put("dataPointId", dataPoint2Id);
+            dataPoints.add(dataPoint2);
+
+            requestBody.put("dataPoints", dataPoints);
+
+            log.debug("发送历史数据查询请求，URL: {}, 请求参数: {}", historyDataUrl, JSONUtil.toJsonStr(requestBody));
+
+            // 发送HTTP请求
+            String response = buildAuthenticatedRequest(historyDataUrl).body(JSONUtil.toJsonStr(requestBody)).execute().body();
+
+            JSONObject responseJson = JSONUtil.parseObj(response);
+
+            if (!ObjectUtil.equal(responseJson.get("status"), 0)) {
+                String errorMsg = String.format("查询设备历史数据失败，响应状态: %s, 错误信息: %s", responseJson.get("status"), responseJson.get("message"));
+                log.error(errorMsg);
+                throw new CommonException(errorMsg);
+            }
+
+            // 解析响应数据
+            JSONArray deviceDataList = responseJson.getJSONObject("data").getJSONArray("list");
+
+            // 构建返回结果
+            Map<String, Object> result = new HashMap<>();
+            List<String> categories = new ArrayList<>();
+            List<Map<String, Object>> series = new ArrayList<>();
+
+            // 处理设备1数据
+            Map<String, Object> series1 = new HashMap<>();
+            series1.put("name", device1Name);
+
+            // 处理设备2数据
+            Map<String, Object> series2 = new HashMap<>();
+            series2.put("name", device2Name);
+
+            // 用于存储时间点的Set，确保时间点唯一
+            Set<String> timePoints = new LinkedHashSet<>();
+
+            // 用于存储每个设备的数据，按设备ID和变量ID分组
+            Map<String, List<Object>> deviceDataMap = new HashMap<>();
+            deviceDataMap.put(device1Id + "_" + dataPoint1Id, new ArrayList<>());
+            deviceDataMap.put(device2Id + "_" + dataPoint2Id, new ArrayList<>());
+
+            // 处理每个设备的数据
+            for (int i = 0; i < deviceDataList.size(); i++) {
+                JSONObject deviceData = deviceDataList.getJSONObject(i);
+                String cusdeviceNo = deviceData.getStr("cusdeviceNo");
+                Long dataPointId = deviceData.getLong("dataPointId");
+                JSONArray dataPointList = deviceData.getJSONArray("list");
+
+                String deviceKey = cusdeviceNo + "_" + dataPointId;
+
+                for (int j = 0; j < dataPointList.size(); j++) {
+                    JSONObject dataPoint = dataPointList.getJSONObject(j);
+                    long time = dataPoint.getLong("time");
+                    Object value = dataPoint.get("value");
+
+                    // 格式化时间点
+                    String timeStr = formatTimeForChart(time);
+                    timePoints.add(timeStr);
+
+                    // 将数据添加到对应的设备组
+                    if (deviceDataMap.containsKey(deviceKey)) {
+                        deviceDataMap.get(deviceKey).add(value);
+                    }
+                }
+            }
+
+            // 将时间点转换为列表
+            categories.addAll(timePoints);
+
+            // 设置数据
+            String device1Key = device1Id + "_" + dataPoint1Id;
+            String device2Key = device2Id + "_" + dataPoint2Id;
+
+            series1.put("data", deviceDataMap.getOrDefault(device1Key, new ArrayList<>()));
+            series2.put("data", deviceDataMap.getOrDefault(device2Key, new ArrayList<>()));
+
+            series.add(series1);
+            series.add(series2);
+
+            result.put("categories", categories);
+            result.put("series", series);
+
+            log.info("成功获取两个设备的历史数据用于图表显示，时间点数量: {}, 设备1数据点: {}, 设备2数据点: {}", categories.size(), deviceDataMap.getOrDefault(device1Key, new ArrayList<>()).size(), deviceDataMap.getOrDefault(device2Key, new ArrayList<>()).size());
+
+            return result;
+
+        } catch (Exception e) {
+            log.error("获取两个设备的历史数据用于图表显示过程中发生异常，租户ID: {}, 设备1: {}, 设备2: {}", tenApi.getCurrentTenId(), device1Id, device2Id, e);
+            throw new CommonException("获取设备历史数据用于图表显示失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 格式化时间戳为图表显示格式
+     *
+     * @param timestamp 时间戳
+     * @return 格式化后的时间字符串
+     */
+    private String formatTimeForChart(long timestamp) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTimeInMillis(timestamp);
+
+        int hour = calendar.get(Calendar.HOUR_OF_DAY);
+        int minute = calendar.get(Calendar.MINUTE);
+
+        return String.format("%d：%02d", hour, minute);
     }
 }

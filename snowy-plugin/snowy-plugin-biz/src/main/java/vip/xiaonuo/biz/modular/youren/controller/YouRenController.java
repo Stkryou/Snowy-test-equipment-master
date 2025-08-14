@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 import vip.xiaonuo.biz.modular.youren.param.DeviceQueryParam;
 import vip.xiaonuo.biz.modular.youren.param.DeviceLastDataPointParam;
 import vip.xiaonuo.biz.modular.youren.param.DeviceHistoryDataParam;
+import vip.xiaonuo.biz.modular.youren.param.DeviceHistoryChartParam;
 import vip.xiaonuo.biz.modular.youren.service.YouRenService;
 import vip.xiaonuo.common.pojo.CommonResult;
 import lombok.extern.slf4j.Slf4j;
@@ -101,5 +102,12 @@ public class YouRenController {
     @GetMapping("/youren/getDeviceLastValue")
     public CommonResult<Map<String, Object>> getDeviceLastValue(String cusdeviceNo, String dataPointId) {
         return CommonResult.data(youRenService.getDeviceLastValue(cusdeviceNo, dataPointId));
+    }
+
+    @Operation(summary = "获取两个设备的历史数据用于图表显示（默认查询当天数据）")
+    @GetMapping("/youren/getDeviceHistoryDataForChart")
+    public CommonResult<Map<String, Object>> getDeviceHistoryDataForChart(String device1Id, String dataPoint1Id, String device1Name,
+                                                                           String device2Id, String dataPoint2Id, String device2Name) {
+        return CommonResult.data(youRenService.getDeviceHistoryDataForChart(device1Id, dataPoint1Id, device1Name, device2Id, dataPoint2Id, device2Name));
     }
 }

@@ -16,6 +16,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import vip.xiaonuo.biz.modular.youren.param.DeviceQueryParam;
 import vip.xiaonuo.biz.modular.youren.param.DeviceHistoryDataParam;
 import vip.xiaonuo.biz.modular.youren.param.DeviceLastDataPointParam;
+import vip.xiaonuo.biz.modular.youren.param.DeviceHistoryChartParam;
 
 import java.util.List;
 import java.util.Map;
@@ -80,4 +81,12 @@ public interface YouRenService {
      * @return 包含value值的Map对象
      */
     Map<String, Object> getDeviceLastValue(String cusdeviceNo, String dataPointId);
+
+    /**
+     * 获取两个设备的历史数据并按照图表格式返回（默认查询当天数据）
+     *
+     * @param deviceHistoryChartParam 图表查询参数
+     * @return 图表格式的数据
+     */
+    Map<String, Object> getDeviceHistoryDataForChart(String device1Id, String dataPoint1Id, String device1Name, String device2Id, String dataPoint2Id, String device2Name);
 }
