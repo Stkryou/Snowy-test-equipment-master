@@ -22,12 +22,14 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import vip.xiaonuo.biz.modular.youren.param.DeviceQueryParam;
+import vip.xiaonuo.biz.modular.youren.param.DeviceHistoryDataParam;
 import vip.xiaonuo.biz.modular.youren.service.YouRenService;
 import vip.xiaonuo.common.cache.CommonCacheOperator;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.ten.api.TenApi;
 
 import java.util.*;
+import java.util.Calendar;
 
 /**
  * 人员Service接口实现类
@@ -52,6 +54,7 @@ public class YouRenServiceImpl implements YouRenService {
     private static final String TOKEN_URL = "https://openapi.mp.usr.cn/usrCloud/V6/user/getAuthToken";
     private static final String ORG_LIST_URL = "https://openapi.mp.usr.cn/usrCloud/V6/organization/queryOrganizationList";
     private static final String DEVICE_PAGE_URL = "https://openapi.mp.usr.cn/usrCloud/V6/cusdevice/getCusdevices";
+    private static final String HISTORY_SERVER_ADDRESS_URL = "https://openapi.mp.usr.cn/usrCloud/V6/ucloudSdk/getHistoryServerAddress";
 
     // 缓存过期时间：2小时
     private static final long TOKEN_CACHE_EXPIRE_TIME = 60 * 60 * 2;
@@ -350,5 +353,115 @@ public class YouRenServiceImpl implements YouRenService {
         // 这里可以根据实际业务需求调整判断条件
         // 例如：设备状态为报警、有报警信息等
         return device.containsKey("alarmStatus") && "1".equals(String.valueOf(device.get("alarmStatus")));
+    }
+
+    /**
+     * 获取设备历史数据前缀URL地址
+     *
+     * @return 历史数据服务器地址
+     */
+    public String getHistoryServerAddress() {
+        log.info("开始获取设备历史数据服务器地址，租户ID: {}", tenApi.getCurrentTenId());
+
+        try {
+            // 构建请求参数（空对象）
+            Map<String, Object> requestBody = new HashMap<>();
+
+            String response = buildAuthenticatedRequest(HISTORY_SERVER_ADDRESS_URL).body(JSONUtil.toJsonStr(requestBody)).execute().body();
+
+            JSONObject responseJson = JSONUtil.parseObj(response);
+
+            if (!ObjectUtil.equal(responseJson.get("status"), 0)) {
+                String errorMsg = String.format("获取历史数据服务器地址失败，响应状态: %s, 错误信息: %s", responseJson.get("status"), responseJson.get("message"));
+                log.error(errorMsg);
+                throw new CommonException(errorMsg);
+            }
+
+            // 提取历史数据服务器地址
+            String historyServerAddr = responseJson.getJSONObject("data").getStr("historyServerAddr");
+            if (ObjectUtil.isEmpty(historyServerAddr)) {
+                log.error("响应中未找到historyServerAddr");
+                throw new CommonException("响应中未找到historyServerAddr");
+            }
+
+            log.info("成功获取历史数据服务器地址: {}", historyServerAddr);
+            return historyServerAddr;
+
+        } catch (Exception e) {
+            log.error("获取历史数据服务器地址过程中发生异常，租户ID: {}", tenApi.getCurrentTenId(), e);
+            throw new CommonException("获取历史数据服务器地址失败: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public List<Map> getDeviceHistoryData(DeviceHistoryDataParam deviceHistoryDataParam) {
+        log.info("开始查询设备历史数据，租户ID: {}, 设备编号: {}, 设备点编号: {}", tenApi.getCurrentTenId(), deviceHistoryDataParam.getCusdeviceNo(), deviceHistoryDataParam.getDataPointId());
+
+        try {
+            // 获取历史数据服务器地址
+            String historyServerAddress = getHistoryServerAddress();
+            String historyDataUrl = historyServerAddress + "/history/cusdevice/dataPoint";
+
+            // 计算当天的时间范围（如果未指定）
+            long startTime = deviceHistoryDataParam.getStart();
+            long endTime = deviceHistoryDataParam.getEnd();
+
+            if (startTime == 0 || endTime == 0) {
+                // 获取当天开始和结束时间戳
+                Calendar calendar = Calendar.getInstance();
+                calendar.set(Calendar.HOUR_OF_DAY, 0);
+                calendar.set(Calendar.MINUTE, 0);
+                calendar.set(Calendar.SECOND, 0);
+                calendar.set(Calendar.MILLISECOND, 0);
+                startTime = calendar.getTimeInMillis();
+
+                calendar.set(Calendar.HOUR_OF_DAY, 23);
+                calendar.set(Calendar.MINUTE, 59);
+                calendar.set(Calendar.SECOND, 59);
+                calendar.set(Calendar.MILLISECOND, 999);
+                endTime = calendar.getTimeInMillis();
+            }
+
+            // 构建请求参数
+            Map<String, Object> requestBody = new HashMap<>();
+            requestBody.put("start", startTime);
+            requestBody.put("end", endTime);
+            requestBody.put("timeSort", deviceHistoryDataParam.getTimeSort());
+            requestBody.put("pageNo", deviceHistoryDataParam.getPageNo());
+            requestBody.put("pageSize", deviceHistoryDataParam.getPageSize());
+
+            // 构建数据点数组
+            List<Map<String, Object>> dataPoints = new ArrayList<>();
+            Map<String, Object> dataPoint = new HashMap<>();
+            dataPoint.put("cusdeviceNo", deviceHistoryDataParam.getCusdeviceNo());
+            dataPoint.put("dataPointId", deviceHistoryDataParam.getDataPointId());
+            dataPoints.add(dataPoint);
+            requestBody.put("dataPoints", dataPoints);
+
+            log.debug("发送历史数据查询请求，URL: {}, 请求参数: {}", historyDataUrl, JSONUtil.toJsonStr(requestBody));
+
+            // 发送HTTP请求
+            String response = buildAuthenticatedRequest(historyDataUrl).body(JSONUtil.toJsonStr(requestBody)).execute().body();
+
+            JSONObject responseJson = JSONUtil.parseObj(response);
+
+            if (!ObjectUtil.equal(responseJson.get("status"), 0)) {
+                String errorMsg = String.format("查询设备历史数据失败，响应状态: %s, 错误信息: %s", responseJson.get("status"), responseJson.get("message"));
+                log.error(errorMsg);
+                throw new CommonException(errorMsg);
+            }
+
+            // 解析历史数据
+            JSONArray historyDataList = responseJson.getJSONObject("data").getJSONArray("list");
+            List<Map> result = JSONUtil.toList(historyDataList, Map.class);
+
+            log.info("成功查询设备历史数据，设备编号: {}, 设备点编号: {}, 数据条数: {}", deviceHistoryDataParam.getCusdeviceNo(), deviceHistoryDataParam.getDataPointId(), result.size());
+
+            return result;
+
+        } catch (Exception e) {
+            log.error("查询设备历史数据过程中发生异常，租户ID: {}, 设备编号: {}, 设备点编号: {}", tenApi.getCurrentTenId(), deviceHistoryDataParam.getCusdeviceNo(), deviceHistoryDataParam.getDataPointId(), e);
+            throw new CommonException("查询设备历史数据失败: " + e.getMessage());
+        }
     }
 }
