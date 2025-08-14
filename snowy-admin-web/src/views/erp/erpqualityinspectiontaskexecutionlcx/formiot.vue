@@ -140,7 +140,12 @@ const columns = [
 		align: 'center',
 		customRender: ({ record }) => dayjs(record.timestamp).format('YYYY-MM-DD HH:mm:ss')
 
-	},
+	}, {
+        title: '变量名称', //新增变量名称一列
+        dataIndex: 'labelName',
+        align: 'center',
+        customRender: ({ record }) => record.labelName || 'N/A'//默认值
+    },
 	{
 		title: '属性名称',
 		dataIndex: 'variableName',
@@ -276,7 +281,11 @@ const getTableData = async () => {
           }
         );
         if (res.status == 200) {
-            dataSources.value = await res.data.data.list
+            // dataSources.value = await res.data.data.list
+          dataSources.value = res.data.data.list.map(item => ({
+        ...item,
+        labelName: item.variableName // 新增变量名称`标签_${}`
+    }));
     }
 }
 const startTime=ref('')
@@ -339,6 +348,7 @@ const getTableDataOld = async () => {
                 item.list.forEach(arr => {
                         listData.push({
                         time: arr.time,
+                        labelName: item.variableName,//添加变量标签
                         variableName:item.variableName,
                         value:arr.value
                       })  
