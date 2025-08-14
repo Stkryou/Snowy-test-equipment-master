@@ -83,7 +83,7 @@
 	<Form ref="formRef" @successful="tableRef.refresh(true)" />
 </template>
 
-<script setup name="crmcontract">
+<script setup name="aftersalesordercrmcontract">
 	import { cloneDeep } from 'lodash-es'
 	import Form from './form.vue'
 	import crmContractApi from '@/api/crm/crmContractApi'
