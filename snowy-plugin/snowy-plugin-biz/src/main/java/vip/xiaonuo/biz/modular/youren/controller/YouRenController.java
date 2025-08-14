@@ -110,4 +110,23 @@ public class YouRenController {
                                                                            String device2Id, String dataPoint2Id, String device2Name) {
         return CommonResult.data(youRenService.getDeviceHistoryDataForChart(device1Id, dataPoint1Id, device1Name, device2Id, dataPoint2Id, device2Name));
     }
+    
+    @Operation(summary = "获取当天设备稼动率信息")
+    @GetMapping("/youren/getDeviceUtilizationRate")
+    public CommonResult<List<Map<String, Object>>> getDeviceUtilizationRate(String projectId) {
+        return CommonResult.data(youRenService.getDeviceUtilizationRate(projectId));
+    }
+
+    @Operation(summary = "获取设备名称和设备编号列表")
+    @GetMapping("/youren/getCursDeviceNameAndUtilizationRate")
+    public CommonResult<Map<String, Object>> getCursDeviceNameAndUtilizationRate(String projectId) {
+        return CommonResult.data(youRenService.getCursDeviceNameAndUtilizationRate(projectId));
+    }
+    
+    @Operation(summary = "获取根据项目ID的设备列表")
+    @GetMapping("/youren/getAllDevicesById")
+    public CommonResult<List<Map>> getAllDevicesById(String projectId) {
+        return CommonResult.data(youRenService.getAllDevicesById(projectId));
+    }
+
 }

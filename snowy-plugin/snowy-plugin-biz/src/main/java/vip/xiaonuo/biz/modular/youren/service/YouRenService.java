@@ -89,4 +89,28 @@ public interface YouRenService {
      * @return 图表格式的数据
      */
     Map<String, Object> getDeviceHistoryDataForChart(String device1Id, String dataPoint1Id, String device1Name, String device2Id, String dataPoint2Id, String device2Name);
+
+    /**
+     * 根据项目ID获取设备列表（传项目ID）
+     *
+     * @param projectId 项目ID
+     * @return 设备列表
+     */
+    List<Map> getAllDevicesById(String projectId);
+    /**
+     * 获取所有设备稼动率当天信息
+     *
+     * @param projectId 项目ID
+     * @return 设备稼动率当天信息
+     */
+    List<Map<String, Object>> getDeviceUtilizationRate(String projectId);
+
+    /**
+     * 根据项目ID获取设备名称和设备编号列表
+     *
+     * @param projectId 项目ID
+     * @return 设备名称和设备编号列表
+     */
+    Map<String, Object> getCursDeviceNameAndUtilizationRate(String projectId);
+
 }

@@ -113,6 +113,124 @@ public class YouRenServiceImpl implements YouRenService {
             throw new CommonException("获取token失败: " + e.getMessage());
         }
     }
+    
+    @Override
+    public List<Map<String, Object>> getDeviceUtilizationRate(String projectId) {
+        log.info("开始获取设备稼动率信息，项目ID: {}", projectId);
+        try {
+            // 1. 获取项目下的所有设备信息
+            List<Map> devices = getAllDevicesById(projectId);
+            
+            // 2. 计算每个设备的稼动率信息
+            List<Map<String, Object>> result = new ArrayList<>();
+            
+            for (Map device : devices) {
+                Map<String, Object> deviceRateInfo = calculateDeviceUtilizationRate(device);
+                if (deviceRateInfo != null) {
+                    result.add(deviceRateInfo);
+                }
+            }
+            
+            return result;
+        } catch (Exception e) {
+            log.error("获取设备稼动率信息过程中发生异常，项目ID: {}", projectId, e);
+            throw new CommonException("获取设备稼动率信息失败: " + e.getMessage());
+        }
+    }
+
+
+    @Override
+    public Map<String, Object> getCursDeviceNameAndUtilizationRate(String projectId) {
+        try {
+            // 1. 获取项目下的所有设备信息
+            List<Map> devices = getAllDevicesById(projectId);
+
+            List<String> categories = new ArrayList<>();
+            List<Double>  data      = new ArrayList<>();
+
+            for (Map device : devices) {
+                Map<String, Object> deviceRateInfo = calculateDeviceUtilizationRate(device);
+                if (deviceRateInfo != null) {
+                    // 设备名称
+                    categories.add(String.valueOf(device.get("cusdeviceName")));
+
+                    // 稼动率：把字符串转成 Double
+                    Object rateObj = deviceRateInfo.get("稼动率");
+                    Double rateVal = rateObj == null ? 0.0
+                            : (rateObj instanceof Number)
+                            ? ((Number) rateObj).doubleValue()
+                            : Double.parseDouble(rateObj.toString());
+                    data.add(rateVal);
+                }
+            }
+
+            // 2. 组装成目标格式
+            Map<String, Object> seriesItem = new LinkedHashMap<>();
+            seriesItem.put("name", "日平均稼动率");
+            seriesItem.put("data", data);
+
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("categories", categories);
+            result.put("series", Collections.singletonList(seriesItem));
+
+            return result;
+        } catch (Exception e) {
+            log.error("获取设备名称和稼动率信息过程中发生异常，项目ID: {}", projectId, e);
+            throw new CommonException("获取设备名称和稼动率信息失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 计算单个设备的稼动率信息
+     *
+     * @param device 设备信息
+     * @return 设备稼动率信息
+     */
+    private Map<String, Object> calculateDeviceUtilizationRate(Map device) {
+        try {
+            String cusdeviceNo = (String) device.get("cusdeviceNo");
+            if (ObjectUtil.isEmpty(cusdeviceNo)) {
+                return null;
+            }
+
+            // 计算运行时间和稼动率
+            Map<String, Object> rateInfo = new HashMap<>();
+            rateInfo.put("设备编号", cusdeviceNo);
+                Calendar calendar = Calendar.getInstance();
+                calendar.set(Calendar.HOUR_OF_DAY, 0);
+                calendar.set(Calendar.MINUTE, 0);
+                calendar.set(Calendar.SECOND, 0);
+                calendar.set(Calendar.MILLISECOND, 0);
+                long startTime = calendar.getTimeInMillis();
+
+                calendar.set(Calendar.HOUR_OF_DAY, 23);
+                calendar.set(Calendar.MINUTE, 59);
+                calendar.set(Calendar.SECOND, 59);
+                calendar.set(Calendar.MILLISECOND, 999);
+                long endTime = calendar.getTimeInMillis();
+                // 计算运行时间（小时）
+                long firstTime = startTime;
+                long lastTime = endTime;
+                double runTimeHours = (lastTime - firstTime) / (1000.0 * 60 * 60);
+
+                // 稼动率 = 运行时间 / 10小时 （根据需求）
+            double utilizationRate = runTimeHours / 10.0;
+
+            double runTimeFmt   = Math.round(runTimeHours * 10) / 10.0;
+            double idleTimeFmt  = Math.round((24 - runTimeHours) * 10) / 10.0;
+            String rateFmt      = String.format("%.2f", utilizationRate);
+                rateInfo.put("运行状态","在线");
+                rateInfo.put("稼动率", rateFmt);
+                rateInfo.put("运行时间", runTimeFmt);
+                rateInfo.put("空闲时间", idleTimeFmt);
+            
+            return rateInfo;
+        } catch (Exception e) {
+            log.error("计算设备稼动率信息过程中发生异常，设备信息: {}", device, e);
+            return null;
+        }
+    }
+
 
     /**
      * 构建HTTP请求头
@@ -708,6 +826,40 @@ public class YouRenServiceImpl implements YouRenService {
         } catch (Exception e) {
             log.error("获取两个设备的历史数据用于图表显示过程中发生异常，租户ID: {}, 设备1: {}, 设备2: {}", tenApi.getCurrentTenId(), device1Id, device2Id, e);
             throw new CommonException("获取设备历史数据用于图表显示失败: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public List<Map> getAllDevicesById(String projectId) {
+        log.info("开始获取ID设备列表，租户ID: {}", tenApi.getCurrentTenId());
+        try {
+            Map<String, Object> requestBody = new HashMap<>();
+            // 设置较大的页面大小以获取所有设备
+            requestBody.put("projectId", projectId);
+            requestBody.put("pageNo", 1);
+            requestBody.put("pageSize", 1000);
+
+            String response = buildAuthenticatedRequest(DEVICE_PAGE_URL).body(JSONUtil.toJsonStr(requestBody)).execute().body();
+
+            JSONObject responseJson = JSONUtil.parseObj(response);
+
+            if (!ObjectUtil.equal(responseJson.get("status"), 0)) {
+                String errorMsg = String.format("获取设备列表失败，响应状态: %s, 错误信息: %s", responseJson.get("status"), responseJson.get("message"));
+                log.error(errorMsg);
+                throw new CommonException(errorMsg);
+            }
+
+            // 解析设备数据
+            JSONObject data = responseJson.getJSONObject("data");
+            JSONArray deviceList = data.getJSONArray("cusdeviceResponseDTO");
+            List<Map> devices = JSONUtil.toList(deviceList, Map.class);
+
+
+            return devices;
+
+        } catch (Exception e) {
+            log.error("获取所有设备列表过程中发生异常，租户ID: {}", tenApi.getCurrentTenId(), e);
+            throw new CommonException("获取所有设备列表失败: " + e.getMessage());
         }
     }
 
