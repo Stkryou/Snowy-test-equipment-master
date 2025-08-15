@@ -381,20 +381,20 @@ public class YouRenServiceImpl implements YouRenService {
             List<Map> devices = getAllDevices();
             if (devices != null && !devices.isEmpty()) {
                 // 统计在线设备数量
-                long onlineCount = devices.stream().filter(device -> isValidDevice(device, projectId)).count();
+                long onlineCount = devices.stream().filter(device -> isValidDevice(device, projectId)).filter(device -> isOnlineDevice(device)).count();
 
                 // 更新在线设备数量
                 result.get(0).put("value", String.valueOf(onlineCount));
 
-                // 统计正常设备数量（可以根据业务需求调整判断条件）
-                long normalCount = devices.stream().filter(device -> isValidDevice(device, projectId)).count();
+                // 统计正常设备数量（已配置且无报警的设备）
+                long normalCount = devices.stream().filter(device -> isValidDevice(device, projectId)).filter(device -> isNormalDevice(device)).count();
 
                 result.get(1).put("value", String.valueOf(normalCount));
 
                 // 统计报警设备数量
-                long alarmCount = devices.stream().filter(device -> isValidDevice(device, projectId)).count();
+                long alarmCount = devices.stream().filter(device -> isValidDevice(device, projectId)).filter(device -> isAlarmDevice(device)).count();
 
-                result.get(2).put("value", "0");
+                result.get(2).put("value", String.valueOf(alarmCount));
 
                 // 统计今日报警数（这里可以根据实际业务需求实现）
                 // 暂时设置为0，需要根据报警记录来统计
@@ -446,19 +446,37 @@ public class YouRenServiceImpl implements YouRenService {
      * @return 是否在线
      */
     private boolean isOnlineDevice(Map device) {
-        return device.containsKey("onlineOffline") && "1".equals(String.valueOf(device.get("onlineOffline")));
-    }
+        // 获取设备状态
+        Object cusdeviceStatus = device.get("cusdeviceStatus");
+        if (cusdeviceStatus != null) {
+            if (cusdeviceStatus instanceof JSONObject) {
+                JSONObject statusObj = (JSONObject) cusdeviceStatus;
+                // 根据新的状态字段进行判断
+                Integer configStatus = statusObj.getInt("cusdeviceConfigStatus", 0);
+                Integer onlineStatus = statusObj.getInt("onlineOffline", 0);
+                Integer alarmStatus = statusObj.getInt("scadaAlarm", 0);
 
-    /**
-     * 判断设备是否正常
-     *
-     * @param device 设备信息
-     * @return 是否正常
-     */
-    private boolean isNormalDevice(Map device) {
-        // 这里可以根据实际业务需求调整判断条件
-        // 例如：设备状态为正常、无报警等
-        return device.containsKey("status") && "1".equals(String.valueOf(device.get("status")));
+                log.debug("设备状态解析 - 配置状态: {}, 在线状态: {}, 报警状态: {}", configStatus, onlineStatus, alarmStatus);
+
+                // 优先级：报警 > 配置状态 > 在线状态
+                // 只有在配置状态为1且在线状态为1且无报警时，才认为设备在线
+                return configStatus == 1 && onlineStatus == 1 && alarmStatus == 0;
+            } else if (cusdeviceStatus instanceof Map) {
+                Map statusMap = (Map) cusdeviceStatus;
+                Integer configStatus = getIntegerValue(statusMap.get("cusdeviceConfigStatus"), 0);
+                Integer onlineStatus = getIntegerValue(statusMap.get("onlineOffline"), 0);
+                Integer alarmStatus = getIntegerValue(statusMap.get("scadaAlarm"), 0);
+
+                log.debug("设备状态解析 - 配置状态: {}, 在线状态: {}, 报警状态: {}", configStatus, onlineStatus, alarmStatus);
+
+                // 优先级：报警 > 配置状态 > 在线状态
+                // 只有在配置状态为1且在线状态为1且无报警时，才认为设备在线
+                return configStatus == 1 && onlineStatus == 1 && alarmStatus == 0;
+            }
+        }
+
+        // 如果无法解析状态信息，使用原有的简单判断逻辑作为后备
+        return device.containsKey("onlineOffline") && "1".equals(String.valueOf(device.get("onlineOffline")));
     }
 
     /**
@@ -468,10 +486,69 @@ public class YouRenServiceImpl implements YouRenService {
      * @return 是否报警
      */
     private boolean isAlarmDevice(Map device) {
-        // 这里可以根据实际业务需求调整判断条件
-        // 例如：设备状态为报警、有报警信息等
-        return device.containsKey("alarmStatus") && "1".equals(String.valueOf(device.get("alarmStatus")));
+        // 获取设备状态
+        Object cusdeviceStatus = device.get("cusdeviceStatus");
+        if (cusdeviceStatus != null) {
+            if (cusdeviceStatus instanceof JSONObject) {
+                JSONObject statusObj = (JSONObject) cusdeviceStatus;
+                // 根据新的状态字段进行判断
+                Integer alarmStatus = statusObj.getInt("scadaAlarm", 0);
+
+                log.debug("设备报警状态解析 - 报警状态: {}", alarmStatus);
+
+                // 报警状态为1的设备认为是报警设备
+                return alarmStatus == 1;
+            } else if (cusdeviceStatus instanceof Map) {
+                Map statusMap = (Map) cusdeviceStatus;
+                Integer alarmStatus = getIntegerValue(statusMap.get("scadaAlarm"), 0);
+
+                log.debug("设备报警状态解析 - 报警状态: {}", alarmStatus);
+
+                // 报警状态为1的设备认为是报警设备
+                return alarmStatus == 1;
+            }
+        }
+
+        // 如果无法解析状态信息，返回false
+        return false;
     }
+
+    /**
+     * 判断设备是否正常
+     *
+     * @param device 设备信息
+     * @return 是否正常
+     */
+    private boolean isNormalDevice(Map device) {
+        // 获取设备状态
+        Object cusdeviceStatus = device.get("cusdeviceStatus");
+        if (cusdeviceStatus != null) {
+            if (cusdeviceStatus instanceof JSONObject) {
+                JSONObject statusObj = (JSONObject) cusdeviceStatus;
+                // 根据新的状态字段进行判断
+                Integer configStatus = statusObj.getInt("cusdeviceConfigStatus", 0);
+                Integer alarmStatus = statusObj.getInt("scadaAlarm", 0);
+
+                log.debug("设备正常状态解析 - 配置状态: {}, 报警状态: {}", configStatus, alarmStatus);
+
+                // 已配置且无报警的设备认为是正常设备
+                return configStatus == 1 && alarmStatus == 0;
+            } else if (cusdeviceStatus instanceof Map) {
+                Map statusMap = (Map) cusdeviceStatus;
+                Integer configStatus = getIntegerValue(statusMap.get("cusdeviceConfigStatus"), 0);
+                Integer alarmStatus = getIntegerValue(statusMap.get("scadaAlarm"), 0);
+
+                log.debug("设备正常状态解析 - 配置状态: {}, 报警状态: {}", configStatus, alarmStatus);
+
+                // 已配置且无报警的设备认为是正常设备
+                return configStatus == 1 && alarmStatus == 0;
+            }
+        }
+
+        // 如果无法解析状态信息，使用原有的简单判断逻辑作为后备
+        return device.containsKey("status") && "1".equals(String.valueOf(device.get("status")));
+    }
+
 
     /**
      * 获取设备历史数据前缀URL地址
