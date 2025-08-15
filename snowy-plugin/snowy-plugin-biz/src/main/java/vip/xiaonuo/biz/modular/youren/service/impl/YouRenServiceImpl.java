@@ -113,24 +113,24 @@ public class YouRenServiceImpl implements YouRenService {
             throw new CommonException("获取token失败: " + e.getMessage());
         }
     }
-    
+
     @Override
     public List<Map<String, Object>> getDeviceUtilizationRate(String projectId) {
         log.info("开始获取设备稼动率信息，项目ID: {}", projectId);
         try {
             // 1. 获取项目下的所有设备信息
             List<Map> devices = getAllDevicesById(projectId);
-            
+
             // 2. 计算每个设备的稼动率信息
             List<Map<String, Object>> result = new ArrayList<>();
-            
+
             for (Map device : devices) {
                 Map<String, Object> deviceRateInfo = calculateDeviceUtilizationRate(device);
                 if (deviceRateInfo != null) {
                     result.add(deviceRateInfo);
                 }
             }
-            
+
             return result;
         } catch (Exception e) {
             log.error("获取设备稼动率信息过程中发生异常，项目ID: {}", projectId, e);
@@ -146,7 +146,7 @@ public class YouRenServiceImpl implements YouRenService {
             List<Map> devices = getAllDevicesById(projectId);
 
             List<String> categories = new ArrayList<>();
-            List<Double>  data      = new ArrayList<>();
+            List<Double> data = new ArrayList<>();
 
             for (Map device : devices) {
                 Map<String, Object> deviceRateInfo = calculateDeviceUtilizationRate(device);
@@ -156,10 +156,7 @@ public class YouRenServiceImpl implements YouRenService {
 
                     // 稼动率：把字符串转成 Double
                     Object rateObj = deviceRateInfo.get("稼动率");
-                    Double rateVal = rateObj == null ? 0.0
-                            : (rateObj instanceof Number)
-                            ? ((Number) rateObj).doubleValue()
-                            : Double.parseDouble(rateObj.toString());
+                    Double rateVal = rateObj == null ? 0.0 : (rateObj instanceof Number) ? ((Number) rateObj).doubleValue() : Double.parseDouble(rateObj.toString());
                     data.add(rateVal);
                 }
             }
@@ -196,34 +193,34 @@ public class YouRenServiceImpl implements YouRenService {
             // 计算运行时间和稼动率
             Map<String, Object> rateInfo = new HashMap<>();
             rateInfo.put("设备编号", cusdeviceNo);
-                Calendar calendar = Calendar.getInstance();
-                calendar.set(Calendar.HOUR_OF_DAY, 0);
-                calendar.set(Calendar.MINUTE, 0);
-                calendar.set(Calendar.SECOND, 0);
-                calendar.set(Calendar.MILLISECOND, 0);
-                long startTime = calendar.getTimeInMillis();
+            Calendar calendar = Calendar.getInstance();
+            calendar.set(Calendar.HOUR_OF_DAY, 0);
+            calendar.set(Calendar.MINUTE, 0);
+            calendar.set(Calendar.SECOND, 0);
+            calendar.set(Calendar.MILLISECOND, 0);
+            long startTime = calendar.getTimeInMillis();
 
-                calendar.set(Calendar.HOUR_OF_DAY, 23);
-                calendar.set(Calendar.MINUTE, 59);
-                calendar.set(Calendar.SECOND, 59);
-                calendar.set(Calendar.MILLISECOND, 999);
-                long endTime = calendar.getTimeInMillis();
-                // 计算运行时间（小时）
-                long firstTime = startTime;
-                long lastTime = endTime;
-                double runTimeHours = (lastTime - firstTime) / (1000.0 * 60 * 60);
+            calendar.set(Calendar.HOUR_OF_DAY, 23);
+            calendar.set(Calendar.MINUTE, 59);
+            calendar.set(Calendar.SECOND, 59);
+            calendar.set(Calendar.MILLISECOND, 999);
+            long endTime = calendar.getTimeInMillis();
+            // 计算运行时间（小时）
+            long firstTime = startTime;
+            long lastTime = endTime;
+            double runTimeHours = (lastTime - firstTime) / (1000.0 * 60 * 60);
 
-                // 稼动率 = 运行时间 / 10小时 （根据需求）
+            // 稼动率 = 运行时间 / 10小时 （根据需求）
             double utilizationRate = runTimeHours / 10.0;
 
-            double runTimeFmt   = Math.round(runTimeHours * 10) / 10.0;
-            double idleTimeFmt  = Math.round((24 - runTimeHours) * 10) / 10.0;
-            String rateFmt      = String.format("%.2f", utilizationRate);
-                rateInfo.put("运行状态","在线");
-                rateInfo.put("稼动率", rateFmt);
-                rateInfo.put("运行时间", runTimeFmt);
-                rateInfo.put("空闲时间", idleTimeFmt);
-            
+            double runTimeFmt = Math.round(runTimeHours * 10) / 10.0;
+            double idleTimeFmt = Math.round((24 - runTimeHours) * 10) / 10.0;
+            String rateFmt = String.format("%.2f", utilizationRate);
+            rateInfo.put("运行状态", "在线");
+            rateInfo.put("稼动率", rateFmt);
+            rateInfo.put("运行时间", runTimeFmt);
+            rateInfo.put("空闲时间", idleTimeFmt);
+
             return rateInfo;
         } catch (Exception e) {
             log.error("计算设备稼动率信息过程中发生异常，设备信息: {}", device, e);
@@ -770,13 +767,10 @@ public class YouRenServiceImpl implements YouRenService {
             Map<String, Object> series2 = new HashMap<>();
             series2.put("name", device2Name);
 
-            // 用于存储时间点的Set，确保时间点唯一
-            Set<String> timePoints = new LinkedHashSet<>();
-
-            // 用于存储每个设备的数据，按设备ID和变量ID分组
-            Map<String, List<Object>> deviceDataMap = new HashMap<>();
-            deviceDataMap.put(device1Id + "_" + dataPoint1Id, new ArrayList<>());
-            deviceDataMap.put(device2Id + "_" + dataPoint2Id, new ArrayList<>());
+            // 用于存储每个设备的数据，按4小时间隔分组
+            Map<String, Map<Integer, List<Double>>> deviceDataMap = new HashMap<>();
+            deviceDataMap.put(device1Id + "_" + dataPoint1Id, new HashMap<>());
+            deviceDataMap.put(device2Id + "_" + dataPoint2Id, new HashMap<>());
 
             // 处理每个设备的数据
             for (int i = 0; i < deviceDataList.size(); i++) {
@@ -792,26 +786,29 @@ public class YouRenServiceImpl implements YouRenService {
                     long time = dataPoint.getLong("time");
                     Object value = dataPoint.get("value");
 
-                    // 格式化时间点
-                    String timeStr = formatTimeForChart(time);
-                    timePoints.add(timeStr);
+                    // 计算4小时间隔的索引 (0-5，对应0:00, 4:00, 8:00, 12:00, 16:00, 20:00)
+                    int timeSlot = getTimeSlot(time);
 
-                    // 将数据添加到对应的设备组
-                    if (deviceDataMap.containsKey(deviceKey)) {
-                        deviceDataMap.get(deviceKey).add(value);
+                    // 将数值转换为Double类型
+                    Double doubleValue = convertToDouble(value);
+                    if (doubleValue != null) {
+                        deviceDataMap.get(deviceKey).computeIfAbsent(timeSlot, k -> new ArrayList<>()).add(doubleValue);
                     }
                 }
             }
 
-            // 将时间点转换为列表
-            categories.addAll(timePoints);
+            // 生成4小时间隔的时间点标签
+            categories = generateTimeCategories();
 
-            // 设置数据
+            // 计算每个时间间隔的平均值
             String device1Key = device1Id + "_" + dataPoint1Id;
             String device2Key = device2Id + "_" + dataPoint2Id;
 
-            series1.put("data", deviceDataMap.getOrDefault(device1Key, new ArrayList<>()));
-            series2.put("data", deviceDataMap.getOrDefault(device2Key, new ArrayList<>()));
+            List<Double> device1Averages = calculateAverages(deviceDataMap.get(device1Key));
+            List<Double> device2Averages = calculateAverages(deviceDataMap.get(device2Key));
+
+            series1.put("data", device1Averages);
+            series2.put("data", device2Averages);
 
             series.add(series1);
             series.add(series2);
@@ -819,7 +816,7 @@ public class YouRenServiceImpl implements YouRenService {
             result.put("categories", categories);
             result.put("series", series);
 
-            log.info("成功获取两个设备的历史数据用于图表显示，时间点数量: {}, 设备1数据点: {}, 设备2数据点: {}", categories.size(), deviceDataMap.getOrDefault(device1Key, new ArrayList<>()).size(), deviceDataMap.getOrDefault(device2Key, new ArrayList<>()).size());
+            log.info("成功获取两个设备的历史数据用于图表显示，时间点数量: {}, 设备1数据点: {}, 设备2数据点: {}", categories.size(), device1Averages.size(), device2Averages.size());
 
             return result;
 
@@ -877,5 +874,82 @@ public class YouRenServiceImpl implements YouRenService {
         int minute = calendar.get(Calendar.MINUTE);
 
         return String.format("%d：%02d", hour, minute);
+    }
+
+    /**
+     * 根据时间戳计算4小时间隔的索引
+     *
+     * @param timestamp 时间戳
+     * @return 时间间隔索引 (0-5，对应0:00, 4:00, 8:00, 12:00, 16:00, 20:00)
+     */
+    private int getTimeSlot(long timestamp) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTimeInMillis(timestamp);
+        int hour = calendar.get(Calendar.HOUR_OF_DAY);
+        return hour / 4;
+    }
+
+    /**
+     * 生成4小时间隔的时间点标签
+     *
+     * @return 时间点标签列表
+     */
+    private List<String> generateTimeCategories() {
+        List<String> categories = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            int hour = i * 4;
+            categories.add(String.format("%d:00", hour));
+        }
+        return categories;
+    }
+
+    /**
+     * 计算每个4小时间隔的平均值
+     *
+     * @param timeSlotData 按时间间隔分组的数据
+     * @return 平均值列表
+     */
+    private List<Double> calculateAverages(Map<Integer, List<Double>> timeSlotData) {
+        List<Double> averages = new ArrayList<>();
+
+        // 遍历7个时间间隔 (0-6)
+        for (int i = 0; i < 7; i++) {
+            List<Double> dataPoints = timeSlotData.get(i);
+            if (dataPoints != null && !dataPoints.isEmpty()) {
+                // 计算平均值
+                double sum = dataPoints.stream().mapToDouble(Double::doubleValue).sum();
+                double average = sum / dataPoints.size();
+                averages.add(Math.round(average * 100.0) / 100.0); // 保留两位小数
+            } else {
+                // 如果没有数据，设置为0
+                averages.add(0.0);
+            }
+        }
+
+        return averages;
+    }
+
+    /**
+     * 将对象转换为Double类型
+     *
+     * @param value 要转换的值
+     * @return Double值，如果转换失败返回null
+     */
+    private Double convertToDouble(Object value) {
+        if (value == null) {
+            return null;
+        }
+
+        try {
+            if (value instanceof Number) {
+                return ((Number) value).doubleValue();
+            } else if (value instanceof String) {
+                return Double.parseDouble((String) value);
+            }
+        } catch (NumberFormatException e) {
+            log.warn("无法将值转换为Double: {}", value);
+        }
+
+        return null;
     }
 }

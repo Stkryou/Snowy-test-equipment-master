@@ -97,6 +97,7 @@ public interface YouRenService {
      * @return 设备列表
      */
     List<Map> getAllDevicesById(String projectId);
+
     /**
      * 获取所有设备稼动率当天信息
      *
