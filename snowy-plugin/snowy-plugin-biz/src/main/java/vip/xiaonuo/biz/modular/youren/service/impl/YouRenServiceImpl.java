@@ -61,6 +61,93 @@ public class YouRenServiceImpl implements YouRenService {
 
     // 缓存过期时间：2小时
     private static final long TOKEN_CACHE_EXPIRE_TIME = 60 * 60 * 2;
+    // 数据缓存过期时间：30分钟
+    private static final long DATA_CACHE_EXPIRE_TIME = 60 * 30;
+
+    // Redis缓存Key前缀
+    private static final String CACHE_ORG_LIST_KEY = "YouRen:org:list:";
+    private static final String CACHE_DEVICE_LIST_KEY = "YouRen:device:list:";
+    private static final String CACHE_ALL_DEVICES_KEY = "YouRen:device:all:";
+    private static final String CACHE_DEVICE_STATISTICS_KEY = "YouRen:device:statistics:";
+    private static final String CACHE_DEVICE_DISPLAY_KEY = "YouRen:device:display:";
+    private static final String CACHE_HISTORY_SERVER_KEY = "YouRen:history:server:";
+
+    /**
+     * 生成默认组织列表数据
+     *
+     * @return 默认组织列表
+     */
+    private List<Map> getDefaultOrgList() {
+        List<Map> defaultOrgList = new ArrayList<>();
+        Map<String, Object> defaultOrg = new HashMap<>();
+        defaultOrg.put("projectId", "default");
+        defaultOrg.put("projectName", "默认组织");
+        defaultOrg.put("description", "系统默认组织，用于展示");
+        defaultOrgList.add(defaultOrg);
+        return defaultOrgList;
+    }
+
+    /**
+     * 生成默认设备列表数据
+     *
+     * @return 默认设备列表
+     */
+    private List<Map> getDefaultDeviceList() {
+        List<Map> defaultDevices = new ArrayList<>();
+        for (int i = 1; i <= 3; i++) {
+            Map<String, Object> device = new HashMap<>();
+            device.put("cusdeviceNo", "DEVICE_" + String.format("%03d", i));
+            device.put("cusdeviceName", "默认设备" + i);
+            device.put("projectId", "default");
+            device.put("deviceName", "默认网关" + i);
+            device.put("deviceNo", "GATEWAY_" + String.format("%03d", i));
+            device.put("templateId", "DEFAULT_TEMPLATE");
+
+            // 设备状态
+            Map<String, Object> status = new HashMap<>();
+            status.put("cusdeviceConfigStatus", 0);
+            status.put("onlineOffline", 0);
+            status.put("scadaAlarm", 0);
+            device.put("cusdeviceStatus", status);
+
+            defaultDevices.add(device);
+        }
+        return defaultDevices;
+    }
+
+    /**
+     * 生成默认设备统计数据
+     *
+     * @return 默认设备统计数据
+     */
+    private List<Map<String, String>> getDefaultDeviceStatistics() {
+        List<Map<String, String>> defaultStats = new ArrayList<>();
+        defaultStats.add(createStatisticItem("#67C23A", "在线设备", "0", "个"));
+        defaultStats.add(createStatisticItem("#409EFF", "正常设备", "0", "个"));
+        defaultStats.add(createStatisticItem("#E6A23C", "报警设备", "0", "个"));
+        defaultStats.add(createStatisticItem("#F56C6C", "今日报警数", "0", "次"));
+        return defaultStats;
+    }
+
+    /**
+     * 生成默认大屏展示设备列表
+     *
+     * @return 默认大屏展示设备列表
+     */
+    private List<Map<String, String>> getDefaultDeviceListForDisplay() {
+        List<Map<String, String>> defaultDisplayList = new ArrayList<>();
+        for (int i = 1; i <= 3; i++) {
+            Map<String, String> displayItem = new HashMap<>();
+            displayItem.put("设备状态", "离线");
+            displayItem.put("设备名称", "默认设备" + i);
+            displayItem.put("设备编号", "DEVICE_" + String.format("%03d", i));
+            displayItem.put("网关", "默认网关" + i);
+            displayItem.put("网关编号", "GATEWAY_" + String.format("%03d", i));
+            displayItem.put("设备模版", "DEFAULT_TEMPLATE");
+            defaultDisplayList.add(displayItem);
+        }
+        return defaultDisplayList;
+    }
 
     /**
      * 获取访问令牌
@@ -73,10 +160,14 @@ public class YouRenServiceImpl implements YouRenService {
 
         // 尝试从缓存获取token
         if (commonCacheOperator.hasKey(cacheKey)) {
-            String cachedToken = commonCacheOperator.get(cacheKey).toString();
-            return cachedToken;
+            try {
+                String cachedToken = commonCacheOperator.get(cacheKey).toString();
+                log.debug("从缓存获取token成功，租户ID: {}", tenApi.getCurrentTenId());
+                return cachedToken;
+            } catch (Exception e) {
+                log.warn("从缓存获取token失败，将重新请求，租户ID: {}", tenApi.getCurrentTenId(), e);
+            }
         }
-
 
         // 构建请求参数
         Map<String, String> requestBody = new HashMap<>();
@@ -106,6 +197,7 @@ public class YouRenServiceImpl implements YouRenService {
 
             // 缓存token
             commonCacheOperator.put(cacheKey, token, TOKEN_CACHE_EXPIRE_TIME);
+            log.info("token已存入缓存，租户ID: {}", tenApi.getCurrentTenId());
 
             return token;
 
@@ -246,6 +338,19 @@ public class YouRenServiceImpl implements YouRenService {
     public List<Map> orgPage() {
         log.info("开始获取组织列表，租户ID: {}", tenApi.getCurrentTenId());
 
+        String cacheKey = CACHE_ORG_LIST_KEY + tenApi.getCurrentTenId();
+
+        // 先尝试从缓存获取
+        if (commonCacheOperator.hasKey(cacheKey)) {
+            try {
+                @SuppressWarnings("unchecked") List<Map> cachedResult = (List<Map>) commonCacheOperator.get(cacheKey);
+                log.info("从缓存获取组织列表成功，租户ID: {}, 数据条数: {}", tenApi.getCurrentTenId(), cachedResult.size());
+                return cachedResult;
+            } catch (Exception e) {
+                log.warn("从缓存获取组织列表失败，将重新请求，租户ID: {}", tenApi.getCurrentTenId(), e);
+            }
+        }
+
         try {
             Map<String, Object> requestBody = new HashMap<>();
             requestBody.put("isTree", 0);
@@ -263,17 +368,38 @@ public class YouRenServiceImpl implements YouRenService {
             JSONArray orgList = responseJson.getJSONObject("data").getJSONArray("list");
             List<Map> result = JSONUtil.toList(orgList, Map.class);
 
+            // 将结果存入缓存
+            commonCacheOperator.put(cacheKey, result, DATA_CACHE_EXPIRE_TIME);
+            log.info("组织列表已存入缓存，租户ID: {}, 数据条数: {}", tenApi.getCurrentTenId(), result.size());
+
             return result;
 
         } catch (Exception e) {
-            log.error("获取组织列表过程中发生异常，租户ID: {}", tenApi.getCurrentTenId(), e);
-            throw new CommonException("获取组织列表失败: " + e.getMessage());
+            log.error("获取组织列表过程中发生异常，租户ID: {}, 返回默认数据", tenApi.getCurrentTenId(), e);
+            // 返回默认数据
+            List<Map> defaultResult = getDefaultOrgList();
+            log.warn("API调用失败，返回默认组织数据，租户ID: {}, 数据条数: {}", tenApi.getCurrentTenId(), defaultResult.size());
+            return defaultResult;
         }
     }
 
     @Override
     public Page<Map> devicePage(DeviceQueryParam deviceQueryParam) {
         log.info("开始获取设备列表，租户ID: {}, 查询参数: {}", tenApi.getCurrentTenId(), deviceQueryParam);
+
+        // 构建缓存key，包含查询参数
+        String cacheKey = CACHE_DEVICE_LIST_KEY + tenApi.getCurrentTenId() + ":" + ObjectUtil.defaultIfNull(deviceQueryParam.getProjectId(), "") + ":" + ObjectUtil.defaultIfNull(deviceQueryParam.getAllCusdeviceStatus(), "") + ":" + ObjectUtil.defaultIfNull(deviceQueryParam.getCusdeviceName(), "") + ":" + deviceQueryParam.getCurrent() + ":" + deviceQueryParam.getSize();
+
+        // 先尝试从缓存获取
+        if (commonCacheOperator.hasKey(cacheKey)) {
+            try {
+                @SuppressWarnings("unchecked") Page<Map> cachedResult = (Page<Map>) commonCacheOperator.get(cacheKey);
+                log.info("从缓存获取设备列表成功，租户ID: {}, 数据条数: {}", tenApi.getCurrentTenId(), cachedResult.getRecords().size());
+                return cachedResult;
+            } catch (Exception e) {
+                log.warn("从缓存获取设备列表失败，将重新请求，租户ID: {}", tenApi.getCurrentTenId(), e);
+            }
+        }
 
         try {
             Map<String, Object> requestBody = new HashMap<>();
@@ -311,18 +437,40 @@ public class YouRenServiceImpl implements YouRenService {
             page.setRecords(devices);
             page.setTotal(data.getLong("total", 0L));
 
+            // 将结果存入缓存
+            commonCacheOperator.put(cacheKey, page, DATA_CACHE_EXPIRE_TIME);
+            log.info("设备列表已存入缓存，租户ID: {}, 数据条数: {}", tenApi.getCurrentTenId(), devices.size());
 
             return page;
 
         } catch (Exception e) {
-            log.error("获取设备列表过程中发生异常，租户ID: {}", tenApi.getCurrentTenId(), e);
-            throw new CommonException("获取设备列表失败: " + e.getMessage());
+            log.error("获取设备列表过程中发生异常，租户ID: {}, 返回默认数据", tenApi.getCurrentTenId(), e);
+            // 返回默认数据
+            List<Map> defaultDevices = getDefaultDeviceList();
+            Page<Map> defaultPage = new Page<>(deviceQueryParam.getCurrent(), deviceQueryParam.getSize());
+            defaultPage.setRecords(defaultDevices);
+            defaultPage.setTotal(defaultDevices.size());
+            log.warn("API调用失败，返回默认设备分页数据，租户ID: {}, 数据条数: {}", tenApi.getCurrentTenId(), defaultDevices.size());
+            return defaultPage;
         }
     }
 
     @Override
     public List<Map> getAllDevices() {
         log.info("开始获取所有设备列表，租户ID: {}", tenApi.getCurrentTenId());
+
+        String cacheKey = CACHE_ALL_DEVICES_KEY + tenApi.getCurrentTenId();
+
+        // 先尝试从缓存获取
+        if (commonCacheOperator.hasKey(cacheKey)) {
+            try {
+                @SuppressWarnings("unchecked") List<Map> cachedResult = (List<Map>) commonCacheOperator.get(cacheKey);
+                log.info("从缓存获取所有设备列表成功，租户ID: {}, 数据条数: {}", tenApi.getCurrentTenId(), cachedResult.size());
+                return cachedResult;
+            } catch (Exception e) {
+                log.warn("从缓存获取所有设备列表失败，将重新请求，租户ID: {}", tenApi.getCurrentTenId(), e);
+            }
+        }
 
         try {
             // 不传任何参数，获取所有设备
@@ -346,12 +494,18 @@ public class YouRenServiceImpl implements YouRenService {
             JSONArray deviceList = data.getJSONArray("cusdeviceResponseDTO");
             List<Map> devices = JSONUtil.toList(deviceList, Map.class);
 
+            // 将结果存入缓存
+            commonCacheOperator.put(cacheKey, devices, DATA_CACHE_EXPIRE_TIME);
+            log.info("所有设备列表已存入缓存，租户ID: {}, 数据条数: {}", tenApi.getCurrentTenId(), devices.size());
 
             return devices;
 
         } catch (Exception e) {
-            log.error("获取所有设备列表过程中发生异常，租户ID: {}", tenApi.getCurrentTenId(), e);
-            throw new CommonException("获取所有设备列表失败: " + e.getMessage());
+            log.error("获取所有设备列表过程中发生异常，租户ID: {}, 返回默认数据", tenApi.getCurrentTenId(), e);
+            // 返回默认数据
+            List<Map> defaultResult = getDefaultDeviceList();
+            log.warn("API调用失败，返回默认设备数据，租户ID: {}, 数据条数: {}", tenApi.getCurrentTenId(), defaultResult.size());
+            return defaultResult;
         }
     }
 
@@ -364,6 +518,19 @@ public class YouRenServiceImpl implements YouRenService {
     @Override
     public List<Map<String, String>> getDeviceStatistics(String projectId) {
         log.info("开始获取设备统计信息，租户ID: {}, 项目ID: {}", tenApi.getCurrentTenId(), projectId);
+
+        String cacheKey = CACHE_DEVICE_STATISTICS_KEY + tenApi.getCurrentTenId() + ":" + projectId;
+
+        // 先尝试从缓存获取
+        if (commonCacheOperator.hasKey(cacheKey)) {
+            try {
+                @SuppressWarnings("unchecked") List<Map<String, String>> cachedResult = (List<Map<String, String>>) commonCacheOperator.get(cacheKey);
+                log.info("从缓存获取设备统计信息成功，租户ID: {}, 项目ID: {}, 数据条数: {}", tenApi.getCurrentTenId(), projectId, cachedResult.size());
+                return cachedResult;
+            } catch (Exception e) {
+                log.warn("从缓存获取设备统计信息失败，将重新计算，租户ID: {}, 项目ID: {}", tenApi.getCurrentTenId(), projectId, e);
+            }
+        }
 
         List<Map<String, String>> result = new ArrayList<>();
 
@@ -403,9 +570,16 @@ public class YouRenServiceImpl implements YouRenService {
 
                 log.info("设备统计完成，在线设备: {}, 正常设备: {}, 报警设备: {}, 今日报警: {}", onlineCount, normalCount, alarmCount, 0);
             }
+
+            // 将结果存入缓存
+            commonCacheOperator.put(cacheKey, result, DATA_CACHE_EXPIRE_TIME);
+            log.info("设备统计信息已存入缓存，租户ID: {}, 项目ID: {}", tenApi.getCurrentTenId(), projectId);
+
         } catch (Exception e) {
-            log.error("获取设备统计信息过程中发生异常，租户ID: {}, 项目ID: {}", tenApi.getCurrentTenId(), projectId, e);
+            log.error("获取设备统计信息过程中发生异常，租户ID: {}, 项目ID: {}, 返回默认数据", tenApi.getCurrentTenId(), projectId, e);
             // 发生异常时返回默认数据，不抛出异常影响前端显示
+            result = getDefaultDeviceStatistics();
+            log.warn("API调用失败，返回默认设备统计数据，租户ID: {}, 项目ID: {}", tenApi.getCurrentTenId(), projectId);
         }
 
         return result;
@@ -560,6 +734,19 @@ public class YouRenServiceImpl implements YouRenService {
     public String getHistoryServerAddress() {
         log.info("开始获取设备历史数据服务器地址，租户ID: {}", tenApi.getCurrentTenId());
 
+        String cacheKey = CACHE_HISTORY_SERVER_KEY + tenApi.getCurrentTenId();
+
+        // 先尝试从缓存获取
+        if (commonCacheOperator.hasKey(cacheKey)) {
+            try {
+                String cachedResult = commonCacheOperator.get(cacheKey).toString();
+                log.info("从缓存获取历史数据服务器地址成功，租户ID: {}, 地址: {}", tenApi.getCurrentTenId(), cachedResult);
+                return cachedResult;
+            } catch (Exception e) {
+                log.warn("从缓存获取历史数据服务器地址失败，将重新请求，租户ID: {}", tenApi.getCurrentTenId(), e);
+            }
+        }
+
         try {
             // 构建请求参数（空对象）
             Map<String, Object> requestBody = new HashMap<>();
@@ -581,12 +768,18 @@ public class YouRenServiceImpl implements YouRenService {
                 throw new CommonException("响应中未找到historyServerAddr");
             }
 
-            log.info("成功获取历史数据服务器地址: {}", historyServerAddr);
+            // 将结果存入缓存
+            commonCacheOperator.put(cacheKey, historyServerAddr, DATA_CACHE_EXPIRE_TIME);
+            log.info("历史数据服务器地址已存入缓存，租户ID: {}, 地址: {}", tenApi.getCurrentTenId(), historyServerAddr);
+
             return historyServerAddr;
 
         } catch (Exception e) {
-            log.error("获取历史数据服务器地址过程中发生异常，租户ID: {}", tenApi.getCurrentTenId(), e);
-            throw new CommonException("获取历史数据服务器地址失败: " + e.getMessage());
+            log.error("获取历史数据服务器地址过程中发生异常，租户ID: {}, 返回默认地址", tenApi.getCurrentTenId(), e);
+            // 返回默认的历史数据服务器地址
+            String defaultServerAddr = "https://history.mp.usr.cn";
+            log.warn("API调用失败，返回默认历史数据服务器地址: {}", defaultServerAddr);
+            return defaultServerAddr;
         }
     }
 
@@ -907,7 +1100,21 @@ public class YouRenServiceImpl implements YouRenService {
 
     @Override
     public List<Map> getAllDevicesById(String projectId) {
-        log.info("开始获取ID设备列表，租户ID: {}", tenApi.getCurrentTenId());
+        log.info("开始获取ID设备列表，租户ID: {}, 项目ID: {}", tenApi.getCurrentTenId(), projectId);
+
+        String cacheKey = CACHE_ALL_DEVICES_KEY + tenApi.getCurrentTenId() + ":project:" + projectId;
+
+        // 先尝试从缓存获取
+        if (commonCacheOperator.hasKey(cacheKey)) {
+            try {
+                @SuppressWarnings("unchecked") List<Map> cachedResult = (List<Map>) commonCacheOperator.get(cacheKey);
+                log.info("从缓存获取项目设备列表成功，租户ID: {}, 项目ID: {}, 数据条数: {}", tenApi.getCurrentTenId(), projectId, cachedResult.size());
+                return cachedResult;
+            } catch (Exception e) {
+                log.warn("从缓存获取项目设备列表失败，将重新请求，租户ID: {}, 项目ID: {}", tenApi.getCurrentTenId(), projectId, e);
+            }
+        }
+
         try {
             Map<String, Object> requestBody = new HashMap<>();
             // 设置较大的页面大小以获取所有设备
@@ -930,12 +1137,18 @@ public class YouRenServiceImpl implements YouRenService {
             JSONArray deviceList = data.getJSONArray("cusdeviceResponseDTO");
             List<Map> devices = JSONUtil.toList(deviceList, Map.class);
 
+            // 将结果存入缓存
+            commonCacheOperator.put(cacheKey, devices, DATA_CACHE_EXPIRE_TIME);
+            log.info("项目设备列表已存入缓存，租户ID: {}, 项目ID: {}, 数据条数: {}", tenApi.getCurrentTenId(), projectId, devices.size());
 
             return devices;
 
         } catch (Exception e) {
-            log.error("获取所有设备列表过程中发生异常，租户ID: {}", tenApi.getCurrentTenId(), e);
-            throw new CommonException("获取所有设备列表失败: " + e.getMessage());
+            log.error("获取项目设备列表过程中发生异常，租户ID: {}, 项目ID: {}, 返回默认数据", tenApi.getCurrentTenId(), projectId, e);
+            // 返回默认数据
+            List<Map> defaultResult = getDefaultDeviceList();
+            log.warn("API调用失败，返回默认项目设备数据，租户ID: {}, 项目ID: {}, 数据条数: {}", tenApi.getCurrentTenId(), projectId, defaultResult.size());
+            return defaultResult;
         }
     }
 
@@ -1061,6 +1274,19 @@ public class YouRenServiceImpl implements YouRenService {
     public List<Map<String, String>> getDeviceListForDisplay(String projectId) {
         log.info("开始获取大屏展示设备列表，组织ID: {}", projectId);
 
+        String cacheKey = CACHE_DEVICE_DISPLAY_KEY + tenApi.getCurrentTenId() + ":" + projectId;
+
+        // 先尝试从缓存获取
+        if (commonCacheOperator.hasKey(cacheKey)) {
+            try {
+                @SuppressWarnings("unchecked") List<Map<String, String>> cachedResult = (List<Map<String, String>>) commonCacheOperator.get(cacheKey);
+                log.info("从缓存获取大屏展示设备列表成功，组织ID: {}, 数据条数: {}", projectId, cachedResult.size());
+                return cachedResult;
+            } catch (Exception e) {
+                log.warn("从缓存获取大屏展示设备列表失败，将重新请求，组织ID: {}", projectId, e);
+            }
+        }
+
         try {
             // 调用现有的getAllDevicesById方法获取指定组织的设备列表
             List<Map> devices = getAllDevicesById(projectId);
@@ -1147,12 +1373,18 @@ public class YouRenServiceImpl implements YouRenService {
                 }
             }
 
-            log.info("成功获取大屏展示设备列表，组织ID: {}, 设备数量: {}", projectId, result.size());
+            // 将结果存入缓存
+            commonCacheOperator.put(cacheKey, result, DATA_CACHE_EXPIRE_TIME);
+            log.info("大屏展示设备列表已存入缓存，组织ID: {}, 设备数量: {}", projectId, result.size());
+
             return result;
 
         } catch (Exception e) {
-            log.error("获取大屏展示设备列表过程中发生异常，组织ID: {}", projectId, e);
-            throw new CommonException("获取大屏展示设备列表失败: " + e.getMessage());
+            log.error("获取大屏展示设备列表过程中发生异常，组织ID: {}, 返回默认数据", projectId, e);
+            // 返回默认数据
+            List<Map<String, String>> defaultResult = getDefaultDeviceListForDisplay();
+            log.warn("API调用失败，返回默认大屏展示设备数据，组织ID: {}, 数据条数: {}", projectId, defaultResult.size());
+            return defaultResult;
         }
     }
 }
