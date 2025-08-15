@@ -15,12 +15,15 @@ package vip.xiaonuo.erp.modular.erpproductproductplan.service;
 import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.erp.modular.erpproductproductplan.entity.ErpProductProductPlan;
 import vip.xiaonuo.erp.modular.erpproductproductplan.param.ErpProductProductPlanAddParam;
 import vip.xiaonuo.erp.modular.erpproductproductplan.param.ErpProductProductPlanEditParam;
 import vip.xiaonuo.erp.modular.erpproductproductplan.param.ErpProductProductPlanIdParam;
 import vip.xiaonuo.erp.modular.erpproductproductplan.param.ErpProductProductPlanPageParam;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -89,5 +92,21 @@ public interface ErpProductProductPlanService extends IService<ErpProductProduct
      * 生产工单是否已经生成
      */
     Boolean existProductOrder(String id);
+
+    /**
+     * 导入功能
+     *
+     * @author anran
+     * @date  2025/08/15 08:51
+     **/
+    JSONObject parseDefModel(MultipartFile file);
+
+    /**
+     * 获取模版
+     *
+     * @author anran
+     * @date  2025/08/15 08:51
+     **/
+    void getErpProductProductPlanTemplate(HttpServletResponse response) throws IOException;
 
 }

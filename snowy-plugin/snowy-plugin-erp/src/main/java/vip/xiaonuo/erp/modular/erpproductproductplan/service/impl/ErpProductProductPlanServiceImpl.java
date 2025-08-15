@@ -12,21 +12,32 @@
  */
 package vip.xiaonuo.erp.modular.erpproductproductplan.service.impl;
 
+import cn.afterturn.easypoi.cache.manager.POICacheManager;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.enums.CellExtraTypeEnum;
+import com.alibaba.excel.support.ExcelTypeEnum;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.common.util.CommonDownloadUtil;
+import vip.xiaonuo.common.util.CommonResponseUtil;
 import vip.xiaonuo.erp.modular.erpproductproductorder.contanst.ErpProductProductOrderContanst;
 import vip.xiaonuo.erp.modular.erpproductproductorder.entity.ErpProductProductOrder;
 import vip.xiaonuo.erp.modular.erpproductproductorder.service.ErpProductProductOrderService;
@@ -37,9 +48,11 @@ import vip.xiaonuo.erp.modular.erpproductproductplan.param.ErpProductProductPlan
 import vip.xiaonuo.erp.modular.erpproductproductplan.param.ErpProductProductPlanIdParam;
 import vip.xiaonuo.erp.modular.erpproductproductplan.param.ErpProductProductPlanPageParam;
 import vip.xiaonuo.erp.modular.erpproductproductplan.service.ErpProductProductPlanService;
+import vip.xiaonuo.erp.modular.erpproductproductplan.util.ParseExcelListener;
 import vip.xiaonuo.erp.modular.erpstock.entity.ErpStock;
 import vip.xiaonuo.erp.modular.erpstock.service.ErpStockService;
 
+import java.io.*;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -182,6 +195,146 @@ public class ErpProductProductPlanServiceImpl extends ServiceImpl<ErpProductProd
            return true;
        }
        return false;
+    }
+
+    @Override
+    public JSONObject parseDefModel(MultipartFile file) {
+        int successCount = 0;
+        int errorCount = 0;
+        JSONArray errorDetail = JSONUtil.createArray();
+        File tempFile = null;
+        try {
+            // 获取文件扩展名
+            String originalFilename = file.getOriginalFilename();
+            String fileExtension = "";
+            if (originalFilename != null && originalFilename.contains(".")) {
+                fileExtension = originalFilename.substring(originalFilename.lastIndexOf(".")).toLowerCase();
+            }
+
+            // 根据文件扩展名决定临时文件名
+            String tempFileName = "erpProductProductPlanTemplate" + fileExtension;
+
+            // 创建临时文件
+            tempFile = FileUtil.writeBytes(file.getBytes(), FileUtil.file(FileUtil.getTmpDir() +
+                    FileUtil.FILE_SEPARATOR + tempFileName));
+
+            // 通过魔数检测真实文件类型，显式设置 excelType，兼容扩展名与实际格式不一致的情况
+            List<ErpProductProductPlanAddParam> dataList;
+            try (BufferedInputStream bis = new BufferedInputStream(new FileInputStream(tempFile))) {
+                // 使用 POI FileMagic 检测魔数
+                org.apache.poi.poifs.filesystem.FileMagic fm = org.apache.poi.poifs.filesystem.FileMagic.valueOf(bis);
+                ExcelTypeEnum excelTypeEnum = (fm == org.apache.poi.poifs.filesystem.FileMagic.OLE2)
+                        ? ExcelTypeEnum.XLS
+                        : ExcelTypeEnum.XLSX; // 其余情况按 OOXML 处理
+
+                dataList = EasyExcel.read(bis)
+                        .excelType(excelTypeEnum)
+                        .head(ErpProductProductPlanAddParam.class)
+                        .registerReadListener(new ParseExcelListener<ErpProductProductPlanAddParam>())
+                        .extraRead(CellExtraTypeEnum.MERGE)
+                        .autoTrim(true)
+                        .ignoreEmptyRow(true)
+                        .sheet(0)
+                        .headRowNumber(1)
+                        .doReadSync();
+            }
+
+            if (ObjectUtil.isEmpty(dataList)) {
+                return JSONUtil.createObj()
+                        .set("success", false)
+                        .set("msg", "模板中无可导入的数据");
+            }
+
+            // 循环导入每一行数据
+            for (int index = 0; index < dataList.size(); index++) {
+                ErpProductProductPlanAddParam row = dataList.get(index);
+                try {
+                    String planNumber=row.getPlanNumber();
+                    String saleOrderNam = row.getSaleOrderName();
+                    String number = row.getNumber();
+                    Date startDate = row.getStartDate();
+                    Date endDate = row.getEndDate();
+                    String stockId = row.getStockId();
+
+
+
+                    // 必填校验（按现有模板：生产工单编号,客户编号）
+                    if (ObjectUtil.hasEmpty(planNumber,number)) {
+                        errorCount += 1;
+                        errorDetail.add(JSONUtil.createObj()
+                                .set("row", index + 2) // +2：Excel行号（包含表头）
+                                .set("msg", "必填字段存在空值：生产工单编号，客户编号"));
+                        continue;
+                    }
+
+                    // 检查是否已存在相同的number
+                    QueryWrapper<ErpProductProductPlan> checkWrapper = new QueryWrapper<ErpProductProductPlan>().checkSqlInjection();
+                    checkWrapper.lambda().eq(ErpProductProductPlan::getNumber, planNumber);
+                    if (this.exists(checkWrapper)) {
+                        errorCount += 1;
+                        errorDetail.add(JSONUtil.createObj()
+                                .set("row", index + 2)
+                                .set("msg", "生产任务编号已存在：" + planNumber));
+                        continue;
+                    }
+
+                    // 组装实体
+                    ErpProductProductPlan entity = new ErpProductProductPlan();
+                    entity.setNumber(planNumber);
+                    entity.setSaleOrderName(saleOrderNam);
+                    entity.setCustomNumber(number);
+                    entity.setStartDate(startDate);
+                    entity.setEndDate(endDate);
+                    entity.setStockId(stockId);
+                    log.debug("entity: " + entity);
+                    log.debug("entity: " + entity.getNumber());
+
+                    // 保存
+                    boolean ok = this.save(entity);
+                    if (ok) {
+                        successCount += 1;
+                    } else {
+                        errorCount += 1;
+                        errorDetail.add(JSONUtil.createObj()
+                                .set("row", index + 2)
+                                .set("msg", "保存失败"));
+                        log.error("保存失败 - 生成成品检验编码: " + number);
+                    }
+                } catch (Exception rowEx) {
+                    errorCount += 1;
+                    errorDetail.add(JSONUtil.createObj()
+                            .set("row", index + 2)
+                            .set("msg", "导入异常: " + rowEx.getMessage()));
+                }
+            }
+
+            return JSONUtil.createObj()
+                    .set("totalCount", dataList.size())
+                    .set("successCount", successCount)
+                    .set("errorCount", errorCount)
+                    .set("errorDetail", errorDetail)
+                    .set("success", true)
+                    .set("msg", "导入完成");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            log.error(">>> 质量任务模板导入失败：", e);
+            throw new CommonException("质量任务模板导入失败: " + e.getMessage());
+        } finally {
+            FileUtil.del(tempFile);
+        }
+    }
+
+    @Override
+    public void getErpProductProductPlanTemplate(HttpServletResponse response) throws IOException {
+        try {
+            InputStream inputStream = POICacheManager.getFile("erpProductProductPlanTemplate.xlsx");
+            byte[] bytes = IoUtil.readBytes(inputStream);
+            CommonDownloadUtil.download("成品检验导入模板.xlsx", bytes, response);
+        } catch (Exception e) {
+            log.error(">>> 下载成品检验导入模板失败：", e);
+            CommonResponseUtil.renderError(response, "下载成品检验导入模板失败");
+        }
     }
 
 }
