@@ -555,6 +555,7 @@ public class YouRenServiceImpl implements YouRenService {
      *
      * @return 历史数据服务器地址
      */
+    @Override
     public String getHistoryServerAddress() {
         log.info("开始获取设备历史数据服务器地址，租户ID: {}", tenApi.getCurrentTenId());
 

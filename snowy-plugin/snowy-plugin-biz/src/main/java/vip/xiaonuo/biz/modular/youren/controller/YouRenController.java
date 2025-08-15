@@ -40,7 +40,7 @@ import java.util.Map;
  * @date 2022/4/22 9:34
  **/
 @Slf4j
-@Tag(name = "人员控制器")
+@Tag(name = "有人云控制器")
 @ApiSupport(author = "SNOWY_TEAM", order = 9)
 @RestController
 @Validated

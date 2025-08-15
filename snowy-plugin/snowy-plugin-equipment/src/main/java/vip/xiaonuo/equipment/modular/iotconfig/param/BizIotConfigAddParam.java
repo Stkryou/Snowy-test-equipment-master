@@ -10,36 +10,41 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.biz.modular.youren.enums;
+package vip.xiaonuo.equipment.modular.iotconfig.param;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
-import vip.xiaonuo.common.exception.CommonException;
+import lombok.Setter;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import java.math.BigDecimal;
+import java.util.Date;
 
 /**
- * 角色分类枚举
+ * iot配置表添加参数
  *
- * @author xuyuxiang
- * @date 2022/4/21 19:56
+ * @author wsx
+ * @date  2025/08/14 10:12
  **/
 @Getter
-public enum BizRoleCategoryEnum {
+@Setter
+public class BizIotConfigAddParam {
 
-    /** 全局 */
-    GLOBAL("GLOBAL"),
+    /** APPKEY */
+    @Schema(description = "APPKEY")
+    private String 客户id;
 
-    /** 组织 */
-    ORG("ORG");
+    /** APPSecret */
+    @Schema(description = "APPSecret")
+    private String appSecret;
 
-    private final String value;
+    /** 平台类型(0:有人云) */
+    @Schema(description = "平台类型(0:有人云)")
+    private Integer platfromModel;
 
-    BizRoleCategoryEnum(String value) {
-        this.value = value;
-    }
+    /** 扩展信息 */
+    @Schema(description = "扩展信息")
+    private String extJson;
 
-    public static void validate(String value) {
-        boolean flag = GLOBAL.getValue().equals(value) || ORG.getValue().equals(value);
-        if(!flag) {
-            throw new CommonException("不支持的角色分类：{}", value);
-        }
-    }
 }

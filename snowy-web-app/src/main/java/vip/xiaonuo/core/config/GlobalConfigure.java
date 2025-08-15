@@ -183,7 +183,10 @@ public class GlobalConfigure implements WebMvcConfigurer {
             "/equipment/pushEquipmentData",
 
             /*有人Iot*/
-            "/youren/*"
+            "/youren/*",
+            /*方度*/
+            "/fangdu/*",
+
     };
 
     /**
