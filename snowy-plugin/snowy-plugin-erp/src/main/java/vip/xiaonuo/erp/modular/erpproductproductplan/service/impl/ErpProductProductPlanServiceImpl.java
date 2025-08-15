@@ -258,12 +258,12 @@ public class ErpProductProductPlanServiceImpl extends ServiceImpl<ErpProductProd
 
 
 
-                    // 必填校验（按现有模板：生产工单编号,客户编号）
-                    if (ObjectUtil.hasEmpty(planNumber,number)) {
+                    //必填校验（按现有模板：生产工单编号）
+                    if (ObjectUtil.hasEmpty(planNumber)) {
                         errorCount += 1;
                         errorDetail.add(JSONUtil.createObj()
                                 .set("row", index + 2) // +2：Excel行号（包含表头）
-                                .set("msg", "必填字段存在空值：生产工单编号，客户编号"));
+                                .set("msg", "必填字段存在空值：生产工单编号"));
                         continue;
                     }
 
@@ -286,13 +286,12 @@ public class ErpProductProductPlanServiceImpl extends ServiceImpl<ErpProductProd
                     entity.setStartDate(startDate);
                     entity.setEndDate(endDate);
                     entity.setStockId(stockId);
-                    log.debug("entity: " + entity);
-                    log.debug("entity: " + entity.getNumber());
 
                     // 保存
                     boolean ok = this.save(entity);
                     if (ok) {
                         successCount += 1;
+                        System.out.println("保存成功 - 生成成品检验编码: " + successCount);
                     } else {
                         errorCount += 1;
                         errorDetail.add(JSONUtil.createObj()

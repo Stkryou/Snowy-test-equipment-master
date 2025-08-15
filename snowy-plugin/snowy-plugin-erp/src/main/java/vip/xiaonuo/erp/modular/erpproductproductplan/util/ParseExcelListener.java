@@ -113,7 +113,6 @@ public class ParseExcelListener<T> extends AnalysisEventListener<T> {
         if (ErpProductProductPlanAddParam.class.isAssignableFrom(clazz)) {
             switch (columnIndex) {
                 case 0: return "planNumber";       // 第0列 -> 生产计划编号
-                case 1: return "saleOrderId";     // 第1列 -> 销售订单ID
                 case 2: return "saleOrderName";   // 第2列 -> 销售订单名称
                 case 3: return "number";         // 第3列 -> 客户编号
                 case 4: return "startDate";       // 第4列 -> 计划开始日期
