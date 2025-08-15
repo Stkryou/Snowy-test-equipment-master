@@ -128,4 +128,14 @@ public class YouRenController {
         return CommonResult.data(youRenService.getAllDevicesById(projectId));
     }
 
+    @Operation(summary = "获取大屏展示设备列表")
+    @GetMapping("/youren/getDeviceListForDisplay")
+    public CommonResult<List<Map<String, String>>> getDeviceListForDisplay(
+                                                                           @io.swagger.v3.oas.annotations.Parameter(description = "组织ID", required = true) String projectId) {
+        if (projectId == null || projectId.trim().isEmpty()) {
+            return CommonResult.error("组织ID不能为空");
+        }
+        return CommonResult.data(youRenService.getDeviceListForDisplay(projectId));
+    }
+
 }

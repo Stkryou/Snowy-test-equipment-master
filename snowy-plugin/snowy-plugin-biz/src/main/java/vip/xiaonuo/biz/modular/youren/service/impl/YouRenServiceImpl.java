@@ -952,4 +952,128 @@ public class YouRenServiceImpl implements YouRenService {
 
         return null;
     }
+
+    /**
+     * 安全地获取整数值
+     *
+     * @param value        要转换的值
+     * @param defaultValue 默认值
+     * @return 整数值，如果转换失败返回默认值
+     */
+    private Integer getIntegerValue(Object value, Integer defaultValue) {
+        if (value == null) {
+            return defaultValue;
+        }
+
+        try {
+            if (value instanceof Number) {
+                return ((Number) value).intValue();
+            } else if (value instanceof String) {
+                return Integer.parseInt((String) value);
+            }
+        } catch (NumberFormatException e) {
+            log.warn("无法将值转换为Integer: {}", value);
+        }
+
+        return defaultValue;
+    }
+
+    @Override
+    public List<Map<String, String>> getDeviceListForDisplay(String projectId) {
+        log.info("开始获取大屏展示设备列表，组织ID: {}", projectId);
+
+        try {
+            // 调用现有的getAllDevicesById方法获取指定组织的设备列表
+            List<Map> devices = getAllDevicesById(projectId);
+
+            List<Map<String, String>> result = new ArrayList<>();
+
+            if (devices != null && !devices.isEmpty()) {
+                for (Map device : devices) {
+                    Map<String, String> displayItem = new HashMap<>();
+
+                    // 获取设备状态
+                    Object cusdeviceStatus = device.get("cusdeviceStatus");
+                    String status = "离线";
+                    if (cusdeviceStatus != null) {
+                        if (cusdeviceStatus instanceof JSONObject) {
+                            JSONObject statusObj = (JSONObject) cusdeviceStatus;
+                            // 根据新的状态字段进行判断
+                            Integer configStatus = statusObj.getInt("cusdeviceConfigStatus", 0);
+                            Integer onlineStatus = statusObj.getInt("onlineOffline", 0);
+                            Integer alarmStatus = statusObj.getInt("scadaAlarm", 0);
+
+                            log.debug("设备状态解析 - 配置状态: {}, 在线状态: {}, 报警状态: {}", configStatus, onlineStatus, alarmStatus);
+
+                            // 优先级：报警 > 配置状态 > 在线状态
+                            if (alarmStatus == 1) {
+                                status = "变量报警";
+                            } else if (configStatus == 0) {
+                                status = "未配置";
+                            } else if (onlineStatus == 1) {
+                                status = "在线";
+                            } else {
+                                status = "离线";
+                            }
+                        } else if (cusdeviceStatus instanceof Map) {
+                            Map statusMap = (Map) cusdeviceStatus;
+                            Integer configStatus = getIntegerValue(statusMap.get("cusdeviceConfigStatus"), 0);
+                            Integer onlineStatus = getIntegerValue(statusMap.get("onlineOffline"), 0);
+                            Integer alarmStatus = getIntegerValue(statusMap.get("scadaAlarm"), 0);
+
+                            log.debug("设备状态解析 - 配置状态: {}, 在线状态: {}, 报警状态: {}", configStatus, onlineStatus, alarmStatus);
+
+                            // 优先级：报警 > 配置状态 > 在线状态
+                            if (alarmStatus == 1) {
+                                status = "变量报警";
+                            } else if (configStatus == 0) {
+                                status = "未配置";
+                            } else if (onlineStatus == 1) {
+                                status = "在线";
+                            } else {
+                                status = "离线";
+                            }
+                        }
+                    }
+                    displayItem.put("设备状态", status);
+
+                    // 获取设备名称
+                    Object cusdeviceName = device.get("cusdeviceName");
+                    String deviceName = cusdeviceName != null ? String.valueOf(cusdeviceName) : "未知设备";
+                    displayItem.put("设备名称", deviceName);
+
+                    // 获取设备编号
+                    Object cusdeviceNo = device.get("cusdeviceNo");
+                    String deviceNo = cusdeviceNo != null ? String.valueOf(cusdeviceNo) : "未知编号";
+                    displayItem.put("设备编号", deviceNo);
+
+
+                    // 获取网关名称
+                    Object gateway = device.get("deviceName");
+                    String gatewayInfo = gateway != null ? String.valueOf(gateway) : "未知网关";
+                    displayItem.put("网关", gatewayInfo);
+
+                    // 获取网关编号
+                    Object gatewayNo = device.get("deviceNo");
+                    String gatewayNoInfo = gatewayNo != null ? String.valueOf(gatewayNo) : "未知网关";
+                    displayItem.put("网关编号", gatewayNoInfo);
+
+                    // 获取设备模版
+                    Object deviceTemplate = device.get("templateId");
+                    String template = deviceTemplate != null ? String.valueOf(deviceTemplate) : "未知模版";
+                    displayItem.put("设备模版", template);
+
+
+                    result.add(displayItem);
+                }
+            }
+
+            log.info("成功获取大屏展示设备列表，组织ID: {}, 设备数量: {}", projectId, result.size());
+            return result;
+
+        } catch (Exception e) {
+            log.error("获取大屏展示设备列表过程中发生异常，组织ID: {}", projectId, e);
+            throw new CommonException("获取大屏展示设备列表失败: " + e.getMessage());
+        }
+    }
 }

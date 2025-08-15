@@ -114,4 +114,12 @@ public interface YouRenService {
      */
     Map<String, Object> getCursDeviceNameAndUtilizationRate(String projectId);
 
+    /**
+     * 根据组织ID查询设备列表，过滤出当前组织的所有设备并返回大屏展示格式
+     *
+     * @param projectId 组织ID
+     * @return 大屏展示格式的设备列表
+     */
+    List<Map<String, String>> getDeviceListForDisplay(String projectId);
+
 }
