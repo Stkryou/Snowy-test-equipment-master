@@ -85,7 +85,8 @@ public class YouRenServiceImpl implements YouRenService {
 
         try {
             // 发送HTTP请求获取token
-            String response = HttpUtil.createPost(TOKEN_URL).header("Content-Type", "application/json").body(JSONUtil.toJsonStr(requestBody)).execute().body();
+            String response = HttpUtil.createPost(TOKEN_URL).header("Content-Type", "application/json").body(JSONUtil.toJsonStr(requestBody)).timeout(30000) // 设置30秒超时
+                    .execute().body();
 
             JSONObject responseJson = JSONUtil.toBean(response, JSONObject.class);
 
@@ -238,7 +239,7 @@ public class YouRenServiceImpl implements YouRenService {
         String token = getToken();
         log.debug("使用token构建认证请求: {}", token);
 
-        return HttpUtil.createPost(url).header("X-Access-Token", token).header("Content-Type", "application/json");
+        return HttpUtil.createPost(url).header("X-Access-Token", token).header("Content-Type", "application/json").timeout(30000); // 设置30秒超时
     }
 
     @Override

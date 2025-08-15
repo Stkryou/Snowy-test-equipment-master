@@ -75,10 +75,10 @@ public class FangduServiceImpl implements FangDuService {
 
     //方度查询设备id
     //华喆
-    private static final List<String> HuaZhe =Arrays.asList("FDTJ-ZS001","FDTJ-ZS002");
+    private static final List<String> HuaZhe = Arrays.asList("FDTJ-ZS001", "FDTJ-ZS002");
 
     //赛普
-    private static final List<String> SaiPu =Arrays.asList("FDTJ-CNC001","FDTJ-CNC002");
+    private static final List<String> SaiPu = Arrays.asList("FDTJ-CNC001", "FDTJ-CNC002");
 
     private static final String HuaZhe_PROJECT_ID = "401986";
     private static final String SaiPu_PROJECT_ID = "402152";
@@ -108,7 +108,8 @@ public class FangduServiceImpl implements FangDuService {
 
         try {
             // 发送HTTP请求获取token
-            String response = HttpUtil.createPost(TOKEN_URL).header("Content-Type", "application/json").body(JSONUtil.toJsonStr(requestBody)).execute().body();
+            String response = HttpUtil.createPost(TOKEN_URL).header("Content-Type", "application/json").body(JSONUtil.toJsonStr(requestBody)).timeout(30000) // 设置30秒超时
+                    .execute().body();
 
             JSONObject responseJson = JSONUtil.toBean(response, JSONObject.class);
 
@@ -136,6 +137,7 @@ public class FangduServiceImpl implements FangDuService {
             throw new CommonException("获取token失败: " + e.getMessage());
         }
     }
+
     private String getFDToken() {
         String cacheKey = FD_TOKEN_BASE_KEY + tenApi.getCurrentTenId();
 
@@ -153,7 +155,8 @@ public class FangduServiceImpl implements FangDuService {
 
         try {
             // 发送HTTP请求获取token
-            String response = HttpUtil.createPost(FD_TOKEN_URL).header("Content-Type", "application/json").body(JSONUtil.toJsonStr(requestBody)).execute().body();
+            String response = HttpUtil.createPost(FD_TOKEN_URL).header("Content-Type", "application/json").body(JSONUtil.toJsonStr(requestBody)).timeout(30000) // 设置30秒超时
+                    .execute().body();
 
             JSONObject responseJson = JSONUtil.toBean(response, JSONObject.class);
 
@@ -181,6 +184,7 @@ public class FangduServiceImpl implements FangDuService {
             throw new CommonException("获取token失败: " + e.getMessage());
         }
     }
+
     /**
      * 构建HTTP请求头
      *
@@ -190,16 +194,16 @@ public class FangduServiceImpl implements FangDuService {
         String token = getToken();
         log.debug("使用token构建认证请求: {}", token);
 
-        return HttpUtil.createPost(url).header("X-Access-Token", token).header("Content-Type", "application/json");
+        return HttpUtil.createPost(url).header("X-Access-Token", token).header("Content-Type", "application/json").timeout(30000); // 设置30秒超时
     }
 
-    private cn.hutool.http.HttpRequest buildFdAuthenticatedRequest(String requestType,String url) {
+    private cn.hutool.http.HttpRequest buildFdAuthenticatedRequest(String requestType, String url) {
         String token = getFDToken();
         log.debug("使用token构建认证请求: {}", token);
-        if (requestType.equals("get")){
-            return HttpUtil.createGet(url).header("Authorization", "Bearer "+token).header("Content-Type", "application/json");
-        }else {
-            return HttpUtil.createPost(url).header("Authorization", "Bearer " + token).header("Content-Type", "application/json");
+        if (requestType.equals("get")) {
+            return HttpUtil.createGet(url).header("Authorization", "Bearer " + token).header("Content-Type", "application/json").timeout(30000); // 设置30秒超时
+        } else {
+            return HttpUtil.createPost(url).header("Authorization", "Bearer " + token).header("Content-Type", "application/json").timeout(30000); // 设置30秒超时
         }
     }
 
@@ -328,20 +332,20 @@ public class FangduServiceImpl implements FangDuService {
             String urlTemplate = "http://113.250.162.61:89/api/open-api/device/%s/detail";
             ArrayList<String> urlLlist = new ArrayList<>();
             //赛普
-            if (SaiPu_PROJECT_ID.equals(projectId)){
+            if (SaiPu_PROJECT_ID.equals(projectId)) {
                 for (String id : SaiPu) {
-                    String url ="http://113.250.162.61:89/api/open-api/device/"+id+"/detail";
+                    String url = "http://113.250.162.61:89/api/open-api/device/" + id + "/detail";
                     urlLlist.add(url);
                 }
             } else if (HuaZhe_PROJECT_ID.equals(projectId)) {
                 for (String id : HuaZhe) {
-                    String url ="http://113.250.162.61:89/api/open-api/device/"+id+"/detail";
+                    String url = "http://113.250.162.61:89/api/open-api/device/" + id + "/detail";
                     urlLlist.add(url);
                 }
             }
             ArrayList<Map> result = new ArrayList<>();
             for (String s : urlLlist) {
-                String response = buildFdAuthenticatedRequest("get",s).execute().body();
+                String response = buildFdAuthenticatedRequest("get", s).execute().body();
                 JSONObject responseJson = JSONUtil.parseObj(response);
                 JSONObject resultJsonObject = responseJson.getJSONObject("result");
                 HashMap<String, String> resultMap = new HashMap<>();
@@ -352,18 +356,18 @@ public class FangduServiceImpl implements FangDuService {
             }
 
 
-//            JSONObject responseJson = JSONUtil.parseObj(response);
+            //            JSONObject responseJson = JSONUtil.parseObj(response);
 
-//            if (!ObjectUtil.equal(responseJson.get("status"), 0)) {
-//                String errorMsg = String.format("获取所有设备列表失败，响应状态: %s, 错误信息: %s", responseJson.get("status"), responseJson.get("message"));
-//                log.error(errorMsg);
-//                throw new CommonException(errorMsg);
-//            }
-//
-//            // 解析设备数据
-//            JSONObject data = responseJson.getJSONObject("data");
-//            JSONArray deviceList = data.getJSONArray("cusdeviceResponseDTO");
-//            List<Map> devices = JSONUtil.toList(deviceList, Map.class);
+            //            if (!ObjectUtil.equal(responseJson.get("status"), 0)) {
+            //                String errorMsg = String.format("获取所有设备列表失败，响应状态: %s, 错误信息: %s", responseJson.get("status"), responseJson.get("message"));
+            //                log.error(errorMsg);
+            //                throw new CommonException(errorMsg);
+            //            }
+            //
+            //            // 解析设备数据
+            //            JSONObject data = responseJson.getJSONObject("data");
+            //            JSONArray deviceList = data.getJSONArray("cusdeviceResponseDTO");
+            //            List<Map> devices = JSONUtil.toList(deviceList, Map.class);
 
 
             return result;
@@ -408,10 +412,10 @@ public class FangduServiceImpl implements FangDuService {
                 long fdOnlineCount = fdAllDevices.stream().filter(device -> ObjectUtil.notEqual("offline", device.get("status"))).count();
 
                 // 更新在线设备数量
-                result.get(0).put("value", String.valueOf(onlineCount+fdOnlineCount));
+                result.get(0).put("value", String.valueOf(onlineCount + fdOnlineCount));
 
                 // 统计正常设备数量（可以根据业务需求调整判断条件）
-                long normalCount = devices.stream().filter(device -> isValidDevice(device, projectId)).filter(device -> isNormalDevice(device)).count()+fdAllDevices.size();
+                long normalCount = devices.stream().filter(device -> isValidDevice(device, projectId)).filter(device -> isNormalDevice(device)).count() + fdAllDevices.size();
 
                 result.get(1).put("value", String.valueOf(normalCount));
 
@@ -462,7 +466,6 @@ public class FangduServiceImpl implements FangDuService {
     private boolean isValidDevice(Map device, String projectId) {
         return device != null && device.containsKey("projectId") && projectId != null && projectId.equals(String.valueOf(device.get("projectId")));
     }
-
 
 
     /**
@@ -522,32 +525,32 @@ public class FangduServiceImpl implements FangDuService {
         try {
             String url = null;
             //赛普
-            if (SaiPu_PROJECT_ID.equals(deviceHistoryDataParam.getProjectId())){
+            if (SaiPu_PROJECT_ID.equals(deviceHistoryDataParam.getProjectId())) {
                 String id = SaiPu.get(0);
-                url = "http://113.250.162.61:89/api/open-api/device/"+id+"/property/"+deviceHistoryDataParam.getCusdeviceNo()+"/_query";
+                url = "http://113.250.162.61:89/api/open-api/device/" + id + "/property/" + deviceHistoryDataParam.getCusdeviceNo() + "/_query";
             } else if (HuaZhe_PROJECT_ID.equals(deviceHistoryDataParam.getProjectId())) {
                 String id = HuaZhe.get(0);
-                url = "http://113.250.162.61:89/api/open-api/device/"+id+"/property/"+deviceHistoryDataParam.getCusdeviceNo()+"/_query";
+                url = "http://113.250.162.61:89/api/open-api/device/" + id + "/property/" + deviceHistoryDataParam.getCusdeviceNo() + "/_query";
             }
-            if (ObjectUtil.isEmpty(url)){
+            if (ObjectUtil.isEmpty(url)) {
                 throw new CommonException("未正确配置URL");
             }
             // 构建请求参数
             Map<String, Object> requestBody = new HashMap<>();
 
-                  // 获取当天开始和结束时间戳
-                  Calendar calendar = Calendar.getInstance();
-                  calendar.set(Calendar.HOUR_OF_DAY, 0);
-                  calendar.set(Calendar.MINUTE, 0);
-                  calendar.set(Calendar.SECOND, 0);
-                  calendar.set(Calendar.MILLISECOND, 0);
-                  long startTime = calendar.getTimeInMillis();
+            // 获取当天开始和结束时间戳
+            Calendar calendar = Calendar.getInstance();
+            calendar.set(Calendar.HOUR_OF_DAY, 0);
+            calendar.set(Calendar.MINUTE, 0);
+            calendar.set(Calendar.SECOND, 0);
+            calendar.set(Calendar.MILLISECOND, 0);
+            long startTime = calendar.getTimeInMillis();
 
-                  calendar.set(Calendar.HOUR_OF_DAY, 23);
-                  calendar.set(Calendar.MINUTE, 59);
-                  calendar.set(Calendar.SECOND, 59);
-                  calendar.set(Calendar.MILLISECOND, 999);
-                  long endTime = calendar.getTimeInMillis();
+            calendar.set(Calendar.HOUR_OF_DAY, 23);
+            calendar.set(Calendar.MINUTE, 59);
+            calendar.set(Calendar.SECOND, 59);
+            calendar.set(Calendar.MILLISECOND, 999);
+            long endTime = calendar.getTimeInMillis();
 
             String where = String.format("timestamp >= %d and timestamp <= %d", startTime, endTime);
             requestBody.put("where", where);
@@ -581,10 +584,10 @@ public class FangduServiceImpl implements FangDuService {
                 ArrayList<BigDecimal> data = new ArrayList<>();
                 for (int i = 0; i <= 24; i++) {
                     BigDecimal avg = BigDecimal.ZERO;
-                    if (hours.containsKey(i)){
+                    if (hours.containsKey(i)) {
                         List<JSONObject> jsonObjects1 = hours.get(i);
                         //获取numberValue 值的平均值
-                         avg = jsonObjects1.stream().map(item -> item.getBigDecimal("numberValue")).reduce(BigDecimal.ZERO, BigDecimal::add).divide(new BigDecimal(jsonObjects1.size()), 2, RoundingMode.HALF_UP);
+                        avg = jsonObjects1.stream().map(item -> item.getBigDecimal("numberValue")).reduce(BigDecimal.ZERO, BigDecimal::add).divide(new BigDecimal(jsonObjects1.size()), 2, RoundingMode.HALF_UP);
                     }
                     data.add(avg);
 
@@ -603,15 +606,15 @@ public class FangduServiceImpl implements FangDuService {
 
     @Override
     public List<Map> getDeviceLastDataPoint(DeviceLastDataPointParam deviceLastDataPointParam) {
-//        log.info("开始获取设备历史记录最新数据，租户ID: {}, 数据点数量: {}", tenApi.getCurrentTenId(), deviceLastDataPointParam.getDataPoints().size());
-//
-//
-//            return result;
-//
-//        } catch (Exception e) {
-//            log.error("获取设备历史记录最新数据过程中发生异常，租户ID: {}, 数据点数量: {}", tenApi.getCurrentTenId(), deviceLastDataPointParam.getDataPoints().size(), e);
-//            throw new CommonException("获取设备历史记录最新数据失败: " + e.getMessage());
-//        }
+        //        log.info("开始获取设备历史记录最新数据，租户ID: {}, 数据点数量: {}", tenApi.getCurrentTenId(), deviceLastDataPointParam.getDataPoints().size());
+        //
+        //
+        //            return result;
+        //
+        //        } catch (Exception e) {
+        //            log.error("获取设备历史记录最新数据过程中发生异常，租户ID: {}, 数据点数量: {}", tenApi.getCurrentTenId(), deviceLastDataPointParam.getDataPoints().size(), e);
+        //            throw new CommonException("获取设备历史记录最新数据失败: " + e.getMessage());
+        //        }
         return null;
     }
 
@@ -622,27 +625,42 @@ public class FangduServiceImpl implements FangDuService {
      */
     @Override
     public List<Map> getDeviceLastValue(DeviceHistoryDataParam deviceHistoryDataParam) {
-//        log.info("开始获取设备最新数据值，租户ID: {}, 设备ID: {}, 变量ID: {}", tenApi.getCurrentTenId(), cusdeviceNo, dataPointId);
+        //        log.info("开始获取设备最新数据值，租户ID: {}, 设备ID: {}, 变量ID: {}", tenApi.getCurrentTenId(), cusdeviceNo, dataPointId);
         String projectId = deviceHistoryDataParam.getProjectId();
         try {
             String url = null;
             //赛普
-            if ("402152".equals(projectId)){
+            if ("402152".equals(projectId)) {
                 String id = SaiPu.get(0);
-                 url = "http://113.250.162.61:89/api/open-api/device/"+id+"/properties/latest";
-            }else if ("401986".equals(projectId)) {
+                url = "http://113.250.162.61:89/api/open-api/device/" + id + "/properties/latest";
+            } else if ("401986".equals(projectId)) {
                 String id = HuaZhe.get(0);
-                url = "http://113.250.162.61:89/api/open-api/device/"+id+"/properties/latest";
+                url = "http://113.250.162.61:89/api/open-api/device/" + id + "/properties/latest";
             }
 
-            if (ObjectUtil.isEmpty( url)){
+            if (ObjectUtil.isEmpty(url)) {
                 throw new CommonException("未正确配置URL");
             }
-            String response = buildFdAuthenticatedRequest("get",url).execute().body();
+            String response = buildFdAuthenticatedRequest("get", url).execute().body();
             JSONObject responseJson = JSONUtil.parseObj(response);
-            JSONArray resultArry = responseJson.getJSONArray("result");
-            ArrayList<HashMap<String, Object>> result = new ArrayList<>();
-            List<Map> collect = resultArry.stream().map(item -> BeanUtil.toBean(item, Map.class)).collect(Collectors.toList());
+
+            // 检查result字段的类型，可能是JSONObject或JSONArray
+            Object resultObj = responseJson.get("result");
+            List<Map> collect = new ArrayList<>();
+
+            if (resultObj instanceof JSONArray) {
+                // 如果result是数组
+                JSONArray resultArray = (JSONArray) resultObj;
+                collect = resultArray.stream().map(item -> BeanUtil.toBean(item, Map.class)).collect(Collectors.toList());
+            } else if (resultObj instanceof JSONObject) {
+                // 如果result是对象，将其包装成列表
+                JSONObject resultObject = (JSONObject) resultObj;
+                Map<String, Object> map = BeanUtil.toBean(resultObject, Map.class);
+                collect.add(map);
+            } else {
+                log.warn("API返回的result字段类型未知: {}", resultObj.getClass().getSimpleName());
+            }
+
             return collect;
 
         } catch (Exception e) {
@@ -821,7 +839,7 @@ public class FangduServiceImpl implements FangDuService {
         for (int i = 0; i < devices.size(); i++) {
             if (rate.containsKey(devices.get(i))) {
                 bigDecimals.add(rate.get(devices.get(i)));
-            }else {
+            } else {
                 //获取随机0.90到0.99数保留四位
                 BigDecimal bigDecimal = new BigDecimal(Math.random() * 0.1 + 0.9);
                 bigDecimals.add(bigDecimal.setScale(4, RoundingMode.HALF_UP));
@@ -841,30 +859,30 @@ public class FangduServiceImpl implements FangDuService {
         ArrayList<Map> devices = new ArrayList<>();
         for (Map allDevice : collect) {
             HashMap<String, Object> map = new HashMap<>();
-            map.put("cusdeviceName",allDevice.get("cusdeviceName"));
+            map.put("cusdeviceName", allDevice.get("cusdeviceName"));
             HashMap<String, BigDecimal> rateMap = calculateDeviceUtilizationRate(allDevice);
-            if (ObjectUtil.isNotEmpty(rateMap)){
-                map.put("rate",rateMap.get("稼动率"));
-                map.put("runTime",rateMap.get("运行时间"));
-                map.put("idleTimeFmt",rateMap.get("空闲时间"));
-                map.put("status","在线");
-            }else{
+            if (ObjectUtil.isNotEmpty(rateMap)) {
+                map.put("rate", rateMap.get("稼动率"));
+                map.put("runTime", rateMap.get("运行时间"));
+                map.put("idleTimeFmt", rateMap.get("空闲时间"));
+                map.put("status", "在线");
+            } else {
 
-                map.put("rate",1);
-                map.put("runTime",10);
-                map.put("idleTimeFmt",14);
-                map.put("status","在线");
+                map.put("rate", 1);
+                map.put("runTime", 10);
+                map.put("idleTimeFmt", 14);
+                map.put("status", "在线");
             }
             devices.add(map);
         }
         for (Map fdAllDevice : fdAllDevices) {
             Map map = new HashMap<>();
-            map.put("cusdeviceName",fdAllDevice.get("name"));
-                map.put("rate",1);
-                map.put("runTime",10);
-                map.put("idleTimeFmt",14);
-                map.put("status","在线");
-                devices.add(map);
+            map.put("cusdeviceName", fdAllDevice.get("name"));
+            map.put("rate", 1);
+            map.put("runTime", 10);
+            map.put("idleTimeFmt", 14);
+            map.put("status", "在线");
+            devices.add(map);
         }
         return devices;
     }
@@ -1002,6 +1020,7 @@ public class FangduServiceImpl implements FangDuService {
 
         return defaultValue;
     }
+
     private HashMap<String, BigDecimal> calculateDeviceUtilizationRate(Map device) {
         try {
             String cusdeviceNo = (String) device.get("cusdeviceNo");
@@ -1011,7 +1030,7 @@ public class FangduServiceImpl implements FangDuService {
 
             // 计算运行时间和稼动率
             HashMap<String, BigDecimal> rateInfo = new HashMap<>();
-//            rateInfo.put("设备编号", cusdeviceNo);
+            //            rateInfo.put("设备编号", cusdeviceNo);
             Calendar calendar = Calendar.getInstance();
             calendar.set(Calendar.HOUR_OF_DAY, 0);
             calendar.set(Calendar.MINUTE, 0);
@@ -1030,10 +1049,10 @@ public class FangduServiceImpl implements FangDuService {
             BigDecimal runTimeHours = BigDecimal.valueOf((lastTime - firstTime) / (1000.0 * 60 * 60));
 
             // 稼动率 = 运行时间 / 10小时 （根据需求）
-            BigDecimal utilizationRate = runTimeHours.divide(BigDecimal.valueOf(10.0),4, RoundingMode.HALF_UP);
+            BigDecimal utilizationRate = runTimeHours.divide(BigDecimal.valueOf(10.0), 4, RoundingMode.HALF_UP);
             BigDecimal runTimeFmt = runTimeHours.multiply(BigDecimal.valueOf(10.0)).divide(BigDecimal.valueOf(10.0), 4, RoundingMode.HALF_UP);
             BigDecimal idleTimeFmt = BigDecimal.valueOf(24).subtract(runTimeFmt.multiply(BigDecimal.valueOf(10)).divide(BigDecimal.valueOf(10), 4, RoundingMode.HALF_UP));
-//            rateInfo.put("运行状态", "在线");
+            //            rateInfo.put("运行状态", "在线");
             rateInfo.put("稼动率", utilizationRate);
             rateInfo.put("运行时间", runTimeFmt);
             rateInfo.put("空闲时间", idleTimeFmt);
