@@ -36,6 +36,10 @@
 						:selectedRowKeys="selectedRowKeys"
 						@batchCallBack="deleteBatchErpProductProductPlan"
 					/>
+					<a-button @click="handleImport">
+						<template #icon><import-outlined /></template>
+						<span>导入</span>
+					</a-button>
 				</a-space>
 			</template>
 			<template #bodyCell="{ column, record }">
@@ -65,12 +69,15 @@
 		</s-table>
 	</a-card>
 	<Form ref="formRef" @successful="tableRef.refresh(true)" />
+	<!-- 导入组件 -->
+	<Qualitymanagementimport ref="importRef" @importSuccess="handleImportSuccess" />
 </template>
 
 <script setup name="erpproductproductplan">
 	import tool from '@/utils/tool'
 	import { cloneDeep } from 'lodash-es'
-	import Form from './form.vue'
+  import Form from './form.vue'
+	import Qualitymanagementimport from './components/qualitymanagementimport.vue'
 	import erpProductProductPlanApi from '@/api/erp/erpProductProductPlanApi'
 	import { message } from 'ant-design-vue'
 	import { onMounted } from 'vue'
@@ -79,7 +86,8 @@
 	const searchFormState = ref({})
 	const searchFormRef = ref()
 	const tableRef = ref()
-	const formRef = ref()
+  const formRef = ref()
+	const importRef = ref()
 	const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 	//是否存在工单了
 	const existOrder = ref()
@@ -121,7 +129,7 @@
 			title: '操作',
 			dataIndex: 'action',
 			align: 'center',
-			width: '150px'
+			width: '180px'
 		})
 	}
 	const selectedRowKeys = ref([])
@@ -214,4 +222,15 @@
 			router.replace({ ...router.currentRoute.value, state: {} })
 		}
 	})
+
+	// 导入操作
+	const handleImport = () => {
+		importRef.value.onOpen()
+	}
+
+	// 处理导入成功
+	const handleImportSuccess = () => {
+		tableRef.value.refresh(true)
+	}
+
 </script>
