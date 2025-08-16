@@ -134,5 +134,4 @@ public class BizErpFinishProductInspectionRecordController {
     public CommonResult<Page<BizErpFinishProductInspectionRecord>> getAllIdByProduct(BizErpFinishProductInspectionRecordFindParam findParam) {
         return CommonResult.data(bizErpFinishProductInspectionRecordService.getAllIdByProduct(findParam));
     }
-
 }

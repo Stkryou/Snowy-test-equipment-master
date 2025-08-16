@@ -127,7 +127,7 @@ public class BizErpIncomingMaterialInspectionController {
      */
     @Operation(summary = "通过工单编号获取检验记录")
     @SaCheckPermission("/erp/erpincomingmaterialinspection/getAllIdByNumber")
-    @GetMapping("/erp/erpfinishproductinspectionrecord/getAllIdByNumber")
+    @GetMapping("/erp/erpincomingmaterialinspection/getAllIdByNumber")
     public CommonResult<Page<BizErpIncomingMaterialInspectionAddParam>> getAllIdByNumber(String incomingNumber) {
         return CommonResult.data(bizErpIncomingMaterialInspectionService.getAllIdByNumber(incomingNumber));
     }

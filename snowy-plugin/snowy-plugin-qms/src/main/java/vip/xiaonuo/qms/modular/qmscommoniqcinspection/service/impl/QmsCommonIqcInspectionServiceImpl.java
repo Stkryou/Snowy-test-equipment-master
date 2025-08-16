@@ -13,6 +13,7 @@
 package vip.xiaonuo.qms.modular.qmscommoniqcinspection.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -27,10 +28,7 @@ import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.qms.modular.qmscommoniqcinspection.entity.QmsCommonIqcInspection;
 import vip.xiaonuo.qms.modular.qmscommoniqcinspection.mapper.QmsCommonIqcInspectionMapper;
-import vip.xiaonuo.qms.modular.qmscommoniqcinspection.param.QmsCommonIqcInspectionAddParam;
-import vip.xiaonuo.qms.modular.qmscommoniqcinspection.param.QmsCommonIqcInspectionEditParam;
-import vip.xiaonuo.qms.modular.qmscommoniqcinspection.param.QmsCommonIqcInspectionIdParam;
-import vip.xiaonuo.qms.modular.qmscommoniqcinspection.param.QmsCommonIqcInspectionPageParam;
+import vip.xiaonuo.qms.modular.qmscommoniqcinspection.param.*;
 import vip.xiaonuo.qms.modular.qmscommoniqcinspection.service.QmsCommonIqcInspectionService;
 import vip.xiaonuo.qms.modular.qmscommoniqcitem.entity.QmsCommonIqcItem;
 import vip.xiaonuo.qms.modular.qmscommoniqcitem.param.QmsCommonIqcItemAddParam;
@@ -40,6 +38,7 @@ import vip.xiaonuo.qms.modular.qmscommonregistrationdetails.param.QmsCommonRegis
 
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * qms-IQC检验Service接口实现类
@@ -139,6 +138,52 @@ public class QmsCommonIqcInspectionServiceImpl extends ServiceImpl<QmsCommonIqcI
             throw new CommonException("qms-IQC检验不存在，id值为：{}", id);
         }
         return qmsCommonIqcInspection;
+    }
+
+    @Override
+    public Page<QmsCommonIqcInspectionAndItemParam> getInspectionAndItem(String id) {
+        // 查询主表信息
+        QmsCommonIqcInspection inspection = this.queryEntity(id);
+
+        // 查询明细表信息
+        List<QmsCommonIqcItem> itemList = itemService.lambdaQuery()
+                .eq(QmsCommonIqcItem::getInspectionId, id)
+                .list();
+
+        // 创建参数对象列表
+        List<QmsCommonIqcInspectionAndItemParam> paramList;
+
+        if (ObjectUtil.isNotEmpty(itemList)) {
+            // 如果存在明细项，为每个明细项创建一个参数对象，并添加递增序号
+            paramList = itemList.stream().map(item -> {
+                QmsCommonIqcInspectionAndItemParam param = new QmsCommonIqcInspectionAndItemParam();
+                // 拷贝主表属性到参数对象
+                BeanUtil.copyProperties(inspection, param, CopyOptions.create().ignoreNullValue());
+                // 拷贝明细属性到参数对象
+                BeanUtil.copyProperties(item, param, CopyOptions.create().ignoreNullValue());
+                return param;
+            }).collect(Collectors.toList());
+
+            // 为每个参数对象添加递增序号
+            for (int i = 0; i < paramList.size(); i++) {
+                paramList.get(i).setCode(i + 1);
+            }
+        } else {
+            // 如果没有明细项，只创建一个包含主表信息的参数对象
+            QmsCommonIqcInspectionAndItemParam param = new QmsCommonIqcInspectionAndItemParam();
+            BeanUtil.copyProperties(inspection, param, CopyOptions.create().ignoreNullValue());
+            param.setCode(1); // 单个数据序号为1
+            paramList = List.of(param);
+        }
+
+        // 构造分页对象
+        Page<QmsCommonIqcInspectionAndItemParam> page = new Page<>();
+        page.setCurrent(1L);
+        page.setSize(paramList.size());
+        page.setTotal(paramList.size());
+        page.setRecords(paramList);
+
+        return page;
     }
 
 }
