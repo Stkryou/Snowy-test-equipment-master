@@ -73,6 +73,13 @@ public class FangduServiceImpl implements FangDuService {
     private static final String DEVICE_LAST_DATA_POINT_URL = "https://openapi.mp.usr.cn/usrCloud/V6/cusdevice/getLastDataPoint";
 
 
+    private static final String CACHE_ORG_LIST_KEY = "YouRen:org:list:";
+    private static final String CACHE_DEVICE_LIST_KEY = "YouRen:device:list:";
+    private static final String CACHE_ALL_DEVICES_KEY = "YouRen:device:all:";
+    private static final String CACHE_DEVICE_STATISTICS_KEY = "YouRen:device:statistics:";
+    private static final String CACHE_DEVICE_DISPLAY_KEY = "YouRen:device:display:";
+    private static final String CACHE_HISTORY_SERVER_KEY = "YouRen:history:server:";
+
     //方度查询设备id
     //华喆
     private static final List<String> HuaZhe = Arrays.asList("FDTJ-ZS001", "FDTJ-ZS002");
@@ -84,6 +91,9 @@ public class FangduServiceImpl implements FangDuService {
     private static final String SaiPu_PROJECT_ID = "402152";
     // 缓存过期时间：2小时
     private static final long TOKEN_CACHE_EXPIRE_TIME = 60 * 60 * 2;
+
+    // 数据缓存过期时间：30分钟
+    private static final long DATA_CACHE_EXPIRE_TIME = 60 * 30;
 
     /**
      * 获取访问令牌
@@ -296,6 +306,18 @@ public class FangduServiceImpl implements FangDuService {
         log.info("开始获取所有设备列表，租户ID: {}", tenApi.getCurrentTenId());
 
         try {
+            String cacheKey = CACHE_ALL_DEVICES_KEY + tenApi.getCurrentTenId();
+
+            // 先尝试从缓存获取
+            if (commonCacheOperator.hasKey(cacheKey)) {
+                try {
+                    @SuppressWarnings("unchecked") List<Map> cachedResult = (List<Map>) commonCacheOperator.get(cacheKey);
+                    log.info("从缓存获取所有设备列表成功，租户ID: {}, 数据条数: {}", tenApi.getCurrentTenId(), cachedResult.size());
+                    return cachedResult;
+                } catch (Exception e) {
+                    log.warn("从缓存获取所有设备列表失败，将重新请求，租户ID: {}", tenApi.getCurrentTenId(), e);
+                }
+            }
             // 不传任何参数，获取所有设备
             Map<String, Object> requestBody = new HashMap<>();
             // 设置较大的页面大小以获取所有设备
@@ -316,7 +338,9 @@ public class FangduServiceImpl implements FangDuService {
             JSONObject data = responseJson.getJSONObject("data");
             JSONArray deviceList = data.getJSONArray("cusdeviceResponseDTO");
             List<Map> devices = JSONUtil.toList(deviceList, Map.class);
-
+// 将结果存入缓存
+            commonCacheOperator.put(cacheKey, devices, DATA_CACHE_EXPIRE_TIME);
+            log.info("所有设备列表已存入缓存，租户ID: {}, 数据条数: {}", tenApi.getCurrentTenId(), devices.size());
 
             return devices;
 
@@ -329,7 +353,6 @@ public class FangduServiceImpl implements FangDuService {
     public List<Map> getFdAllDevices(String projectId) {
         log.info("开始获取所有方度设备列表，租户ID: {}", tenApi.getCurrentTenId());
         try {
-            String urlTemplate = "http://113.250.162.61:89/api/open-api/device/%s/detail";
             ArrayList<String> urlLlist = new ArrayList<>();
             //赛普
             if (SaiPu_PROJECT_ID.equals(projectId)) {
