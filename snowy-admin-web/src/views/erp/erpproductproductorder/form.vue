@@ -32,7 +32,11 @@
 				</a-col>
 				<a-col :span="12">
 					<a-form-item label="工单状态：" name="state">
-						<a-input v-model:value="formData.state" placeholder="请输入工单状态" allow-clear />
+						<a-select v-model:value="formData.state" placeholder="请输入工单状态" allow-clear>
+							<a-select-option value="待启用">待启用</a-select-option>
+							<a-select-option value="待检验">待检验</a-select-option>
+							<a-select-option value="已完成">已完成</a-select-option>
+						</a-select>
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">

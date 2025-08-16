@@ -9,18 +9,13 @@
         <a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal">
             <a-row :gutter="16">
                 <a-col :span="12">
-                    <a-form-item label="生产工单编号：" name="productOrderNumber">
-                        <a-input v-model:value="formData.productOrderNumber" placeholder="请输入生产工单编号" allow-clear />
-                    </a-form-item>
-                </a-col>
-                <a-col :span="12">
                     <a-form-item label="备注：" name="remark">
                         <a-input v-model:value="formData.remark" placeholder="请输入备注" allow-clear />
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
-                    <a-form-item label="检验完成日期：" name="检验完成日期">
-                        <a-date-picker v-model:value="formData.检验完成日期" value-format="YYYY-MM-DD HH:mm:ss" show-time placeholder="请选择检验完成日期" style="width: 100%" />
+                    <a-form-item label="检验完成日期：" name="completionDate">
+                        <a-date-picker v-model:value="formData.completionDate" value-format="YYYY-MM-DD HH:mm:ss" show-time placeholder="请选择检验完成日期" style="width: 100%" />
                     </a-form-item>
                 </a-col>
                 <a-col :span="12">
@@ -137,9 +132,12 @@
     // 打开抽屉
     const onOpen = (record) => {
         open.value = true
+       
         if (record) {
             let recordData = cloneDeep(record)
-            formData.value = Object.assign({}, recordData)
+            let data = Object.assign({}, recordData)
+            formData.value.productOrderNumber = data.id
+            console.log(formData.value,'222222222222222222222')
         }
     }
     // 关闭抽屉
