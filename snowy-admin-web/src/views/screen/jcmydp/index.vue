@@ -29,7 +29,7 @@
 				<!-- ①园区简介 -->
 				<div class="section park-intro">
 					<h3 style="font-size: 20px; text-align: center">金川镁业园区简介</h3>
-					<div class="section-content">
+					<div class="section-content" ref="sectionContentRef">
 						<textarea
 							v-if="isEditing.parkIntro && formData.parkIntroText"
 							v-model="formData.parkIntroText.configValue"
@@ -52,75 +52,9 @@
 					<div class="notice-style">
 						<Notice />
 					</div>
-					<!-- <h3 style="font-size: 20px; text-align: center">园区规划</h3> -->
-					<!-- <PublicBorderBox :width="'100%'" :height="data1.height" :title="'生产设施运行情况'">
-						<template #content>
-							<EchartsTable :headers="equipmentPollingColumns" :data="equipmentPollingData" />
-						</template>
-					</PublicBorderBox> -->
-					<!-- <div class="plan-content">
-						<div class="chart-row">
-							<div class="chart-wrapper">
-								<div class="chart-container">
-									<EchartsPie :data="pieData" class="chartEc-hartsPie" />
-								</div>
-								<div style="color: white; font-weight: bold; font-size: 24px">土地规划(公顷)</div>
-								<div class="data-display">
-									<div class="data-row">
-										<div class="data-value">30</div>
-										<div class="data-value">20</div>
-										<div class="data-value">15</div>
-									</div>
-									<div class="data-row">
-										<div class="data-label">规划面积</div>
-										<div class="data-label">建成面积</div>
-										<div class="data-label">工业用地</div>
-									</div>
-								</div>
-							</div>
-							<div class="chart-wrapper">
-								<div class="chart-container">
-									<EchartsPie :data="pieData1" class="chartEc-hartsPie" />
-								</div>
-								<div style="color: white; font-weight: bold; font-size: 24px">厂房规划(公顷)</div>
-								<div class="data-display">
-									<div class="data-row">
-										<div class="data-value">30</div>
-										<div class="data-value">10</div>
-										<div class="data-value">1.6</div>
-									</div>
-									<div class="data-row">
-										<div class="data-label">规划面积</div>
-										<div class="data-label">建成面积</div>
-										<div class="data-label">日用面积</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div> -->
 				</div>
 				<!-- ④企业库 -->
 				<div class="section company-info">
-					<!-- <a-card
-						style="width: 100%"
-						title="Card title"
-						:tab-list="tabList"
-						:active-tab-key="key"
-						@tabChange="(key) => onTabChange(key, 'key')"
-					>
-						<template #customTab="item">
-							<span v-if="item.key === 'tab1'">
-								<home-outlined />
-								{{ item.key }}
-							</span>
-						</template>
-						<template #extra>
-							<a href="#">More</a>
-						</template>
-						{{ contentList[key] }}
-					</a-card>
-					<br />
-					<br /> -->
 					<a-card
 						style="width: 100%; height: 100%"
 						:class="['custom-card', activeTabKey]"
@@ -142,17 +76,7 @@
 						<template v-else>
 							<p>通知公式内容</p>
 						</template>
-						<!-- <template #tabBarExtraContent>
-							<a href="#">More</a>
-						</template> -->
 					</a-card>
-					<!-- <h3 style="font-size: 20px; text-align: center">企业库</h3>
-					<div class="enterprise-stats">
-						<div v-for="(item, index) in enterpriseData" :key="index" class="stat-item">
-							<div class="stat-value">{{ item.value }}</div>
-							<div class="stat-label">{{ item.name }}</div>
-						</div>
-					</div> -->
 				</div>
 			</div>
 			<!-- 中间视屏区 -->
@@ -195,7 +119,12 @@
 			<div class="right-panel">
 				<div class="section industry-info">
 					<h3 style="font-size: 20px; text-align: center">荣誉介绍</h3>
-					<div class="vertical-image-container" ref="imageContainer" @scroll="handleScroll">
+					<div
+						class="vertical-image-container"
+						ref="imageContainer"
+						@mouseenter="pauseScroll"
+						@mouseleave="resumeScroll"
+					>
 						<div v-for="(img, index) in imageList" :key="img.id || index" class="single-image-wrapper">
 							<img :src="img.src" class="full-width-image" />
 							<div class="image-actions">
@@ -282,20 +211,6 @@
 	import { convertUrl } from '@/utils/apiAdaptive'
 	import bizEquipmentInspectionTaskApi from '@/api/biz/bizEquipmentInspectionTaskApi'
 	import { HomeOutlined } from '@ant-design/icons-vue'
-	// const tabList = [
-	// 	{
-	// 		key: 'tab1',
-	// 		tab: 'tab1'
-	// 	},
-	// 	{
-	// 		key: 'tab2',
-	// 		tab: 'tab2'
-	// 	}
-	// ]
-	// const contentList = {
-	// 	tab1: 'content1',
-	// 	tab2: 'content2'
-	// }
 	const tabListNoTitle = [
 		{
 			key: 'article',
@@ -394,6 +309,87 @@
 			// console.log(equipmentPollingData.value);
 		})
 	}
+	//新增滑动项
+	// 添加自动滚动相关代码
+	const imageContainer = ref(null)
+	const sectionContentRef = ref(null)
+	let textScrollInterval = null // 园区简介的滚动定时器
+	let imageScrollInterval = null // 荣誉照片的滚动定时器
+	const isImageScrolling = ref(false)
+	let scrollInterval = null
+	const startAutoScroll = () => {
+		// 园区简介的滚动逻辑
+		const textContainer = sectionContentRef.value
+		if (textContainer) {
+			// 确保内容高度大于容器高度
+			if (textContainer.scrollHeight > textContainer.clientHeight) {
+				// 清除之前的定时器
+				if (textScrollInterval) clearInterval(textScrollInterval)
+
+				textScrollInterval = setInterval(() => {
+					textContainer.scrollTop += 1
+					if (textContainer.scrollTop >= textContainer.scrollHeight - textContainer.clientHeight) {
+						textContainer.scrollTop = 0
+					}
+				}, 50)
+			}
+		}
+
+		/// 2. 荣誉照片的滚动逻辑（关键修正部分）
+  const imgContainer = imageContainer.value;
+  if (imgContainer && imageList.value.length > 1) {
+    // 等待图片完全加载和布局稳定
+    setTimeout(() => {
+      if (scrollInterval) clearInterval(scrollInterval);
+      
+      let isScrollingBack = false;
+      
+      scrollInterval = setInterval(() => {
+        // 当前滚动位置
+        const currentPos = imgContainer.scrollTop;
+        // 容器可视高度
+        const containerHeight = imgContainer.clientHeight;
+        // 总内容高度
+        const contentHeight = imgContainer.scrollHeight;
+        
+        // 已经滚动到底部（增加5px容错）
+        if (currentPos + containerHeight >= contentHeight - 5 && !isScrollingBack) {
+          isScrollingBack = true;
+          // 使用平滑动画回到顶部
+          imgContainer.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+          });
+          // 动画完成后重置状态
+          setTimeout(() => {
+            isScrollingBack = false;
+          }, 1000); // 这个时间应该大于滚动动画时间
+        } 
+        // 正常滚动（只有当不处于回滚状态时才滚动）
+        else if (!isScrollingBack) {
+          imgContainer.scrollTop += 1;
+        }
+      }, 30); // 滚动速度
+    }, 300); // 等待图片加载的延迟时间
+  }
+	}
+	const pauseScroll = () => {
+		if (textScrollInterval) {
+			clearInterval(textScrollInterval)
+			textScrollInterval = null
+		}
+		if (imageScrollInterval) {
+			clearInterval(imageScrollInterval)
+			imageScrollInterval = null
+		}
+	}
+
+	const resumeScroll = () => {
+		if (!textScrollInterval && !imageScrollInterval) {
+			startAutoScroll()
+		}
+	}
+
 	//新增与编辑状态
 	const textState = ref(false)
 	const videoState = ref(false)
@@ -414,16 +410,6 @@
 			configValue: []
 		}
 	})
-	// const pieData = ref([
-	// 	{ value: 40, name: 'A' },
-	// 	{ value: 20, name: 'B' },
-	// 	{ value: 40, name: 'F' }
-	// ])
-	// const pieData1 = ref([
-	// 	{ value: 50, name: 'C' },
-	// 	{ value: 30, name: 'D' },
-	// 	{ value: 20, name: 'E' }
-	// ])
 	const enterpriseData = ref([
 		{ name: '入驻企业', value: 120 },
 		{ name: '线上企业', value: 40 },
@@ -438,7 +424,6 @@
 	const videoInput = ref(null)
 	const imageInput = ref(null)
 	const showUploadButton = ref(false)
-	const imageContainer = ref(null)
 	const showDialog = ref(false)
 	const IsEditing = ref(false)
 	const newItem = ref({ name: '', path: '', external: false })
@@ -577,26 +562,48 @@
 		}
 		await configApi.deleteVideo(params)
 	}
-	const submitDataImg = async () => {
-		const params = new FormData()
-		params.append('id', formData.value.industryImages?.id || '')
-		params.append('configKey', formData.value.industryImages?.configKey || 'IMG')
-		params.append('configValue', JSON.stringify(formData.value.industryImages?.configValue) || '无图片')
-		params.append('category', 'SYS_SCREEN')
-		params.append('sortCode', 99)
-		params.append('imgState', imgState.value)
-		// 逐个添加文件
-		if (Array.isArray(submitFiles.value)) {
-			for (const file of submitFiles.value) {
-				params.append('files', file) // 'files' 是后端接收的字段名
-			}
-		} else if (submitFiles.value) {
-			params.append('files', submitFiles.value) // 单个文件
-		}
+	// const submitDataImg = async () => {
+	// 	const params = new FormData()
+	// 	params.append('id', formData.value.industryImages?.id || '')
+	// 	params.append('configKey', formData.value.industryImages?.configKey || 'IMG')
+	// 	params.append('configValue', JSON.stringify(formData.value.industryImages?.configValue) || '无图片')
+	// 	params.append('category', 'SYS_SCREEN')
+	// 	params.append('sortCode', 99)
+	// 	params.append('imgState', imgState.value)
+	// 	// 逐个添加文件
+	// 	if (Array.isArray(submitFiles.value)) {
+	// 		for (const file of submitFiles.value) {
+	// 			params.append('files', file) // 'files' 是后端接收的字段名
+	// 		}
+	// 	} else if (submitFiles.value) {
+	// 		params.append('files', submitFiles.value) // 单个文件
+	// 	}
 
-		await configApi.submitDataImg(params)
-		//清空内容
-		submitFiles.value = []
+	// 	await configApi.submitDataImg(params)
+	// 	//清空内容
+	// 	submitFiles.value = []
+	// }
+	const submitDataImg = async () => {
+		try {
+			const params = new FormData()
+			params.append('id', formData.value.industryImages?.id || '')
+			params.append('configKey', formData.value.industryImages?.configKey || 'IMG')
+			params.append('configValue', JSON.stringify(formData.value.industryImages?.configValue) || '[]')
+			params.append('category', 'SYS_SCREEN')
+			params.append('sortCode', 99)
+			params.append('imgState', imgState.value)
+			// 逐个添加文件
+			submitFiles.value.forEach((file) => {
+				params.append('files', file)
+			})
+			const response = await configApi.submitDataImg(params)
+			// 清空已上传文件
+			submitFiles.value = []
+			return response
+		} catch (error) {
+			console.error('提交图片数据失败:', error)
+			throw new Error('提交图片数据到服务器失败')
+		}
 	}
 	const deleteImgData = async (index) => {
 		const params = {
@@ -665,38 +672,53 @@
 	const deleteVideo = async () => {
 		await deleteVideoData()
 	}
-
 	const triggerImageUpload = () => imageInput.value.click()
+
 	const handleImageUpload = async (e) => {
 		const files = Array.from(e.target.files)
 		if (!files.length) return
-		for (const file of files) {
-			const validTypes = ['image/jpeg', 'image/png']
-			if (!validTypes.includes(file.type) || file.size > 2 * 1024 * 1024) continue
-			// const reader = new FileReader()
-			// reader.onload = event => {
-			// 	submitFiles.value.push(
-			// 		// {url: event.target.result,
-			// 		// name: file.name,
-			// 		// file}
-			// 		{file}
-			// 	)
-			// }
-			// reader.readAsDataURL(file)
-			submitFiles.value.push(file)
+		try {
+			// 清空之前的文件
+			submitFiles.value = []
+			for (const file of files) {
+				// 更严格的文件验证
+				const validTypes = ['image/jpeg', 'image/png', 'image/jpg']
+				const maxSize = 2 * 1024 * 1024 // 2MB
+				if (!validTypes.includes(file.type)) {
+					throw new Error(`文件 ${file.name} 类型不支持，请上传 JPEG 或 PNG 图片`)
+				}
+				if (file.size > maxSize) {
+					throw new Error(`文件 ${file.name} 大小超过限制 (2MB)`)
+				}
+				submitFiles.value.push(file)
+			}
+			e.target.value = '' // 清空input
+			// 显示上传状态
+			loadingImages.value = true
+			// 调用API上传
+			const response = await submitDataImg()
+			// 上传成功后刷新图片列表
+			if (response && response.success) {
+				await fetchAllImages()
+				message.success('图片上传成功')
+			}
+		} catch (error) {
+			console.error('上传图片失败:', error)
+			message.error(error.message || '图片上传失败，请重试')
+		} finally {
+			loadingImages.value = false
 		}
-		e.target.value = ''
-		await submitDataImg()
 	}
+
 	const deleteImage = async (index) => {
 		await deleteImgData(index)
 	}
-	const handleScroll = () => {
-		if (imageContainer.value) {
-			const { scrollTop, scrollHeight, clientHeight } = imageContainer.value
-			showUploadButton.value = scrollHeight - (scrollTop + clientHeight) < 50
-		}
-	}
+	// const handleScroll = () => {
+	// 	if (imageContainer.value) {
+	// 		const { scrollTop, scrollHeight, clientHeight } = imageContainer.value
+	// 		showUploadButton.value = scrollHeight - (scrollTop + clientHeight) < 50
+	// 	}
+	// }
 
 	const addNewItem = () => {
 		newItem.value = { name: '', path: '', external: false }
@@ -746,17 +768,24 @@
 			showUploadButton.value = true
 		}
 		getEquipmentPollingData()
+		setTimeout(() => {
+			startAutoScroll()
+		}, 1000)
 	})
 	onUnmounted(() => {
 		document.removeEventListener('fullscreenchange', fullscreenChangeHandler)
 		document.removeEventListener('webkitfullscreenchange', fullscreenChangeHandler)
+		if (scrollInterval) clearInterval(scrollInterval)
+		pauseScroll()
 	})
-	// onMounted(() =>{
-	// 	if(imageList.value.length > 0){
-	// 		fetchAllImages()
-	// 	}
-
-	// })
+	// 在图片列表更新时也重新启动滚动
+	watch(imageList, (newVal) => {
+		if (newVal.length > 1) {
+			startAutoScroll()
+		} else {
+			pauseScroll()
+		}
+	})
 </script>
 
 <style scoped>
@@ -812,6 +841,7 @@
 		gap: 20px;
 		overflow: hidden;
 		align-items: center;
+		background-color: #606266;
 	}
 
 	.left-panel,
@@ -859,12 +889,13 @@
 	}
 
 	.section.park-intro {
-		height: 30%;
+		height: 30%; /* 保持固定高度 */
 		border-radius: 10px;
 		padding: 18px;
 		font-size: large;
+		display: flex; /* 新增 */
+		flex-direction: column; /* 新增 */
 	}
-
 	.section.park-intro h3 {
 		position: sticky;
 		top: 0;
@@ -872,13 +903,27 @@
 	}
 
 	.section-content {
-		height: calc(100% - 20px);
-		overflow-y: auto;
+		height: calc(100% - 40px); /* 调整高度计算 */
+		overflow-y: auto; /* 确保垂直滚动 */
 		z-index: 1;
-		scrollbar-width: none;
-		-ms-overflow-style: none;
+		scrollbar-width: none; /* 更细的滚动条 */
+		-ms-overflow-style: none; /* IE隐藏滚动条 */
+		padding-right: 5px; /* 防止内容紧贴滚动条 */
+	}
+	/* 自定义滚动条样式 */
+	.section-content::-webkit-scrollbar {
+		width: 6px;
 	}
 
+	.section-content::-webkit-scrollbar-track {
+		background: rgba(255, 255, 255, 0.1);
+		border-radius: 3px;
+	}
+
+	.section-content::-webkit-scrollbar-thumb {
+		background-color: #05a6bf;
+		border-radius: 3px;
+	}
 	.display-content {
 		border-radius: 10px;
 		width: 100%;
@@ -1031,83 +1076,6 @@
 			height: 350px;
 		}
 	}
-	/* .plan-content {
-		display: flex;
-		flex-direction: column;
-		flex-wrap: nowrap;
-		width: 100%;
-		height: calc(100% - 40px);
-		padding: 1.5vh 0;
-		align-items: center;
-		justify-content: space-between;
-	}
-
-	.chart-row {
-		display: flex;
-		justify-content: space-between;
-		gap: 20px;
-		height: 100%;
-		width: 100%;
-	} */
-
-	/* .chart-wrapper {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		width: 100%;
-		height: 100%;
-		border-radius: 12px;
-		margin: 10px 0px 0px 0px;
-	} */
-
-	/* .chart-container {
-		width: 100%;
-		max-height: 300px;
-		display: flex;
-		flex-direction: row;
-		flex-wrap: wrap;
-	} */
-
-	/* .chartEc-hartsPie {
-		width: 100%;
-		height: 150px;
-		display: flex;
-		flex-direction: row;
-		flex-wrap: wrap;
-	} */
-
-	/* .data-display {
-		display: flex;
-		flex-direction: column;
-		width: 100%;
-		margin: 10px;
-		align-items: center;
-		justify-content: center;
-	}
-
-	.data-row {
-		padding: 10px;
-		display: flex;
-		justify-content: space-around;
-		width: 100%;
-	} */
-
-	/* .data-value {
-		font-size: 30px;
-		font-weight: bold;
-		color: #05a6bf;
-		text-align: center;
-		flex: 1;
-		padding: 5px 0;
-	}
-
-	.data-label {
-		font-size: 20px;
-		color: rgba(255, 255, 255, 0.8);
-		text-align: center;
-		flex: 1;
-		padding: 5px 0;
-	} */
 
 	@media (max-width: 768px) {
 		.chart-row {
@@ -1129,16 +1097,6 @@
 		.data-label {
 			font-size: 12px;
 		}
-
-		/* .chart-container {
-			height: 100px;
-			min-width: 10px;
-		} */
-
-		/* .chartEc-hartsPie {
-			height: 20px;
-			width: 20px;
-		} */
 	}
 	/* 使用深度选择器覆盖卡片样式 */
 	:deep(.ant-card) {
@@ -1169,51 +1127,6 @@
 	.custom-card :deep(.ant-card-body) {
 		color: white; /* 内容区域字体颜色 */
 	}
-	/* .enterprise-stats {
-		display: flex;
-		justify-content: center;
-		flex-wrap: wrap;
-		gap: 15px;
-		padding: 10px;
-		flex-shrink: 1;
-		min-width: 10px;
-		transform: translateY(70%);
-		flex-direction: row-reverse;
-	} */
-
-	/* .stat-item {
-		flex: 1 1 auto;
-		min-width: 10px;
-		max-width: 120px;
-		background: #05a6bf;
-		color: #fff;
-		border: none;
-		border-radius: 6px;
-		padding: 0.5rem 1rem;
-		cursor: pointer;
-		transition: all 0.3s;
-		white-space: wrap;
-		overflow: hidden;
-		transform: translate(0%, -20%);
-		place-items: center;
-		text-overflow: ellipsis;
-	}
-
-	.stat-value {
-		font-size: 24px;
-		margin-bottom: 5px;
-		flex-shrink: 1;
-	} */
-
-	/* .stat-label {
-		font-size: 14px;
-		color: rgba(255, 255, 255, 0.8);
-		white-space: wrap;
-	} */
-
-	/* .stat-item:hover {
-		background: rgba(5, 166, 191, 0.3);
-	} */
 
 	@media (max-width: 768px) {
 		.enterprise-stats {
@@ -1268,28 +1181,16 @@
 
 	.vertical-image-container {
 		width: 100%;
+		height: 40vh;
 		flex: 1;
-		overflow-y: auto;
+		overflow-x: auto;
 		display: flex;
 		flex-direction: column;
 		gap: 20px;
 		padding-right: 5px;
-		scrollbar-width: thin;
-		scrollbar-color: #05a6bf rgba(255, 255, 255, 0.1);
-	}
-
-	.vertical-image-container::-webkit-scrollbar {
-		width: 6px;
-	}
-
-	.vertical-image-container::-webkit-scrollbar-track {
-		background: rgba(255, 255, 255, 0.1);
-		border-radius: 3px;
-	}
-
-	.vertical-image-container::-webkit-scrollbar-thumb {
-		background-color: #05a6bf;
-		border-radius: 3px;
+		scrollbar-width: none;
+		scroll-behavior: smooth; /* 添加平滑滚动效果 */
+		/* scroll-snap-type: y mandatory; 可选：启用滚动吸附效果 */
 	}
 
 	.single-image-wrapper {
@@ -1300,6 +1201,7 @@
 		overflow: hidden;
 		border-radius: 8px;
 		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+		/* scroll-snap-align: start; 可选：启用滚动吸附效果 */
 	}
 
 	.full-width-image {

@@ -69,7 +69,7 @@
 				:row-selection="options.rowSelection"
 				class="auto-scroll-table"
 			>
-				<template #bodyCell="{ column, record }">
+				<!-- <template #bodyCell="{ column, record }">
 					<template v-if="column.dataIndex === 'content'">
 						<div class="content-cell">{{ record.content }}</div>
 					</template>
@@ -90,7 +90,7 @@
 							/>
 						</a-space>
 					</template>
-				</template>
+				</template> -->
 				<!-- <template #bodyCell="{ column, record }"> -->
 				<!-- <template v-if="column.dataIndex === 'image'">
 						<div v-if="record.image">
@@ -165,35 +165,35 @@
 	// 表格滚动
 	let scrollInterval = null
 
-	// const startAutoScroll = () => {
-	// 	const tableBody = tableRef.value?.$el?.querySelector('.ant-table-body')
-	// 	if (!tableBody) return
+	const startAutoScroll = () => {
+		const tableBody = tableRef.value?.$el?.querySelector('.ant-table-body')
+		if (!tableBody) return
 
-	// 	// 确保内容高度大于容器高度才启用滚动
-	// 	if (tableBody.scrollHeight <= tableBody.clientHeight) return
+		// 确保内容高度大于容器高度才启用滚动
+		if (tableBody.scrollHeight <= tableBody.clientHeight) return
 
-	// 	let scrollTop = 0
-	// 	const scrollStep = 1
-	// 	const scrollSpeed = 30 // 毫秒
+		let scrollTop = 0
+		const scrollStep = 1
+		const scrollSpeed = 30 // 毫秒
 
-	// 	scrollInterval = setInterval(() => {
-	// 		scrollTop += scrollStep
-	// 		if (scrollTop >= tableBody.scrollHeight - tableBody.clientHeight) {
-	// 			scrollTop = 0 // 滚动到底部后回到顶部
-	// 		}
-	// 		tableBody.scrollTop = scrollTop
-	// 	}, scrollSpeed)
+		scrollInterval = setInterval(() => {
+			scrollTop += scrollStep
+			if (scrollTop >= tableBody.scrollHeight - tableBody.clientHeight) {
+				scrollTop = 0 // 滚动到底部后回到顶部
+			}
+			tableBody.scrollTop = scrollTop
+		}, scrollSpeed)
 
-	// 	// 鼠标悬停暂停
-	// 	tableBody.addEventListener('mouseenter', () => {
-	// 		clearInterval(scrollInterval)
-	// 	})
+		// 鼠标悬停暂停
+		tableBody.addEventListener('mouseenter', () => {
+			clearInterval(scrollInterval)
+		})
 
-	// 	// 鼠标离开恢复
-	// 	tableBody.addEventListener('mouseleave', () => {
-	// 		startAutoScroll()
-	// 	})
-	// }
+		// 鼠标离开恢复
+		tableBody.addEventListener('mouseleave', () => {
+			startAutoScroll()
+		})
+	}
 
 	onMounted(() => {
 		// 延迟执行以确保表格已渲染
@@ -245,14 +245,14 @@
 		// }
 	]
 	// 操作栏通过权限判断是否显示
-	if (hasPerm(['bizNoticeAdd', 'bizNoticeDelete'])) {
-		columns.push({
-			title: '操作',
-			dataIndex: 'action',
-			align: 'center',
-			width: '10%'
-		})
-	}
+	// if (hasPerm(['bizNoticeAdd', 'bizNoticeDelete'])) {
+	// 	columns.push({
+	// 		title: '操作',
+	// 		dataIndex: 'action',
+	// 		align: 'center',
+	// 		width: '10%'
+	// 	})
+	// }
 	const selectedRowKeys = ref([])
 	// 列表选择配置
 	const options = {
@@ -397,14 +397,14 @@
 		width: 100% !important;
 		display: flex;
 		flex-direction: column;
-		overflow: hidden !important;
+		/* overflow: hidden !important; */
 		/* background-color: beige; */
 	}
 	.auto-scroll-table :deep(.ant-table-body) {
 		flex: 1;
 		/* overflow-y: hidden !important; */
 		will-change: transform; /* 优化动画性能 */
-		overflow: hidden !important;
+		/* overflow: hidden !important; */
 		animation: scroll 30s linear infinite;
 		/* background-color: rgb(159, 159, 163); */
 	}
@@ -412,12 +412,8 @@
 	.auto-scroll-table :deep(.ant-table-cell) {
 		white-space: normal !important;
 		word-break: break-word !important;
-		overflow: hidden !important;
+		/* overflow: hidden !important; */
 		max-width: 20vw; /* 防止内容溢出 */
-	}
-	/* 鼠标悬停时暂停滚动 */
-	.auto-scroll-table:hover :deep(.ant-table-body) {
-		animation-play-state: paused;
 	}
 	/* 隐藏水平滚动条 */
 	.auto-scroll-table :deep(.ant-table-body)::-webkit-scrollbar:horizontal {
@@ -443,7 +439,7 @@
 			transform: translateY(0);
 		}
 		100% {
-			transform: translateY(calc(-100% + 500px)); /* 500px应与容器高度一致 */
+			transform: translateY(calc(-100% + 500px));
 		}
 	}
 	/* 表格样式调整 */
@@ -464,8 +460,10 @@
 
 	/* 隐藏原生滚动条（可选） */
 	.scrollable-table :deep(.ant-table-body)::-webkit-scrollbar {
-		width: 6px;
-		height: 6px;
+		/* width: 6px;
+		height: 6px; */
+		height: 0 !important;
+		display: none !important;
 	}
 	.scrollable-table :deep(.ant-table-body)::-webkit-scrollbar-thumb {
 		background-color: rgba(0, 0, 0, 0.2);
