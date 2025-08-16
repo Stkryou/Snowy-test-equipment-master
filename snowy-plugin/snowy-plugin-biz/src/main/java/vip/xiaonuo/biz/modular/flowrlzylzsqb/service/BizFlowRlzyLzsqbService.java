@@ -78,5 +78,11 @@ public interface BizFlowRlzyLzsqbService extends IService<BizFlowRlzyLzsqb> {
     BizFlowRlzyLzsqb queryEntity(String id);
 
 
-    void exportRlzyRzsqb(BizFlowRlzyLzsqbExportParam bizFlowRlzyLzsqbExportParam, HttpServletResponse response) throws IOException;
+    /**
+     * 离职台账导出
+     * @param bizFlowRlzyLzsqbExportParam
+     * @param response
+     * @throws IOException
+     */
+    void exportRlzyLzsqb(BizFlowRlzyLzsqbExportParam bizFlowRlzyLzsqbExportParam, HttpServletResponse response) throws IOException;
 }

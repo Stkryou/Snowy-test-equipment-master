@@ -125,11 +125,19 @@ public class BizFlowRlzyLzsqbServiceImpl extends ServiceImpl<BizFlowRlzyLzsqbMap
         return bizFlowRlzyLzsqb;
     }
 
+    /**
+     * 离职台账的导出功能
+     * @param bizFlowRlzyLzsqbExportParam
+     * @param response
+     * @throws IOException
+     */
     @Override
-    public void exportRlzyRzsqb(BizFlowRlzyLzsqbExportParam bizFlowRlzyLzsqbExportParam, HttpServletResponse response) throws IOException {
+    public void exportRlzyLzsqb(BizFlowRlzyLzsqbExportParam bizFlowRlzyLzsqbExportParam, HttpServletResponse response) throws IOException {
 
         File tempFile = null;
         try {
+
+            //组织导出数据的条件
             QueryWrapper<BizFlowRlzyLzsqb> queryWrapper = new QueryWrapper<BizFlowRlzyLzsqb>().checkSqlInjection();
             // 校验数据范围
             if(ObjectUtil.isNotEmpty(bizFlowRlzyLzsqbExportParam.getGz())) {
@@ -138,7 +146,10 @@ public class BizFlowRlzyLzsqbServiceImpl extends ServiceImpl<BizFlowRlzyLzsqbMap
             if (ObjectUtil.isNotEmpty(bizFlowRlzyLzsqbExportParam.getXm())){
                 queryWrapper.lambda().eq(BizFlowRlzyLzsqb::getXm, bizFlowRlzyLzsqbExportParam.getXm());
             }
+
+
             String fileName = "离职申请表信息清单.xlsx";
+            //查询离职申请台账数据列表
             List<BizFlowRlzyLzsqb> bizFlowRlzyLzsqbList = this.list(queryWrapper);
             if(ObjectUtil.isEmpty(bizFlowRlzyLzsqbList)) {
                 throw new CommonException("无数据可导出");
@@ -146,9 +157,12 @@ public class BizFlowRlzyLzsqbServiceImpl extends ServiceImpl<BizFlowRlzyLzsqbMap
             transService.transBatch(bizFlowRlzyLzsqbList);
             bizFlowRlzyLzsqbList = CollectionUtil.sort(bizFlowRlzyLzsqbList, Comparator.comparing(BizFlowRlzyLzsqb::getSqtime));
             List<BizFlowRlzyLzsqbExportResult> bizFlowRlzyLzsqbExportResultList = bizFlowRlzyLzsqbList.stream()
-                    .map(bizFlowRlzyLzsqb -> {
+                    .map(data -> {
                         BizFlowRlzyLzsqbExportResult bizFlowRlzyLzsqbExportResult = new BizFlowRlzyLzsqbExportResult();
-                        BeanUtil.copyProperties(bizFlowRlzyLzsqb, bizFlowRlzyLzsqbExportResult);
+                        BeanUtil.copyProperties(data, bizFlowRlzyLzsqbExportResult);
+                        bizFlowRlzyLzsqbExportResult.setSqtime(DateUtil.formatDateTime(data.getSqtime()));
+                        bizFlowRlzyLzsqbExportResult.setYjtime(DateUtil.formatDateTime(data.getYjtime()));
+                        bizFlowRlzyLzsqbExportResult.setJcsj(DateUtil.formatDateTime(data.getJcsj()));
                         return bizFlowRlzyLzsqbExportResult;
                     }).collect(Collectors.toList());
             // 创建临时文件

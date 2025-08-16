@@ -132,6 +132,6 @@ public class BizFlowRlzyLzsqbController {
     @SaCheckPermission("/biz/flowrlzylzsqb/export")
     @GetMapping( "/biz/flowrlzylzsqb/export")
     public void exportRlzyLzsqb(BizFlowRlzyLzsqbExportParam bizFlowRlzyLzsqbExportParam, HttpServletResponse response) throws IOException {
-        bizFlowRlzyLzsqbService.exportRlzyRzsqb(bizFlowRlzyLzsqbExportParam, response);
+        bizFlowRlzyLzsqbService.exportRlzyLzsqb(bizFlowRlzyLzsqbExportParam, response);
     }
 }

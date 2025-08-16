@@ -3,10 +3,13 @@ package vip.xiaonuo.biz.modular.flowrlzylzsqb.result;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.alibaba.excel.annotation.write.style.HeadStyle;
 import com.alibaba.excel.enums.poi.FillPatternTypeEnum;
-import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
+import lombok.Setter;
 
-import java.util.Date;
 
+
+@Getter
+@Setter
 public class BizFlowRlzyLzsqbExportResult {
 
     /** 姓名 */
@@ -44,7 +47,7 @@ public class BizFlowRlzyLzsqbExportResult {
     /** 进厂时间 */
     @HeadStyle(fillPatternType = FillPatternTypeEnum.SOLID_FOREGROUND, fillForegroundColor = 40)
     @ExcelProperty({"进厂时间"})
-    private Date jcsj;
+    private String jcsj;
 
 
     /** 联系电话 */
@@ -65,12 +68,12 @@ public class BizFlowRlzyLzsqbExportResult {
     /** 申请离职时间 */
     @HeadStyle(fillPatternType = FillPatternTypeEnum.SOLID_FOREGROUND, fillForegroundColor = 40)
     @ExcelProperty({"申请离职时间"})
-    private Date sqtime;
+    private String sqtime;
 
     /** 预计离职时间 */
     @HeadStyle(fillPatternType = FillPatternTypeEnum.SOLID_FOREGROUND, fillForegroundColor = 40)
     @ExcelProperty({"预计离职时间"})
-    private Date yjtime;
+    private String yjtime;
 
 
     /** 卡号 */
