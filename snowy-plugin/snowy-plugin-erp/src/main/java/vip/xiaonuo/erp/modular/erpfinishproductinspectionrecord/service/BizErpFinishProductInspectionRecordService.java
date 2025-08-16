@@ -15,10 +15,7 @@ package vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.entity.BizErpFinishProductInspectionRecord;
-import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.param.BizErpFinishProductInspectionRecordAddParam;
-import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.param.BizErpFinishProductInspectionRecordEditParam;
-import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.param.BizErpFinishProductInspectionRecordIdParam;
-import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.param.BizErpFinishProductInspectionRecordPageParam;
+import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.param.*;
 
 import java.util.List;
 import java.util.Map;
@@ -80,8 +77,14 @@ public interface BizErpFinishProductInspectionRecordService extends IService<Biz
     BizErpFinishProductInspectionRecord queryEntity(String id);
 
     /**
-     * 通过工单编号获取所有ID
+     * 通过工单编号获取所有数据
      *
      */
-    List<Map> getAllIdByProductOrderNumber(String productOrderNumber);
+    Page<BizErpFinishProductInspectionRecordAddParam> getAllIdByProductOrderNumber(String productOrderNumber);
+
+    /**
+     * 通过数据获取所有数据
+     *
+     */
+    Page<BizErpFinishProductInspectionRecord> getAllIdByProduct(BizErpFinishProductInspectionRecordFindParam findParam);
 }

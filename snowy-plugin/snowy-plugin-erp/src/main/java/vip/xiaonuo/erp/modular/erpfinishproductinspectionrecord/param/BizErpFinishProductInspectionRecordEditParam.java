@@ -41,7 +41,7 @@ public class BizErpFinishProductInspectionRecordEditParam {
 
     /** 检验完成日期 */
     @Schema(description = "检验完成日期")
-    private Date 检验完成日期;
+    private Date completionDate;
 
     /** 检验员 */
     @Schema(description = "检验员")

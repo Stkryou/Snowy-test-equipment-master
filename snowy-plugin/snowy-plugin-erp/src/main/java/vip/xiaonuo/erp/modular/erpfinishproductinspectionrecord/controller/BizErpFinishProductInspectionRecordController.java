@@ -24,10 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.entity.BizErpFinishProductInspectionRecord;
-import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.param.BizErpFinishProductInspectionRecordAddParam;
-import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.param.BizErpFinishProductInspectionRecordEditParam;
-import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.param.BizErpFinishProductInspectionRecordIdParam;
-import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.param.BizErpFinishProductInspectionRecordPageParam;
+import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.param.*;
 import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.service.BizErpFinishProductInspectionRecordService;
 
 import jakarta.annotation.Resource;
@@ -124,4 +121,18 @@ public class BizErpFinishProductInspectionRecordController {
      * 通过工单编号获取检验记录
      *
      */
+    @Operation(summary = "通过工单编号获取检验记录")
+    @SaCheckPermission("/erp/erpfinishproductinspectionrecord/getAllIdByProductOrderNumber")
+    @GetMapping("/erp/erpfinishproductinspectionrecord/getAllIdByProductOrderNumber")
+    public CommonResult<Page<BizErpFinishProductInspectionRecordAddParam>> getAllIdByProductOrderNumber(String productOrderNumber) {
+        return CommonResult.data(bizErpFinishProductInspectionRecordService.getAllIdByProductOrderNumber(productOrderNumber));
+    }
+
+    @Operation(summary = "通过工单获取检验记录")
+    @SaCheckPermission("/erp/erpfinishproductinspectionrecord/getAllIdByProduct")
+    @GetMapping("/erp/erpfinishproductinspectionrecord/getAllIdByProduct")
+    public CommonResult<Page<BizErpFinishProductInspectionRecord>> getAllIdByProduct(BizErpFinishProductInspectionRecordFindParam findParam) {
+        return CommonResult.data(bizErpFinishProductInspectionRecordService.getAllIdByProduct(findParam));
+    }
+
 }

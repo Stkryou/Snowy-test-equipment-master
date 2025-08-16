@@ -19,6 +19,8 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
+import org.checkerframework.checker.units.qual.C;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -26,11 +28,10 @@ import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.entity.BizErpFinishProductInspectionRecord;
 import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.mapper.BizErpFinishProductInspectionRecordMapper;
-import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.param.BizErpFinishProductInspectionRecordAddParam;
-import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.param.BizErpFinishProductInspectionRecordEditParam;
-import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.param.BizErpFinishProductInspectionRecordIdParam;
-import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.param.BizErpFinishProductInspectionRecordPageParam;
+import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.param.*;
 import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.service.BizErpFinishProductInspectionRecordService;
+import vip.xiaonuo.erp.modular.erpproductproductorder.entity.ErpProductProductOrder;
+import vip.xiaonuo.erp.modular.erpproductproductorder.service.ErpProductProductOrderService;
 
 import java.util.HashMap;
 import java.util.List;
@@ -46,6 +47,8 @@ import java.util.Map;
 public class BizErpFinishProductInspectionRecordServiceImpl extends ServiceImpl<BizErpFinishProductInspectionRecordMapper, BizErpFinishProductInspectionRecord> implements BizErpFinishProductInspectionRecordService {
 
 
+    @Resource
+    private ErpProductProductOrderService erpProductProductOrderService;
     @Override
     public Page<BizErpFinishProductInspectionRecord> page(BizErpFinishProductInspectionRecordPageParam bizErpFinishProductInspectionRecordPageParam) {
         QueryWrapper<BizErpFinishProductInspectionRecord> queryWrapper = new QueryWrapper<BizErpFinishProductInspectionRecord>().checkSqlInjection();
@@ -64,6 +67,16 @@ public class BizErpFinishProductInspectionRecordServiceImpl extends ServiceImpl<
     public void add(BizErpFinishProductInspectionRecordAddParam bizErpFinishProductInspectionRecordAddParam) {
         BizErpFinishProductInspectionRecord bizErpFinishProductInspectionRecord = BeanUtil.toBean(bizErpFinishProductInspectionRecordAddParam, BizErpFinishProductInspectionRecord.class);
         this.save(bizErpFinishProductInspectionRecord);
+        if (ObjectUtil.isNotEmpty(bizErpFinishProductInspectionRecord.getProductOrderNumber())) {
+            QueryWrapper<ErpProductProductOrder> queryWrapper = new QueryWrapper<>();
+            queryWrapper.lambda().eq(ErpProductProductOrder::getId, bizErpFinishProductInspectionRecord.getProductOrderNumber());
+            ErpProductProductOrder productOrder = erpProductProductOrderService.getOne(queryWrapper);
+
+            if (ObjectUtil.isNotEmpty(productOrder)) {
+                productOrder.setState("已完成");
+                erpProductProductOrderService.updateById(productOrder);
+            }
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -96,13 +109,50 @@ public class BizErpFinishProductInspectionRecordServiceImpl extends ServiceImpl<
     }
 
     @Override
-    public List<Map> getAllIdByProductOrderNumber(String productOrderNumber) {
-        try{
-            Map<String,Object> requestbody=new HashMap<>();
-        } catch (Exception e){
-
+    public Page<BizErpFinishProductInspectionRecordAddParam> getAllIdByProductOrderNumber(String productOrderNumber) {
+        QueryWrapper<BizErpFinishProductInspectionRecord> queryWrapper = new QueryWrapper<>();
+        if (StrUtil.isNotEmpty(productOrderNumber)) {
+            queryWrapper.lambda().eq(BizErpFinishProductInspectionRecord::getProductOrderNumber, productOrderNumber);
         }
-        return List.of();
+
+        // 获取分页数据
+        Page<BizErpFinishProductInspectionRecord> recordPage = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        // 转换为 BizErpFinishProductInspectionRecordAddParam 类型的分页数据
+        Page<BizErpFinishProductInspectionRecordAddParam> resultPage = new Page<>(
+                recordPage.getCurrent(),
+                recordPage.getSize(),
+                recordPage.getTotal()
+        );
+
+        List<BizErpFinishProductInspectionRecordAddParam> records = recordPage.getRecords().stream()
+                .map(record -> BeanUtil.toBean(record, BizErpFinishProductInspectionRecordAddParam.class))
+                .toList();
+
+        resultPage.setRecords(records);
+        return resultPage;
     }
+
+
+
+    @Override
+    public Page<BizErpFinishProductInspectionRecord> getAllIdByProduct(BizErpFinishProductInspectionRecordFindParam findParam) {
+        QueryWrapper <BizErpFinishProductInspectionRecord> queryWrapper = new QueryWrapper<>();
+        if(ObjectUtil.isNotEmpty(findParam.getSubmissionDate())){
+            queryWrapper.lambda().eq(BizErpFinishProductInspectionRecord::getSubmissionDate, findParam.getSubmissionDate());
+        }
+        if(ObjectUtil.isNotEmpty(findParam.getProductCode())){
+            queryWrapper.lambda().eq(BizErpFinishProductInspectionRecord::getProductCode, findParam.getProductCode());
+        }
+        if(ObjectUtil.isNotEmpty(findParam.getProcessingConclusion())){
+            queryWrapper.lambda().eq(BizErpFinishProductInspectionRecord::getProcessingConclusion, findParam.getProcessingConclusion());
+        }
+        if(ObjectUtil.isNotEmpty(findParam.getInspector())){
+            queryWrapper.lambda().eq(BizErpFinishProductInspectionRecord::getInspector, findParam.getInspector());
+        }
+        Page<BizErpFinishProductInspectionRecord> recordPage=this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        return  recordPage;
+    }
+
 
 }

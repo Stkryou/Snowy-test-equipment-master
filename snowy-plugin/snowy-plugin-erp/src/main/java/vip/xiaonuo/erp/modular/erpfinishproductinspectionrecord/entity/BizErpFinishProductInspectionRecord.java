@@ -30,6 +30,11 @@ import java.util.Date;
 @TableName("biz_erp_finish_product_inspection_record")
 public class BizErpFinishProductInspectionRecord {
 
+
+    /**序号 */
+    @Schema(description = "序号")
+    private String code;
+
     /** 生产工单编号 */
     @Schema(description = "生产工单编号")
     private String productOrderNumber;
@@ -40,7 +45,7 @@ public class BizErpFinishProductInspectionRecord {
 
     /** 检验完成日期 */
     @Schema(description = "检验完成日期")
-    private Date 检验完成日期;
+    private Date completionDate;
 
     /** 检验员 */
     @Schema(description = "检验员")
