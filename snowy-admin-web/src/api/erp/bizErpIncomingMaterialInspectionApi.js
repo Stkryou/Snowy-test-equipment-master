@@ -24,5 +24,13 @@ export default {
 	// 获取来料检验良率详情
 	bizErpIncomingMaterialInspectionDetail(data) {
 		return request('detail', data, 'get')
-	}
+	},
+	// 获取来料检验良率详情
+	getAllIdByNumber(data) {
+		return request('getAllIdByNumber', data, 'get')
+	},
+	// 获取来料检验良率详情
+	getAllIdByInspection(data) {
+		return request('getAllIdByInspection', data, 'get')
+	},
 }
