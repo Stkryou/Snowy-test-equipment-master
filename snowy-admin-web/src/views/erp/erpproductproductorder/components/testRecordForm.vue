@@ -13,6 +13,12 @@
           </a-button>	
 				</a-space>
 			</template>
+			<template #decide="{ row }">
+				{{ $TOOL.dictTypeData('结论', row.decide) }}
+			</template>
+			<template #processingConclusion="{ row }">
+				{{ $TOOL.dictTypeData('处理结论', row.processingConclusion) }}
+			</template>
 		</vxe-grid>
 	</xn-form-container> 
 </template>
@@ -28,7 +34,7 @@
     const open = ref(false)
     const tableHeight = computed(() => `${window.innerHeight - 130}px`)
     const columns = [
-		//{ title: '序号', field: 'code', align: 'center', width: 60, fixed: 'left', slots: { default: 'code' } },
+		{ title: '序号', field: 'code', align: 'center', width: 60, fixed: 'left' },
 		{ title: '生产工单编号', field: 'productOrderNumber', align: 'center', fixed: 'left', minWidth: 120 },
 		{ title: '送检日期', field: 'submissionDate', align: 'center', fixed: 'left', minWidth: 120 },
 		{ title: '产品编码', field: 'productCode', align: 'center', width: 120 },
@@ -42,8 +48,8 @@
 		{ title: '抽检数', field: 'inspectionNumber', align: 'center', width: 80 },
 		{ title: '不良数', field: 'defectQuantity', align: 'center', width: 80 },
 		{ title: '不良原因', field: 'defectCause', align: 'center', width: 140 },
-		{ title: '判定', field: 'decide', align: 'center', width: 100 },
-		{ title: '处理结论', field: 'processingConclusion', align: 'center', width: 140 },
+		{ title: '判定', field: 'decide', align: 'center', width: 100, slots: { default: 'decide' } },
+		{ title: '处理结论', field: 'processingConclusion', align: 'center', width: 140,slots: { default: 'processingConclusion' } },
 		{ title: '检验设备', field: 'inspectionEquipment', align: 'center', width: 140 },
 		{ title: '检验值', field: 'testValue', align: 'center', width: 140 },
 		{ title: '检验员', field: 'inspector', align: 'center', width: 100 },
