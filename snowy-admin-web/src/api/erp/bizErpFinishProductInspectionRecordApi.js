@@ -28,5 +28,9 @@ export default {
 	// 获取成品检验记录详情
 	getAllIdByProductOrderNumber(data) {
 		return request('getAllIdByProductOrderNumber', data, 'get')
+	},
+	// 获取成品检验记录详情
+	getAllIdByProduct(data) {
+		return request('getAllIdByProduct', data, 'get')
 	}
 }
