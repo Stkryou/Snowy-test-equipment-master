@@ -19,7 +19,7 @@
 						<a-input v-model:value="searchFormState.supplier" placeholder="请输入供应商" />
 					</a-form-item>
 				</a-col>
-				<a-col :span="5">
+				<!-- <a-col :span="5">
 					<a-form-item label="处理结论" name="processingConclusion">
 						<a-select
 							v-model:value="searchFormState.processingConclusion"
@@ -28,7 +28,7 @@
 							allow-clear
 						/>
 					</a-form-item>
-				</a-col>
+				</a-col> -->
 				<a-col :span="5">
 					<a-form-item label="检验员" name="inspector">
 						<a-input v-model:value="searchFormState.inspector" placeholder="请输入检验员" />
@@ -53,19 +53,25 @@
 						</a-button>
 				</a-space>
 			</template>
-			<template #decide="{ row }">
+			<!-- <template #decide="{ row }">
 				{{ $TOOL.dictTypeData('结论', row.decide) }}
+			</template> -->
+			<template #defectCause="{ row }">
+				{{ $TOOL.dictTypeData('不合格原因', row.defectCause) }}
 			</template>
-			<template #processingConclusion="{ row }">
+			<template #inspectionMethod="{ row }">
+				{{ $TOOL.dictTypeData('检验方式', row.inspectionMethod) }}
+			</template>
+			<!-- <template #processingConclusion="{ row }">
 				{{ $TOOL.dictTypeData('处理结论', row.processingConclusion) }}
-			</template>
+			</template> -->
 		</vxe-grid>
 	</a-card>
 </template>
 
 <script setup name="incomingInspectionYieldReport" lang="jsx">
-import { ref, reactive, computed } from 'vue'
-  import bizErpIncomingMaterialInspectionApi from '@/api/erp/bizErpIncomingMaterialInspectionApi'
+  import { ref, reactive, computed } from 'vue'
+  import qmsincomingmaterialinspectionApi from '@/api/qms/qmsincomingmaterialinspectionApi'
 	import dayjs from 'dayjs'
 	import {  ExportOutlined } from '@ant-design/icons-vue'
   import { message } from 'ant-design-vue'
@@ -85,27 +91,34 @@ import { ref, reactive, computed } from 'vue'
 
 	 const columns = [
 		{ title: '序号', field: 'code', align: 'center', width: 60, fixed: 'left' },
-		{ title: '送检日期', field: 'submissionDate', align: 'center', fixed: 'left', minWidth: 120 },
+     {
+       title: '送检日期',
+       field: 'submissiondate',
+       align: 'center',
+       fixed: 'left',
+       minWidth: 150,
+       formatter: ({ cellValue }) => (cellValue ? dayjs(cellValue).format('YYYY-MM-DD HH:mm:ss') : '')
+     },
 		{ title: '供应商', field: 'supplier', align: 'center', width: 120 },
 		{ title: '物料编码', field: 'materialCode', align: 'center', width: 120 },
 		{ title: '物料名称', field: 'materialName', align: 'center', width: 120 },
 		{ title: '规格型号', field: 'specificationsMouduels', align: 'center', width: 120 },
-		{ title: '订单数量', field: 'orderQuantity', align: 'center', width: 80 },
-		{ title: '送检数量', field: 'inspectionQuantity', align: 'center', width: 80 },
-		{ title: '检验方式', field: 'inspectionMethod', align: 'center', width: 100 },
+    { title: '送检数量', field: 'inspectionQuantity', align: 'center', width: 80 },
+    { title: '抽检数', field: 'randomInspectionsNumber', align: 'center', width: 80 },
+		{ title: '检验方式', field: 'inspectionMethod', align: 'center', width: 100,slots: { default: 'inspectionMethod' } },
 		{ title: '检验单号', field: 'inspectionNumber', align: 'center', width: 140 },
 		{ title: '检验项目', field: 'inspectionItem', align: 'center', width: 100 },
-		{ title: '抽检数', field: 'randomInspectionsNumber', align: 'center', width: 80 },
+		{ title: '合格数', field: 'acceptanceNumber', align: 'center', width: 100 },
 		{ title: '不良数', field: 'defectQuantity', align: 'center', width: 80 },
-		{ title: '不良原因', field: 'defectCause', align: 'center', width: 140 },
-		{ title: '判定', field: 'decide', align: 'center', width: 100, slots: { default: 'decide' } },
-		{ title: '处理结论', field: 'processingConclusion', align: 'center', width: 140,slots: { default: 'processingConclusion' } },
+    { title: '不合格原因', field: 'defectCause', align: 'center', width: 140,slots: { default: 'defectCause' } },
+    { title: '合格率', field: 'yield', align: 'center', width: 140 },
+		{ title: '判定', field: 'decide', align: 'center', width: 100,},
 		{ title: '检验状态', field: 'inspectionStatus', align: 'center', width: 140 },
 		{ title: '检验员', field: 'inspector', align: 'center', width: 100 },
 		{
 			title: '检验完成日期',
 			field: 'completionDate',
-			width: 120,
+			width: 150,
 			align: 'center',
 			formatter: ({ cellValue }) => (cellValue ? dayjs(cellValue).format('YYYY-MM-DD HH:mm:ss') : '')
 		},
@@ -165,7 +178,7 @@ import { ref, reactive, computed } from 'vue'
 			ajax: {
 				query: ({ page }) => {
 					gridOptions.loading = true
-					return bizErpIncomingMaterialInspectionApi
+					return qmsincomingmaterialinspectionApi
 						.getAllIdByInspection({
 							current: page.currentPage,
 							size: page.pageSize,
@@ -179,7 +192,7 @@ import { ref, reactive, computed } from 'vue'
 						.finally(() => (gridOptions.loading = false))
 				},
 				queryAll: () =>
-					bizErpIncomingMaterialInspectionApi
+					qmsincomingmaterialinspectionApi
 						.getAllIdByInspection({ current: 1, size: 9999,...searchFormState })
 						.then((res) => res.records)
 						.catch(() => message.error('获取数据失败，请稍后重试'))
@@ -199,7 +212,7 @@ import { ref, reactive, computed } from 'vue'
 		try {
 			let exportPromise
 				// 获取全部数据
-				const res = await bizErpIncomingMaterialInspectionApi
+				const res = await qmsincomingmaterialinspectionApi
 						.getAllIdByInspection({
 					current: 1,
 					size: 9999, // 设置足够大的size获取所有数据
