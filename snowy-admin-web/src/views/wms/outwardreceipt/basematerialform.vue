@@ -208,10 +208,32 @@ const onSubmit = () => {
     if (materialData.value == undefined || materialData.value.length == 0) {
         return message.error("请选择物料");
     }
-    materialData.value.forEach((item) => { item.materialId = item.materialId; item.stockRemainId = item.id })
+	// 相同编码的商品按平均价格计算
+	calculateAverages(materialData.value)
+    materialData.value.forEach((item) => {
+		item.materialId = item.materialId;
+		item.stockRemainId = item.id;
+
+	})
+
     emit("successful", materialData.value);
     onClose();
     materialData.value = []
+}
+
+const calculateAverages = (data) =>{
+	const avgMap = data.reduce((acc, item) => {
+		if (!acc[item.materialName]) {
+			acc[item.materialName] = { sum: 0, count: 0 };
+		}
+		acc[item.materialName].sum += item.price;
+		acc[item.materialName].count++;
+		return acc;
+	}, {});
+	materialData.value = data.map(item => {
+		const avg = avgMap[item.materialName].sum / avgMap[item.materialName].count;
+		return { ...item, price: avg };
+	});
 }
 // 抛出函数
 defineExpose({
