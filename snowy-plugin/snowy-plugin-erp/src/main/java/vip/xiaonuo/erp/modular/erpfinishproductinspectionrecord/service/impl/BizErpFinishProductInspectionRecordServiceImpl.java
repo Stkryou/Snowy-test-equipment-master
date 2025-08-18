@@ -65,6 +65,10 @@ public class BizErpFinishProductInspectionRecordServiceImpl extends ServiceImpl<
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void add(BizErpFinishProductInspectionRecordAddParam bizErpFinishProductInspectionRecordAddParam) {
+        Integer inspectionNumber = Integer.valueOf(bizErpFinishProductInspectionRecordAddParam.getInspectionNumber());
+        Integer defectQuantity = Integer.valueOf(bizErpFinishProductInspectionRecordAddParam.getDefectQuantity());
+        String yield=String.valueOf((inspectionNumber-defectQuantity)/inspectionNumber);
+        bizErpFinishProductInspectionRecordAddParam.setYield(yield);
         BizErpFinishProductInspectionRecord bizErpFinishProductInspectionRecord = BeanUtil.toBean(bizErpFinishProductInspectionRecordAddParam, BizErpFinishProductInspectionRecord.class);
         this.save(bizErpFinishProductInspectionRecord);
         if (ObjectUtil.isNotEmpty(bizErpFinishProductInspectionRecord.getProductOrderNumber())) {

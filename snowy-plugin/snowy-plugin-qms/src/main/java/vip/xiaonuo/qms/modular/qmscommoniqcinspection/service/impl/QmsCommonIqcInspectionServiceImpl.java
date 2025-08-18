@@ -35,7 +35,11 @@ import vip.xiaonuo.qms.modular.qmscommoniqcitem.param.QmsCommonIqcItemAddParam;
 import vip.xiaonuo.qms.modular.qmscommoniqcitem.service.QmsCommonIqcItemService;
 import vip.xiaonuo.qms.modular.qmscommonregistrationdetails.entity.QmsCommonRegistrationDetails;
 import vip.xiaonuo.qms.modular.qmscommonregistrationdetails.param.QmsCommonRegistrationDetailsAddParam;
+import vip.xiaonuo.qms.modular.qmsincomingmaterialinspection.param.QmsErpIncomingMaterialInspectionAddParam;
+import vip.xiaonuo.qms.modular.qmsincomingmaterialinspection.param.QmsErpIncomingMaterialInspectionEditParam;
+import vip.xiaonuo.qms.modular.qmsincomingmaterialinspection.service.QmsErpIncomingMaterialInspectionService;
 
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -51,6 +55,9 @@ public class QmsCommonIqcInspectionServiceImpl extends ServiceImpl<QmsCommonIqcI
 
     @Autowired
     private QmsCommonIqcItemService itemService;
+
+    @Autowired
+    private QmsErpIncomingMaterialInspectionService qmsErpIncomingMaterialInspectionService;
 
     @Override
     public Page<QmsCommonIqcInspection> page(QmsCommonIqcInspectionPageParam qmsCommonIqcInspectionPageParam) {
@@ -104,17 +111,55 @@ public class QmsCommonIqcInspectionServiceImpl extends ServiceImpl<QmsCommonIqcI
     @Override
     public void edit(QmsCommonIqcInspectionEditParam qmsCommonIqcInspectionEditParam) {
         QmsCommonIqcInspection qmsCommonIqcInspection = this.queryEntity(qmsCommonIqcInspectionEditParam.getId());
-        BeanUtil.copyProperties(qmsCommonIqcInspectionEditParam, qmsCommonIqcInspection);
+        BeanUtil.copyProperties(qmsCommonIqcInspectionEditParam, qmsCommonIqcInspection, CopyOptions.create().ignoreNullValue());
         this.updateById(qmsCommonIqcInspection);
 
-        //更新明细
-        QueryWrapper<QmsCommonIqcItem> queryWrapper = new QueryWrapper<QmsCommonIqcItem>().checkSqlInjection();
-        itemService.remove(queryWrapper.lambda().eq(QmsCommonIqcItem::getInspectionId, qmsCommonIqcInspection.getId()));
-        if(ObjectUtil.isNotEmpty(qmsCommonIqcInspectionEditParam.getDetailsList())){
-            List<QmsCommonIqcItemAddParam> items = qmsCommonIqcInspectionEditParam.getDetailsList();
-            for(QmsCommonIqcItemAddParam item : items){
-                item.setInspectionId(qmsCommonIqcInspection.getId());
-                itemService.add(item);
+        // 获取当前数据库中已有的明细项
+        List<QmsCommonIqcItem> existingItems = itemService.lambdaQuery()
+                .eq(QmsCommonIqcItem::getInspectionId, qmsCommonIqcInspection.getId())
+                .list();
+
+        // 获取编辑参数中的明细项
+        List<QmsCommonIqcItemAddParam> newItemParams = qmsCommonIqcInspectionEditParam.getDetailsList();
+
+        if (ObjectUtil.isNotEmpty(newItemParams)) {
+            // 提取已有明细项的ID列表
+            List<String> existingItemIds = existingItems.stream()
+                    .map(QmsCommonIqcItem::getId)
+                    .collect(Collectors.toList());
+
+            // 提取编辑参数中的明细项ID列表
+            List<String> newItemIds = newItemParams.stream()
+                    .filter(param -> StrUtil.isNotEmpty(param.getId()))
+                    .map(QmsCommonIqcItemAddParam::getId)
+                    .collect(Collectors.toList());
+
+            List<String> itemsToDelete = existingItemIds.stream()
+                    .filter(id -> !newItemIds.contains(id))
+                    .collect(Collectors.toList());
+            if (!itemsToDelete.isEmpty()) {
+                itemService.removeByIds(itemsToDelete);
+            }
+
+            // 更新或新增明细项
+            for (QmsCommonIqcItemAddParam itemParam : newItemParams) {
+                itemParam.setInspectionId(qmsCommonIqcInspection.getId());
+                if (StrUtil.isNotEmpty(itemParam.getId())) {
+                    // 更新已有项
+                    QmsCommonIqcItem item = BeanUtil.toBean(itemParam, QmsCommonIqcItem.class);
+                    itemService.updateById(item);
+                } else {
+                    // 新增项
+                    itemService.add(itemParam);
+                }
+            }
+        } else {
+            // 如果没有新的明细项，则删除所有已有的明细项
+            if (!existingItems.isEmpty()) {
+                List<String> existingItemIds = existingItems.stream()
+                        .map(QmsCommonIqcItem::getId)
+                        .collect(Collectors.toList());
+                itemService.removeByIds(existingItemIds);
             }
         }
     }

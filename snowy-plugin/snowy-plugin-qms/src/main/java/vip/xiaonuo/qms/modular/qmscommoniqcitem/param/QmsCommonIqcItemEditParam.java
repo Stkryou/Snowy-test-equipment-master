@@ -60,6 +60,10 @@ public class QmsCommonIqcItemEditParam {
     @Schema(description = "结论")
     private String conclusion;
 
+    /** 不合格原因 */
+    @Schema(description = "不合格原因")
+    private String defectCause;
+
     /** 备注 */
     @Schema(description = "备注")
     private String remarks;

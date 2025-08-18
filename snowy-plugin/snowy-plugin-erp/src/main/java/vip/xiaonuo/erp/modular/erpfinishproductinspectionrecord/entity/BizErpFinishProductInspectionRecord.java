@@ -67,6 +67,10 @@ public class BizErpFinishProductInspectionRecord {
     @Schema(description = "判定")
     private String decide;
 
+    /**合格率*/
+    @Schema(description = "合格率")
+    private String yield;
+
     /** 不良原因 */
     @Schema(description = "不良原因")
     private String defectCause;
