@@ -104,6 +104,7 @@ public class QmsCommonIqcItemServiceImpl extends ServiceImpl<QmsCommonIqcItemMap
                 incomingMaterialInspectionAddParam.setInspectionItem(qmsCommonIqcItem.getVisualInspection());
                 incomingMaterialInspectionAddParam.setInspector(qmsCommonIqcInspection.getCreateUser());
                 incomingMaterialInspectionAddParam.setAcceptanceNumber(String.valueOf(qmsCommonIqcInspection.getPassQuantity()));
+                incomingMaterialInspectionAddParam.setDefectCause(qmsCommonIqcItemAddParam.getDefectCause());
                 qmsErpIncomingMaterialInspectionService.add(incomingMaterialInspectionAddParam);
             }
         }
