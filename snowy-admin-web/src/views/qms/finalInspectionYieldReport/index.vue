@@ -85,8 +85,8 @@
 
 	 const columns = [
 		{ title: '序号', field: 'code', align: 'center', width: 60, fixed: 'left' },
-		{ title: '生产工单编号', field: 'productOrderNumber', align: 'center', fixed: 'left', minWidth: 120 },
-		{ title: '送检日期', field: 'submissionDate', align: 'center', fixed: 'left', minWidth: 120 },
+		{ title: '生产工单编号', field: 'productOrderNumber', align: 'center', fixed: 'left', minWidth: 180 },
+		{ title: '送检日期', field: 'submissionDate', align: 'center', fixed: 'left', minWidth: 160 },
 		{ title: '产品编码', field: 'productCode', align: 'center', width: 120 },
 		{ title: '产品名称', field: 'productName', align: 'center', width: 120 },
 		{ title: '规格型号', field: 'specificationsMouduels', align: 'center', width: 120 },
@@ -98,6 +98,7 @@
 		{ title: '抽检数', field: 'inspectionNumber', align: 'center', width: 80 },
 		{ title: '不良数', field: 'defectQuantity', align: 'center', width: 80 },
 		{ title: '不良原因', field: 'defectCause', align: 'center', width: 140 },
+		{ title: '合格率', field: 'yield', align: 'center', width: 140 },
 		{ title: '判定', field: 'decide', align: 'center', width: 100, slots: { default: 'decide' } },
 		{ title: '处理结论', field: 'processingConclusion', align: 'center', width: 140,slots: { default: 'processingConclusion' } },
 		{ title: '检验设备', field: 'inspectionEquipment', align: 'center', width: 140 },

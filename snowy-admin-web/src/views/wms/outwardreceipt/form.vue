@@ -217,7 +217,15 @@
 		{
 			title: '单价(元)',
 			dataIndex: 'price',
-			align: 'center'
+			align: 'center',
+			customRender: ({ text, record }) => {
+				let money = 0
+				let recordData = cloneDeep(record)
+				if (recordData.price) {
+					money = Math.round(recordData.price * 100) / 100
+				}
+				return money
+			}
 		},
 		{
 			title: '金额(元)',
