@@ -10,15 +10,16 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.biz.modular.aftersalesticket.service;
+package vip.xiaonuo.crm.modular.aftersalesticket.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import vip.xiaonuo.biz.modular.aftersalesticket.entity.BizAfterSalesTicket;
-import vip.xiaonuo.biz.modular.aftersalesticket.param.BizAfterSalesTicketAddParam;
-import vip.xiaonuo.biz.modular.aftersalesticket.param.BizAfterSalesTicketEditParam;
-import vip.xiaonuo.biz.modular.aftersalesticket.param.BizAfterSalesTicketIdParam;
-import vip.xiaonuo.biz.modular.aftersalesticket.param.BizAfterSalesTicketPageParam;
+import vip.xiaonuo.crm.modular.aftersalesticket.entity.BizAfterSalesTicket;
+import vip.xiaonuo.crm.modular.aftersalesticket.param.BizAfterSalesTicketAddParam;
+import vip.xiaonuo.crm.modular.aftersalesticket.param.BizAfterSalesTicketEditParam;
+import vip.xiaonuo.crm.modular.aftersalesticket.param.BizAfterSalesTicketIdParam;
+import vip.xiaonuo.crm.modular.aftersalesticket.param.BizAfterSalesTicketPageParam;
+import vip.xiaonuo.crm.modular.crmcontract.entity.CrmContract;
 
 import java.util.List;
 
@@ -78,4 +79,6 @@ public interface BizAfterSalesTicketService extends IService<BizAfterSalesTicket
      **/
     BizAfterSalesTicket queryEntity(String id);
 
+
+    CrmContract queryContractByNumber(String contractCode);
 }

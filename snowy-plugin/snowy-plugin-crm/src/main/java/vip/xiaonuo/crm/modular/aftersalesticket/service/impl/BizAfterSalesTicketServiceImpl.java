@@ -10,7 +10,7 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.biz.modular.aftersalesticket.service.impl;
+package vip.xiaonuo.crm.modular.aftersalesticket.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
@@ -19,18 +19,22 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
-import vip.xiaonuo.biz.modular.aftersalesticket.entity.BizAfterSalesTicket;
-import vip.xiaonuo.biz.modular.aftersalesticket.mapper.BizAfterSalesTicketMapper;
-import vip.xiaonuo.biz.modular.aftersalesticket.param.BizAfterSalesTicketAddParam;
-import vip.xiaonuo.biz.modular.aftersalesticket.param.BizAfterSalesTicketEditParam;
-import vip.xiaonuo.biz.modular.aftersalesticket.param.BizAfterSalesTicketIdParam;
-import vip.xiaonuo.biz.modular.aftersalesticket.param.BizAfterSalesTicketPageParam;
-import vip.xiaonuo.biz.modular.aftersalesticket.service.BizAfterSalesTicketService;
+import vip.xiaonuo.crm.modular.aftersalesticket.entity.BizAfterSalesTicket;
+import vip.xiaonuo.crm.modular.aftersalesticket.mapper.BizAfterSalesTicketMapper;
+import vip.xiaonuo.crm.modular.aftersalesticket.param.BizAfterSalesTicketAddParam;
+import vip.xiaonuo.crm.modular.aftersalesticket.param.BizAfterSalesTicketEditParam;
+import vip.xiaonuo.crm.modular.aftersalesticket.param.BizAfterSalesTicketIdParam;
+import vip.xiaonuo.crm.modular.aftersalesticket.param.BizAfterSalesTicketPageParam;
+import vip.xiaonuo.crm.modular.aftersalesticket.service.BizAfterSalesTicketService;
+import vip.xiaonuo.crm.modular.crmcontract.entity.CrmContract;
+import vip.xiaonuo.crm.modular.crmcontract.service.CrmContractService;
 
 import java.util.List;
 
@@ -43,6 +47,9 @@ import java.util.List;
 @Service
 public class BizAfterSalesTicketServiceImpl extends ServiceImpl<BizAfterSalesTicketMapper, BizAfterSalesTicket> implements BizAfterSalesTicketService {
 
+
+    @Resource
+    private CrmContractService crmContractService;
 
     @Override
     public Page<BizAfterSalesTicket> page(BizAfterSalesTicketPageParam bizAfterSalesTicketPageParam) {
@@ -93,4 +100,13 @@ public class BizAfterSalesTicketServiceImpl extends ServiceImpl<BizAfterSalesTic
         return bizAfterSalesTicket;
     }
 
+    @Override
+    public CrmContract queryContractByNumber(String contractCode) {
+        if (StrUtil.isBlank(contractCode)) {
+            return null;
+        }
+        QueryWrapper<CrmContract> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(CrmContract::getContractNumber, contractCode);
+        return crmContractService.getOne(queryWrapper);
+    }
 }

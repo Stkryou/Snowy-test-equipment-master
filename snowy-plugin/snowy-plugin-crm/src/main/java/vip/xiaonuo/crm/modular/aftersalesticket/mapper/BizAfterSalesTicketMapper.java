@@ -10,10 +10,10 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.biz.modular.aftersalesticket.mapper;
+package vip.xiaonuo.crm.modular.aftersalesticket.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import vip.xiaonuo.biz.modular.aftersalesticket.entity.BizAfterSalesTicket;
+import vip.xiaonuo.crm.modular.aftersalesticket.entity.BizAfterSalesTicket;
 
 /**
  * 售后管理-合同订单Mapper接口
