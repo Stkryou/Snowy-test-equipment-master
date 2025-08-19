@@ -38,6 +38,6 @@ export default {
 	},
 	// 下载成品检验导入模版
 	getQmsModTemplate(data) {
-		return request('getErpInspectionTemplate', data, 'get', { responseType: 'blob' })
+		return request('getErpProductProductPlanTemplate', data, 'get', { responseType: 'blob' })
 	},
 }

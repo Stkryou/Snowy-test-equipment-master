@@ -83,8 +83,9 @@ public class QmsErpIncomingMaterialInspectionServiceImpl extends ServiceImpl<Qms
         Integer inspectionQuantity = Integer.valueOf(inspectionQuantityStr);
         qualificationRate = (double) acceptanceNumber / inspectionQuantity;
         // 保留两位小数
-        qualificationRate = Math.round(qualificationRate * 100.0) / 100.0;
-        qmsErpIncomingMaterialInspectionAddParam.setYield(String.valueOf(qualificationRate));
+        qualificationRate = Math.round(qualificationRate * 100.0 * 100.0) / 100.0;
+        String qualificationRatePercent = String.format("%.2f%%", qualificationRate);
+        qmsErpIncomingMaterialInspectionAddParam.setYield(qualificationRatePercent);
         QmsErpIncomingMaterialInspection qmsErpIncomingMaterialInspection = BeanUtil.toBean(qmsErpIncomingMaterialInspectionAddParam, QmsErpIncomingMaterialInspection.class);
         this.save(qmsErpIncomingMaterialInspection);
     }
@@ -167,5 +168,4 @@ public class QmsErpIncomingMaterialInspectionServiceImpl extends ServiceImpl<Qms
     public long count() {
         return this.count(new QueryWrapper<QmsErpIncomingMaterialInspection>());
     }
-
 }

@@ -21,6 +21,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import org.checkerframework.checker.units.qual.C;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -49,6 +50,9 @@ public class BizErpFinishProductInspectionRecordServiceImpl extends ServiceImpl<
 
     @Resource
     private ErpProductProductOrderService erpProductProductOrderService;
+    @Autowired
+    private BizErpFinishProductInspectionRecordService bizErpFinishProductInspectionRecordService;
+
     @Override
     public Page<BizErpFinishProductInspectionRecord> page(BizErpFinishProductInspectionRecordPageParam bizErpFinishProductInspectionRecordPageParam) {
         QueryWrapper<BizErpFinishProductInspectionRecord> queryWrapper = new QueryWrapper<BizErpFinishProductInspectionRecord>().checkSqlInjection();
@@ -67,8 +71,11 @@ public class BizErpFinishProductInspectionRecordServiceImpl extends ServiceImpl<
     public void add(BizErpFinishProductInspectionRecordAddParam bizErpFinishProductInspectionRecordAddParam) {
         Integer inspectionNumber = Integer.valueOf(bizErpFinishProductInspectionRecordAddParam.getInspectionNumber());
         Integer defectQuantity = Integer.valueOf(bizErpFinishProductInspectionRecordAddParam.getDefectQuantity());
-        String yield=String.valueOf((inspectionNumber-defectQuantity)/inspectionNumber);
+        double qualificationRate = (double) (inspectionNumber - defectQuantity) / inspectionNumber;
+        String yield = String.format("%.2f%%", qualificationRate * 100);
         bizErpFinishProductInspectionRecordAddParam.setYield(yield);
+        long count =bizErpFinishProductInspectionRecordService.count();
+        bizErpFinishProductInspectionRecordAddParam.setCode(String.valueOf(count + 1));
         BizErpFinishProductInspectionRecord bizErpFinishProductInspectionRecord = BeanUtil.toBean(bizErpFinishProductInspectionRecordAddParam, BizErpFinishProductInspectionRecord.class);
         this.save(bizErpFinishProductInspectionRecord);
         if (ObjectUtil.isNotEmpty(bizErpFinishProductInspectionRecord.getProductOrderNumber())) {
@@ -158,5 +165,8 @@ public class BizErpFinishProductInspectionRecordServiceImpl extends ServiceImpl<
         return  recordPage;
     }
 
-
+    @Override
+    public long count() {
+        return this.count(new QueryWrapper<BizErpFinishProductInspectionRecord>());
+    }
 }
