@@ -35,6 +35,7 @@ import vip.xiaonuo.qms.modular.qmscommoniqcitem.param.QmsCommonIqcItemAddParam;
 import vip.xiaonuo.qms.modular.qmscommoniqcitem.service.QmsCommonIqcItemService;
 import vip.xiaonuo.qms.modular.qmscommonregistrationdetails.entity.QmsCommonRegistrationDetails;
 import vip.xiaonuo.qms.modular.qmscommonregistrationdetails.param.QmsCommonRegistrationDetailsAddParam;
+import vip.xiaonuo.qms.modular.qmsincomingmaterialinspection.entity.QmsErpIncomingMaterialInspection;
 import vip.xiaonuo.qms.modular.qmsincomingmaterialinspection.param.QmsErpIncomingMaterialInspectionAddParam;
 import vip.xiaonuo.qms.modular.qmsincomingmaterialinspection.param.QmsErpIncomingMaterialInspectionEditParam;
 import vip.xiaonuo.qms.modular.qmsincomingmaterialinspection.service.QmsErpIncomingMaterialInspectionService;
@@ -91,21 +92,54 @@ public class QmsCommonIqcInspectionServiceImpl extends ServiceImpl<QmsCommonIqcI
         return page;
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    @Override
-    public void add(QmsCommonIqcInspectionAddParam qmsCommonIqcInspectionAddParam) {
-        QmsCommonIqcInspection qmsCommonIqcInspection = BeanUtil.toBean(qmsCommonIqcInspectionAddParam, QmsCommonIqcInspection.class);
-        this.save(qmsCommonIqcInspection);
+@Transactional(rollbackFor = Exception.class)
+@Override
+public void add(QmsCommonIqcInspectionAddParam qmsCommonIqcInspectionAddParam) {
+    QmsCommonIqcInspection qmsCommonIqcInspection = BeanUtil.toBean(qmsCommonIqcInspectionAddParam, QmsCommonIqcInspection.class);
+    this.save(qmsCommonIqcInspection);
 
-        //更新明细
-        if(ObjectUtil.isNotEmpty(qmsCommonIqcInspectionAddParam.getDetailsList())){
-            List<QmsCommonIqcItemAddParam> items = qmsCommonIqcInspectionAddParam.getDetailsList();
-            for(QmsCommonIqcItemAddParam item : items){
-                item.setInspectionId(qmsCommonIqcInspection.getId());
-                itemService.add(item);
-            }
+    // 更新明细
+    if(ObjectUtil.isNotEmpty(qmsCommonIqcInspectionAddParam.getDetailsList())){
+        List<QmsCommonIqcItemAddParam> items = qmsCommonIqcInspectionAddParam.getDetailsList();
+        for(QmsCommonIqcItemAddParam item : items){
+            item.setInspectionId(qmsCommonIqcInspection.getId());
+            itemService.add(item);
         }
     }
+
+    // 确保至少创建一条来料检验记录，即使没有明细项
+    QueryWrapper<QmsErpIncomingMaterialInspection> queryWrapper = new QueryWrapper<>();
+    queryWrapper.lambda().eq(QmsErpIncomingMaterialInspection::getIncomingNumber, qmsCommonIqcInspection.getId());
+
+     long count=qmsErpIncomingMaterialInspectionService.count();
+    if (qmsErpIncomingMaterialInspectionService.count(queryWrapper) == 0) {
+        QmsErpIncomingMaterialInspectionAddParam incomingMaterialInspectionAddParam = new QmsErpIncomingMaterialInspectionAddParam();
+        incomingMaterialInspectionAddParam.setCode(String.valueOf(count + 1));
+        incomingMaterialInspectionAddParam.setIncomingNumber(qmsCommonIqcInspection.getId());
+        incomingMaterialInspectionAddParam.setMaterialCode(qmsCommonIqcInspection.getMaterialCode());
+        incomingMaterialInspectionAddParam.setMaterialName(qmsCommonIqcInspection.getMaterialName());
+        incomingMaterialInspectionAddParam.setSpecificationsMouduels(qmsCommonIqcInspection.getSpecifications());
+        incomingMaterialInspectionAddParam.setSubmissiondate(qmsCommonIqcInspection.getCreateTime());
+        incomingMaterialInspectionAddParam.setCompletionDate(qmsCommonIqcInspection.getUpdateTime());
+        incomingMaterialInspectionAddParam.setSupplier(qmsCommonIqcInspection.getSupplier());
+        incomingMaterialInspectionAddParam.setInspectionQuantity(String.valueOf(qmsCommonIqcInspection.getMaterialCount()));
+        incomingMaterialInspectionAddParam.setRandomInspectionsNumber(String.valueOf(qmsCommonIqcInspection.getCheckQuantity()));
+        incomingMaterialInspectionAddParam.setDefectQuantity(String.valueOf(qmsCommonIqcInspection.getDenyQauntity()));
+        incomingMaterialInspectionAddParam.setInspector(qmsCommonIqcInspection.getCreateUser());
+        incomingMaterialInspectionAddParam.setAcceptanceNumber(String.valueOf(qmsCommonIqcInspection.getPassQuantity()));
+
+        // 如果有明细项，从第一个明细项获取检验方法和检验项目
+        if(ObjectUtil.isNotEmpty(qmsCommonIqcInspectionAddParam.getDetailsList()) &&
+                !qmsCommonIqcInspectionAddParam.getDetailsList().isEmpty()) {
+            QmsCommonIqcItemAddParam firstItem = qmsCommonIqcInspectionAddParam.getDetailsList().get(0);
+            incomingMaterialInspectionAddParam.setInspectionMethod(firstItem.getInspectionMethod());
+            incomingMaterialInspectionAddParam.setInspectionItem(firstItem.getVisualInspection());
+            incomingMaterialInspectionAddParam.setDefectCause(firstItem.getDefectCause());
+        }
+
+        qmsErpIncomingMaterialInspectionService.add(incomingMaterialInspectionAddParam);
+    }
+}
 
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -113,6 +147,61 @@ public class QmsCommonIqcInspectionServiceImpl extends ServiceImpl<QmsCommonIqcI
         QmsCommonIqcInspection qmsCommonIqcInspection = this.queryEntity(qmsCommonIqcInspectionEditParam.getId());
         BeanUtil.copyProperties(qmsCommonIqcInspectionEditParam, qmsCommonIqcInspection, CopyOptions.create().ignoreNullValue());
         this.updateById(qmsCommonIqcInspection);
+
+        // 同步更新来料检验记录
+        QueryWrapper<QmsErpIncomingMaterialInspection> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(QmsErpIncomingMaterialInspection::getIncomingNumber, qmsCommonIqcInspection.getId());
+
+        QmsErpIncomingMaterialInspection existingIncomingInspection = qmsErpIncomingMaterialInspectionService.getOne(queryWrapper);
+
+        if (existingIncomingInspection != null) {
+            // 准备更新参数
+            QmsErpIncomingMaterialInspectionEditParam incomingMaterialInspectionEditParam = new QmsErpIncomingMaterialInspectionEditParam();
+
+            // 复制检验单信息到编辑参数
+            BeanUtil.copyProperties(qmsCommonIqcInspection, incomingMaterialInspectionEditParam, CopyOptions.create().ignoreNullValue());
+
+            // 设置关联ID和检验编号
+            incomingMaterialInspectionEditParam.setId(existingIncomingInspection.getId());
+            incomingMaterialInspectionEditParam.setIncomingNumber(qmsCommonIqcInspection.getId());
+            incomingMaterialInspectionEditParam.setMaterialCode(qmsCommonIqcInspection.getMaterialCode());
+            incomingMaterialInspectionEditParam.setMaterialName(qmsCommonIqcInspection.getMaterialName());
+            incomingMaterialInspectionEditParam.setSpecificationsMouduels(qmsCommonIqcInspection.getSpecifications());
+            incomingMaterialInspectionEditParam.setSubmissiondate(qmsCommonIqcInspection.getCreateTime());
+            incomingMaterialInspectionEditParam.setCompletionDate(qmsCommonIqcInspection.getUpdateTime());
+            incomingMaterialInspectionEditParam.setSupplier(qmsCommonIqcInspection.getSupplier());
+            incomingMaterialInspectionEditParam.setInspectionQuantity(String.valueOf(qmsCommonIqcInspection.getMaterialCount()));
+            incomingMaterialInspectionEditParam.setRandomInspectionsNumber(String.valueOf(qmsCommonIqcInspection.getCheckQuantity()));
+            incomingMaterialInspectionEditParam.setDefectQuantity(String.valueOf(qmsCommonIqcInspection.getDenyQauntity()));
+            incomingMaterialInspectionEditParam.setInspector(qmsCommonIqcInspection.getCreateUser());
+            incomingMaterialInspectionEditParam.setAcceptanceNumber(String.valueOf(qmsCommonIqcInspection.getPassQuantity()));
+            // 计算合格率
+            Double qualificationRate = 0.0;
+            String acceptanceNumberStr = incomingMaterialInspectionEditParam.getAcceptanceNumber();
+            String inspectionQuantityStr = incomingMaterialInspectionEditParam.getRandomInspectionsNumber();
+            Integer acceptanceNumber = Integer.valueOf(acceptanceNumberStr);
+            Integer inspectionQuantity = Integer.valueOf(inspectionQuantityStr);
+            qualificationRate = (double) acceptanceNumber / inspectionQuantity;
+            qualificationRate = Math.round(qualificationRate * 100.0 * 100.0) / 100.0;
+            String qualificationRatePercent = String.format("%.2f%%", qualificationRate);
+            incomingMaterialInspectionEditParam.setYield(qualificationRatePercent);
+
+            // 获取当前检验项信息
+            List<QmsCommonIqcItem> itemList = itemService.lambdaQuery()
+                    .eq(QmsCommonIqcItem::getInspectionId, qmsCommonIqcInspection.getId())
+                    .list();
+
+            // 如果有明细项，从第一个明细项获取检验方法和检验项目
+            if (ObjectUtil.isNotEmpty(itemList)) {
+                QmsCommonIqcItem firstItem = itemList.get(0);
+                incomingMaterialInspectionEditParam.setInspectionMethod(firstItem.getInspectionMethod());
+                incomingMaterialInspectionEditParam.setInspectionItem(firstItem.getVisualInspection());
+                incomingMaterialInspectionEditParam.setDefectCause(firstItem.getDefectCause());
+            }
+
+            // 调用来料检验服务的编辑方法
+            qmsErpIncomingMaterialInspectionService.edit(incomingMaterialInspectionEditParam);
+        }
 
         // 获取当前数据库中已有的明细项
         List<QmsCommonIqcItem> existingItems = itemService.lambdaQuery()

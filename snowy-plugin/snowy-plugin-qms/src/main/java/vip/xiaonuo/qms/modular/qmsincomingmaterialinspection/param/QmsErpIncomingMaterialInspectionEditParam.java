@@ -30,12 +30,6 @@ import java.util.Date;
 @Setter
 public class QmsErpIncomingMaterialInspectionEditParam {
 
-    /**
-     * 质检记录号
-     */
-    @Schema(description = "质检记录号")
-    private String iqcItemNumber;
-
     /** 来料检验单号 */
     @Schema(description = "来料检验单号")
     private String incomingNumber;
@@ -91,6 +85,10 @@ public class QmsErpIncomingMaterialInspectionEditParam {
     /**合格数*/
     @Schema(description = "合格数")
     private String acceptanceNumber;
+
+    /** 合格率*/
+    @Schema(description = "合格率")
+    private String yield;
 
     /** 不良数 */
     @Schema(description = "不良数")

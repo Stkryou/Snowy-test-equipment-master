@@ -30,12 +30,6 @@ import java.util.Date;
 @TableName("biz_erp_incoming_material_inspection")
 public class QmsErpIncomingMaterialInspection {
 
-    /**
-     * 质检记录号
-     */
-    @Schema(description = "质检记录号")
-    private String iqcItemNumber;
-
     /** 来料检验单号 */
     @Schema(description = "来料检验单号")
     private String incomingNumber;

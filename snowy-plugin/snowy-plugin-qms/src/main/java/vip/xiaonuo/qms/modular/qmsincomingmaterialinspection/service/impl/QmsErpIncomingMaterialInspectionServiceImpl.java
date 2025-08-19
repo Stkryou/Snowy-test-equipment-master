@@ -94,7 +94,7 @@ public class QmsErpIncomingMaterialInspectionServiceImpl extends ServiceImpl<Qms
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void edit(QmsErpIncomingMaterialInspectionEditParam qmsErpIncomingMaterialInspectionEditParam) {
-        QmsErpIncomingMaterialInspection qmsErpIncomingMaterialInspection = this.queryEntity(qmsErpIncomingMaterialInspectionEditParam.getInspectionNumber());
+        QmsErpIncomingMaterialInspection qmsErpIncomingMaterialInspection = this.queryEntity(qmsErpIncomingMaterialInspectionEditParam.getId());
         BeanUtil.copyProperties(qmsErpIncomingMaterialInspectionEditParam, qmsErpIncomingMaterialInspection);
         this.updateById(qmsErpIncomingMaterialInspection);
     }

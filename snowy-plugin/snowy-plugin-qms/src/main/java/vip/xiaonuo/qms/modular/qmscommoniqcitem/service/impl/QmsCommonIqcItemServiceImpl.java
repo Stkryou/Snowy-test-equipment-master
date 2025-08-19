@@ -81,37 +81,6 @@ public class QmsCommonIqcItemServiceImpl extends ServiceImpl<QmsCommonIqcItemMap
     public void add(QmsCommonIqcItemAddParam qmsCommonIqcItemAddParam) {
         QmsCommonIqcItem qmsCommonIqcItem = BeanUtil.toBean(qmsCommonIqcItemAddParam, QmsCommonIqcItem.class);
         this.save(qmsCommonIqcItem);
-
-        QmsErpIncomingMaterialInspectionAddParam incomingMaterialInspectionAddParam = new QmsErpIncomingMaterialInspectionAddParam();
-        Date date = new Date();
-        incomingMaterialInspectionAddParam.setSubmissiondate(date);
-        incomingMaterialInspectionAddParam.setIncomingNumber(qmsCommonIqcItemAddParam.getInspectionId());
-        incomingMaterialInspectionAddParam.setIqcItemNumber(qmsCommonIqcItem.getId());
-
-         long count =qmsErpIncomingMaterialInspectionService.count();
-        //填入数据
-        if (ObjectUtil.isNotEmpty(qmsCommonIqcItemAddParam.getInspectionId())) {
-            QmsCommonIqcInspection qmsCommonIqcInspection = qmsCommonIqcInspectionService.getById(qmsCommonIqcItemAddParam.getInspectionId());
-            if (ObjectUtil.isNotEmpty(qmsCommonIqcInspection)) {
-                BeanUtil.copyProperties(qmsCommonIqcInspection, incomingMaterialInspectionAddParam);
-                incomingMaterialInspectionAddParam.setCode(String.valueOf(count+1));
-                incomingMaterialInspectionAddParam.setSubmissiondate(qmsCommonIqcInspection.getCreateTime());
-                incomingMaterialInspectionAddParam.setCompletionDate(qmsCommonIqcInspection.getUpdateTime());
-                incomingMaterialInspectionAddParam.setSupplier(qmsCommonIqcInspection.getSupplier());
-                incomingMaterialInspectionAddParam.setMaterialCode(qmsCommonIqcInspection.getMaterialCode());
-                incomingMaterialInspectionAddParam.setMaterialName(qmsCommonIqcInspection.getMaterialName());
-                incomingMaterialInspectionAddParam.setSpecificationsMouduels(qmsCommonIqcInspection.getSpecifications());
-                incomingMaterialInspectionAddParam.setInspectionQuantity(String.valueOf(qmsCommonIqcInspection.getMaterialCount()));
-                incomingMaterialInspectionAddParam.setRandomInspectionsNumber(String.valueOf(qmsCommonIqcInspection.getCheckQuantity()));
-                incomingMaterialInspectionAddParam.setDefectQuantity(String.valueOf(qmsCommonIqcInspection.getDenyQauntity()));
-                incomingMaterialInspectionAddParam.setInspectionMethod(qmsCommonIqcItem.getInspectionMethod());
-                incomingMaterialInspectionAddParam.setInspectionItem(qmsCommonIqcItem.getVisualInspection());
-                incomingMaterialInspectionAddParam.setInspector(qmsCommonIqcInspection.getCreateUser());
-                incomingMaterialInspectionAddParam.setAcceptanceNumber(String.valueOf(qmsCommonIqcInspection.getPassQuantity()));
-                incomingMaterialInspectionAddParam.setDefectCause(qmsCommonIqcItemAddParam.getDefectCause());
-                qmsErpIncomingMaterialInspectionService.add(incomingMaterialInspectionAddParam);
-            }
-        }
     }
 
     @Transactional(rollbackFor = Exception.class)

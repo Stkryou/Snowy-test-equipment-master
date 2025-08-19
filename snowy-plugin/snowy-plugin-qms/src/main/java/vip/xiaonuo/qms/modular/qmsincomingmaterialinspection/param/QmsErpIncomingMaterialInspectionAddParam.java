@@ -28,12 +28,6 @@ import java.util.Date;
 @Setter
 public class QmsErpIncomingMaterialInspectionAddParam {
 
-    /**
-     * 质检记录号
-     */
-    @Schema(description = "质检记录号")
-    private String iqcItemNumber;
-
     /** 来料检验单号 */
     @Schema(description = "来料检验单号")
     private String incomingNumber;
