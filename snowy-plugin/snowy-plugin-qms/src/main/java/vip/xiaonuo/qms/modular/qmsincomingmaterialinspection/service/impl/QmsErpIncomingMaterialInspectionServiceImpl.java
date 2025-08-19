@@ -163,4 +163,9 @@ public class QmsErpIncomingMaterialInspectionServiceImpl extends ServiceImpl<Qms
         return page;
     }
 
+    @Override
+    public long count() {
+        return this.count(new QueryWrapper<QmsErpIncomingMaterialInspection>());
+    }
+
 }

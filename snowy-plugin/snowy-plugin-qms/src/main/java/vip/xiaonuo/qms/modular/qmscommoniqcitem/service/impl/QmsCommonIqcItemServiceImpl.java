@@ -87,10 +87,14 @@ public class QmsCommonIqcItemServiceImpl extends ServiceImpl<QmsCommonIqcItemMap
         incomingMaterialInspectionAddParam.setSubmissiondate(date);
         incomingMaterialInspectionAddParam.setIncomingNumber(qmsCommonIqcItemAddParam.getInspectionId());
         incomingMaterialInspectionAddParam.setIqcItemNumber(qmsCommonIqcItem.getId());
+
+         long count =qmsErpIncomingMaterialInspectionService.count();
+        //填入数据
         if (ObjectUtil.isNotEmpty(qmsCommonIqcItemAddParam.getInspectionId())) {
             QmsCommonIqcInspection qmsCommonIqcInspection = qmsCommonIqcInspectionService.getById(qmsCommonIqcItemAddParam.getInspectionId());
             if (ObjectUtil.isNotEmpty(qmsCommonIqcInspection)) {
                 BeanUtil.copyProperties(qmsCommonIqcInspection, incomingMaterialInspectionAddParam);
+                incomingMaterialInspectionAddParam.setCode(String.valueOf(count+1));
                 incomingMaterialInspectionAddParam.setSubmissiondate(qmsCommonIqcInspection.getCreateTime());
                 incomingMaterialInspectionAddParam.setCompletionDate(qmsCommonIqcInspection.getUpdateTime());
                 incomingMaterialInspectionAddParam.setSupplier(qmsCommonIqcInspection.getSupplier());
