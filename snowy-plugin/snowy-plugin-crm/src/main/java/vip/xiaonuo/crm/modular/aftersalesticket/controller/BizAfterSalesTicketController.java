@@ -55,7 +55,7 @@ public class BizAfterSalesTicketController {
      * @date  2025/08/12 09:58
      */
     @Operation(summary = "获取售后工单2分页")
-//    @SaCheckPermission("/crm/aftersalesticket/aftersalesticket/page")
+    @SaCheckPermission("/crm/aftersalesticket/aftersalesticket/page")
     @GetMapping("/crm/aftersalesticket/aftersalesticket/page")
     public CommonResult<Page<BizAfterSalesTicket>> page(BizAfterSalesTicketPageParam bizAfterSalesTicketPageParam) {
         return CommonResult.data(bizAfterSalesTicketService.page(bizAfterSalesTicketPageParam));
@@ -69,7 +69,7 @@ public class BizAfterSalesTicketController {
      */
     @Operation(summary = "添加售后工单2")
     @CommonLog("添加售后工单")
-//    @SaCheckPermission("/crm/aftersalesticket/aftersalesticket/add")
+    @SaCheckPermission("/crm/aftersalesticket/aftersalesticket/add")
     @PostMapping("/crm/aftersalesticket/aftersalesticket/add")
     public CommonResult<String> add(@RequestBody @Valid BizAfterSalesTicketAddParam bizAfterSalesTicketAddParam) {
         bizAfterSalesTicketService.add(bizAfterSalesTicketAddParam);
@@ -84,7 +84,7 @@ public class BizAfterSalesTicketController {
      */
     @Operation(summary = "编辑售后工单2")
     @CommonLog("编辑售后工单")
-//    @SaCheckPermission("/crm/aftersalesticket/aftersalesticket/edit")
+    @SaCheckPermission("/crm/aftersalesticket/aftersalesticket/edit")
     @PostMapping("/crm/aftersalesticket/aftersalesticket/edit")
     public CommonResult<String> edit(@RequestBody @Valid BizAfterSalesTicketEditParam bizAfterSalesTicketEditParam) {
         bizAfterSalesTicketService.edit(bizAfterSalesTicketEditParam);
@@ -99,7 +99,7 @@ public class BizAfterSalesTicketController {
      */
     @Operation(summary = "删除售后工单2")
     @CommonLog("删除售后工单2")
-//    @SaCheckPermission("/crm/aftersalesticket/aftersalesticket/delete")
+    @SaCheckPermission("/crm/aftersalesticket/aftersalesticket/delete")
     @PostMapping("/crm/aftersalesticket/aftersalesticket/delete")
     public CommonResult<String> delete(@RequestBody @Valid @NotEmpty(message = "集合不能为空")
                                            List<BizAfterSalesTicketIdParam> bizAfterSalesTicketIdParamList) {
@@ -114,7 +114,7 @@ public class BizAfterSalesTicketController {
      * @date  2025/08/12 09:58
      */
     @Operation(summary = "获取售后工单2")
-//    @SaCheckPermission("/crm/aftersalesticket/aftersalesticket/detail")
+    @SaCheckPermission("/crm/aftersalesticket/aftersalesticket/detail")
     @GetMapping("/crm/aftersalesticket/aftersalesticket/detail")
     public CommonResult<BizAfterSalesTicket> detail(@Valid BizAfterSalesTicketIdParam bizAfterSalesTicketIdParam) {
         return CommonResult.data(bizAfterSalesTicketService.detail(bizAfterSalesTicketIdParam));
