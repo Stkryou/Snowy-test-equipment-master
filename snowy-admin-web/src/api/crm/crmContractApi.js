@@ -31,5 +31,5 @@ export default {
 	},
 	crmContractListName(data) {
 		return request('listName', data, 'get')
-	},
+	}
 }

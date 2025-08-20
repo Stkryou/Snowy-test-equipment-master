@@ -1,6 +1,6 @@
 import { baseRequest } from '@/utils/request'
 
-const request = (url, ...arg) => baseRequest(`/aftersalesticket/aftersalesticket/` + url, ...arg)
+const request = (url, ...arg) => baseRequest(`/crm/aftersalesticket/aftersalesticket/` + url, ...arg)
 
 /**
  * 售后管理-合同订单Api接口管理器
@@ -24,5 +24,9 @@ export default {
 	// 获取售后管理-合同订单详情
 	bizAfterSalesTicketDetail(data) {
 		return request('detail', data, 'get')
+	},
+	// 获取售后管理-合同数据
+	bizAfterSalesTicketData(data) {
+		return request('queryContractByNumber', data, 'get')
 	}
 }
