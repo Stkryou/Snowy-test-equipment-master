@@ -78,7 +78,7 @@ public class QmsErpIncomingMaterialInspectionServiceImpl extends ServiceImpl<Qms
         qmsErpIncomingMaterialInspectionAddParam.setInspectionNumber(inspectionNumber);
         Double qualificationRate = 0.0;
         String acceptanceNumberStr = qmsErpIncomingMaterialInspectionAddParam.getAcceptanceNumber();
-        String inspectionQuantityStr = qmsErpIncomingMaterialInspectionAddParam.getRandomInspectionsNumber();
+        String inspectionQuantityStr = qmsErpIncomingMaterialInspectionAddParam.getInspectionQuantity();
         Integer acceptanceNumber = Integer.valueOf(acceptanceNumberStr);
         Integer inspectionQuantity = Integer.valueOf(inspectionQuantityStr);
         qualificationRate = (double) acceptanceNumber / inspectionQuantity;

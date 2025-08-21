@@ -178,7 +178,7 @@ public void add(QmsCommonIqcInspectionAddParam qmsCommonIqcInspectionAddParam) {
             // 计算合格率
             Double qualificationRate = 0.0;
             String acceptanceNumberStr = incomingMaterialInspectionEditParam.getAcceptanceNumber();
-            String inspectionQuantityStr = incomingMaterialInspectionEditParam.getRandomInspectionsNumber();
+            String inspectionQuantityStr = incomingMaterialInspectionEditParam.getInspectionQuantity();
             Integer acceptanceNumber = Integer.valueOf(acceptanceNumberStr);
             Integer inspectionQuantity = Integer.valueOf(inspectionQuantityStr);
             qualificationRate = (double) acceptanceNumber / inspectionQuantity;
