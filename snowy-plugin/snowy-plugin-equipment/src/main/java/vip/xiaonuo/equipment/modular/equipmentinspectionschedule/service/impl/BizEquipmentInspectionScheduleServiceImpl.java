@@ -146,9 +146,9 @@ public class BizEquipmentInspectionScheduleServiceImpl extends ServiceImpl<BizEq
         this.save(equipmentEquipmentInspectionSchedule);
         if (ObjectUtil.isNotEmpty(equipmentEquipmentInspectionScheduleAddParam.getPointIdList())){
             if (ObjectUtil.equal(equipmentEquipmentInspectionScheduleAddParam.getScheduleType(),2)){
-                equipmentEquipmentRelationService.saveRelationBatchWithAppend(equipmentEquipmentInspectionSchedule.getId(),equipmentEquipmentInspectionScheduleAddParam.getPointIdList(), BizEquipmentRelationCategoryEnum.SCHEDULE_TO_EQUIPMENT.getValue());
+                equipmentEquipmentRelationService.saveRelationBatchWithClear(equipmentEquipmentInspectionSchedule.getId(),equipmentEquipmentInspectionScheduleAddParam.getPointIdList(), BizEquipmentRelationCategoryEnum.SCHEDULE_TO_EQUIPMENT.getValue());
             }else {
-                equipmentEquipmentRelationService.saveRelationBatchWithAppend(equipmentEquipmentInspectionSchedule.getId(),equipmentEquipmentInspectionScheduleAddParam.getPointIdList(), BizEquipmentRelationCategoryEnum.SCHEDULE_TO_POINT.getValue());
+                equipmentEquipmentRelationService.saveRelationBatchWithClear(equipmentEquipmentInspectionSchedule.getId(),equipmentEquipmentInspectionScheduleAddParam.getPointIdList(), BizEquipmentRelationCategoryEnum.SCHEDULE_TO_POINT.getValue());
             }
             this.createTaskList(equipmentEquipmentInspectionSchedule.getId());
         }

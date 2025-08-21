@@ -32,6 +32,9 @@ import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.entity.BizEquipmentInspectionTask;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.service.BizEquipmentInspectionTaskService;
+import vip.xiaonuo.equipment.modular.equipmentrectificationregister.entity.BizEquipmentRectificationRegister;
+import vip.xiaonuo.equipment.modular.equipmentrectificationregister.service.BizEquipmentRectificationRegisterService;
+import vip.xiaonuo.equipment.modular.equipmentrelation.entity.BizEquipmentRelation;
 import vip.xiaonuo.equipment.modular.equipmentrelation.service.BizEquipmentRelationService;
 import vip.xiaonuo.equipment.modular.equipmentresult.entity.BizEquipmentResult;
 import vip.xiaonuo.equipment.modular.equipmentresult.service.BizEquipmentResultService;
@@ -63,6 +66,9 @@ public class BizEquipmentResultDetailServiceImpl extends ServiceImpl<BizEquipmen
 
     @Resource
     private BizEquipmentRelationService bizEquipmentRelationService;
+
+    @Resource
+    private BizEquipmentRectificationRegisterService bizEquipmentRectificationRegisterService;
 
     @Override
     public Page<BizEquipmentResultDetail> page(BizEquipmentResultDetailPageParam equipmentEquipmentResultDetailPageParam) {
@@ -185,7 +191,23 @@ public class BizEquipmentResultDetailServiceImpl extends ServiceImpl<BizEquipmen
         if (CollUtil.isNotEmpty(updateResultDetail)){
             this.updateBatchById(updateResultDetail);
         }
-
+        ArrayList<BizEquipmentRectificationRegister> bizEquipmentRectificationRegisters = new ArrayList<>();
+        for (BizEquipmentResultDetailSubmitParam equipmentResultDetailSubmitParam : equipmentResultDetailSubmitParamList) {
+            if (ObjectUtil.isNotEmpty(equipmentResultDetailSubmitParam.getPointDetailResult())){
+                if (equipmentResultDetailSubmitParam.getPointDetailResult() == 0){
+                    BizEquipmentRectificationRegister bizEquipmentRectificationRegister = new BizEquipmentRectificationRegister();
+                    bizEquipmentRectificationRegister.setTitle(bizEquipmentResultDetailSubmitParam.getPointDetailName());
+                    bizEquipmentRectificationRegister.setRectificationStatus(0);
+//                    bizEquipmentRectificationRegister.setEquipmentResultId(bizEquipmentResultDetailSubmitParam.getResultId());
+                    bizEquipmentRectificationRegister.setType("点位");
+                    bizEquipmentRectificationRegister.setLevel("一级");
+                    bizEquipmentRectificationRegisters.add(bizEquipmentRectificationRegister);
+                }
+            }
+        }
+        if (CollUtil.isNotEmpty(bizEquipmentRectificationRegisters)){
+            bizEquipmentRectificationRegisterService.saveBatch(bizEquipmentRectificationRegisters);
+        }
 
     }
 

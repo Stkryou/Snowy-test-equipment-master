@@ -14,11 +14,13 @@ package vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import vip.xiaonuo.equipment.modular.equipmentbasicinfo.vo.EquipmentBasicInfoVO;
 import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.entity.BizEquipmentPatrolInspectionPoint;
 import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.param.BizEquipmentPatrolInspectionPointAddParam;
 import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.param.BizEquipmentPatrolInspectionPointEditParam;
 import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.param.BizEquipmentPatrolInspectionPointIdParam;
 import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.param.BizEquipmentPatrolInspectionPointPageParam;
+import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.vo.EquipmentStatusInfoVO;
 
 import java.util.List;
 import java.util.Map;
@@ -86,4 +88,5 @@ public interface BizEquipmentPatrolInspectionPointService extends IService<BizEq
      */
     Map<String, String> getPointIdNameMap();
 
+    List<EquipmentStatusInfoVO> equipmentPage(BizEquipmentPatrolInspectionPointPageParam equipmentEquipmentPatrolInspectionPointPageParam);
 }

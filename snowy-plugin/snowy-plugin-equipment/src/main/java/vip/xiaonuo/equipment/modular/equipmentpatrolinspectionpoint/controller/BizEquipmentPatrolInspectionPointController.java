@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
+import vip.xiaonuo.equipment.modular.equipmentbasicinfo.vo.EquipmentBasicInfoVO;
 import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.entity.BizEquipmentPatrolInspectionPoint;
 import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.param.BizEquipmentPatrolInspectionPointAddParam;
 import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.param.BizEquipmentPatrolInspectionPointEditParam;
@@ -33,6 +34,8 @@ import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.service.BizE
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.vo.EquipmentStatusInfoVO;
+
 import java.util.List;
 
 /**
@@ -60,6 +63,19 @@ public class BizEquipmentPatrolInspectionPointController {
     @GetMapping("/equipment/equipmentpatrolinspectionpoint/page")
     public CommonResult<Page<BizEquipmentPatrolInspectionPoint>> page(BizEquipmentPatrolInspectionPointPageParam equipmentEquipmentPatrolInspectionPointPageParam) {
         return CommonResult.data(equipmentEquipmentPatrolInspectionPointService.page(equipmentEquipmentPatrolInspectionPointPageParam));
+    }
+
+    /**
+     * 获取设备巡检点设备
+     *
+     * @author wsx
+     * @date  2024/12/28 13:51
+     */
+    @Operation(summary = "获取设备巡检点分页")
+    @SaCheckPermission("/equipment/equipmentpatrolinspectionpoint/equipmentList")
+    @GetMapping("/equipment/equipmentpatrolinspectionpoint/equipmentList")
+    public CommonResult<List<EquipmentStatusInfoVO>> equipmentPage(BizEquipmentPatrolInspectionPointPageParam equipmentEquipmentPatrolInspectionPointPageParam) {
+        return CommonResult.data(equipmentEquipmentPatrolInspectionPointService.equipmentPage(equipmentEquipmentPatrolInspectionPointPageParam));
     }
 
     /**

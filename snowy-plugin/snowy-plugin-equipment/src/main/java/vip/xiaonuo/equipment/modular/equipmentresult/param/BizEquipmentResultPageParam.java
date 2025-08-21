@@ -51,4 +51,7 @@ public class BizEquipmentResultPageParam {
     @Schema(description = "任务id")
     private String taskId;
 
+    @Schema(description = "设备id")
+    private String equipmentId;
+
 }

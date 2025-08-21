@@ -19,6 +19,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import vip.xiaonuo.common.pojo.CommonEntity;
+import vip.xiaonuo.equipment.modular.equipmentbasicinfo.entity.BizEquipmentBasicInfo;
 import vip.xiaonuo.equipment.modular.equipmentresultdetail.entity.BizEquipmentResultDetail;
 
 import java.math.BigDecimal;
@@ -49,6 +50,7 @@ public class BizEquipmentResult extends CommonEntity {
     private String pointId;
 
     @Schema(description = "设备Id")
+    @Trans(type = TransType.SIMPLE,target = BizEquipmentBasicInfo.class, fields = {"equipmentNumber"})
     private String equipmentId;
 
     @Schema(description = "点位名称")

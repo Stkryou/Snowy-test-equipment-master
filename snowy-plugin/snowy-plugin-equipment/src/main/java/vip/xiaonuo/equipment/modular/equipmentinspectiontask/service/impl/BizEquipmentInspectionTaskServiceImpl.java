@@ -85,6 +85,7 @@ public class BizEquipmentInspectionTaskServiceImpl extends ServiceImpl<BizEquipm
 
     @Resource
     private BizEquipmentMaintenanceContentsService bizEquipmentMaintenanceContentsService;
+
     @Override
     public Page<BizEquipmentInspectionTask> page(BizEquipmentInspectionTaskPageParam equipmentEquipmentInspectionTaskPageParam) {
         QueryWrapper<BizEquipmentInspectionTask> queryWrapper = new QueryWrapper<BizEquipmentInspectionTask>().checkSqlInjection();
@@ -215,6 +216,16 @@ public class BizEquipmentInspectionTaskServiceImpl extends ServiceImpl<BizEquipm
             default -> throw new CommonException("任务状态错误");
         }
         this.update(bizEquipmentInspectionTaskUpdateWrapper);
+
+        if (bizEquipmentInspectionTaskUpdateStatusParam.getTaskStatus() == 2){
+            for (BizEquipmentInspectionTask bizEquipmentInspectionTask : bizEquipmentInspectionTaskList) {
+                UpdateWrapper<BizEquipmentResult> bizEquipmentResultQueryWrapper = new UpdateWrapper<>();
+                bizEquipmentResultQueryWrapper.lambda().eq(BizEquipmentResult::getTaskId, bizEquipmentInspectionTask.getId());
+                bizEquipmentResultQueryWrapper.lambda().isNull(BizEquipmentResult::getInspectionTime);
+                bizEquipmentResultQueryWrapper.lambda().set(BizEquipmentResult::getInspectionTime, DateUtil.date());
+                bizEquipmentResultService.update(bizEquipmentResultQueryWrapper);
+            }
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -244,6 +255,7 @@ public class BizEquipmentInspectionTaskServiceImpl extends ServiceImpl<BizEquipm
         ArrayList<BizEquipmentResult> bizEquipmentResults = new ArrayList<>();
         ArrayList<BizEquipmentResultDetail> bizEquipmentResultDetails = new ArrayList<>();
         for (BizEquipmentInspectionTask bizEquipmentInspectionTask : bizEquipmentInspectionTasks) {
+            String taskId = IdUtil.getSnowflakeNextIdStr();
             //生成点检巡检任务
             if (bizEquipmentInspectionTask.getTaskType()<2){
                 List<String> pointIds = schedulePointHashMap.get(bizEquipmentInspectionTask.getScheduleId());
@@ -251,12 +263,12 @@ public class BizEquipmentInspectionTaskServiceImpl extends ServiceImpl<BizEquipm
                     continue;
                 }
                 for (String pointId : pointIds) {
-                    bizEquipmentInspectionTask.setId(IdUtil.getSnowflakeNextIdStr());
+                    bizEquipmentInspectionTask.setId(taskId);
                     String equipmentResultId = IdUtil.getSnowflakeNextIdStr();
                     BizEquipmentResult bizEquipmentResult = new BizEquipmentResult();
                     bizEquipmentResult.setId(equipmentResultId);
                     bizEquipmentResult.setPointId(pointId);
-                    bizEquipmentResult.setTaskId(bizEquipmentInspectionTask.getId());
+                    bizEquipmentResult.setTaskId(taskId);
                     bizEquipmentResult.setPointResult(0);
                     bizEquipmentResults.add(bizEquipmentResult);
                     List<BizEquipmentPatrolInspectionPointDetail> bizEquipmentPatrolInspectionPointDetails = pointMap.get(pointId);
@@ -298,7 +310,7 @@ public class BizEquipmentInspectionTaskServiceImpl extends ServiceImpl<BizEquipm
                 }
             }
         }
-        this.saveBatch(bizEquipmentInspectionTasks);
+        this.saveOrUpdateBatch(bizEquipmentInspectionTasks);
         bizEquipmentResultService.saveBatch(bizEquipmentResults);
         bizEquipmentResultDetailService.saveBatch(bizEquipmentResultDetails);
     }
