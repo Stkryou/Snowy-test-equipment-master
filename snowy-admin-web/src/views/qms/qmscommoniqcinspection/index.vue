@@ -199,6 +199,15 @@
 					minWidth: "100px",
 				}
 			})
+        },{
+            title: '检验员',
+            dataIndex: 'inspector',
+            align: 'center',
+            customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
         },
     ]
     // 操作栏通过权限判断是否显示

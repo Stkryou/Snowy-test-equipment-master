@@ -68,6 +68,11 @@
                         <a-input v-model:value="formData.denyQauntity" placeholder="请输入不合格数量" allow-clear />
                     </a-form-item>
                 </a-col>
+                <a-col :span="12">
+                    <a-form-item label="检验员" name="inspector">
+                        <a-input v-model:value="formData.inspector" placeholder="请输入检验员" allow-clear />
+                    </a-form-item>
+                </a-col>
             </a-row>
         </a-form>
         <a-divider>质检明细</a-divider>

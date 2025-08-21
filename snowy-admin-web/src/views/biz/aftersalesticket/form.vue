@@ -135,8 +135,8 @@
 					<a-form-item label="服务类型：" name="serviceType">
 						<a-select v-model:value="formData.serviceType" placeholder="请选择服务类型" allow-clear>
 							<!-- :options="serviceTypeOptions" -->
-							<a-select-option v-for="item in getserviceType" :key="item.dictValue" :value="item.dictValue">{{
-								item.name
+							<a-select-option v-for="item in getserviceType" :key="item.dictValue" :value="item.dictLabel">{{
+								item.dictLabel
 							}}</a-select-option>
 						</a-select>
 					</a-form-item>
@@ -181,8 +181,8 @@
 					<a-form-item label="工单结果：" name="workResult">
 						<a-select v-model:value="formData.workResult" placeholder="请选择工单结果">
 							<!-- :options="ticketResultOptions" -->
-							<a-select-option v-for="item in getformResult" :key="item.dictValue" :value="item.dictValue">{{
-								item.name
+							<a-select-option v-for="item in getformResult" :key="item.dictValue" :value="item.dictLabel">{{
+								item.dictLabel
 							}}</a-select-option>
 						</a-select>
 					</a-form-item>

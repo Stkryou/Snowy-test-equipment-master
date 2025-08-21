@@ -40,6 +40,7 @@
 			{ title: '检验数量', field: 'checkQuantity', align: 'center', width: 80 },
 			{ title: '合格数量', field: 'passQuantity', align: 'center', width: 80 },
 			{ title: '不合格数量', field: 'denyQauntity', align: 'center', width: 140 },
+			{ title: '检验员', field: 'inspector', align: 'center', width: 120 },
 			{ title: '抽检产品id', field: 'productId', align: 'center', width: 100 },
 			{ title: '外观检验', field: 'visualInspection', align: 'center', width: 140 },
 			{ title: '功能检验', field: 'fuctionInspection', align: 'center', width: 140 },
