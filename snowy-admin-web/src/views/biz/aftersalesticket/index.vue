@@ -27,6 +27,12 @@
 				</a-space>
 			</template>
 			<template #bodyCell="{ column, record }">
+				<template v-if="column.dataIndex === 'serviceType'">
+					{{ $TOOL.dictTypeData('SERVICE_TYPE', String(record.serviceType)) }}
+				</template>
+				<template v-if="column.dataIndex === 'workResult'">
+					{{ $TOOL.dictTypeData('WORKFORM_RESULT', String(record.workResult)) }}
+				</template>
 				<template v-if="column.dataIndex === 'action'">
 					<a-space>
 						<a @click="formRef.onOpen(record)" v-if="hasPerm('bizAfterSalesTicketEdit')">编辑</a>
@@ -89,7 +95,7 @@
 		{
 			title: '负责部门',
 			dataIndex: 'responsibleDepartment', // 显示负责部门名称
-			align: 'center',
+			align: 'center'
 			// customRender: ({ text }) => {
 			// 	return text || '-'
 			// }
