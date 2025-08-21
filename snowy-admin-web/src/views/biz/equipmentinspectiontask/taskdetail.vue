@@ -12,7 +12,7 @@
                 <template v-if="column.dataIndex === 'code'">{{index+1}}</template>
                 <template v-if="column.dataIndex === 'pointResult'">
                     <span v-if="record.pointResult === 0">正常</span>
-                    <span v-if="record.pointResult >1">异常项{{ record.pointResult }}</span>
+                    <span v-if="record.pointResult >0">异常项：{{ record.pointResult }}项</span>
                 </template>
                 <template v-if="column.dataIndex === 'operation'">
                     <a-button type="link" @click="taskRef.onOpen(record)">查看巡检明细</a-button>

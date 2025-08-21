@@ -129,6 +129,7 @@ const onClose = () => {
     formRef.value.resetFields()
     formData.value = {}
     open.value = false
+    data.value = []
 }
 // 默认要校验的
 const formRules = {

@@ -77,14 +77,14 @@
 			align: 'center',
 			width: '60px'
 		},
+		// {
+		// 	title: '合同id',
+		// 	dataIndex: 'id',
+		// 	align: 'center'
+		// },
 		{
-			title: '合同id',
-			dataIndex: 'id',
-			align: 'center'
-		},
-		{
-			title: '客户名称',
-			dataIndex: 'customerName',
+			title: '合同编号',
+			dataIndex: 'contractCode',
 			align: 'center'
 		},
 		{
@@ -92,11 +92,13 @@
 			dataIndex: 'contractTitle',
 			align: 'center'
 		},
+		
 		{
-			title: '合同编号',
-			dataIndex: 'contractCode',
+			title: '客户名称',
+			dataIndex: 'customerName',
 			align: 'center'
 		},
+		
 		{
 			title: '合同金额',
 			dataIndex: 'contractMoney',

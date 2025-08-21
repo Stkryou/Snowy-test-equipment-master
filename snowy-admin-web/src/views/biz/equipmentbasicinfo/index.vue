@@ -284,9 +284,9 @@
 		})
 	}
 
-	const getImageSrc = (base64Text) =>
-		base64Text ? (base64Text.startsWith('data:') ? base64Text : `data:image/png;base64,${base64Text}`) : ''
-
+	const getImageSrc = (base64Text) =>{
+	return	base64Text ? (base64Text.startsWith('data:') ? base64Text : `data:image/png;base64,${base64Text}`) : ''
+}
 	const handleImageError = (e) => {
 		e.target.src = '/default-barcode.png'
 	}
@@ -412,17 +412,5 @@
 		align-items: center;
 		padding: 20px;
 	}
-	.barcode-container {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		height: 100%;
-		padding: 4px;
-		.qrcode-image {
-			width: 80px;
-			height: 80px;
-			object-fit: contain;
-			cursor: pointer;
-		}
-	}
+	
 </style>

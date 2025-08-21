@@ -93,7 +93,7 @@
 
 		<!-- 表格 -->
 		<a-table
-			:scroll="{ x: 'max-content' }"
+			:scroll="{ x: 'max-content'}"
 			v-bind="{ ...renderTableProps }"
 			:loading="data.localLoading"
 			@change="loadData"
