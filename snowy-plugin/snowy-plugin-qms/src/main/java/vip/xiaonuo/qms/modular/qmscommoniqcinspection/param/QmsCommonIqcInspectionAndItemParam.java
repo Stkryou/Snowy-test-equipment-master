@@ -82,6 +82,10 @@ public class QmsCommonIqcInspectionAndItemParam {
     @Schema(description = "备注")
     private String remarks;
 
+    /** 检验员 */
+    @Schema(description = "检验员")
+    private String inspector;
+
     /** 登记时间 */
     @Schema(description = "登记时间")
     private Date registration;
