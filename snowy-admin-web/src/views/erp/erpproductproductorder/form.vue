@@ -9,8 +9,8 @@
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
-					<a-form-item label="生产工单名称：" name="workOrderName">
-						<a-input v-model:value="formData.workOrderName" placeholder="请输入生产工单名称" allow-clear />
+					<a-form-item label="生产工单名称：" name="name">
+						<a-input v-model:value="formData.name" placeholder="请输入生产工单名称" allow-clear />
 					</a-form-item>
 				</a-col>
 				<a-col :span="12">
