@@ -31,7 +31,7 @@
 			{ title: '采购单号', field: 'purchaseOrderNubmer', align: 'center', fixed: 'left', minWidth: 120 },
 			{ title: '物料编码', field: 'materialCode', align: 'center', width: 120 },
 			{ title: '物料名称', field: 'materialName', align: 'center', width: 120 },
-			{ title: '规格型号', field: 'specification', align: 'center', width: 120 },
+			{ title: '规格型号', field: 'specifications', align: 'center', width: 120 },
 			{ title: '批号', field: 'pch', align: 'center', width: 80 },
 			{ title: '供应商', field: 'supplier', align: 'center', width: 80 },
 			{ title: '检验结果', field: 'checkResult', align: 'center', width: 100 },
