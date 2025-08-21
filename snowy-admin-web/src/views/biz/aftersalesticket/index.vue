@@ -9,7 +9,7 @@
 			:row-key="(record) => record.id"
 			:tool-config="toolConfig"
 			:row-selection="options.rowSelection"
-            @loadError="handleLoadError"
+			@loadError="handleLoadError"
 		>
 			<template #operator class="table-operator">
 				<a-space>
@@ -55,48 +55,74 @@
 	const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 	const columns = [
 		{
-			title: '客户id',
-			dataIndex: 'customerId',
-			align: 'center'
-		},
-		{
-			title: '合同标题',
-			dataIndex: 'contractTitle',
-			align: 'center'
-		},
-		{
 			title: '合同编号',
-			dataIndex: 'contractCode',
+			dataIndex: 'contractNumber',
 			align: 'center'
 		},
 		{
-			title: '合同金额',
-			dataIndex: 'contractMoney',
+			title: '售后问题记录',
+			dataIndex: 'salesProblem',
 			align: 'center'
 		},
 		{
-			title: '产品型号',
-			dataIndex: 'productModel',
+			title: '问题时间',
+			dataIndex: 'problemTime',
 			align: 'center'
 		},
 		{
-			title: '序列号',
-			dataIndex: 'sn',
+			title: '影响程度',
+			dataIndex: 'incidence',
 			align: 'center'
 		},
 		{
-			title: '合同签订日期',
-			dataIndex: 'signingDate',
+			title: '负责人',
+			dataIndex: 'internalManagerName', // 显示负责人名称
+			align: 'center',
+			customRender: ({ text, record }) => {
+				// 如果没有名称但有ID，显示ID
+				if (!text && record.internalManager) {
+					return record.internalManager
+				}
+				return text || '-'
+			}
+		},
+		{
+			title: '负责部门',
+			dataIndex: 'responsibleDepartment', // 显示负责部门名称
+			align: 'center',
+			// customRender: ({ text }) => {
+			// 	return text || '-'
+			// }
+		},
+		{
+			title: '服务类型',
+			dataIndex: 'serviceType',
 			align: 'center'
 		},
 		{
-			title: '内部负责人',
-			dataIndex: 'internalManager',
+			title: '解决时间',
+			dataIndex: 'maintenanceTime',
 			align: 'center'
 		},
 		{
-			title: '扩展信息',
-			dataIndex: 'extJson',
+			title: '解决方式',
+			dataIndex: 'resolutionWays',
+			align: 'center'
+		},
+		{
+			title: '客户反馈',
+			dataIndex: 'customerFeedback',
+			align: 'center'
+		},
+		{
+			title: '工单结果',
+			dataIndex: 'workResult',
+			align: 'center'
+		},
+
+		{
+			title: '售后问题分析',
+			dataIndex: 'afterSalesIssues',
 			align: 'center'
 		}
 	]
@@ -126,14 +152,22 @@
 			}
 		}
 	}
+	// 修改列表字段映射，确保编辑时传递正确的字段名
 	const loadData = (parameter) => {
-        try{
-		return bizAfterSalesTicketApi.bizAfterSalesTicketPage(Object.assign(parameter)).then((data) => {
-			return data
-		})
-    }catch(err) {
-    console.error('请求失败:', err);
-  }
+		try {
+			return bizAfterSalesTicketApi.bizAfterSalesTicketPage(Object.assign(parameter)).then((data) => {
+				// 统一字段名：将 contractCode 映射为 contractNumber
+				if (data && data.records) {
+					data.records = data.records.map((item) => ({
+						...item,
+						contractNumber: item.contractCode || item.contractNumber // 优先使用 contractCode
+					}))
+				}
+				return data
+			})
+		} catch (err) {
+			console.error('请求失败:', err)
+		}
 	}
 	// 重置
 	const reset = () => {
