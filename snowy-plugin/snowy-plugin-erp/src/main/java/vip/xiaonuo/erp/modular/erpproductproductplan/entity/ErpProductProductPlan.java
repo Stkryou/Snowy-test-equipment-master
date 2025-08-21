@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.erp.modular.erpproductproductplan.entity;
 
+import com.alibaba.excel.annotation.format.DateTimeFormat;
 import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
@@ -53,10 +54,12 @@ public class ErpProductProductPlan {
 
     /** 计划开始日期 */
     @Schema(description = "计划开始日期")
+    @DateTimeFormat("yyyy/M/d HH:mm:ss")
     private Date startDate;
 
     /** 计划完工日期 */
     @Schema(description = "计划完工日期")
+    @DateTimeFormat("yyyy/M/d HH:mm:ss")
     private Date endDate;
 
     /** 领料仓库 */
