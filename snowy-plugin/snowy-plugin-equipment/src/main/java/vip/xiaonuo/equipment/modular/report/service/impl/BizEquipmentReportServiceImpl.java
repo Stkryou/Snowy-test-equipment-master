@@ -31,6 +31,8 @@ import vip.xiaonuo.equipment.modular.equipmentbasicinfo.service.BizEquipmentBasi
 import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.entity.BizEquipmentInspectionSchedule;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.entity.BizEquipmentInspectionTask;
 import vip.xiaonuo.equipment.modular.equipmentinspectiontask.service.BizEquipmentInspectionTaskService;
+import vip.xiaonuo.equipment.modular.equipmentrectificationregister.entity.BizEquipmentRectificationRegister;
+import vip.xiaonuo.equipment.modular.equipmentrectificationregister.service.BizEquipmentRectificationRegisterService;
 import vip.xiaonuo.equipment.modular.equipmentrelation.entity.BizEquipmentRelation;
 import vip.xiaonuo.equipment.modular.equipmentrelation.enums.BizEquipmentRelationCategoryEnum;
 import vip.xiaonuo.equipment.modular.equipmentrelation.service.BizEquipmentRelationService;
@@ -73,6 +75,9 @@ public class BizEquipmentReportServiceImpl implements BizEquipmentReportService 
     @Resource
     BizEquipmentRelationService bizEquipmentRelationService;
 
+    @Resource
+    BizEquipmentRectificationRegisterService bizEquipmentRectificationRegisterService;
+
 
     @Override
     public HomePageVO homePage() {
@@ -88,6 +93,7 @@ public class BizEquipmentReportServiceImpl implements BizEquipmentReportService 
         homePageVO.setRepairHour(getRepairHour());
         homePageVO.setOverTimeTaskList(bizEquipmentInspectionTaskService.list(new QueryWrapper<BizEquipmentInspectionTask>().lambda().eq(BizEquipmentInspectionTask::getTaskStatus, 4).orderByDesc(BizEquipmentInspectionTask::getId)));
         homePageVO.setFaultRank(getFaultRank());
+        homePageVO.setSpotRank(getSpotRank());
         homePageVO.setRepairRecordList(getRepairRecordList());
         return homePageVO;
     }
@@ -157,5 +163,24 @@ public class BizEquipmentReportServiceImpl implements BizEquipmentReportService 
         bizEquipmentInspectionTaskQueryWrapper.lambda().eq(BizEquipmentInspectionTask::getTaskStatus,0);
         bizEquipmentInspectionTaskQueryWrapper.lambda().eq(BizEquipmentInspectionTask::getTaskType,1);
         return bizEquipmentInspectionTaskService.count(bizEquipmentInspectionTaskQueryWrapper);
+    }
+
+    private List<HashMap<String,Object>> getSpotRank(){
+        List<BizEquipmentRectificationRegister> bizEquipmentRectificationRegisters = bizEquipmentRectificationRegisterService.list();
+        if (CollUtil.isEmpty(bizEquipmentRectificationRegisters)) {
+            return new ArrayList<>();
+        }
+
+        Map<String, Long> titleCountMap = bizEquipmentRectificationRegisters.stream()
+                .collect(Collectors.groupingBy(BizEquipmentRectificationRegister::getTitle, Collectors.counting()));
+
+        ArrayList<HashMap<String, Object>> results = new ArrayList<>();
+        for (Map.Entry<String, Long> entry : titleCountMap.entrySet()) {
+            HashMap<String, Object> hashMap = new HashMap<>();
+            hashMap.put("name", entry.getKey());
+            hashMap.put("value", entry.getValue());
+            results.add(hashMap);
+        }
+        return results;
     }
 }

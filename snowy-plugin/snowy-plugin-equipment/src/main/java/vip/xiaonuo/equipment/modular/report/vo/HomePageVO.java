@@ -41,4 +41,7 @@ public class HomePageVO {
     @Schema(description = "超期任务列表")
     private List<BizEquipmentInspectionTask> overTimeTaskList;
 
+    @Schema(description = "点巡检结果列表")
+    List<HashMap<String,Object>> SpotRank;
+
 }
