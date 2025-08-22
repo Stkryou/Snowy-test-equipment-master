@@ -31,8 +31,12 @@ import java.util.Date;
 @Setter
 public class BizErpFinishProductInspectionRecordEditParam {
 
+    /** 生产工单ID */
+    @Schema(description = "生产工单编码")
+    private String productOrderCode;
+
     /** 生产工单编号 */
-    @Schema(description = "生产工单编号")
+    @Schema(description = "生产工单ID")
     private String productOrderNumber;
 
     /** 备注 */

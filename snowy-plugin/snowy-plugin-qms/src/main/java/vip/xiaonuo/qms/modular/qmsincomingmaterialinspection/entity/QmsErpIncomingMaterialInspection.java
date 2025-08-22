@@ -36,6 +36,7 @@ public class QmsErpIncomingMaterialInspection {
 
     /** 序号 */
     @Schema(description = "序号")
+    @TableField(exist = false)
     private String code;
 
     /** 送检日期 */

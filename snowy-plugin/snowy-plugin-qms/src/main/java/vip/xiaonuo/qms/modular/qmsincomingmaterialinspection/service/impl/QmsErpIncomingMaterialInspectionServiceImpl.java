@@ -160,12 +160,42 @@ public class QmsErpIncomingMaterialInspectionServiceImpl extends ServiceImpl<Qms
         if(ObjectUtil.isNotEmpty(findParam.getInspector())){
             queryWrapper.lambda().eq(QmsErpIncomingMaterialInspection::getInspector, findParam.getInspector());
         }
-        Page<QmsErpIncomingMaterialInspection> page=this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<QmsErpIncomingMaterialInspection> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        // 为每条数据添加序号
+        List<QmsErpIncomingMaterialInspection> records = page.getRecords();
+        for (int i = 0; i < records.size(); i++) {
+            QmsErpIncomingMaterialInspection record = records.get(i);
+            // 设置序号，从1开始
+            record.setCode(String.valueOf((page.getCurrent() - 1) * page.getSize() + i + 1));
+        }
+
         return page;
     }
 
     @Override
     public long count() {
         return this.count(new QueryWrapper<QmsErpIncomingMaterialInspection>());
+    }
+
+    @Override
+    public List<QmsErpIncomingMaterialInspectionScreenParam> getAll() {
+        QueryWrapper<QmsErpIncomingMaterialInspection> queryWrapper = new QueryWrapper<>();
+        LocalDate today = LocalDate.now();
+        LocalDateTime startOfDay = today.atStartOfDay();
+        LocalDateTime endOfDay = today.atTime(23, 59, 59);
+        queryWrapper.lambda()
+                .ge(QmsErpIncomingMaterialInspection::getSubmissiondate, startOfDay)
+                .le(QmsErpIncomingMaterialInspection::getSubmissiondate, endOfDay);
+        List<QmsErpIncomingMaterialInspection> inspectionList = this.list(queryWrapper);
+
+        // 转换为屏幕显示参数对象列表
+        List<QmsErpIncomingMaterialInspectionScreenParam> resultList = new ArrayList<>();
+        for (QmsErpIncomingMaterialInspection inspection : inspectionList) {
+            QmsErpIncomingMaterialInspectionScreenParam screenParam = new QmsErpIncomingMaterialInspectionScreenParam();
+            BeanUtil.copyProperties(inspection, screenParam);
+            resultList.add(screenParam);
+        }
+        return resultList;
     }
 }

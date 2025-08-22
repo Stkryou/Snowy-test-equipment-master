@@ -89,4 +89,6 @@ public interface BizErpFinishProductInspectionRecordService extends IService<Biz
     Page<BizErpFinishProductInspectionRecord> getAllIdByProduct(BizErpFinishProductInspectionRecordFindParam findParam);
 
     long count();
+
+    List<BizErpFinishProductInspectionRecordScreenParam> getAll();
 }

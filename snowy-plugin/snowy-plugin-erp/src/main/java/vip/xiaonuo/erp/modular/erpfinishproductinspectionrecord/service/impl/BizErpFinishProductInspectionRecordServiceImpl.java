@@ -34,6 +34,9 @@ import vip.xiaonuo.erp.modular.erpfinishproductinspectionrecord.service.BizErpFi
 import vip.xiaonuo.erp.modular.erpproductproductorder.entity.ErpProductProductOrder;
 import vip.xiaonuo.erp.modular.erpproductproductorder.service.ErpProductProductOrderService;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -74,9 +77,14 @@ public class BizErpFinishProductInspectionRecordServiceImpl extends ServiceImpl<
         double qualificationRate = (double) (inspectionNumber - defectQuantity) / inspectionNumber;
         String yield = String.format("%.2f%%", qualificationRate * 100);
         bizErpFinishProductInspectionRecordAddParam.setYield(yield);
+
         long count =bizErpFinishProductInspectionRecordService.count();
         bizErpFinishProductInspectionRecordAddParam.setCode(String.valueOf(count + 1));
+
         BizErpFinishProductInspectionRecord bizErpFinishProductInspectionRecord = BeanUtil.toBean(bizErpFinishProductInspectionRecordAddParam, BizErpFinishProductInspectionRecord.class);
+        QueryWrapper<ErpProductProductOrder> queryWrapperOrder = new QueryWrapper<>();
+        queryWrapperOrder.lambda().eq(ErpProductProductOrder::getId, bizErpFinishProductInspectionRecord.getProductOrderNumber());
+        bizErpFinishProductInspectionRecord.setProductOrderCode(erpProductProductOrderService.getOne(queryWrapperOrder).getName());
         this.save(bizErpFinishProductInspectionRecord);
         if (ObjectUtil.isNotEmpty(bizErpFinishProductInspectionRecord.getProductOrderNumber())) {
             QueryWrapper<ErpProductProductOrder> queryWrapper = new QueryWrapper<>();
@@ -129,6 +137,14 @@ public class BizErpFinishProductInspectionRecordServiceImpl extends ServiceImpl<
         // 获取分页数据
         Page<BizErpFinishProductInspectionRecord> recordPage = this.page(CommonPageRequest.defaultPage(), queryWrapper);
 
+        // 为每条数据动态添加code值（序号）
+        List<BizErpFinishProductInspectionRecord> records = recordPage.getRecords();
+        for (int i = 0; i < records.size(); i++) {
+            BizErpFinishProductInspectionRecord record = records.get(i);
+            // 设置序号，基于分页的全局序号
+            record.setCode(String.valueOf((recordPage.getCurrent() - 1) * recordPage.getSize() + i + 1));
+        }
+
         // 转换为 BizErpFinishProductInspectionRecordAddParam 类型的分页数据
         Page<BizErpFinishProductInspectionRecordAddParam> resultPage = new Page<>(
                 recordPage.getCurrent(),
@@ -136,11 +152,16 @@ public class BizErpFinishProductInspectionRecordServiceImpl extends ServiceImpl<
                 recordPage.getTotal()
         );
 
-        List<BizErpFinishProductInspectionRecordAddParam> records = recordPage.getRecords().stream()
-                .map(record -> BeanUtil.toBean(record, BizErpFinishProductInspectionRecordAddParam.class))
-                .toList();
+        List<BizErpFinishProductInspectionRecordAddParam> resultRecords = new ArrayList<>();
+        for (int i = 0; i < records.size(); i++) {
+            BizErpFinishProductInspectionRecord record = records.get(i);
+            BizErpFinishProductInspectionRecordAddParam param = BeanUtil.toBean(record, BizErpFinishProductInspectionRecordAddParam.class);
+            // 确保param中也包含code值
+            param.setCode(record.getCode());
+            resultRecords.add(param);
+        }
 
-        resultPage.setRecords(records);
+        resultPage.setRecords(resultRecords);
         return resultPage;
     }
 
@@ -148,7 +169,7 @@ public class BizErpFinishProductInspectionRecordServiceImpl extends ServiceImpl<
 
     @Override
     public Page<BizErpFinishProductInspectionRecord> getAllIdByProduct(BizErpFinishProductInspectionRecordFindParam findParam) {
-        QueryWrapper <BizErpFinishProductInspectionRecord> queryWrapper = new QueryWrapper<>();
+        QueryWrapper<BizErpFinishProductInspectionRecord> queryWrapper = new QueryWrapper<>();
         if(ObjectUtil.isNotEmpty(findParam.getSubmissionDate())){
             queryWrapper.lambda().eq(BizErpFinishProductInspectionRecord::getSubmissionDate, findParam.getSubmissionDate());
         }
@@ -161,12 +182,49 @@ public class BizErpFinishProductInspectionRecordServiceImpl extends ServiceImpl<
         if(ObjectUtil.isNotEmpty(findParam.getInspector())){
             queryWrapper.lambda().eq(BizErpFinishProductInspectionRecord::getInspector, findParam.getInspector());
         }
-        Page<BizErpFinishProductInspectionRecord> recordPage=this.page(CommonPageRequest.defaultPage(), queryWrapper);
-        return  recordPage;
+        Page<BizErpFinishProductInspectionRecord> recordPage = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+
+        // 为每条数据动态添加code值（序号）
+        List<BizErpFinishProductInspectionRecord> records = recordPage.getRecords();
+        for (int i = 0; i < records.size(); i++) {
+            BizErpFinishProductInspectionRecord record = records.get(i);
+            // 设置序号，基于分页的全局序号
+            record.setCode(String.valueOf((recordPage.getCurrent() - 1) * recordPage.getSize() + i + 1));
+        }
+
+        return recordPage;
     }
 
     @Override
     public long count() {
         return this.count(new QueryWrapper<BizErpFinishProductInspectionRecord>());
+    }
+
+    @Override
+    public List<BizErpFinishProductInspectionRecordScreenParam> getAll() {
+        QueryWrapper<BizErpFinishProductInspectionRecord> queryWrapper = new QueryWrapper<>();
+        LocalDate today = LocalDate.now();
+        LocalDateTime startOfDay = today.atStartOfDay();
+        LocalDateTime endOfDay = today.atTime(23, 59, 59);
+        queryWrapper.lambda()
+                .ge(BizErpFinishProductInspectionRecord::getSubmissionDate, startOfDay)
+                .le(BizErpFinishProductInspectionRecord::getSubmissionDate, endOfDay);
+        List<BizErpFinishProductInspectionRecord> inspectionList = this.list(queryWrapper);
+
+        // 转换为屏幕显示参数对象列表
+        List<BizErpFinishProductInspectionRecordScreenParam> resultList = new ArrayList<>();
+        for (int i = 0; i < inspectionList.size(); i++) {
+            BizErpFinishProductInspectionRecord inspection = inspectionList.get(i);
+            QueryWrapper<ErpProductProductOrder> queryWrapperOrder = new QueryWrapper<>();
+            queryWrapperOrder.lambda().eq(ErpProductProductOrder::getId, inspection.getProductOrderNumber());
+            ErpProductProductOrder order = erpProductProductOrderService.getOne(queryWrapperOrder);
+            BizErpFinishProductInspectionRecordScreenParam screenParam = new BizErpFinishProductInspectionRecordScreenParam();
+            BeanUtil.copyProperties(inspection, screenParam);
+            screenParam.setTeam(order.getTeam());
+            screenParam.setCode(String.valueOf(i + 1));
+            resultList.add(screenParam);
+        }
+
+        return resultList;
     }
 }

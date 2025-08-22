@@ -88,4 +88,6 @@ public interface QmsErpIncomingMaterialInspectionService extends IService<QmsErp
     Page<QmsErpIncomingMaterialInspection> getAllIdByInspection(QmsErpIncomingMaterialInspectionFindParam findParam);
 
     long count();
+
+    List<QmsErpIncomingMaterialInspectionScreenParam> getAll();
 }

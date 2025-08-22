@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.qms.modular.qmsincomingmaterialinspection.param;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -36,6 +37,7 @@ public class QmsErpIncomingMaterialInspectionEditParam {
 
     /** 序号 */
     @Schema(description = "序号")
+    @TableField(exist = false)
     private String code;
 
     /** 送检日期 */
