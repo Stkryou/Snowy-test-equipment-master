@@ -60,9 +60,10 @@
                       <EchartsLine :data="lineData" />
                   </template>
               </PublicBorderBox> -->
-				<PublicBorderBox :width="'49%'" :height="data1.height" :title="'设备故障维修工时'" :data="data1.data">
+				<PublicBorderBox :width="'49%'" :height="data1.height" :title="'点巡检结果整改分析'" :data="data1.data">
 					<template #content>
-						<EchartsLinear :type="'odd'" :data="equipmentHours" />
+						<!-- <EchartsLinear :type="'odd'" :data="equipmentHours" /> -->
+						<EchartsPie :data="equipmentHours" />
 					</template>
 				</PublicBorderBox>
 				<PublicBorderBox :width="'49%'" :height="data1.height" :title="'设备故障占比'" :data="data1.data">
@@ -270,16 +271,12 @@
 		}
 	}
 	// 新增
-	// 设备故障维修工时
+	// 点巡检结果整改分析
 	const getReportData = () => {
 		bizEquipmentReportApi.getHomeReportData().then((res) => {
-			console.log(res)
-			if (res.repairHour) {
-				let newArr = res.repairHour.name.map((item, index) => {
-					return { name: item, value: res.repairHour.value[index] }
-				})
-				equipmentHours.value = newArr
-				// console.log(equipmentHours.value);
+			if (res.spotRank) {
+				equipmentHours.value = res.spotRank
+				//console.log(equipmentHours.value,'equipmentHours.value');
 			}
 		})
 	}
