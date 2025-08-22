@@ -16,10 +16,10 @@
 
 
 			</uni-forms-item>
-			<uni-forms-item name="dynamicForm" v-for="item in dynamicForm" :key="item.id + 'detail'" :label="item.pointDetailName + '值'
+			<uni-forms-item name="dynamicForm" v-for="item in dynamicForm" :key="item.id + 'detail'" :label="item.pointDetailName + '记录'
 				">
 
-				<uni-easyinput v-model="item.pointDetailValue" :placeholder="`请输入` + `${item.pointDetailName}` + '详情值'
+				<uni-easyinput v-model="item.pointDetailValue" :placeholder="`请输入` + `${item.pointDetailName}` + '记录'
 					" :clear="false" />
 			</uni-forms-item>
 			<tui-button v-if="$snowy.hasPerm('inspectionCancel')" margin="50rpx 0" :preventClick="true" :shadow="true"
