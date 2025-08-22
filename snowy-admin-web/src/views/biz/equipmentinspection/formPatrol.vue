@@ -1,5 +1,5 @@
 <template>
-	<xn-form-container title="选择设备" :width="700" v-model:open="open" :destroy-on-close="true" @close="onClose">
+	<xn-form-container title="选择巡检点" :width="700" v-model:open="open" :destroy-on-close="true" @close="onClose">
 		<s-table
 			ref="tableRef"
 			:columns="columns"
@@ -50,6 +50,8 @@
 		open.value = false
 		// tableRef.value.clearSelection()
 		selectedRowKeys.value = []
+		selectedRowsAll.value = []
+				options.rowSelection.selectedRowKeys = []
 	}
 	const tableRef = ref(null)
 	const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
@@ -86,6 +88,7 @@
 			onChange: (selectedRowKey, selectedRows) => {
 				selectedRowKeys.value = selectedRowKey
 				selectedRowsAll.value = selectedRows
+			
 			}
 		}
 	}
@@ -125,6 +128,7 @@
 		return bizEquipmentPatrolInspectionPointApi
 			.bizEquipmentPatrolInspectionPointPage(Object.assign(params))
 			.then((data) => {
+				console.log('---',selectedRowsAll.value,selectedRowKeys.value)
 				return data
 			})
 	}

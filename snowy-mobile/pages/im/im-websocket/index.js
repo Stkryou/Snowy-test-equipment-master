@@ -24,8 +24,9 @@ class WebSocketManager {
   initWebSocket(uri) {
     
     this.uri = uri
+	console.log("uri",uri)
     let url = uri.replace('https', 'ws').replace('http', 'ws') + '/ws/im' + '?token=' + getToken()
-    
+    console.log("uri",uri,url)
     if (this.websocket) return
 
     this.websocket = uni.connectSocket({
@@ -37,7 +38,7 @@ class WebSocketManager {
   }
 
   initWebSocketListeners() {
-    uni.onSocketOpen(() => {
+    this.websocket.onOpen(() => {
       this.closeWebSocketAsync = false
       uni.showToast({
         title: '初始化IM成功',
@@ -70,7 +71,7 @@ class WebSocketManager {
       })
     })
 
-    uni.onSocketClose((res) => {
+     this.websocket.onClose((res) => {
       if (res.code === 1000) {
         uni.showToast({
           title: 'IM连接关闭',
@@ -99,7 +100,7 @@ class WebSocketManager {
 
   sendMessage(data) {
     try {
-      uni.sendSocketMessage({
+       this.websocket.onMessage({
         data: JSON.stringify(data.data),
         fail: () => {
           uni.showToast({
@@ -128,7 +129,7 @@ class WebSocketManager {
 
   closeWebSocket() {
     this.isReconnecting = true
-    uni.closeSocket()
+     this.websocket.onClose()
   }
 
   isConnected() {

@@ -65,3 +65,12 @@ export function getH5RouteByUrl(){
 	
 }
 // #endif
+export function isJSON(str) {
+  try {
+    const obj = JSON.parse(str);
+    return typeof obj === "object" && obj !== null;
+  } catch (e) {
+    return false;
+  }
+}
+

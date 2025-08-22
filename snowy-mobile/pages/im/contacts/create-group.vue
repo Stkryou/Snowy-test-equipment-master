@@ -42,13 +42,14 @@
       </view>
     </scroll-view>
   </view>
+
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
 import imUserApi from '../im-api/im-user-api'
 import imGroupApi from '../im-api/im-group-api'
-import defaultImage from '../static/image'
+import defaultImage from '/static/default-avatar.png'
 const defaultAvatar = defaultImage.defaultAvatar
 const searchKey = ref('')
 const selectedUsers = ref([])

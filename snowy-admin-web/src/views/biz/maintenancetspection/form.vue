@@ -1,7 +1,7 @@
 <template>
 	<xn-form-container
 		:title="formData.id ? '编辑保养计划' : '增加保养计划'"
-		:width="700"
+		:width="800"
 		v-model:open="open"
 		:destroy-on-close="true"
 		@close="onClose"
@@ -70,6 +70,7 @@
 		</a-form>
 		<a-table :columns="columns" :data-source="data" bordered>
 			<template #bodyCell="{ column, text, index }">
+			
 				<template v-if="column.dataIndex === 'code'">{{ index + 1 }}</template>
 				<template v-if="column.dataIndex === 'action'">
 					<a @click="data.splice(index, 1)">删除</a>
@@ -124,6 +125,8 @@
 		formRef.value.resetFields()
 		formData.value = {}
 		open.value = false
+		data.value = []
+		console.log(data.value)
 	}
 	// 默认要校验的
 	const formRules = {
@@ -165,7 +168,7 @@
 		},
 		{
 			title: '设备类型',
-			dataIndex: 'equipmentCategoryId',
+			dataIndex: 'equipmentCategoryName',
 			align: 'center'
 		},
 		{
@@ -223,6 +226,7 @@
 			}
 		})
 	}
+	
 	// 抛出函数
 	defineExpose({
 		onOpen

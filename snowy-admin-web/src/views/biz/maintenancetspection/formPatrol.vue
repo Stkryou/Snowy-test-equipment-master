@@ -1,5 +1,5 @@
 <template>
-	<xn-form-container title="选择巡检点" :width="700" v-model:open="open" :destroy-on-close="true" @close="onClose">
+	<xn-form-container title="选择设备" :width="700" v-model:open="open" :destroy-on-close="true" @close="onClose">
 		<!-- 增加筛选条件 -->
 		<div class="filter-container">
 			<a-input
@@ -22,7 +22,8 @@
 			:tool-config="toolConfig"
 			:row-selection="options.rowSelection"
 		>
-			<template #bodyCell="{ column, record }">
+			<template #bodyCell="{ column, record, text }">
+				
 				<template v-if="column.dataIndex === 'pointStatus'">
 					<a-badge :status="record.pointStatus === 1 ? 'success' : 'error'">{{
 						record.pointStatus === 1 ? '启用' : '关闭'
@@ -96,7 +97,7 @@
 		},
 		{
 			title: '设备分类',
-			dataIndex: 'equipmentCategoryId',
+			dataIndex: 'equipmentCategoryName',
 			align: 'center'
 		},
 		{
@@ -185,6 +186,7 @@
 			return data
 		})
 	}
+	
 	// 抛出函数
 	defineExpose({
 		onOpen

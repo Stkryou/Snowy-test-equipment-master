@@ -188,7 +188,7 @@ const changeStatus = (item, status) => {
 	}
 	let message = status === 1 ? '是否确认启动【' + item.scheduleName + '】的任务？' : status === 3 ? '是否确认作废【' + item.scheduleName + '】的任务？' : status === 2 ? '是否确认完成【' + item.scheduleName + '】的任务？' : ''
 	uni.$snowy.modal.confirm(message).then(data => {
-		equipmentInspectionTaskApi.equipmentInspectionTaskDetail(params).then(data => {
+		equipmentInspectionTaskApi.equipmentInspectionTaskUpdateStatus(params).then(data => {
 			loadData(true);
 		})
 	})
@@ -197,7 +197,7 @@ const changeStatus = (item, status) => {
 const getDetail = (item) => {
 
 	uni.navigateTo({
-		url: '/pages/equipment/inspection/detail?scheduleId=' + item.scheduleId,
+		url: '/pages/equipment/inspection/detail?scheduleId=' + item.scheduleId+'&taskId='+item.id,
 	})
 }
 </script>

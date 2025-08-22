@@ -50,31 +50,48 @@
             dataIndex:'equipmentIdName',
             align:'center',
         },
+        // {
+        //     title:'保养人',
+        //     dataIndex:'updateUserName',
+        //     align:'center',
+        //        customRender:({record,text})=>{
+        //         let recordData = cloneDeep(record)
+        //         let value=recordData.updateUserName||recordData.createUserName
+
+        //         return value
+        //     }
+        // },
         {
-            title:'巡检人',
-            dataIndex:'userName',
-            align:'center',
-        },
-        {
-            title:'巡检时间',
+            title:'保养时间',
             dataIndex:'inspectionTime',
             align:'center',
+            customRender:({record,text})=>{
+                let recordData = cloneDeep(record)
+                let value=recordData.inspectionTime||""
+            
+
+                return value
+            }
         },
-        {
-            title:'巡检结果',
-            dataIndex:'pointResult',
-            align:'center',
-        },
+        // {
+        //     title:'巡检结果',
+        //     dataIndex:'pointResult',
+        // },
+        // {
+        //     title:'巡检结果',
+        //     dataIndex:'pointResult',
+        //     align:'center',
+        // },
         // {
         //     title:'巡检方式',
         //     dataIndex:'inspectionMethod',
         //     align:'center',
         // },
-        {
-            title:'操作',
-            dataIndex:'operation',
-            align:'center'
-        }
+        // {
+        //     title:'操作',
+        //     dataIndex:'operation',
+        //     align:'center'
+        // }
     ]
 
     // 打开抽屉

@@ -5,7 +5,7 @@
             	<uni-easyinput v-model="formData.repairStatus" placeholder="请输入状态"></uni-easyinput>
             </uni-forms-item>
             <uni-forms-item label="维修优先级" name="repair priority" :required="false" :rules="[{ required: false, errorMessage: '请输入维修优先级' }]">
-            	<uni-easyinput v-model="formData.repair priority" placeholder="请输入维修优先级"></uni-easyinput>
+            	<uni-easyinput v-model="formData.repairpriority" placeholder="请输入维修优先级"></uni-easyinput>
             </uni-forms-item>
             <uni-forms-item label="报修人" name="repairPersionId" :required="false" :rules="[{ required: false, errorMessage: '请输入报修人' }]">
             	<uni-easyinput v-model="formData.repairPersionId" placeholder="请输入报修人"></uni-easyinput>
@@ -54,7 +54,7 @@
         })
     })
     const submit = () => {
-        const submit = () => {
+      
             formRef.value.validate().then(res => {
                 bizEquipmentRepairApi.bizEquipmentRepairSubmitForm(formData.value, !formData.value.id).then(data => {
                     uni.$emit('formBack', {
@@ -65,7 +65,7 @@
                     })
                 })
             })
-        }
+        
     }
 </script>
 <style lang="scss" scoped>

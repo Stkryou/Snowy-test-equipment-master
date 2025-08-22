@@ -13,6 +13,7 @@
 package vip.xiaonuo.equipment.modular.equipmentresult.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -80,6 +81,9 @@ public class BizEquipmentResultServiceImpl extends ServiceImpl<BizEquipmentResul
         } else {
             queryWrapper.lambda().orderByAsc(BizEquipmentResult::getId);
         }
+        if (ObjectUtil.isNotEmpty(equipmentEquipmentResultPageParam.getEquipmentId())){
+            queryWrapper.lambda().eq(BizEquipmentResult::getEquipmentId, equipmentEquipmentResultPageParam.getEquipmentId());
+        }
         if (ObjectUtil.isNotEmpty(equipmentEquipmentResultPageParam.getTaskId())){
             queryWrapper.lambda().eq(BizEquipmentResult::getTaskId, equipmentEquipmentResultPageParam.getTaskId());
         }
@@ -118,8 +122,19 @@ public class BizEquipmentResultServiceImpl extends ServiceImpl<BizEquipmentResul
     @Override
     public void edit(BizEquipmentResultEditParam equipmentEquipmentResultEditParam) {
         BizEquipmentResult equipmentEquipmentResult = this.queryEntity(equipmentEquipmentResultEditParam.getId());
-        BeanUtil.copyProperties(equipmentEquipmentResultEditParam, equipmentEquipmentResult);
+        //忽略 taskId字段
+        BeanUtil.copyProperties(equipmentEquipmentResultEditParam, equipmentEquipmentResult, CopyOptions.create().ignoreNullValue().ignoreError().setIgnoreProperties("taskId"));
         this.updateById(equipmentEquipmentResult);
+        QueryWrapper<BizEquipmentResult> bizEquipmentResultQueryWrapper = new QueryWrapper<>();
+        bizEquipmentResultQueryWrapper.lambda().eq(BizEquipmentResult::getTaskId, equipmentEquipmentResult.getTaskId());
+        List<BizEquipmentResult> bizEquipmentResultList = this.list(bizEquipmentResultQueryWrapper);
+        //判断bizEquipmentResultList 中的BizEquipmentResult 的字段inspectionTime 是否都为null
+        boolean b = bizEquipmentResultList.stream().allMatch(bizEquipmentResult -> ObjectUtil.isNotEmpty(bizEquipmentResult.getInspectionTime()));
+        if (b){
+            BizEquipmentInspectionTask bizEquipmentInspectionTask = bizEquipmentInspectionTaskService.queryEntity(equipmentEquipmentResult.getTaskId());
+            bizEquipmentInspectionTask.setTaskStatus(2);
+            bizEquipmentInspectionTaskService.updateById(bizEquipmentInspectionTask);
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)

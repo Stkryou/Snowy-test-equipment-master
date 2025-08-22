@@ -29,7 +29,7 @@
 	  >
 	    <text class="plus-icon">+</text>
 	  </view>
-	</view>
+
   </view>
 </template>
 

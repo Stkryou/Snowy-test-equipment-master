@@ -3,7 +3,7 @@
     "appid" : "__UNI__B70C206",
     "description" : "",
     "versionName" : "1.0.1",
-    "versionCode" : 117,
+    "versionCode" : 118,
     "transformPx" : false,
     /* 5+App特有相关 */
     "app-plus" : {
@@ -53,7 +53,8 @@
                     "<uses-permission android:name=\"android.permission.WRITE_SETTINGS\"/>",
                     "<uses-permission android:name=\"aandroid.permission.WRITE_EXTERNAL_STORAGE\"/>",
                     "<uses-permission android:name=\"android.permission.READ_EXTERNAL_STORAGE\"/>"
-                ]
+                ],
+                "minSdkVersion" : 21
             },
             /* ios打包配置 */
             "ios" : {
@@ -64,7 +65,11 @@
                         "subtitle" : ""
                     }
                 ],
-                "dSYMs" : false
+                "dSYMs" : false,
+                "privacyDescription" : {
+                    "NSPhotoLibraryUsageDescription" : "扫码",
+                    "NSCameraUsageDescription" : "扫码"
+                }
             },
             /* SDK配置 */
             "sdkConfigs" : {},
