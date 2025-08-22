@@ -1,8 +1,12 @@
 <template>
     <xn-form-container title="巡检明细" :width="800" v-model:open="open" :destroy-on-close="true" @close="onClose">
-        <a-table :columns="columns" :dataSource="formData.bizEquipmentResultDetailList">
-            <template #bodyCell="{ column, record, index }">
+        <a-table :columns="columns" :dataSource="formData.bizEquipmentResultDetailList" :scroll="{x:'800'}">
+            <template #bodyCell="{ column, record, index,text }">
                 <template v-if="column.dataIndex === 'code'">{{ index + 1 }}</template>
+                <template v-if="column.dataIndex === 'pointDetailResult'">
+                    <a-tag :color="text==1?'green':'red'">{{text==1?'正常':'异常' }}</a-tag>
+
+                </template>
                 <!-- <template v-if="column.dataIndex === 'pointDetailResult'">
                     <a-select style="width: 100%" v-model:value="record[column.dataIndex]"
                         :options="[{ label: '异常', value: 0 }, { label: '正常', value: 1 }]"></a-select>
@@ -21,6 +25,7 @@ import { cloneDeep } from 'lodash-es'
 import { required } from '@/utils/formRules'
 import bizEquipmentInspectionTaskApi from '@/api/biz/bizEquipmentInspectionTaskApi'
 import bizEquipmentResultDetailApi from '@/api/biz/bizEquipmentResultDetailApi'
+import color from '@/utils/color'
 // 抽屉状态
 const open = ref(false)
 const emit = defineEmits({ successful: null })
@@ -40,6 +45,12 @@ const columns = [
         dataIndex: 'pointDetailName',
         align: 'center',
     },
+    
+    // {
+    //     title: '巡检人',
+    //     dataIndex: 'userName',
+    //     align: 'center',
+    // },
     {
         title: '巡检结果',
         dataIndex: 'pointDetailResult',
@@ -50,6 +61,7 @@ const columns = [
         dataIndex: 'pointDetailValue',
         align: 'center',
     },
+    
 ]
 
 // 打开抽屉

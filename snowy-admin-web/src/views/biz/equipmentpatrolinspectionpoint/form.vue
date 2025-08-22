@@ -33,7 +33,7 @@
 					<template #icon><plus-outlined /></template>
 					新增巡检
 				</a-button>
-				<a-table :columns="columns" :data-source="formData.pointDetailAddParamList" :pagination="false">
+				<a-table :columns="columns" :data-source="formData.pointDetailAddParamList" :pagination="false" >
 					<template #bodyCell="{ column, record, index }">
 						<template v-if="column.dataIndex === 'itemName'">
 							<a-input v-model:value="record.itemName" placeholder="请输入巡检项目"></a-input>
@@ -91,6 +91,7 @@
 	const onOpen = (record) => {
 		open.value = true
 		// 先初始化默认值
+		activeKey.value="1"
 		formData.value = {
 			pointStatus: true
 		}

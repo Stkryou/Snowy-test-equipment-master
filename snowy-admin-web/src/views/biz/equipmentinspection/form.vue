@@ -1,5 +1,5 @@
 <template>
-    <xn-form-container :title="formData.id ? '编辑巡检计划' : '增加巡检计划'" :width="700" v-model:open="open"
+    <xn-form-container :title="formData.id ? '编辑巡检计划' : '增加巡检计划'" :width="800" v-model:open="open"
         :destroy-on-close="true" @close="onClose">
         <a-form ref="formRef" :model="formData" :rules="formRules" layout="horizontal">
             <!-- <a-row :gutter="24">
@@ -71,7 +71,7 @@
                 </a-col>
             </a-row>
         </a-form>
-        <a-table :columns="columns" :data-source="data" bordered>
+        <a-table :columns="columns" :data-source="data" bordered :scroll="{ x: 800 }">
             <template #bodyCell="{ column, text, index }">
                 <template v-if="column.dataIndex === 'code'">{{ index + 1 }}</template>
                 <template v-if="column.dataIndex === 'action'">
@@ -161,6 +161,7 @@ const columns = [
     {
         title: '巡检点编码',
         dataIndex: 'patrolInspectionPointNumber',
+        width:120,
         align: 'center',
     },
     {
