@@ -22,9 +22,9 @@ public class BizErpFinishProductInspectionRecordScreenParam {
     @Schema(description = "生产班组")
     private String team;
 
-    /** 生产工单编号 */
-    @Schema(description = "生产工单ID")
-    private String productOrderId;
+    /** 生产工单编码 */
+    @Schema(description = "生产工单编码")
+    private String productOrderCode;
 
     /** 产品编码 */
     @Schema(description = "产品编码")
