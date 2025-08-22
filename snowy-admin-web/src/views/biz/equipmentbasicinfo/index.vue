@@ -411,21 +411,5 @@
 		align-items: center;
 		padding: 20px;
 	}
-<<<<<<< HEAD
-	.barcode-container {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		height: 100%;
-		padding: 4px;
-		.qrcode-image {
-			width: 80px;
-			height: 80px;
-			object-fit: contain;
-			cursor: pointer;
-		}
-	}
-=======
 	
->>>>>>> main
 </style>
