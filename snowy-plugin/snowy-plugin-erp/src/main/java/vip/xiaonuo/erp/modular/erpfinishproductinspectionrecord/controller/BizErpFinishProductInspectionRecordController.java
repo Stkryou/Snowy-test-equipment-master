@@ -134,4 +134,11 @@ public class BizErpFinishProductInspectionRecordController {
     public CommonResult<Page<BizErpFinishProductInspectionRecord>> getAllIdByProduct(BizErpFinishProductInspectionRecordFindParam findParam) {
         return CommonResult.data(bizErpFinishProductInspectionRecordService.getAllIdByProduct(findParam));
     }
+
+    @Operation(summary = "获取大屏数据")
+    @SaCheckPermission("/erp/erpfinishproductinspectionrecord/getAll")
+    @GetMapping("/erp/erpfinishproductinspectionrecord/getAll")
+    public CommonResult<List<BizErpFinishProductInspectionRecordScreenParam>> getAll() {
+        return CommonResult.data(bizErpFinishProductInspectionRecordService.getAll());
+    }
 }

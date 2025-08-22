@@ -35,7 +35,7 @@
     const tableHeight = computed(() => `${window.innerHeight - 130}px`)
     const columns = [
 		{ title: '序号', field: 'code', align: 'center', width: 60, fixed: 'left' },
-		{ title: '生产工单编号', field: 'productOrderNumber', align: 'center', fixed: 'left', minWidth: 120 },
+		{ title: '生产工单编号', field: 'productOrderCode', align: 'center', fixed: 'left', minWidth: 120 },
 		{ title: '送检日期', field: 'submissionDate', align: 'center', fixed: 'left', minWidth: 120 },
 		{ title: '产品编码', field: 'productCode', align: 'center', width: 120 },
 		{ title: '产品名称', field: 'productName', align: 'center', width: 120 },

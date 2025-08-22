@@ -35,8 +35,12 @@ public class BizErpFinishProductInspectionRecord {
     @Schema(description = "序号")
     private String code;
 
+    /** 生产工单ID */
+    @Schema(description = "生产工单编码")
+    private String productOrderCode;
+
     /** 生产工单编号 */
-    @Schema(description = "生产工单编号")
+    @Schema(description = "生产工单ID")
     private String productOrderNumber;
 
     /** 备注 */

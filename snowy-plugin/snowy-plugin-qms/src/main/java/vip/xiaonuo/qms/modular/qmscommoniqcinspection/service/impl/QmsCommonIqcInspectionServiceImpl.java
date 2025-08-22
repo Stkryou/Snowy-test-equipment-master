@@ -127,6 +127,7 @@ public void add(QmsCommonIqcInspectionAddParam qmsCommonIqcInspectionAddParam) {
         incomingMaterialInspectionAddParam.setDefectQuantity(String.valueOf(qmsCommonIqcInspection.getDenyQauntity()));
         incomingMaterialInspectionAddParam.setInspector(qmsCommonIqcInspection.getCreateUser());
         incomingMaterialInspectionAddParam.setAcceptanceNumber(String.valueOf(qmsCommonIqcInspection.getPassQuantity()));
+        incomingMaterialInspectionAddParam.setInspectionStatus("已检验");
 
         // 如果有明细项，从第一个明细项获取检验方法和检验项目
         if(ObjectUtil.isNotEmpty(qmsCommonIqcInspectionAddParam.getDetailsList()) &&
@@ -135,6 +136,7 @@ public void add(QmsCommonIqcInspectionAddParam qmsCommonIqcInspectionAddParam) {
             incomingMaterialInspectionAddParam.setInspectionMethod(firstItem.getInspectionMethod());
             incomingMaterialInspectionAddParam.setInspectionItem(firstItem.getVisualInspection());
             incomingMaterialInspectionAddParam.setDefectCause(firstItem.getDefectCause());
+            incomingMaterialInspectionAddParam.setDecide(firstItem.getConclusion());
         }
 
         qmsErpIncomingMaterialInspectionService.add(incomingMaterialInspectionAddParam);
@@ -197,6 +199,7 @@ public void add(QmsCommonIqcInspectionAddParam qmsCommonIqcInspectionAddParam) {
                 incomingMaterialInspectionEditParam.setInspectionMethod(firstItem.getInspectionMethod());
                 incomingMaterialInspectionEditParam.setInspectionItem(firstItem.getVisualInspection());
                 incomingMaterialInspectionEditParam.setDefectCause(firstItem.getDefectCause());
+                incomingMaterialInspectionEditParam.setDecide(firstItem.getConclusion());
             }
 
             // 调用来料检验服务的编辑方法
