@@ -15,13 +15,14 @@ package vip.xiaonuo.erp.modular.erpproductproductplan.controller;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.erp.modular.erpproductproductplan.entity.ErpProductProductPlan;
@@ -34,6 +35,8 @@ import vip.xiaonuo.erp.modular.erpproductproductplan.service.ErpProductProductPl
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -140,6 +143,19 @@ public class ErpProductProductPlanController {
     @GetMapping("/erp/erpproductproductplan/exist")
     public Boolean existProductOrder(String id){
         return erpProductProductPlanService.existProductOrder(id);
+    }
+
+    @Operation(summary = "导入成品检验")
+    @PostMapping("/erp/erpproductproductplan/parse")
+    public CommonResult<JSONObject> parseDefModel(@RequestPart("file") MultipartFile file) {
+        return CommonResult.data(erpProductProductPlanService.parseDefModel(file));
+    }
+
+    @ApiOperationSupport(order = 15)
+    @Operation(summary = "下载成品检验导入模版")
+    @GetMapping(value = "/erp/erpproductproductplan/getErpProductProductPlanTemplate", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public void getErpInspectionTemplate(HttpServletResponse response) throws IOException {
+        erpProductProductPlanService.getErpProductProductPlanTemplate(response);
     }
 
 }

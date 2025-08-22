@@ -13,14 +13,16 @@
 package vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.entity.QmsQualityManagmentInspectionProductOrder;
@@ -33,6 +35,8 @@ import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.service
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -130,6 +134,27 @@ public class QmsQualityManagmentInspectionProductOrderController {
     @GetMapping("/qms/qualitymanagmentinspectionproductorder/createTask")
     public void createTask(){
 
+    }
+    /**
+     * 下载导入质检任务模版
+     */
+    @ApiOperationSupport(order = 15)
+    @Operation(summary = "下载质检任务导入模版")
+    @CommonLog("下载质检任务导入模版")
+    @GetMapping(value = "/qms/qualitymanagmentinspectionproductorder/getQmsModTemplate", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public void getQmsModTemplate(HttpServletResponse response) throws IOException {
+        qmsQualityManagmentInspectionProductOrderService.getQmsModTemplate(response);
+    }
+
+    /**
+     * 模板解析_质检任务_模版详情
+     * @param file
+     * @return
+     */
+    @Operation(summary = "模板解析_质检任务_模版详情")
+    @PostMapping("/qms/qualitymanagmentinspectionproductorder/parse")
+    public CommonResult<JSONObject> parseDefModel(@RequestPart("file") MultipartFile file){
+        return CommonResult.data(qmsQualityManagmentInspectionProductOrderService.parseDefModel(file));
     }
 
 }

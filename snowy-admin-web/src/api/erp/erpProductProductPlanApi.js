@@ -31,5 +31,13 @@ export default {
 	},
 	existProductOrder(data){
 		return request('exist', data, 'get')
-	}
+	},
+	// 导入成品检验
+	qualityManagementInspectionDefModelParse(data) {
+		return request('parse', data, 'post')
+	},
+	// 下载成品检验导入模版
+	getQmsModTemplate(data) {
+		return request('getErpProductProductPlanTemplate', data, 'get', { responseType: 'blob' })
+	},
 }

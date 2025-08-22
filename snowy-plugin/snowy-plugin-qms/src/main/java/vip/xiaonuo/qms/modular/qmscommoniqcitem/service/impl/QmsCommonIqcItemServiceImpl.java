@@ -19,11 +19,14 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.qms.modular.qmscommoniqcinspection.entity.QmsCommonIqcInspection;
+import vip.xiaonuo.qms.modular.qmscommoniqcinspection.service.QmsCommonIqcInspectionService;
 import vip.xiaonuo.qms.modular.qmscommoniqcitem.entity.QmsCommonIqcItem;
 import vip.xiaonuo.qms.modular.qmscommoniqcitem.mapper.QmsCommonIqcItemMapper;
 import vip.xiaonuo.qms.modular.qmscommoniqcitem.param.QmsCommonIqcItemAddParam;
@@ -31,8 +34,15 @@ import vip.xiaonuo.qms.modular.qmscommoniqcitem.param.QmsCommonIqcItemEditParam;
 import vip.xiaonuo.qms.modular.qmscommoniqcitem.param.QmsCommonIqcItemIdParam;
 import vip.xiaonuo.qms.modular.qmscommoniqcitem.param.QmsCommonIqcItemPageParam;
 import vip.xiaonuo.qms.modular.qmscommoniqcitem.service.QmsCommonIqcItemService;
+import vip.xiaonuo.qms.modular.qmsincomingmaterialinspection.entity.QmsErpIncomingMaterialInspection;
+import vip.xiaonuo.qms.modular.qmsincomingmaterialinspection.param.QmsErpIncomingMaterialInspectionAddParam;
+import vip.xiaonuo.qms.modular.qmsincomingmaterialinspection.param.QmsErpIncomingMaterialInspectionEditParam;
+import vip.xiaonuo.qms.modular.qmsincomingmaterialinspection.param.QmsErpIncomingMaterialInspectionIdParam;
+import vip.xiaonuo.qms.modular.qmsincomingmaterialinspection.service.QmsErpIncomingMaterialInspectionService;
 
+import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * qms-IQC质检明细Service接口实现类
@@ -43,6 +53,12 @@ import java.util.List;
 @Service
 public class QmsCommonIqcItemServiceImpl extends ServiceImpl<QmsCommonIqcItemMapper, QmsCommonIqcItem> implements QmsCommonIqcItemService {
 
+
+    @Autowired
+    private QmsErpIncomingMaterialInspectionService qmsErpIncomingMaterialInspectionService;
+
+    @Autowired
+    private QmsCommonIqcInspectionService qmsCommonIqcInspectionService;
 
     @Override
     public Page<QmsCommonIqcItem> page(QmsCommonIqcItemPageParam qmsCommonIqcItemPageParam) {
@@ -78,7 +94,6 @@ public class QmsCommonIqcItemServiceImpl extends ServiceImpl<QmsCommonIqcItemMap
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void delete(List<QmsCommonIqcItemIdParam> qmsCommonIqcItemIdParamList) {
-        // 执行删除
         this.removeByIds(CollStreamUtil.toList(qmsCommonIqcItemIdParamList, QmsCommonIqcItemIdParam::getId));
     }
 

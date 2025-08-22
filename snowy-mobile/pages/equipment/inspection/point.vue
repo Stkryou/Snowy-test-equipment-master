@@ -64,9 +64,10 @@ const rules = {
 // 加载
 onLoad((option) => {
 	console.log(option);
-	let pointId = option.id;
+	let {id:pointId,resultId} = option;
+	
 	equipmentresultdetailAPi
-		.equipmentResultDetailList({ pointId })
+		.equipmentResultDetailList({ pointId,resultId })
 		.then((res) => {
 			console.log(res);
 			formData.value.result = 1;
@@ -87,6 +88,7 @@ const submit = () => {
 			pointDetailValue: item.pointDetailValue,
 			pointDetailResult: item.pointDetailResult,
 			pointDetailResult: item.pointDetailResult,
+			resultId:item.resultId,
 		};
 	});
 	console.log(result);

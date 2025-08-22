@@ -2,7 +2,9 @@ package vip.xiaonuo.crm.modular.crmbusiness.provider;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateField;
+import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.date.Month;
 import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import jakarta.annotation.Resource;
@@ -177,7 +179,24 @@ public class CrmBigScreenProvider implements CrmBigScreenApi {
         return resultList;
 
     }
+
+    public List<Integer> getAllMonthsFromStartOfYear() {
+        List<Integer> months = new ArrayList<>();
+        // 获取今年第一天
+        DateTime yearStart = DateUtil.beginOfYear(DateUtil.date());
+        // 获取当前日期
+        DateTime now = DateUtil.date();
+        // 逐月增加直到当前月
+        DateTime current = (DateTime) yearStart.clone();
+        while (!current.isAfter(now)) {
+            months.add(current.monthStartFromOne());
+            current = DateUtil.beginOfMonth(DateUtil.endOfMonth(current).offset(DateField.MONTH,1));
+        }
+        return months;
+    }
+
     List<HashMap<String,Object>> getNowYearAmount(Integer type){
+        List<Integer> allMonthsFromStartOfYear = getAllMonthsFromStartOfYear();
         QueryWrapper<CrmContract> crmContractQueryWrapper = new QueryWrapper<>();
         crmContractQueryWrapper.lambda().gt(CrmContract::getSigningTime, DateUtil.beginOfYear(new Date()));
         List<CrmContract> nowYearContracts = crmContractService.list(crmContractQueryWrapper);
@@ -185,15 +204,20 @@ public class CrmBigScreenProvider implements CrmBigScreenApi {
         if (CollUtil.isNotEmpty(nowYearContracts)){
             if (type == 1){
             //按照月份统计
-            return nowYearContracts.stream()
-                    .collect(Collectors.groupingBy(crmContract -> DateUtil.month(crmContract.getSigningTime())))
+                Map<Integer, List<CrmContract>> map = nowYearContracts.stream()
+                        .collect(Collectors.groupingBy(crmContract -> DateUtil.date(crmContract.getSigningTime()).monthStartFromOne()));
+                //添加缺失的月份
+                allMonthsFromStartOfYear.stream().forEach(x->{
+                   if(!map.containsKey(x)) map.put(x, new ArrayList<>());
+                });
+                return map
                     .entrySet()
                     .stream()
                     .map(entry -> {
                         HashMap<String, Object> result = new HashMap<>();
                         result.put("month", entry.getKey());
                         result.put("amount", entry.getValue().stream().map(CrmContract::getTotalAmount).reduce(BigDecimal.ZERO, BigDecimal::add));
-                        return result;
+                        return result.entrySet().stream().sorted(Map.Entry.comparingByKey()).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,(e1,e2)-> e1,LinkedHashMap::new));
                     })
                     .collect(Collectors.toList());
         }else if (type == 2){

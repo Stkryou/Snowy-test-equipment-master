@@ -24,10 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.qms.modular.qmscommoniqcinspection.entity.QmsCommonIqcInspection;
-import vip.xiaonuo.qms.modular.qmscommoniqcinspection.param.QmsCommonIqcInspectionAddParam;
-import vip.xiaonuo.qms.modular.qmscommoniqcinspection.param.QmsCommonIqcInspectionEditParam;
-import vip.xiaonuo.qms.modular.qmscommoniqcinspection.param.QmsCommonIqcInspectionIdParam;
-import vip.xiaonuo.qms.modular.qmscommoniqcinspection.param.QmsCommonIqcInspectionPageParam;
+import vip.xiaonuo.qms.modular.qmscommoniqcinspection.param.*;
 import vip.xiaonuo.qms.modular.qmscommoniqcinspection.service.QmsCommonIqcInspectionService;
 
 import jakarta.annotation.Resource;
@@ -121,4 +118,10 @@ public class QmsCommonIqcInspectionController {
         return CommonResult.data(qmsCommonIqcInspectionService.detail(qmsCommonIqcInspectionIdParam));
     }
 
+    @Operation(summary = "获取qms-IQC检验详情与明细")
+    @SaCheckPermission("/qms/qmscommoniqcinspection/getInspectionAndItem")
+    @GetMapping("/qms/qmscommoniqcinspection/getInspectionAndItem")
+    public CommonResult<Page<QmsCommonIqcInspectionAndItemParam> > getInspectionAndItem(String id) {
+        return CommonResult.data(qmsCommonIqcInspectionService.getInspectionAndItem(id));
+    }
 }

@@ -26,7 +26,7 @@
         "navigationStyle": "custom"
         //#endif
       }
-    },
+    }	,
     {
       "path": "pages/msg/index",
       "style": {
@@ -752,7 +752,7 @@
 	  ]
 	},
 	{
-		"root": "uni_modules/snowy-mobile-im/components/snowy-mobile-im",
+		"root": "pages/im",
 		"pages": [{
 			"path": "index",
 			"style": {
@@ -829,12 +829,19 @@
         "selectedIconPath": "static/images/tabbar/msg_.png",
         "text": "消息"
       },
+	  // {
+	  // 		"pagePath": "pages/im/index",
+	  // 		"iconPath": "static/images/tabbar/msg.png",
+	  // 		"selectedIconPath": "static/images/tabbar/msg_.png",
+	  // 		"text": "IM"
+	  // },
       {
         "pagePath": "pages/mine/index",
         "iconPath": "static/images/tabbar/mine.png",
         "selectedIconPath": "static/images/tabbar/mine_.png",
         "text": "我的"
       }
+	  
     ]
   },
   "easycom": {

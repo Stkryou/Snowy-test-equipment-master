@@ -16,6 +16,8 @@ import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.common.pojo.CommonEntity;
+
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -28,7 +30,7 @@ import java.util.Date;
 @Getter
 @Setter
 @TableName("BIZ_FLOW_RLZY_LZSQB")
-public class BizFlowRlzyLzsqb {
+public class BizFlowRlzyLzsqb extends CommonEntity {
 
     /** 人力资源部意见 */
     @Schema(description = "人力资源部意见")

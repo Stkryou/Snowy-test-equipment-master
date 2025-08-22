@@ -1,10 +1,13 @@
 package vip.xiaonuo.qms.modular.kingdee.timer;
 
 import cn.hutool.core.codec.Base64;
+import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.crypto.SecureUtil;
+import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
 import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONUtil;
@@ -16,14 +19,17 @@ import com.smecloud.apigw.model.ApiRequest;
 import com.smecloud.apigw.model.ApiResult;
 import com.smecloud.apigw.model.ApigwConfig;
 import jakarta.annotation.Resource;
+import okhttp3.*;
 import org.springframework.stereotype.Component;
 import vip.xiaonuo.common.cache.CommonCacheOperator;
 import vip.xiaonuo.common.timer.CommonTimerTaskRunner;
+import vip.xiaonuo.qms.modular.meserpinspectionsheet.entity.BizMesErpInspectionSheet;
 import vip.xiaonuo.qms.modular.meserpinspectionsheet.service.BizMesErpInspectionSheetService;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.entity.QmsQualityManagmentInspectionProductOrder;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.service.QmsQualityManagmentInspectionProductOrderService;
 import vip.xiaonuo.ten.api.TenApi;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.*;
@@ -43,6 +49,8 @@ public class KingDeeTaskTimer implements CommonTimerTaskRunner {
 
 
 
+
+
     @Resource
     private TenApi tenApi;
 
@@ -52,7 +60,7 @@ public class KingDeeTaskTimer implements CommonTimerTaskRunner {
 
 
     @Override
-    public void action(String extJson) {
+    public void action(String extJson)  {
         HashMap<String,String> bean = (HashMap<String, String>) JSONUtil.toBean(extJson, Map.class);
         String clientId = bean.get("clientId");
         String clientSecret = bean.get("clientSecret");
@@ -75,16 +83,17 @@ public class KingDeeTaskTimer implements CommonTimerTaskRunner {
             //初始化API网关客户端
             apigwClient.init(config);
             Map<String, String> infoMap = getDomain(clientId, outerInstanceId);
-            String token = null;
-            if (ObjectUtil.isNull(token)) {
-                token = this.getXCToken(infoMap);
-                infoMap.put("token", token);
-                commonCacheOperator.put("kingdee_Info" + tenApi.getCurrentTenId(), infoMap);
-            }
+            HashMap<String, String> tokenMap = this.getXCToken(infoMap);
+            infoMap.put("token", tokenMap.get("appToken"));
+            infoMap.put("accessToken", tokenMap.get("accessToken"));
+            commonCacheOperator.put("kingdee_Info" + tenApi.getCurrentTenId(), infoMap);
             Map<String, Object> headers = new HashMap<>();
-            headers.put("app-token", token);
+            headers.put("app-token", infoMap.get("token"));
             headers.put("X-GW-Router-Addr", "https://tf.jdy.com");
             syncTaskBillBySale(headers, infoMap);
+            if (ObjectUtil.equal("2",flag)){
+                syncQmsBille(headers, infoMap);
+            }
         }else if (ObjectUtil.equal("云星空",version)){
             HashMap<String,String> xkInfo = new HashMap<>();
             xkInfo.put("clientId",clientId);
@@ -99,10 +108,15 @@ public class KingDeeTaskTimer implements CommonTimerTaskRunner {
             syncTaskBillByTask(xkInfo);
         }
     }
-    public String getXCToken(Map<String,String> info) {
+    public HashMap<String,String> getXCToken(Map<String,String> info) {
         ApiResult result = getApiResult(jdy_token_url, HttpMethod.GET,null,null,info);
         JSONObject jsonObject = JSONObject.parseObject(result.getBody());
-        return JSONObject.parseObject(jsonObject.getString("data")).getString("app-token");
+        String appToken = JSONObject.parseObject(jsonObject.getString("data")).getString("app-token");
+        String accessToken = JSONObject.parseObject(jsonObject.getString("data")).getString("access_token");
+        HashMap<String,String> tokenMap = new HashMap<>();
+        tokenMap.put("appToken", appToken);
+        tokenMap.put("accessToken", accessToken);
+        return tokenMap;
     }
     public ApiResult getApiResult(String url, HttpMethod method, Map<String, Object> params, Map<String, Object> headers, Map<String,String> info) {
         ApiRequest request = new ApiRequest(method, "api.kingdee.com", url);
@@ -277,6 +291,8 @@ public class KingDeeTaskTimer implements CommonTimerTaskRunner {
 //            productionOrder.setWorkshop(((JSONObject)materialEntity.get(0)).getString("workshop"));
 //            productionOrder.setProcessId(((JSONObject)materialEntity.get(0)).getString("process_id"));
 //            productionOrder.setProcessName(((JSONObject)materialEntity.get(0)).getString("process_name"));
+            //获取20到50随机数
+            productionOrder.setPlannedQuantity(Math.random() * 30 + 20);
             productionOrder.setProductTaskName(item.getString("io_status"));
             productionOrder.setTaskState(item.getString("bill_status"));
             productionOrder.setTenantId(tenApi.getCurrentTenId());
@@ -285,22 +301,94 @@ public class KingDeeTaskTimer implements CommonTimerTaskRunner {
         if (ObjectUtil.isNotEmpty(addList)){
             productionOrderService.saveOrUpdateBatch(addList);
         }
-
-
     }
 
-    public JSONObject syncQms(Map<String,Object> headers,String id,Map<String,String> info){
-//        Map<String,Object> params = new HashMap<>();
-//        params.put("id",id);
-//        ApiResult apiResult = getApiResult(taskbillDetail_url, HttpMethod.GET, params,headers,info);
-//        JSONObject jsonObject = JSONObject.parseObject(apiResult.getBody());
-//        return JSONObject.parseObject(jsonObject.getString("data"));
-        return null;
+
+    public void syncQmsBille(Map<String,Object> headers,Map<String,String> info) {
+        String url = "https://api.kingdee.com/mxocminimes/mxoc_qm/inspect_query?access_token=" + info.get("accessToken");
+
+        JSONObject requestBody = new JSONObject();
+        requestBody.put("unpage", 1);
+        requestBody.put("pageSize", 10);
+        requestBody.put("pageIndex", 1);
+        requestBody.put("search", "");
+        requestBody.put("dateSearch", "B");
+        requestBody.put("billstatus", "all");
+        requestBody.put("mxoc_inspecttype", "all");
+        requestBody.put("oldnew", "new");
+
+        HttpRequest httpRequest = HttpRequest.post(url)
+                .header("groupName", info.get("groupName"))
+                .header("accountid", info.get("accountid"))
+                .header("X-GW-Router-Addr", info.get("domain"))
+                .header("Content-Type", "application/json")
+                .body(requestBody.toString());
+        HttpResponse response = httpRequest.execute();
+        JSONObject jsonObject = JSONUtil.toBean(response.body(), JSONObject.class);
+//        JSONObject jsonObject = JSONObject.parseObject(response.body());
+        JSONArray data = jsonObject.getJSONArray("data");
+        if (data.size() == 0){
+            return;
+        }
+        List<JSONObject> billList = data.stream()
+                .map(obj -> JSONObject.parseObject(obj.toString())).toList();
+        List<BizMesErpInspectionSheet> BizMesErpInspectionSheetList = billList.stream()
+                .map(item -> {
+                    BizMesErpInspectionSheet bill = new BizMesErpInspectionSheet();
+                    JSONObject detailJsonObject = bizMesErpInspectionSheetService.getErpInspectionSheetDetail(item.getString("id"));
+                    if (ObjectUtil.isNotEmpty(detailJsonObject)){
+
+                        JSONArray mxocInspectentry = detailJsonObject.getJSONObject("data").getJSONArray("mxoc_inspectentry");
+                        JSONObject jsonObject1 = mxocInspectentry.getJSONObject(0);
+                        bill.setErpinfoProjectName(jsonObject1.getString("mxoc_materielnumber_name"));
+                        bill.setErpinfoProductionSpecifications(jsonObject1.getString("mxoc_materielnumber_model"));
+                        bill.setUnQualifiedNum(jsonObject1.getBigDecimal("mxoc_unqualifiedsnum"));
+                        bill.setSubmissionNum(jsonObject1.getBigDecimal("mxco_inspectamount"));
+                        bill.setQualifiedNum(jsonObject1.getBigDecimal("mxoc_qualifieds"));
+                        String checkState = jsonObject1.getString("mxoc_enrtycheckstate");
+                        bill.setErpinfoSubmissionNumber(jsonObject1.getString("mxoc_qualityscheme_number"));
+                        if (ObjectUtil.isNotEmpty(checkState)){
+                            if (ObjectUtil.equal(1, checkState)){
+                                bill.setTestinfoTestingResult(true);
+                            }else {
+                                bill.setTestinfoTestingResult(false);
+                            }
+                        }
+                    }
+                    bill.setId(item.getString("id"));
+                    bill.setErpinfoReceiptNumber(item.getString("billno"));
+                    bill.setErpinfoProductionTime(detailJsonObject.getDate("createtime"));
+                    bill.setAuditStatus(item.getString("billstatus"));
+                    bill.setCreateTime(item.getDate("createtime"));
+                    bill.setErpinfoSubmissionTime(item.getDate("billdate"));
+                    bill.setTestinfoInspectionPersonnel(item.getString("mxoc_user.name"));
+//                    bill.getErpinfoProductionSpecifications() ;
+//                    bill.setTaskCode(item.getString("bill_no"));
+//                    bill.setProductNumber(item.getString("customer_number"));
+//                    bill.setProductName(item.getString("customer_name"));
+                    bill.setTenantId(tenApi.getCurrentTenId());
+                    return bill;
+                }).collect(Collectors.toList());
+
+        List<BizMesErpInspectionSheet> bizMesErpInspectionSheets = bizMesErpInspectionSheetService.listByIds(CollStreamUtil.toList(BizMesErpInspectionSheetList, BizMesErpInspectionSheet::getId));
+        HashSet<String> bizMesErpInspectionSheetIds = new HashSet<>();
+        if (ObjectUtil.isNotEmpty(bizMesErpInspectionSheets)){
+            bizMesErpInspectionSheetIds.addAll(bizMesErpInspectionSheets.stream().map(BizMesErpInspectionSheet::getId).toList());
+        }
+//        if (CollUtil.isNotEmpty(bizMesErpInspectionSheetIds)) {
+            List<BizMesErpInspectionSheet> addList = BizMesErpInspectionSheetList.stream()
+                    .filter(item -> !bizMesErpInspectionSheetIds.contains(item.getId()))
+                    .collect(Collectors.toList());
+            if (CollUtil.isNotEmpty(addList)){
+                bizMesErpInspectionSheetService.saveOrUpdateBatch(addList);
+            }
+//        }
     }
 
     public  Map<String, String> getDomain(String clientId,String outerInstanceId){
         HashMap<String, Object> heads = new HashMap<>();
         heads.put("Content-Type", "application/json");
+//        heads.put("X-Api-ClientID", clientId);
         heads.put("X-Api-ClientID", clientId);
         heads.put("X-Api-Auth-Version", 2.0);
         heads.put("X-Api-TimeStamp", System.currentTimeMillis());
@@ -321,6 +409,8 @@ public class KingDeeTaskTimer implements CommonTimerTaskRunner {
         resultMap.put("appSecret", dataObject.getString("appSecret"));
         resultMap.put("domain", dataObject.getString("domain"));
         resultMap.put("clientId", dataObject.getString("clientId"));
+        resultMap.put("accountid", dataObject.getString("accountId"));
+        resultMap.put("groupName", dataObject.getString("groupName"));
         return resultMap;
     }
 }

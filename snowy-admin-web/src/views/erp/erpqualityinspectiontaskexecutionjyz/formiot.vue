@@ -140,7 +140,12 @@ const columns = [
 		align: 'center',
 		customRender: ({ record }) => dayjs(record.timestamp).format('YYYY-MM-DD HH:mm:ss')
 
-	},
+	},{
+        title: '变量名称', //新增变量名称一列
+        dataIndex: 'labelName',
+        align: 'center',
+        customRender: ({ record }) => record.variableName || 'N/A'//默认值
+    },
 	{
 		title: '属性名称',
 		dataIndex: 'variableName',
@@ -167,7 +172,7 @@ const columns = [
     // 计算24小时时间范围
         const getLast24HoursRange = () => {
           const end = dayjs(); // 当前时间
-          const start = end.subtract(24, 'hour'); // 24小时前
+          const start = end.subtract(7, 'days'); // 24小时前
           return [start, end];
         };
     // 打开抽屉
@@ -194,7 +199,7 @@ const getIOTData = async () => {
 		authToken.value = await response.data.data['X-Access-Token']
                 const res = await axios.post('https://openapi.mp.usr.cn/usrCloud/V6/cusdevice/getCusdeviceInfo',
                         {
-                        cusdeviceNo:"0000278668000001",
+                        cusdeviceNo:"0000278668000026",
                         },
                         {
                         headers: {
@@ -240,7 +245,7 @@ const getDataPointInfoForCusdeviceNo = async () => {
   const res = await axios.post(
           'https://openapi.mp.usr.cn/usrCloud/V6/cusdevice/getDataPointInfoForCusdeviceNo',
           {
-                cusdeviceNo: "0000278668000001",
+                cusdeviceNo: "0000278668000026",
                 pageNo: 1,
                 pageSize: 9999,
           },
@@ -258,7 +263,7 @@ const getDataPointInfoForCusdeviceNo = async () => {
             if (data.length > 0) {
                 data.forEach(item => {
                cusdeviceDataPointList.value.push({cusdeviceNo:item.cusdeviceNo, dataPointId:item.dataPointRelId })
-               list.push({name:item.name, dataPointId:item.dataPointRelId,cusdeviceNo: "0000278668000001" })
+               list.push({name:item.name, dataPointId:item.dataPointRelId,cusdeviceNo: "0000278668000026" })
             })
             }
              variableList.value = list.slice(6, 12);
@@ -279,7 +284,11 @@ const getTableData = async () => {
           }
         );
         if (res.status == 200) {
-            dataSources.value = await res.data.data.list
+            // dataSources.value = await res.data.data.list
+                  dataSources.value = res.data.data.list.map(item => ({
+        ...item,
+        labelName: item.variableName // 新增变量名称`标签_${}`
+    }));
     }
 }
 const startTime=ref('')
@@ -342,6 +351,7 @@ const getTableDataOld = async () => {
                 item.list.forEach(arr => {
                         listData.push({
                         time: arr.time,
+                        labelName: item.variableName,//添加变量标签
                         variableName:item.variableName,
                         value:arr.value
                       })  

@@ -24,10 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.crm.modular.crmcontract.entity.CrmContract;
-import vip.xiaonuo.crm.modular.crmcontract.param.CrmContractAddParam;
-import vip.xiaonuo.crm.modular.crmcontract.param.CrmContractEditParam;
-import vip.xiaonuo.crm.modular.crmcontract.param.CrmContractIdParam;
-import vip.xiaonuo.crm.modular.crmcontract.param.CrmContractPageParam;
+import vip.xiaonuo.crm.modular.crmcontract.param.*;
 import vip.xiaonuo.crm.modular.crmcontract.service.CrmContractService;
 
 import jakarta.annotation.Resource;
@@ -132,5 +129,17 @@ public class CrmContractController {
     @GetMapping("/crm/crmcontract/list")
     public CommonResult<List<CrmContract>> list(CrmContractPageParam crmContractPageParam) {
         return CommonResult.data(crmContractService.list(crmContractPageParam));
+    }
+    /**
+     * 获取CRM合同名称与编号
+     *
+     * @author anran
+     * @date
+     */
+    @Operation(summary = "获取CRM合同名称Id")
+    @SaCheckPermission("/crm/crmcontract/listName")
+    @GetMapping("/crm/crmcontract/listName")
+    public CommonResult<List<CrmContractNameCodeResult>> getContractName() {
+        return CommonResult.data(crmContractService.getContractName());
     }
 }

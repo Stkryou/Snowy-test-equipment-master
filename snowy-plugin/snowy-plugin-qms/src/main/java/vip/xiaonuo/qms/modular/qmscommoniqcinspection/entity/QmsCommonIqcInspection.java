@@ -66,6 +66,10 @@ public class QmsCommonIqcInspection {
     @Schema(description = "检验结果")
     private String checkResult;
 
+    /** 检验员 */
+    @Schema(description = "检验员")
+    private String inspector;
+
     /** 单位 */
     @Schema(description = "单位")
     private String unit;

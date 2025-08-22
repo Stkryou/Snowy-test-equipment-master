@@ -35,7 +35,7 @@ export default {
     });
   },
   // 更新任务状态
-  equipmentInspectionTaskDetail(data) {
+  equipmentInspectionTaskUpdateStatus(data) {
     return request({
       url: "/equipment/equipmentinspectiontask/updateStatus",
       method: "POST",

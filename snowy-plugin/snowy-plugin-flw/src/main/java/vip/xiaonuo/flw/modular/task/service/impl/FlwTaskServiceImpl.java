@@ -113,10 +113,10 @@ public class FlwTaskServiceImpl implements FlwTaskService {
     public Page<FlwTodoTaskResult> todoPage(FlwTaskPageTodoParam flwTaskPageTodoParam) {
         NodeTenantUtil.handleTenAuth();
         TaskQuery taskQuery = taskService.createTaskQuery().active().taskAssignee(StpUtil.getLoginIdAsString()).orderByTaskCreateTime().desc();
-        if(ObjectUtil.isNotEmpty(flwTaskPageTodoParam.getName())) {
+        if (ObjectUtil.isNotEmpty(flwTaskPageTodoParam.getName())) {
             taskQuery.processDefinitionName(flwTaskPageTodoParam.getName());
         }
-        if(ObjectUtil.isNotEmpty(flwTaskPageTodoParam.getInitiator())) {
+        if (ObjectUtil.isNotEmpty(flwTaskPageTodoParam.getInitiator())) {
             taskQuery.processVariableValueEquals("initiator", flwTaskPageTodoParam.getInitiator());
         }
         if (ObjectUtil.isNotEmpty(flwTaskPageTodoParam.getSearchKey())) {
@@ -141,14 +141,14 @@ public class FlwTaskServiceImpl implements FlwTaskService {
                     flwTodoTaskResult.setCurrentActivityId(task.getTaskDefinitionKey());
                     flwTodoTaskResult.setCurrentActivityName(task.getName());
                     String taskAssignee = task.getAssignee();
-                    if(ObjectUtil.isNotEmpty(taskAssignee)) {
+                    if (ObjectUtil.isNotEmpty(taskAssignee)) {
                         JSONObject taskAssigneeUser = sysUserApi.getUserByIdWithoutException(taskAssignee);
-                        if(ObjectUtil.isNotEmpty(taskAssigneeUser)) {
+                        if (ObjectUtil.isNotEmpty(taskAssigneeUser)) {
                             flwTodoTaskResult.setAssignees(taskAssigneeUser.getStr("name"));
                         }
                     } else {
                         String assignee = variableJsonObject.getStr("assignee" + StrUtil.UNDERLINE + task.getTaskDefinitionKey());
-                        if(ObjectUtil.isNotEmpty(assignee)) {
+                        if (ObjectUtil.isNotEmpty(assignee)) {
                             List<String> userIdList = JSONUtil.toList(assignee, String.class);
                             flwTodoTaskResult.setAssignees(StrUtil.join("、", sysUserApi.getUserListByIdListWithoutException(userIdList).stream()
                                     .map(jsonObject -> jsonObject.getStr("name")).collect(Collectors.toList())));
@@ -174,10 +174,10 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         NodeTenantUtil.handleTenAuth();
         HistoricTaskInstanceQuery historicTaskInstanceQuery = historyService.createHistoricTaskInstanceQuery().finished().taskAssignee(StpUtil.getLoginIdAsString())
                 .orderByHistoricTaskInstanceEndTime().desc();
-        if(ObjectUtil.isNotEmpty(flwTaskPageDoneParam.getName())) {
+        if (ObjectUtil.isNotEmpty(flwTaskPageDoneParam.getName())) {
             historicTaskInstanceQuery.processDefinitionName(flwTaskPageDoneParam.getName());
         }
-        if(ObjectUtil.isNotEmpty(flwTaskPageDoneParam.getInitiator())) {
+        if (ObjectUtil.isNotEmpty(flwTaskPageDoneParam.getInitiator())) {
             historicTaskInstanceQuery.processVariableValueEquals("initiator", flwTaskPageDoneParam.getInitiator());
         }
         if (ObjectUtil.isNotEmpty(flwTaskPageDoneParam.getSearchKey())) {
@@ -196,8 +196,24 @@ public class FlwTaskServiceImpl implements FlwTaskService {
                     flwDoneTaskResult.setId(historicTaskInstance.getId());
                     flwDoneTaskResult.setProcessInstanceId(historicTaskInstance.getProcessInstanceId());
                     flwDoneTaskResult.setSn(variableJsonObject.getStr("initiatorProcessSn"));
-                    flwDoneTaskResult.setTitle(variableJsonObject.getStr("initiatorProcessTitle"));
-                    flwDoneTaskResult.setAbstractTitle(variableJsonObject.getStr("initiatorProcessAbstract"));
+                    // 处理标题，移除时间部分
+                    String title = variableJsonObject.getStr("initiatorProcessTitle");
+                    if (ObjectUtil.isNotEmpty(title)) {
+                        // 移除时间部分，通常格式为 "xxx 的 xxx - 时间"
+                        if (title.contains(" - ")) {
+                            title = title.substring(0, title.lastIndexOf(" - "));
+                        }
+                    }
+                    flwDoneTaskResult.setTitle(title);
+                    // 处理摘要，移除时间部分
+                    String abstractTitle = variableJsonObject.getStr("initiatorProcessAbstract");
+                    if (ObjectUtil.isNotEmpty(abstractTitle)) {
+                        // 移除时间部分，通常格式为 "xxx 的 xxx - 时间"
+                        if (abstractTitle.contains(" - ")) {
+                            abstractTitle = abstractTitle.substring(0, abstractTitle.lastIndexOf(" - "));
+                        }
+                    }
+                    flwDoneTaskResult.setAbstractTitle(abstractTitle);
                     flwDoneTaskResult.setProcessDefinitionId(historicTaskInstance.getProcessDefinitionId());
                     flwDoneTaskResult.setDoneActivityId(historicTaskInstance.getTaskDefinitionKey());
                     flwDoneTaskResult.setDoneActivityName(historicTaskInstance.getName());
@@ -265,7 +281,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         NodeTenantUtil.handleTenAuth();
         String taskId = flwTaskAdjustParam.getId();
         Task task = taskService.createTaskQuery().taskId(taskId).singleResult();
-        if(ObjectUtil.isEmpty(task)) {
+        if (ObjectUtil.isEmpty(task)) {
             throw new CommonException("任务不存在，id值为：{}", taskId);
         }
         NodeCommentUtil.handleUserTaskCommentAndAttachment(taskId, task.getProcessInstanceId(), NodeApproveOperateTypeEnum.RESTART.getValue(),
@@ -282,7 +298,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         NodeTenantUtil.handleTenAuth();
         String taskId = flwTaskSaveParam.getId();
         Task task = taskService.createTaskQuery().taskId(taskId).singleResult();
-        if(ObjectUtil.isEmpty(task)) {
+        if (ObjectUtil.isEmpty(task)) {
             throw new CommonException("任务不存在，id值为：{}", taskId);
         }
         String processInstanceId = task.getProcessInstanceId();
@@ -323,7 +339,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
             String taskId = task.getId();
             String processInstanceId = task.getProcessInstanceId();
             List<JSONObject> attachmentList = flwTaskRejectParam.getAttachmentList().stream().map(JSONUtil::parseObj).collect(Collectors.toList());
-            NodeCommentUtil.handleUserTaskCommentAndAttachment(taskId, processInstanceId, NodeApproveOperateTypeEnum.REJECT.getValue(), "拒绝申请" ,
+            NodeCommentUtil.handleUserTaskCommentAndAttachment(taskId, processInstanceId, NodeApproveOperateTypeEnum.REJECT.getValue(), "拒绝申请",
                     flwTaskRejectParam.getComment(), attachmentList);
             // 更新sql
             handleDataJsonForDesignForm(task.getProcessInstanceId(), task.getProcessDefinitionId(), flwTaskRejectParam.getDataJson());
@@ -356,7 +372,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
                         if (camundaProperty.getCamundaName().equals("configInfo")) {
                             JSONObject configInfo = JSONUtil.parseObj(camundaProperty.getCamundaValue());
                             String userTaskRejectType = configInfo.getStr("userTaskRejectType");
-                            if(ObjectUtil.isNotEmpty(userTaskRejectType)) {
+                            if (ObjectUtil.isNotEmpty(userTaskRejectType)) {
                                 switch (userTaskRejectType) {
                                     case "AUTO_END":
                                         targetActivityId.set("-1");
@@ -383,10 +399,10 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         // 更新sql
         handleDataJsonForDesignForm(processInstanceId, task.getProcessDefinitionId(), flwTaskBackParam.getDataJson());
         // 直接结束
-        if(targetActivityId.get().equals("-1")) {
+        if (targetActivityId.get().equals("-1")) {
             // 添加审批记录
             List<JSONObject> attachmentList = flwTaskBackParam.getAttachmentList().stream().map(JSONUtil::parseObj).collect(Collectors.toList());
-            NodeCommentUtil.handleUserTaskCommentAndAttachment(taskId, processInstanceId, NodeApproveOperateTypeEnum.BACK.getValue(), "退回结束" ,
+            NodeCommentUtil.handleUserTaskCommentAndAttachment(taskId, processInstanceId, NodeApproveOperateTypeEnum.BACK.getValue(), "退回结束",
                     flwTaskBackParam.getComment(), attachmentList);
             // 发布拒绝事件
             FlwGlobalCustomEventCenter.publishRejectEvent(processInstanceId);
@@ -403,7 +419,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
             taskService.createTaskQuery().processInstanceId(processInstanceId).list().stream().map(Task::getTaskDefinitionKey)
                     .collect(Collectors.toSet()).forEach(processInstanceModificationBuilder::cancelAllForActivity);
             // 是否跳转到发起节点
-            if(backToStart.get()) {
+            if (backToStart.get()) {
                 // 添加审批记录
                 List<JSONObject> attachmentList = flwTaskBackParam.getAttachmentList().stream().map(JSONUtil::parseObj).collect(Collectors.toList());
                 NodeCommentUtil.handleUserTaskCommentAndAttachment(taskId, processInstanceId, NodeApproveOperateTypeEnum.BACK.getValue(),
@@ -429,18 +445,18 @@ public class FlwTaskServiceImpl implements FlwTaskService {
                 // 执行跳转
                 Collection<SequenceFlow> incoming = backUserTask.getIncoming();
                 AtomicReference<String> transitionId = new AtomicReference<>();
-                if(incoming.size() != 1) {
+                if (incoming.size() != 1) {
                     incoming.forEach(sequenceFlow -> {
                         boolean sourceIsUserTask = sequenceFlow.getSource().getElementType().getTypeName()
                                 .equals(BpmnModelConstants.BPMN_ELEMENT_USER_TASK);
-                        if(sourceIsUserTask) {
+                        if (sourceIsUserTask) {
                             transitionId.set(sequenceFlow.getId());
                         }
                     });
                 } else {
                     transitionId.set(incoming.iterator().next().getId());
                 }
-                if(ObjectUtil.isEmpty(transitionId.get())) {
+                if (ObjectUtil.isEmpty(transitionId.get())) {
                     throw new CommonException("流程模型数据错误，节点{}入口无用户任务节点，请联系管理员", userTask.getName());
                 }
                 processInstanceModificationBuilder.startTransition(incoming.iterator().next().getId()).execute();
@@ -452,18 +468,18 @@ public class FlwTaskServiceImpl implements FlwTaskService {
     @Override
     public void turn(FlwTaskTurnParam flwTaskTurnParam, boolean validComment) {
         Task task;
-        if(validComment) {
+        if (validComment) {
             task = validTask(flwTaskTurnParam.getId(), flwTaskTurnParam.getComment());
         } else {
             NodeTenantUtil.handleTenAuth();
             task = taskService.createTaskQuery().taskId(flwTaskTurnParam.getId()).singleResult();
-            if(ObjectUtil.isEmpty(task)) {
+            if (ObjectUtil.isEmpty(task)) {
                 throw new CommonException("任务不存在，id值为：{}", flwTaskTurnParam.getId());
             }
         }
         String taskId = task.getId();
         String processInstanceId = task.getProcessInstanceId();
-        if(flwTaskTurnParam.isRecordComment()) {
+        if (flwTaskTurnParam.isRecordComment()) {
             List<JSONObject> attachmentList = flwTaskTurnParam.getAttachmentList().stream().map(JSONUtil::parseObj).collect(Collectors.toList());
             NodeCommentUtil.handleUserTaskCommentAndAttachment(taskId, processInstanceId, NodeApproveOperateTypeEnum.TURN.getValue(),
                     "转办任务", "转办该任务给【" + sysUserApi.getUserByIdWithException(flwTaskTurnParam.getUserId()).getStr("name") + "】："
@@ -524,22 +540,22 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         String currentActivityId = flwTaskAddSignParam.getCurrentActivityId();
         UserTask currentUserTask = repositoryService.getBpmnModelInstance(task.getProcessDefinitionId()).getModelElementById(currentActivityId);
         ModelElementInstance currentMultiInstanceLoopCharacteristics = currentUserTask.getUniqueChildElementByType(MultiInstanceLoopCharacteristics.class);
-        if(ObjectUtil.isEmpty(currentMultiInstanceLoopCharacteristics)) {
+        if (ObjectUtil.isEmpty(currentMultiInstanceLoopCharacteristics)) {
             throw new CommonException("模型数据错误，当前节点：{}多实例属性为空", currentUserTask.getName());
         }
         String currentIsSequential = currentMultiInstanceLoopCharacteristics.getAttributeValue("isSequential");
-        if(ObjectUtil.isEmpty(currentIsSequential)) {
+        if (ObjectUtil.isEmpty(currentIsSequential)) {
             throw new CommonException("模型数据错误，当前节点：{}多实例属性为空", currentUserTask.getName());
         }
         Boolean sequential = Convert.toBool(currentIsSequential);
-        if(sequential) {
+        if (sequential) {
             throw new CommonException("当前节点：{}的节点类型不支持加签", currentUserTask.getName());
         }
         List<String> assigneeList = flwTaskAddSignParam.getAssigneeList();
         List<String> existAssigneeList = historyService.createHistoricTaskInstanceQuery().processInstanceId(task.getProcessInstanceId()).taskDefinitionKey(flwTaskAddSignParam
                 .getCurrentActivityId()).list().stream().map(HistoricTaskInstance::getAssignee).collect(Collectors.toList());
         Collection<String> intersection = CollectionUtil.intersection(assigneeList, existAssigneeList);
-        if(ObjectUtil.isNotEmpty(intersection)) {
+        if (ObjectUtil.isNotEmpty(intersection)) {
             String existAssigneeNames = StrUtil.join("、", sysUserApi.getUserListByIdListWithoutException(CollectionUtil
                     .newArrayList(intersection)).stream().map(jsonObject -> jsonObject.getStr("name")).collect(Collectors.toList()));
             throw new CommonException("被加签人员：{}已存在该任务中", existAssigneeNames);
@@ -553,7 +569,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
                 "人员加签", "加签人员：【" + assigneeNames + "】:" + flwTaskAddSignParam.getComment(), attachmentList);
         assigneeList.forEach(assignee -> runtimeService.createProcessInstanceModification(task.getProcessInstanceId())
                 .startBeforeActivity(currentActivityId)
-                .setVariable("assignee",assignee)
+                .setVariable("assignee", assignee)
                 .execute());
     }
 
@@ -583,7 +599,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
                     flwBackNodeResult.setName(historicActivityInstance.getActivityName());
                     return flwBackNodeResult;
                 }).collect(Collectors.collectingAndThen(Collectors.toCollection(() -> new TreeSet<>(Comparator
-                                .comparing(FlwBackNodeResult::getId))), ArrayList::new));
+                        .comparing(FlwBackNodeResult::getId))), ArrayList::new));
     }
 
     @Override
@@ -591,11 +607,11 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         FlwNode flwNode = flwProcessService.getProcessModelJsonNodeVariable(flwTaskGetJumpNodeInfoParam.getProcessInstanceId());
         return NodeInfoUtil.getUserTaskFlwNodeList(flwNode).stream().filter(tempFlwNode -> !tempFlwNode.getId()
                 .equals(flwTaskGetJumpNodeInfoParam.getCurrentActivityId())).map(tempFlwNode -> {
-                    FlwJumpNodeResult flwJumpNodeResult = new FlwJumpNodeResult();
-                    flwJumpNodeResult.setId(tempFlwNode.getId());
-                    flwJumpNodeResult.setName(tempFlwNode.getTitle());
-                    return flwJumpNodeResult;
-                }).collect(Collectors.toList());
+            FlwJumpNodeResult flwJumpNodeResult = new FlwJumpNodeResult();
+            flwJumpNodeResult.setId(tempFlwNode.getId());
+            flwJumpNodeResult.setName(tempFlwNode.getTitle());
+            return flwJumpNodeResult;
+        }).collect(Collectors.toList());
     }
 
     @Override
@@ -645,7 +661,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
     private Task getTaskById(String taskId) {
         NodeTenantUtil.handleTenAuth();
         Task task = taskService.createTaskQuery().taskId(taskId).singleResult();
-        if(ObjectUtil.isEmpty(task)) {
+        if (ObjectUtil.isEmpty(task)) {
             throw new CommonException("任务不存在，id值为：{}", taskId);
         }
         return task;
@@ -661,9 +677,9 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         Task task = this.getTaskById(taskId);
         String processInstanceId = task.getProcessInstanceId();
         FlwNode.FlwNodeConfigProp flwNodeConfigProp = flwProcessService.getProcessNodeConfigProp(processInstanceId);
-        if(ObjectUtil.isEmpty(comment)) {
+        if (ObjectUtil.isEmpty(comment)) {
             Boolean enableCommentRequired = flwNodeConfigProp.getProcessEnableCommentRequired();
-            if(enableCommentRequired) {
+            if (enableCommentRequired) {
                 throw new CommonException("该流程已配置意见必填，id值为：{}，请填写意见", processInstanceId);
             }
         }
@@ -677,15 +693,15 @@ public class FlwTaskServiceImpl implements FlwTaskService {
      * @date 2023/5/22 22:26
      */
     @Transactional(rollbackFor = Exception.class)
-    public void handleDataJsonForDesignForm(String processInstanceId,String processDefinitionId, String dataJson) {
-        if(ObjectUtil.isNotEmpty(dataJson) && !JSONUtil.parseObj(dataJson).isEmpty()) {
+    public void handleDataJsonForDesignForm(String processInstanceId, String processDefinitionId, String dataJson) {
+        if (ObjectUtil.isNotEmpty(dataJson) && !JSONUtil.parseObj(dataJson).isEmpty()) {
             Object initiatorTableJson = runtimeService.getVariables(processInstanceId).get("initiatorTableJson");
-            if(ObjectUtil.isNotEmpty(initiatorTableJson)) {
+            if (ObjectUtil.isNotEmpty(initiatorTableJson)) {
                 Object initiatorModelInfo = runtimeService.getVariables(processInstanceId).get("initiatorModelInfo");
                 JSONObject initiatorModelInfoJsonObject = JSONUtil.parseObj(initiatorModelInfo);
                 String initiatorWriteDataTable = initiatorModelInfoJsonObject.getStr("initiatorWriteDataTable");
                 // 当写入表的表示为空，或者不为空且为YES时，写入表
-                if(ObjectUtil.isEmpty(initiatorWriteDataTable) || (ObjectUtil.isNotEmpty(initiatorWriteDataTable)
+                if (ObjectUtil.isEmpty(initiatorWriteDataTable) || (ObjectUtil.isNotEmpty(initiatorWriteDataTable)
                         && initiatorWriteDataTable.equals(FlwModelWriteDataTableEnum.YES.getValue()))) {
                     JSONObject resultDataObj = NodeDataUtil.handleDataJsonForDesignForm(Convert.toStr(initiatorTableJson), dataJson,
                             historyService.createHistoricProcessInstanceQuery().processInstanceId(processInstanceId)

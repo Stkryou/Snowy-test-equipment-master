@@ -41,6 +41,10 @@
 						:selectedRowKeys="selectedRowKeys"
 						@batchCallBack="deleteBatchBizFlowRlzyRzsqb"
 					/>
+					<a-button @click="exportBatchRzsqbVerify" v-if="hasPerm('bizFlowRlzyRzsqbBatchExport')">
+						<template #icon><export-outlined /></template>
+						导出
+					</a-button>
 				</a-space>
 			</template>
 			<template #bodyCell="{ column, record }">
@@ -69,6 +73,7 @@
 	import bizFlowRlzyRzsqbApi from '@/api/biz/bizFlowRlzyRzsqbApi'
 	import startProcess from '@/views/flw/task/newTask/startProcess.vue'
 	import processMyApi from '@/api/flw/processMyApi'
+	import downloadUtil from '@/utils/downloadUtil'
 	const searchFormState = ref({})
 	const searchFormRef = ref()
 	const tableRef = ref()
@@ -96,6 +101,11 @@
 			align: 'center'
 		},
 		{
+			title: '部门',
+			dataIndex: 'bm',
+			align: 'center'
+		},
+		{
 			title: '入职时间',
 			dataIndex: 'rztime',
 			align: 'center'
@@ -113,6 +123,11 @@
 		{
 			title: '婚姻状态',
 			dataIndex: 'hyzt',
+			align: 'center'
+		},
+		{
+			title: '备注',
+			dataIndex: 'ext_json',
 			align: 'center'
 		}
 	]
@@ -212,6 +227,25 @@
 	const deleteBatchBizFlowRlzyRzsqb = (params) => {
 		bizFlowRlzyRzsqbApi.bizFlowRlzyRzsqbDelete(params).then(() => {
 			tableRef.value.clearRefreshSelected()
+		})
+	}
+	// 导出入职台账信息
+	const exportBatchRzsqbVerify = () => {
+		if (searchFormState.value.gz || searchFormState.value.xm ) {
+			const params = {
+				gz: searchFormState.value.gz,
+				xm: searchFormState.value.xm
+			}
+			exportBatchRzsqb(params)
+		}else{
+			exportBatchRzsqb()
+		}
+	}
+	// 批量导出
+	const exportBatchRzsqb = (params) => {
+		bizFlowRlzyRzsqbApi.rzsqbExport(params).then((res) => {
+			downloadUtil.resultDownload(res)
+			tableRef.value.clearSelected()
 		})
 	}
 </script>

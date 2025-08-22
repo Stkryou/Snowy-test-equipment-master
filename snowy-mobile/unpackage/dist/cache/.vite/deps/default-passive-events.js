@@ -1,4 +1,4 @@
-// ../../../../../../Users/a123/Desktop/桌面 - 123的MacBook Air/天基云联/snowy仓库/news/snowy_master/snowy-mobile/node_modules/default-passive-events/dist/index.module.js
+// ../../../../../../Users/quanfang/work/code/tj/OA/snowy_master/snowy-mobile/node_modules/default-passive-events/dist/index.module.js
 var e;
 var t = ["scroll", "wheel", "touchstart", "touchmove", "touchenter", "touchend", "touchleave", "mouseout", "mouseleave", "mouseup", "mousedown", "mousemove", "mouseenter", "mousewheel", "mouseover"];
 if (function() {

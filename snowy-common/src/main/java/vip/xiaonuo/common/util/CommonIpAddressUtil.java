@@ -53,19 +53,36 @@ public class CommonIpAddressUtil {
      */
     private static Searcher initSearcher() {
         try {
+            log.info(">>> 开始初始化CommonIpAddressUtil...");
             final File dbFile = FileUtil.file(FileUtil.getTmpDir() + FileUtil.FILE_SEPARATOR + IP2REGION_DB_PATH);
+            log.info(">>> 数据库文件路径: {}", dbFile.getAbsolutePath());
+            
             if (!FileUtil.exist(dbFile)) {
+                log.info(">>> 临时目录中不存在数据库文件，从资源文件复制...");
                 try (InputStream inputStream = CommonIpAddressUtil.class.getResourceAsStream(IP2REGION_DB_PATH)) {
+                    if (inputStream == null) {
+                        log.error(">>> 无法从资源文件读取ip2region.xdb文件");
+                        throw new CommonException("无法从资源文件读取ip2region.xdb文件");
+                    }
                     FileUtil.writeFromStream(inputStream, dbFile);
+                    log.info(">>> 数据库文件复制完成，文件大小: {} bytes", dbFile.length());
                 }
+            } else {
+                log.info(">>> 临时目录中已存在数据库文件，文件大小: {} bytes", dbFile.length());
             }
+            
             // 1、从 dbPath 加载整个 xdb 到内存。
+            log.info(">>> 开始加载数据库文件到内存...");
             final byte[] cBuff = Searcher.loadContentFromFile(dbFile.getPath());
+            log.info(">>> 数据库文件加载完成，内存大小: {} bytes", cBuff.length);
+            
             // 2、使用上述的 cBuff 创建一个完全基于内存的查询对象。
-            return Searcher.newWithBuffer(cBuff);
+            Searcher searcher = Searcher.newWithBuffer(cBuff);
+            log.info(">>> CommonIpAddressUtil初始化完成");
+            return searcher;
         } catch (Exception e) {
             log.error(">>> CommonIpAddressUtil初始化异常：", e);
-            throw new CommonException("CommonIpAddressUtil初始化异常");
+            throw new CommonException("CommonIpAddressUtil初始化异常: " + e.getMessage());
         }
     }
 

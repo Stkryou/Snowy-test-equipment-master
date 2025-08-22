@@ -24,5 +24,8 @@ export default {
 	// 获取qms-IQC检验详情
 	qmsCommonIqcInspectionDetail(data) {
 		return request('detail', data, 'get')
+	},
+	getInspectionAndItem(data) {
+		return request('getInspectionAndItem', data, 'get')
 	}
 }

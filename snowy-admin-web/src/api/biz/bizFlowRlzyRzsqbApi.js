@@ -24,5 +24,11 @@ export default {
 	// 获取工作流-人力资源-入职申请表详情
 	bizFlowRlzyRzsqbDetail(data) {
 		return request('detail', data, 'get')
-	}
+	},
+	// 导出入职申请表
+	rzsqbExport(data) {
+		return request('export', data, 'get', {
+			responseType: 'blob'
+		})
+	},
 }

@@ -128,6 +128,12 @@ const columns = [
 		customRender: ({ record }) => dayjs(record.timestamp).format('YYYY-MM-DD HH:mm:ss')
 
 	},
+        {
+        title: '变量名称', //新增变量名称一列
+        dataIndex: 'variableName',
+        align: 'center',
+        customRender: ({ record }) => record.propertyName || 'N/A'//默认值
+    },
 	{
 		title: '属性名称',
 		dataIndex: 'propertyName',
@@ -204,7 +210,11 @@ const getTableData = async () => {
           }
 		);
     if (res.data.status == 200) {
-      dataSources.value = await res.data.result
+//       dataSources.value = await res.data.result
+         dataSources.value = res.data.result.map(item => ({
+        ...item,
+        labelName: item.propertyName // 新增变量名称`标签_${}`
+    }));
     }
 }
 // 分页相关
@@ -249,7 +259,11 @@ const getTableDataOld = async () => {
           },
 		);
     if (res.data.status == 200) {
-      dataSources1.value =await res.data.result.data
+//       dataSources1.value =await res.data.result.data
+        dataSources1.value = res.data.result.data.map(item => ({
+        ...item,
+        labelName: `标签_${item.propertyName}`
+    }));
       total.value = await res.data.result.total
     }
 }

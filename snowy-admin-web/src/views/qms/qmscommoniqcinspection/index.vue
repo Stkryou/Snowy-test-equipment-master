@@ -52,6 +52,7 @@
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
                         <a @click="formRef.onOpen(record)" v-if="hasPerm('qmsCommonIqcInspectionEdit')">编辑</a>
+                        <a @click="testrecordformRef.onOpen(record)"> 检验记录 </a>
                         <a-divider type="vertical" v-if="hasPerm(['qmsCommonIqcInspectionEdit', 'qmsCommonIqcInspectionDelete'], 'and')" />
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteQmsCommonIqcInspection(record)">
                             <a-button type="link" danger size="small" v-if="hasPerm('qmsCommonIqcInspectionDelete')">删除</a-button>
@@ -62,6 +63,7 @@
         </s-table>
     </a-card>
     <Form ref="formRef" @successful="tableRef.refresh(true)" />
+    <TestRecordForm ref="testrecordformRef" @successful="tableRef.refresh(true)" />
 </template>
 
 <script setup name="qmscommoniqcinspection">
@@ -70,10 +72,12 @@
     import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
     import qmsCommonIqcInspectionApi from '@/api/qms/qmsCommonIqcInspectionApi'
+    import TestRecordForm from './components/testRecordForm.vue'
     const searchFormState = ref({})
     const searchFormRef = ref()
     const tableRef = ref()
     const formRef = ref()
+    const testrecordformRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
     const columns = [
         {
@@ -195,6 +199,15 @@
 					minWidth: "100px",
 				}
 			})
+        },{
+            title: '检验员',
+            dataIndex: 'inspector',
+            align: 'center',
+            customCell: () => ({
+				style: { 
+					minWidth: "100px",
+				}
+			})
         },
     ]
     // 操作栏通过权限判断是否显示
@@ -203,7 +216,7 @@
             title: '操作',
             dataIndex: 'action',
             align: 'center',
-            width: '100px',
+            width: '120px',
             fixed: 'right',
         })
     }

@@ -41,6 +41,10 @@
 						:selectedRowKeys="selectedRowKeys"
 						@batchCallBack="deleteBatchBizFlowRlzyLzsqb"
 					/>
+					<a-button @click="exportBatchLzsqbVerify" v-if="hasPerm('bizFlowRlzyLzsqbBatchExport')">
+						<template #icon><export-outlined /></template>
+						导出
+					</a-button>
 				</a-space>
 			</template>
 			<template #bodyCell="{ column, record }">
@@ -69,6 +73,7 @@
 	import bizFlowRlzyLzsqbApi from '@/api/biz/bizFlowRlzyLzsqbApi'
 	import startProcess from '@/views/flw/task/newTask/startProcess.vue'
 	import processMyApi from '@/api/flw/processMyApi'
+	import downloadUtil from '@/utils/downloadUtil'
 	const searchFormState = ref({})
 	const tableRef = ref()
 	const formRef = ref()
@@ -231,5 +236,24 @@
 		} finally {
 			isLoading.value = false
 		}
+	}
+	// 导出入职台账信息
+	const exportBatchLzsqbVerify = () => {
+		if (searchFormState.value.gz || searchFormState.value.xm ) {
+			const params = {
+				gz: searchFormState.value.gz,
+				xm: searchFormState.value.xm
+			}
+			exportBatchLzsqb(params)
+		}else{
+			exportBatchLzsqb()
+		}
+	}
+	// 批量导出
+	const exportBatchLzsqb = (params) => {
+		bizFlowRlzyLzsqbApi.lzsqbExport(params).then((res) => {
+			downloadUtil.resultDownload(res)
+			tableRef.value.clearSelected()
+		})
 	}
 </script>

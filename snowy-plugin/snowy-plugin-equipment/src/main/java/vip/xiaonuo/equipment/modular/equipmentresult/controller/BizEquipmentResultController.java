@@ -61,6 +61,7 @@ public class BizEquipmentResultController {
         return CommonResult.data(equipmentEquipmentResultService.page(equipmentEquipmentResultPageParam));
     }
 
+
     /**
      * 添加检查结果
      *

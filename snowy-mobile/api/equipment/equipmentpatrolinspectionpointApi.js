@@ -8,4 +8,12 @@ export default {
       data: data,
     });
   },
+  // 获取保养计划分页
+  equipmentMaintenancePage(data) {  	  
+    return request({
+      url: "/equipment/equipmentresult/page",
+      method: "GET",
+      data: data,
+    });
+  },
 };

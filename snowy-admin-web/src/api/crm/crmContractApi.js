@@ -29,4 +29,7 @@ export default {
 	crmContractList(data) {
 		return request('list', data, 'get')
 	},
+	crmContractListName(data) {
+		return request('listName', data, 'get')
+	}
 }

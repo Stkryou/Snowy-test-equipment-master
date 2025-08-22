@@ -58,6 +58,14 @@ public interface SysUserApi {
     List<JSONObject> getUserListByIdWithException(List<String> userIdList);
 
     /**
+     * 根据用户姓名获取用户对象，没有则返回null
+     *
+     * @author zhangp
+     * @date 2025/01/27 10:00
+     **/
+    JSONObject getUserByNameWithoutException(String userName);
+
+    /**
      * 获取用户拥有角色
      *
      * @author xuyuxiang

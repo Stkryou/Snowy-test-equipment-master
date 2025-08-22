@@ -85,6 +85,10 @@ public class BizEquipmentPatrolInspectionPoint {
     @TableField(fill = FieldFill.UPDATE)
     private String updateUser;
 
+    @Schema(description = "检查结果id")
+    @TableField(exist = false)
+    private String resultId;
+
     @Schema(description = "检查内容详情")
     @TableField(exist = false)
     private List<BizEquipmentPatrolInspectionPointDetail> pointDetailAddParamList;

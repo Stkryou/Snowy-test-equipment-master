@@ -344,9 +344,11 @@ public class BizMesErpInspectionSheetAddParam {
     @Schema(description = "分切规格测试设备")
     private String testinfoTequipmentFqgg;
 
-    /**
-     * 扩展信息
-     */
+    /** 合格数 */
+    @Schema(description = "合格数")
+    private Integer testinfoQualifiedsnum;
+
+    /** 扩展信息 */
     @Schema(description = "扩展信息")
     private String extJson;
 

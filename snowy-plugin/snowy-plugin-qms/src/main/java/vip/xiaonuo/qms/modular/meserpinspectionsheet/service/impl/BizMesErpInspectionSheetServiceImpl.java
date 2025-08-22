@@ -16,11 +16,18 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpRequest;
+import cn.hutool.http.HttpResponse;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson.JSONArray;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.common.cache.CommonCacheOperator;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
@@ -32,9 +39,11 @@ import vip.xiaonuo.qms.modular.meserpinspectionsheet.param.BizMesErpInspectionSh
 import vip.xiaonuo.qms.modular.meserpinspectionsheet.param.BizMesErpInspectionSheetPageParam;
 import vip.xiaonuo.qms.modular.meserpinspectionsheet.service.BizMesErpInspectionSheetService;
 import vip.xiaonuo.qms.modular.meserpinspectionsheet.vo.BizMesErpInspectionSheetDetailVO;
+import vip.xiaonuo.ten.api.TenApi;
 import vip.xiaonuo.ten.core.context.TenContextHolder;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -50,6 +59,12 @@ public class BizMesErpInspectionSheetServiceImpl extends ServiceImpl<BizMesErpIn
      * 默认租户ID
      */
     private static final String DEFAULT_TENANT_ID = "1938788979860103170";
+
+    @Resource
+    private CommonCacheOperator commonCacheOperator;
+
+    @Resource
+    private TenApi tenApi;
 
     @Override
     public Page<BizMesErpInspectionSheet> page(BizMesErpInspectionSheetPageParam bizMesErpInspectionSheetPageParam) {
@@ -77,7 +92,6 @@ public class BizMesErpInspectionSheetServiceImpl extends ServiceImpl<BizMesErpIn
         this.save(bizMesErpInspectionSheet);
     }
 
-    @Transactional(rollbackFor = Exception.class)
     @Override
     public void edit(BizMesErpInspectionSheetEditParam bizMesErpInspectionSheetEditParam) {
         // 设置默认租户ID
@@ -86,6 +100,9 @@ public class BizMesErpInspectionSheetServiceImpl extends ServiceImpl<BizMesErpIn
         BizMesErpInspectionSheet bizMesErpInspectionSheet = this.queryEntity(bizMesErpInspectionSheetEditParam.getId());
         BeanUtil.copyProperties(bizMesErpInspectionSheetEditParam, bizMesErpInspectionSheet);
         this.updateById(bizMesErpInspectionSheet);
+        // 构建完整请求体
+       audit(bizMesErpInspectionSheetEditParam);
+
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -132,5 +149,75 @@ public class BizMesErpInspectionSheetServiceImpl extends ServiceImpl<BizMesErpIn
         }
         return bizMesErpInspectionSheet;
     }
+
+    @Override
+    public com.alibaba.fastjson.JSONObject getErpInspectionSheetDetail(String id) {
+        HashMap<String,String>  info = (HashMap<String, String>) commonCacheOperator.get("kingdee_Info" + DEFAULT_TENANT_ID);
+//        HashMap<String,String>  info = (HashMap<String, String>) commonCacheOperator.get("kingdee_Info" + tenApi.getCurrentTenId());
+
+        String url = "https://api.kingdee.com/mxocminimes/mxoc_qm/inspect_query?access_token=" + info.get("accessToken");
+
+        com.alibaba.fastjson.JSONObject requestBody = new com.alibaba.fastjson.JSONObject();
+        requestBody.put("unpage", 0);
+        requestBody.put("pageSize", 10);
+        requestBody.put("pageIndex", 1);
+        requestBody.put("search", "");
+        requestBody.put("dateSearch", "B");
+        requestBody.put("billstatus", "all");
+        requestBody.put("mxoc_inspecttype", "all");
+        requestBody.put("oldnew", "new");
+        requestBody.put("id", id);
+
+        HttpRequest httpRequest = HttpRequest.post(url)
+                .header("groupName", info.get("groupName"))
+                .header("accountid", info.get("accountid"))
+                .header("X-GW-Router-Addr", info.get("domain"))
+                .header("Content-Type", "application/json")
+                .body(requestBody.toString());
+        HttpResponse response = httpRequest.execute();
+        com.alibaba.fastjson.JSONObject bean = JSONUtil.toBean(response.body(), com.alibaba.fastjson.JSONObject.class);
+        return bean;
+    }
+
+
+    private void audit(BizMesErpInspectionSheetEditParam bizMesErpInspectionSheetEditParam) {
+        HashMap<String,String>  info = (HashMap<String, String>) commonCacheOperator.get("kingdee_Info" + DEFAULT_TENANT_ID);
+        // 构建请求URL
+        String url = "https://api.kingdee.com/mxocminimes/mxoc_pom/pomsaveandaudit?access_token=" + info.get("accessToken");
+
+        // 构建请求体数据
+        JSONObject billData = JSONUtil.createObj();
+        billData.set("id", bizMesErpInspectionSheetEditParam.getId());
+        JSONObject requestBody = JSONUtil.createObj();
+
+        com.alibaba.fastjson.JSONObject erpInspectionSheetDetail = getErpInspectionSheetDetail(bizMesErpInspectionSheetEditParam.getId());
+        com.alibaba.fastjson.JSONObject data = erpInspectionSheetDetail.getJSONObject("data");
+        for (Object o : data.getJSONArray("mxoc_inspectentry")) {
+            JSONObject obj = (JSONObject) o;
+            obj.set("mxoc_unqualifiedsnum", bizMesErpInspectionSheetEditParam.getUnQualifiedNum());
+            obj.set("mxco_inspectamount", bizMesErpInspectionSheetEditParam.getSubmissionNum());
+            obj.set("mxoc_qualifiedsnum", bizMesErpInspectionSheetEditParam.getQualifiedNum());
+            obj.set("mxoc_enrtycheckstate", bizMesErpInspectionSheetEditParam.getTestinfoTestingResult() ?"1":"2");
+        }
+
+
+        requestBody.set("operation", "save");
+        requestBody.set("formid", "mxoc_qm_inspect");
+        requestBody.set("billdata", data);
+        // 发送HTTP请求
+        HttpRequest httpRequest = HttpRequest.post(url)
+                .header("groupName", info.get("groupName"))
+                .header("accountid", info.get("accountid"))
+                .header("X-GW-Router-Addr", info.get("domain"))
+                .header("Content-Type", "application/json")
+                .body(requestBody.toString());
+
+        HttpResponse response = httpRequest.execute();
+        JSONObject bean = JSONUtil.toBean(response.body(), JSONObject.class);
+        if (!ObjectUtil.equal(bean.get("status"),true)){
+            throw new CommonException((String) bean.get("message"));
+        }
+    }
+
 
 }

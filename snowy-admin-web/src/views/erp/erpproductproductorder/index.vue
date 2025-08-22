@@ -52,14 +52,11 @@
 				<template v-if="column.dataIndex === 'action'">
 					<a-space>
 						<a @click="formRef.onOpen(record)" v-if="hasPerm('erpProductProductOrderEdit')">编辑</a>
-						<a-button @click="changeStatus(record)" v-if="record.state == '待启用'"> 启动 </a-button>
-						<a-button @click="testformRef.onOpen()" v-if="record.state == '已完成'"> 质检 </a-button>
-						<a-divider
-							type="vertical"
-							v-if="hasPerm(['erpProductProductOrderEdit', 'erpProductProductOrderDelete'], 'and')"
-						/>
+						<a @click="changeStatus(record)" v-if="record.state == '待启用'"> 启动 </a>
+						<a @click="testformRef.onOpen(record)" v-if="record.state == '待检验'"> 成品检验 </a>
+						<a @click="testrecordformRef.onOpen(record)" v-if="record.state == '已完成'"> 检验记录 </a>
 						<a-popconfirm title="确定要删除吗？" @confirm="deleteErpProductProductOrder(record)">
-							<a-button type="link" danger size="small" v-if="hasPerm('erpProductProductOrderDelete')">删除</a-button>
+							<a v-if="hasPerm('erpProductProductOrderDelete')" style="color: #ff4d4f">删除</a>
 						</a-popconfirm>
 					</a-space>
 				</template>
@@ -68,6 +65,7 @@
 	</a-card>
 	<Form ref="formRef" @successful="tableRef.refresh(true)" />
 	<TestForm ref="testformRef" @successful="tableRef.refresh(true)" />
+	<TestRecordForm ref="testrecordformRef" @successful="tableRef.refresh(true)" />
 </template>
 
 <script setup name="erpproductproductorder">
@@ -78,7 +76,8 @@
 	import { message } from 'ant-design-vue'
 	import { onMounted } from 'vue'
 	import { useRouter } from 'vue-router' // 导入路由
-	import TestForm from '../erpconcretetesting/form.vue'
+  import TestForm from '../erpfinishproductinspectionrecord/form.vue'
+	import TestRecordForm from './components/testRecordForm.vue'
 
 	const router = useRouter() // 获取路由实例
 	const searchFormState = ref({})
@@ -86,6 +85,7 @@
 	const tableRef = ref()
 	const formRef = ref()
 	const testformRef = ref()
+	const testrecordformRef = ref()
 	const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
 	const columns = [
 		{
@@ -135,7 +135,7 @@
 			title: '操作',
 			dataIndex: 'action',
 			align: 'center',
-			width: '150px'
+			width: '170px'
 		})
 	}
 	const selectedRowKeys = ref([])
@@ -191,9 +191,11 @@
 	const changeStatus = (record) => {
 		const params = {
 			...record,
-			state: '已完成'
+			state: '待检验'
 		}
-		erpProductProductOrderApi.erpProductProductOrderSubmitForm(params, true)
+		erpProductProductOrderApi.erpProductProductOrderSubmitForm(params, true).then(() => {
+			tableRef.value.refresh(true)
+		})
 	}
 	// 监听路由变化
 	watch(

@@ -16,23 +16,24 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import vip.xiaonuo.biz.modular.flowrlzylzsqb.param.*;
+import vip.xiaonuo.biz.modular.flowrlzyrzsqb.param.BizFlowRlzyRzsqbExportParam;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.biz.modular.flowrlzylzsqb.entity.BizFlowRlzyLzsqb;
-import vip.xiaonuo.biz.modular.flowrlzylzsqb.param.BizFlowRlzyLzsqbAddParam;
-import vip.xiaonuo.biz.modular.flowrlzylzsqb.param.BizFlowRlzyLzsqbEditParam;
-import vip.xiaonuo.biz.modular.flowrlzylzsqb.param.BizFlowRlzyLzsqbIdParam;
-import vip.xiaonuo.biz.modular.flowrlzylzsqb.param.BizFlowRlzyLzsqbPageParam;
 import vip.xiaonuo.biz.modular.flowrlzylzsqb.service.BizFlowRlzyLzsqbService;
 
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -121,4 +122,16 @@ public class BizFlowRlzyLzsqbController {
         return CommonResult.data(bizFlowRlzyLzsqbService.detail(bizFlowRlzyLzsqbIdParam));
     }
 
+    /**
+     * 离职申请表导出
+     *
+     * @author gouyu
+     * @date 2025/08/13 20:00
+     */
+    @Operation(summary = "离职申请表导出")
+    @SaCheckPermission("/biz/flowrlzylzsqb/export")
+    @GetMapping( "/biz/flowrlzylzsqb/export")
+    public void exportRlzyLzsqb(BizFlowRlzyLzsqbExportParam bizFlowRlzyLzsqbExportParam, HttpServletResponse response) throws IOException {
+        bizFlowRlzyLzsqbService.exportRlzyLzsqb(bizFlowRlzyLzsqbExportParam, response);
+    }
 }

@@ -15,10 +15,7 @@ package vip.xiaonuo.qms.modular.qmscommoniqcinspection.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import vip.xiaonuo.qms.modular.qmscommoniqcinspection.entity.QmsCommonIqcInspection;
-import vip.xiaonuo.qms.modular.qmscommoniqcinspection.param.QmsCommonIqcInspectionAddParam;
-import vip.xiaonuo.qms.modular.qmscommoniqcinspection.param.QmsCommonIqcInspectionEditParam;
-import vip.xiaonuo.qms.modular.qmscommoniqcinspection.param.QmsCommonIqcInspectionIdParam;
-import vip.xiaonuo.qms.modular.qmscommoniqcinspection.param.QmsCommonIqcInspectionPageParam;
+import vip.xiaonuo.qms.modular.qmscommoniqcinspection.param.*;
 
 import java.util.List;
 
@@ -77,5 +74,11 @@ public interface QmsCommonIqcInspectionService extends IService<QmsCommonIqcInsp
      * @date  2025/07/25 09:35
      **/
     QmsCommonIqcInspection queryEntity(String id);
+
+    /**
+     * 获取qms-IQC检验详情加明细
+     *
+     */
+    Page<QmsCommonIqcInspectionAndItemParam> getInspectionAndItem(String id);
 
 }

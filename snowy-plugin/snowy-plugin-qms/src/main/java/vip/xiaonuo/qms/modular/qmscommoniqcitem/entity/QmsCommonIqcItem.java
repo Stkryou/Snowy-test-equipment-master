@@ -43,6 +43,10 @@ public class QmsCommonIqcItem {
     @Schema(description = "排序id")
     private String uid;
 
+    /** 检验方式 */
+    @Schema(description = "检验方式")
+    private String inspectionMethod;
+
     /** 抽检产品id */
     @Schema(description = "抽检产品id")
     private String productId;
@@ -58,6 +62,10 @@ public class QmsCommonIqcItem {
     /** 结论 */
     @Schema(description = "结论")
     private String conclusion;
+
+    /** 不良合格原因 */
+    @Schema(description = "不合格原因")
+    private String defectCause;
 
     /** 备注 */
     @Schema(description = "备注")

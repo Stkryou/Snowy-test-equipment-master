@@ -84,7 +84,7 @@ public class BizMesErpInspectionSheetEditParam {
      * 检测结果
      */
     @Schema(description = "检测结果")
-    private String testinfoTestingResult;
+    private Boolean testinfoTestingResult;
 
     /**
      * 定量值
@@ -343,10 +343,12 @@ public class BizMesErpInspectionSheetEditParam {
      */
     @Schema(description = "分切规格测试设备")
     private String testinfoTequipmentFqgg;
+//
+//    /** 合格数 */
+//    @Schema(description = "合格数")
+//    private Integer testinfoQualifiedsnum;
 
-    /**
-     * 主键
-     */
+    /** 主键 */
     @Schema(description = "主键", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotBlank(message = "id不能为空")
     private String id;
@@ -356,5 +358,22 @@ public class BizMesErpInspectionSheetEditParam {
      */
     @Schema(description = "扩展信息")
     private String extJson;
+
+    @Schema(description = "送检数量")
+    private BigDecimal submissionNum;
+
+
+    @Schema(description = "合格数量")
+    private BigDecimal qualifiedNum;
+
+    @Schema(description = "不合格数量")
+    private BigDecimal unQualifiedNum;
+
+    @Schema(description = "项目指标模板")
+    private String templateName;
+
+//
+//    @Schema(description = "结果")
+//    private Boolean erpinfoResult;
 
 }

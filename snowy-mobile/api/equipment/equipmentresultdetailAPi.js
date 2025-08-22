@@ -13,7 +13,7 @@ export default {
     return request({
       url: edit
         ? "/equipment/equipmentinspectiontask/edit"
-        : "/equipment/equipmentinspectiontask/add,",
+        : "/equipment/equipmentinspectiontask/add",
       method: "POST",
       data: data,
     });
@@ -38,6 +38,14 @@ export default {
   equipmentResultDetailSubmit(data) {
     return request({
       url: "/equipment/equipmentresultdetail/submit",
+      method: "POST",
+      data: data,
+    });
+  },
+      // 提交设备维修结果
+  submitEquipmentResult(data) {
+    return request({
+      url: "/equipment/equipmentresult/edit",
       method: "POST",
       data: data,
     });

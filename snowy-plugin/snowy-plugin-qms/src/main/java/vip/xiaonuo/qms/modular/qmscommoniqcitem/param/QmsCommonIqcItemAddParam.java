@@ -12,6 +12,7 @@
  */
 package vip.xiaonuo.qms.modular.qmscommoniqcitem.param;
 
+import com.baomidou.mybatisplus.annotation.TableId;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -39,6 +40,10 @@ public class QmsCommonIqcItemAddParam {
     @Schema(description = "排序id")
     private String uid;
 
+    /** 检验方式 */
+    @Schema(description = "检验方式")
+    private String inspectionMethod;
+
     /** 抽检产品id */
     @Schema(description = "抽检产品id")
     private String productId;
@@ -55,6 +60,10 @@ public class QmsCommonIqcItemAddParam {
     @Schema(description = "结论")
     private String conclusion;
 
+    /** 不合格原因 */
+    @Schema(description = "不合格原因")
+    private String defectCause;
+
     /** 备注 */
     @Schema(description = "备注")
     private String remarks;
@@ -62,5 +71,10 @@ public class QmsCommonIqcItemAddParam {
     /** 登记时间 */
     @Schema(description = "登记时间")
     private Date registration;
+
+    /** 主键 */
+    @TableId
+    @Schema(description = "主键")
+    private String id;
 
 }

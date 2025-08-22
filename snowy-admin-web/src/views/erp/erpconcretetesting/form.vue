@@ -1,6 +1,6 @@
 <template>
     <xn-form-container
-        :title="formData.id ? '编辑ERP混凝土检验记录' : '增加ERP混凝土检验记录'"
+        :title="formData.id ? '编辑成品检验记录' : '增加成品检验记录'"
         :width="700"
         v-model:open="open"
         :destroy-on-close="true"

@@ -12,14 +12,20 @@
  */
 package vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.service;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.multipart.MultipartFile;
+import vip.xiaonuo.qms.modular.qmsqualitymanagementinspectiondefmodel.entity.QmsQualityManagementInspectionDefModel;
+import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionitem.param.QmsQualityManagmentInspectionItemAddParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.entity.QmsQualityManagmentInspectionProductOrder;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.param.QmsQualityManagmentInspectionProductOrderAddParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.param.QmsQualityManagmentInspectionProductOrderEditParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.param.QmsQualityManagmentInspectionProductOrderIdParam;
 import vip.xiaonuo.qms.modular.qmsqualitymanagmentinspectionproductorder.param.QmsQualityManagmentInspectionProductOrderPageParam;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -77,6 +83,16 @@ public interface QmsQualityManagmentInspectionProductOrderService extends IServi
      * @date  2025/03/26 14:35
      **/
     QmsQualityManagmentInspectionProductOrder queryEntity(String id);
+
+    JSONObject parseDefModel(MultipartFile file);
+
+    /**
+     * 导入模板
+     *
+     * @author anran
+     *
+     **/
+    void getQmsModTemplate(HttpServletResponse response) throws IOException;
 
     //更新生产任务ModelId
     void updateModeId();

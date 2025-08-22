@@ -47,6 +47,10 @@ public class BizEquipmentRectificationRegister {
     @Schema(description = "整改点类型")
     private String type;
 
+    /** 设备Id */
+    @Schema(description = "设备Id")
+    private String equipmentId;
+
     /** 整改等级 */
     @Schema(description = "整改等级")
     private String level;

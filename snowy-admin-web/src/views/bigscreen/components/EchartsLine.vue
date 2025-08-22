@@ -11,17 +11,27 @@ import VChart from 'vue-echarts'
 
 use([CanvasRenderer, LineChart, GridComponent, TooltipComponent])
 const props = defineProps({
-    data: {
-        type: Array,
-        default: () => []
-    }
+  data: {
+    type: Array,
+    default: () => []
+  }
 })
 const chartOption = ref({
+  grid: {
+    top: '25%',
+    left: '16%',
+    right: '10%',
+    bottom: '15%'
+  },
+  tooltip: {
+    trigger: 'axis',
+    backgroundColor: 'rgba(0,0,0,0.7)'
+  },
   legend: {
     data: ['2024年', '2025年'],
     textStyle: {
-            color: '#fff' // 设置文字颜色
-        }
+      color: '#fff' // 设置文字颜色
+    }
   },
   xAxis: {
     name: '',
@@ -31,7 +41,9 @@ const chartOption = ref({
   },
   yAxis: {
     type: 'value',
-    axisLabel: { color: '#fff' },
+    axisLabel: {
+      color: '#fff',
+    },
     splitLine: { lineStyle: { color: 'rgba(255,255,255,0.2)' } }
   },
   series: [
@@ -42,53 +54,53 @@ const chartOption = ref({
       stack: 'a',
       fill: {
         show: true
-      }
+      },
     },
     {
       name: '2025年',
-      data: [],
+      data: [10, 20, 30, 40],
       type: 'line',
       stack: 'a',
-      smooth: true
+      smooth: true,
     }
   ]
 })
 
 // 监听props变化
 watch(() => props.data, () => {
-    chartData()
+  chartData()
 }, { deep: true })
 
 const chartData = () => {
-    const data1 = []
-    const data2 = []
-    const xData1 = []
-    const xData2 = []
-    props.data.forEach(item => {
-        if (item.name == '2025年') {
-            chartOption.value.series[1].name = item.name
-            if (item.value.length) {
-                item.value.forEach(value => {
-                    data2.push(value.amount)
-                    xData2.push(value.quarter)
-                })
-            }
+  const data1 = []
+  const data2 = []
+  const xData1 = []
+  const xData2 = []
+  props.data.forEach(item => {
+    if (item.name == '2025年') {
+      chartOption.value.series[1].name = item.name
+      if (item.value.length) {
+        item.value.forEach(value => {
+          data2.push(value.amount)
+          xData2.push(value.quarter)
+        })
+      }
 
-        } else {
-            chartOption.value.series[0].name = item.name
-            if (item.value.length) {
-                if (item.value.length) {
-                    item.value.forEach(value => {
-                        data1.push(value.amount)
-                        xData1.push(value.quarter)
-                    })
-                }
-            }
+    } else {
+      chartOption.value.series[0].name = item.name
+      if (item.value.length) {
+        if (item.value.length) {
+          item.value.forEach(value => {
+            data1.push(value.amount)
+            xData1.push(value.quarter)
+          })
         }
-        chartOption.value.series[0].data = data1
-        chartOption.value.series[1].data = data2
-        chartOption.value.xAxis.data = xData1.concat(xData2)
-    })
+      }
+    }
+    chartOption.value.series[0].data = data1
+    chartOption.value.series[1].data = data2
+    chartOption.value.xAxis.data = xData1.concat(xData2)
+  })
 }
 
 chartData()

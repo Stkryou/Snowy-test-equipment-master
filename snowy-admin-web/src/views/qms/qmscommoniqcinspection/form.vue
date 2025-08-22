@@ -68,6 +68,11 @@
                         <a-input v-model:value="formData.denyQauntity" placeholder="请输入不合格数量" allow-clear />
                     </a-form-item>
                 </a-col>
+                <a-col :span="12">
+                    <a-form-item label="检验员" name="inspector">
+                        <a-input v-model:value="formData.inspector" placeholder="请输入检验员" allow-clear />
+                    </a-form-item>
+                </a-col>
             </a-row>
         </a-form>
         <a-divider>质检明细</a-divider>
@@ -90,6 +95,24 @@
                      <a-date-picker v-model:value="record[column.dataIndex]" value-format="YYYY-MM-DD HH:mm:ss"
                         placeholder="请选择" style="width: 100%" disabled/>
                 </template>
+                <template v-if="['inspectionMethod'].includes(column.dataIndex)">
+                     <a-select
+							v-model:value="record[column.dataIndex]"
+							placeholder="请选择"
+							:options="inspectionMethodOptions"
+							allow-clear
+                            style="width: 100%"
+						/>
+                </template>
+                <template v-if="['defectCause'].includes(column.dataIndex)">
+                     <a-select
+							v-model:value="record[column.dataIndex]"
+							placeholder="请选择"
+							:options="defectCauseOptions"
+							allow-clear
+                            style="width: 100%"
+						/>
+                </template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteBizCrmClueRecord(record.uid)">
@@ -108,14 +131,32 @@
 
 <script setup name="qmsCommonIqcInspectionForm">
     import { cloneDeep } from 'lodash-es'
-import { message } from 'ant-design-vue'
+    import { message } from 'ant-design-vue'
     import dayjs from 'dayjs'
     import { required } from '@/utils/formRules'
     import qmsCommonIqcInspectionApi from '@/api/qms/qmsCommonIqcInspectionApi'
+    import tool from '@/utils/tool'
+    const defectCauseOptions = tool.dictTypeList('不合格原因').map((item) => {
+		return {
+			value: item['dictValue'],
+			label: item['name']
+		}
+    })
+    const inspectionMethodOptions = tool.dictTypeList('检验方式').map((item) => {
+		return {
+			value: item['dictValue'],
+			label: item['name']
+		}
+    })
     const columns = [
         {
             title: '抽检产品Id',
             dataIndex: 'productId'
+        },
+        {
+            title: '检验方式',
+            dataIndex: 'inspectionMethod',
+            width: 150,
         },
         {
             title: '外观检验',
@@ -124,6 +165,11 @@ import { message } from 'ant-design-vue'
         {
             title: '功能检验',
             dataIndex: 'fuctionInspection'
+        },
+        {
+            title: '不合格原因',
+            dataIndex: 'defectCause',
+            width: 150,
         },
         {
             title: '结论',

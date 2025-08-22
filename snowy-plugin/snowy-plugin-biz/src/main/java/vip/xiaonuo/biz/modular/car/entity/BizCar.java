@@ -54,6 +54,10 @@ public class BizCar extends CommonEntity {
     @Schema(description = "车辆类型")
     private String carType;
 
+    /** 车辆所属类型 */
+    @Schema(description = "车辆所属类型")
+    private String carVehicleType;
+
     /** 车辆型号 */
     @Schema(description = "车辆型号")
     private String carModelNumber;

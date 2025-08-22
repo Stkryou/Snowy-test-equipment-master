@@ -12,6 +12,8 @@
  */
 package vip.xiaonuo.common.timer;
 
+import java.io.IOException;
+
 /**
  * 定时器执行者，定时器都要实现本接口，并需要把实现类加入到spring容器中
  *

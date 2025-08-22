@@ -84,6 +84,10 @@ public class QmsCommonIqcInspectionAddParam {
     @Schema(description = "不合格数量")
     private Integer denyQauntity;
 
+    /** 检验员 */
+    @Schema(description = "检验员")
+    private String inspector;
+
     @Schema(description = "子表列表")
     @TableField(exist = false)
     private List<QmsCommonIqcItemAddParam> detailsList;
