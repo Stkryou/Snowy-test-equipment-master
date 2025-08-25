@@ -137,7 +137,6 @@ public class QmsErpIncomingMaterialInspectionController {
     }
 
     @Operation(summary = "获取大屏数据")
-    @SaCheckPermission("/qms/qmsincomingmaterialinspection/getAll")
     @GetMapping("/qms/qmsincomingmaterialinspection/getAll")
     public CommonResult<List<QmsErpIncomingMaterialInspectionScreenParam>> getAll() {
         return CommonResult.data(qmsErpIncomingMaterialInspectionService.getAll());
