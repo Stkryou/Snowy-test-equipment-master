@@ -1,5 +1,23 @@
 <template>
     <a-card :bordered="false">
+        <a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
+            <a-row :gutter="24">
+                <a-col :span="6">
+                    <a-form-item label="入库单编码" name="number">
+                        <a-input v-model:value="searchFormState.number" placeholder="请输入入库单编码" />
+                    </a-form-item>
+                </a-col>
+                <a-col :span="6">
+                    <a-form-item label="入库人姓名" name="receivingClerkName">
+                        <a-input v-model:value="searchFormState.receivingClerkName" placeholder="请输入入库人姓名" />
+                    </a-form-item>
+                </a-col>
+                <a-col :span="6">
+                    <a-button type="primary" @click="tableRef.refresh(true)">查询</a-button>
+                    <a-button style="margin: 0 8px" @click="reset">重置</a-button>
+                </a-col>
+            </a-row>
+        </a-form>
         <s-table
             ref="tableRef"
             :columns="columns"
@@ -42,11 +60,12 @@
 </template>
 
 <script setup name="workwearin">
- 
     import tool from '@/utils/tool'
     import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
     import workwearInApi from '@/api/biz/workwearInApi'
+    const searchFormState = ref({})
+    const searchFormRef = ref()
     const tableRef = ref()
     const formRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
@@ -117,8 +136,12 @@
             }
         }
     }
-    const loadData = (parameter) => {
-        return workwearInApi.workwearInPage(parameter).then((data) => {
+const loadData = (parameter) => {
+         const searchFormParam = cloneDeep(searchFormState.value)
+         if (searchFormParam) {
+        tool.trim(searchFormParam)
+       }
+        return workwearInApi.workwearInPage(Object.assign(parameter, searchFormParam)).then((data) => {
             return data
         })
     }

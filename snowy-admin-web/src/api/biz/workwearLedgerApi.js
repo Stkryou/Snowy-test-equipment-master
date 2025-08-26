@@ -24,5 +24,29 @@ export default {
 	// 获取工装台账详情
 	workwearLedgerDetail(data) {
 		return request('detail', data, 'get')
-	}
+	},
+	// 入库
+	workwearLedgerPush(data) {
+		return request('push', data, 'post')
+	},
+	// 出库
+	workwearLedgerPop(data) {
+		return request('pop', data, 'post')
+	},
+	// 导出
+	workwearLedgerExport(data) {
+		return request('export', data, 'get',{
+			responseType: "blob"
+		})
+	},
+	// 导入
+	workwearLedgerImport(data) {
+		return request('import', data, 'post')
+	},
+	// 导入模板
+	workwearLedgerDownWorkWearTemplate(data) {
+		return request('downWorkWearTemplate', data, 'get', {
+			responseType: 'blob'
+		})
+	},
 }

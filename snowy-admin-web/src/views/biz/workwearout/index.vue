@@ -1,5 +1,23 @@
 <template>
     <a-card :bordered="false">
+        <a-form ref="searchFormRef" name="advanced_search" :model="searchFormState" class="ant-advanced-search-form">
+			<a-row :gutter="24">
+				<a-col :span="6">
+					<a-form-item label="出库单编码" name="number">
+						<a-input v-model:value="searchFormState.number" placeholder="请输入出库单编码" />
+					</a-form-item>
+				</a-col>
+				<a-col :span="6">
+					<a-form-item label="出库人姓名" name="outClerkName">
+						<a-input v-model:value="searchFormState.outClerkName" placeholder="请输入出库人姓名" />
+					</a-form-item>
+				</a-col>
+				<a-col :span="6">
+					<a-button type="primary" @click="tableRef.refresh(true)">查询</a-button>
+					<a-button style="margin: 0 8px" @click="reset">重置</a-button>
+				</a-col>
+			</a-row>
+		</a-form>
         <s-table
             ref="tableRef"
             :columns="columns"
@@ -47,6 +65,8 @@
     import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
     import workwearOutApi from '@/api/biz/workwearOutApi'
+    const searchFormState = ref({})
+    const searchFormRef = ref()
     const tableRef = ref()
     const formRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
@@ -54,11 +74,6 @@
         {
             title: '出库单编码',            
             dataIndex: 'number',
-            align:'center'
-        },
-        {
-            title: '工装ID',            
-            dataIndex: 'workwearId',
             align:'center'
         },
         {
@@ -74,11 +89,6 @@
         {
             title: '单位',            
             dataIndex: 'unit',
-            align:'center'
-        },
-        {
-            title: '出库人ID',            
-            dataIndex: 'outClerkId',
             align:'center'
         },
         {
@@ -123,7 +133,11 @@
         }
     }
     const loadData = (parameter) => {
-        return workwearOutApi.workwearOutPage(parameter).then((data) => {
+        const searchFormParam = cloneDeep(searchFormState.value)
+        if (searchFormParam) {
+            tool.trim(searchFormParam)
+        }
+        return workwearOutApi.workwearOutPage(Object.assign(parameter, searchFormParam)).then((data) => {
             return data
         })
     }
