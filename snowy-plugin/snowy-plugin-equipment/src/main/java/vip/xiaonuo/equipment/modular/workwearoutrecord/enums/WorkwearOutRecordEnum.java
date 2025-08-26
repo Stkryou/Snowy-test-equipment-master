@@ -10,26 +10,25 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.erp.modular.erpincomingmaterialinspection.param;
+package vip.xiaonuo.equipment.modular.workwearoutrecord.enums;
 
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
-import lombok.Setter;
-
-import jakarta.validation.constraints.NotBlank;
 
 /**
- * 来料检验良率Id参数
+ * 工装出库报表枚举
  *
  * @author anran
- * @date  2025/08/16 12:10
+ * @date  2025/08/26 10:31
  **/
 @Getter
-@Setter
-public class BizErpIncomingMaterialInspectionIdParam {
+public enum WorkwearOutRecordEnum {
 
-    /** 主键 */
-    @Schema(description = "主键")
-    @NotBlank(message = "id不能为空")
-    private String id;
+    /** 测试 */
+    TEST("TEST");
+
+    private final String value;
+
+    WorkwearOutRecordEnum(String value) {
+        this.value = value;
+    }
 }

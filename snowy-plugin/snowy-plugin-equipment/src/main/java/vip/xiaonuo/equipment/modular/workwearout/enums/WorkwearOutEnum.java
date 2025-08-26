@@ -10,25 +10,25 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.erp.modular.erpincomingmaterialinspection.enums;
+package vip.xiaonuo.equipment.modular.workwearout.enums;
 
 import lombok.Getter;
 
 /**
- * 来料检验良率枚举
+ * 工装出库枚举
  *
  * @author anran
- * @date  2025/08/16 12:10
+ * @date  2025/08/26 10:29
  **/
 @Getter
-public enum BizErpIncomingMaterialInspectionEnum {
+public enum WorkwearOutEnum {
 
     /** 测试 */
     TEST("TEST");
 
     private final String value;
 
-    BizErpIncomingMaterialInspectionEnum(String value) {
+    WorkwearOutEnum(String value) {
         this.value = value;
     }
 }

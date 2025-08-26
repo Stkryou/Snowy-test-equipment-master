@@ -10,16 +10,16 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.erp.modular.erpincomingmaterialinspection.mapper;
+package vip.xiaonuo.equipment.modular.workwearnotreturned.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import vip.xiaonuo.erp.modular.erpincomingmaterialinspection.entity.BizErpIncomingMaterialInspection;
+import vip.xiaonuo.equipment.modular.workwearnotreturned.entity.WorkwearNotReturned;
 
 /**
- * 来料检验良率Mapper接口
+ * 工装出库未归还Mapper接口
  *
  * @author anran
- * @date  2025/08/16 12:10
+ * @date  2025/08/26 10:32
  **/
-public interface BizErpIncomingMaterialInspectionMapper extends BaseMapper<BizErpIncomingMaterialInspection> {
+public interface WorkwearNotReturnedMapper extends BaseMapper<WorkwearNotReturned> {
 }
