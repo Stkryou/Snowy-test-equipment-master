@@ -76,16 +76,6 @@
             align:'center'
         },
         {
-            title: '工装ID',            
-            dataIndex: 'workwearId',
-            align:'center'
-        },
-        {
-            title: '入库人ID',            
-            dataIndex: 'receivingClerkId',
-            align:'center'
-        },
-        {
             title: '入库人姓名',            
             dataIndex: 'receivingClerkName',
             align:'center'
