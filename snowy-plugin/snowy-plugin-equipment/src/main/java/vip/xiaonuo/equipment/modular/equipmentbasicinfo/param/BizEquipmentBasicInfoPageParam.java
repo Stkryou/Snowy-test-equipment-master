@@ -60,4 +60,7 @@ public class BizEquipmentBasicInfoPageParam {
     @Schema (description = "设备分类Id")
     private String equipmentCategoryId;
 
+    @Schema(description = "设备状态")
+    private String status;
+
 }

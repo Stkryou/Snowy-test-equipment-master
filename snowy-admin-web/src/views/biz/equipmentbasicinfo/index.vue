@@ -8,7 +8,7 @@
 			@submit.prevent="refreshTable"
 		>
 			<a-row :gutter="24">
-				<a-col :span="6">
+				<a-col :span="5">
 					<a-form-item label="设备分类" name="equipmentCategoryId">
 						<a-select
 							v-model:value="searchFormState.equipmentCategoryId"
@@ -19,17 +19,22 @@
 						/>
 					</a-form-item>
 				</a-col>
-				<a-col :span="6">
+				<a-col :span="5">
 					<a-form-item label="设备名称" name="equipmentName">
 						<a-input v-model:value="searchFormState.equipmentName" placeholder="请输入设备名称" />
 					</a-form-item>
 				</a-col>
-				<a-col :span="6">
+				<a-col :span="5">
 					<a-form-item label="设备编号" name="equipmentNumber">
 						<a-input v-model:value="searchFormState.equipmentNumber" placeholder="请输入设备编号" />
 					</a-form-item>
 				</a-col>
-				<a-col :span="6">
+				<a-col :span="5">
+					<a-form-item label="设备状态" name="status">
+						<a-input v-model:value="searchFormState.status" placeholder="请输入设备状态" />
+					</a-form-item>
+				</a-col>
+				<a-col :span="4">
 					<a-button type="primary" html-type="submit">查询</a-button>
 					<a-button style="margin: 0 8px" @click="reset">重置</a-button>
 				</a-col>
@@ -72,8 +77,15 @@
 				</div>
 			</template>
 			<template #code="{ rowIndex }">{{ rowIndex + 1 }}</template>
+			<!-- <template #status="{ row }">	
+				<a-tag :color="row.status === '在用' ? 'success' : row.status === '报废' ? 'error' : 'default'">
+					{{ row.status }}
+				</a-tag>
+			</template> -->
 			<template #status="{ row }">
-				<a-tag :color="row.status === '在用' ? 'success' : 'default'">{{ row.status }}</a-tag>
+			<a-tag :color="$TOOL.dictTypeData('EQUIPMENT_STATUS', row.status) === '在用' ? 'success' : $TOOL.dictTypeData('EQUIPMENT_STATUS', row.status) === '报废' ? 'error' : 'default'">
+				{{ $TOOL.dictTypeData('EQUIPMENT_STATUS', row.status) }}
+			</a-tag>
 			</template>
 			<template #action="{ row }">
 				<a-space>
@@ -411,5 +423,5 @@
 		align-items: center;
 		padding: 20px;
 	}
-	
+
 </style>
