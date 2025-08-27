@@ -88,7 +88,7 @@
 						<EchartsTable :headers="equipmentPollingColumns" :data="equipmentPollingData" />
 					</template>
 				</PublicBorderBox>
-				<PublicBorderBox :width="'49%'" :height="data1.height" :title="'设备维修时间'">
+				<PublicBorderBox :width="'49%'" :height="data1.height" :title="'人员维修时效统计'">
 					<template #content>
 						<EchartsTable :headers="repairColumns" :data="repairFormatData" />
 					</template>
