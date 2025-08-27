@@ -28,7 +28,8 @@
             <template #bodyCell="{ column, record }">
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
-                        <a @click="formRef.onOpen(record)" v-if="hasPerm('bizOfficialEdit')">编辑</a>
+                        <a @click="formRef.onOpen(record)" v-if="hasPerm('bizOfficialEdit') && record.additionOrReview == '新增'"> 编辑</a>
+                        <a @click="formRef.onOpen(record)" v-if="hasPerm('bizOfficialEdit') && record.additionOrReview != '新增'">审批</a>
                         <a-divider type="vertical" v-if="hasPerm(['bizOfficialEdit', 'bizOfficialDelete'], 'and')" />
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteBizOfficial(record)">
                             <a-button type="link" danger size="small" v-if="hasPerm('bizOfficialDelete')">删除</a-button>
@@ -62,37 +63,7 @@
             align:'center'
         },
         {
-            title: '内容',            
-            dataIndex: 'content',
-            align:'center'
-        },
-        {
-            title: '摘要',            
-            dataIndex: 'digest',
-            align:'center'
-        },
-        {
-            title: '类型',            
-            dataIndex: 'type',
-            align:'center'
-        },
-        {
-            title: '发布位置',            
-            dataIndex: 'place',
-            align:'center'
-        },
-        {
-            title: '状态',            
-            dataIndex: 'status',
-            align:'center'
-        },
-        {
-            title: '排序',            
-            dataIndex: 'sortCode',
-            align:'center'
-        },
-        {
-            title: '当前状态',            
+            title: '审批进度',            
             dataIndex: 'currentState',
             align:'center'
         },
@@ -102,8 +73,13 @@
             align:'center'
         },
         {
-            title: '扩展信息',            
-            dataIndex: 'extJson',
+            title: '创建人',            
+            dataIndex: 'createUser',
+            align:'center'
+        },
+        {
+            title: '创建时间',            
+            dataIndex: 'createTime',
             align:'center'
         },
     ]
