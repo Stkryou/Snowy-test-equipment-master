@@ -136,7 +136,6 @@ public class BizErpFinishProductInspectionRecordController {
     }
 
     @Operation(summary = "获取大屏数据")
-    @SaCheckPermission("/erp/erpfinishproductinspectionrecord/getAll")
     @GetMapping("/erp/erpfinishproductinspectionrecord/getAll")
     public CommonResult<List<BizErpFinishProductInspectionRecordScreenParam>> getAll() {
         return CommonResult.data(bizErpFinishProductInspectionRecordService.getAll());

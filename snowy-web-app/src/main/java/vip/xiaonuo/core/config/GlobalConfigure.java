@@ -179,6 +179,11 @@ public class GlobalConfigure implements WebMvcConfigurer {
             /*金元纸业*/
             "/qms/meserpinspectionsheet/**",
 
+            /*IQC来料检验良率报表*/
+            "/qms/qmsincomingmaterialinspection/getAll",
+
+            /*FQC成品检验良率报表*/
+            "/erp/erpfinishproductinspectionrecord/getAll",
 
             "/equipment/pushEquipmentData",
 

@@ -39,12 +39,19 @@
 					</a-row>
 					<a-row :gutter="24">
 						<a-col :span="8">
-							<a-form-item label="设备状态：" name="status">
+							<!-- <a-form-item label="设备状态：" name="status">
 								<a-select v-model:value="formData.status" placeholder="请选择设备状态">
 									<a-select-option value="在用">在用</a-select-option>
 									<a-select-option value="闲置">闲置</a-select-option>
 									<a-select-option value="封存">封存</a-select-option>
 									<a-select-option value="维修">维修</a-select-option>
+								</a-select>
+							</a-form-item> -->
+								<a-form-item label="设备状态：" name="status">
+								<a-select
+									v-model:value="formData.status"
+									:options="StatusOptions"
+									placeholder="请选择状态">
 								</a-select>
 							</a-form-item>
 						</a-col>
@@ -279,6 +286,7 @@
 <script setup name="bizEquipmentBasicInfoForm">
 	import { cloneDeep } from 'lodash-es'
 	import { required } from '@/utils/formRules'
+	import tool from '@/utils/tool'
 	import bizEquipmentBasicInfoApi from '@/api/biz/bizEquipmentBasicInfoApi'
 	import bizEquipmentCategoryApi from '@/api/biz/bizEquipmentCategoryApi'
 	import bizEquipmentParameterApi from '@/api/biz/bizEquipmentParameterApi'
@@ -479,6 +487,13 @@
 				})
 		})
 	}
+			//状态类型
+			const StatusOptions = tool.dictTypeList('EQUIPMENT_STATUS').map((item) => {
+				return {
+					value: item['dictValue'],
+					label: item['name']
+				}
+		})
 
 	// 获取设备分类列表
 	const getEquipmentCategoryList = () => {

@@ -120,6 +120,9 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
         if(ObjectUtil.isNotEmpty(equipmentEquipmentBasicInfoPageParam.getEquipmentCategoryId())) {
             queryWrapper.lambda().eq(BizEquipmentBasicInfo::getEquipmentCategoryId, equipmentEquipmentBasicInfoPageParam.getEquipmentCategoryId());
         }
+        if(ObjectUtil.isNotEmpty(equipmentEquipmentBasicInfoPageParam.getStatus())){
+            queryWrapper.lambda().eq(BizEquipmentBasicInfo::getStatus, equipmentEquipmentBasicInfoPageParam.getStatus());
+        }
         if (ObjectUtil.isNotEmpty(equipmentEquipmentBasicInfoPageParam.getPointId())){
             List<String> equipmentInfoIdList = equipmentEquipmentRelationService.getRelationTargetIdListByObjectIdAndCategory(equipmentEquipmentBasicInfoPageParam.getPointId(), BizEquipmentRelationCategoryEnum.POINT_TO_EQUIPMENT.getValue());
             queryWrapper.lambda().in(BizEquipmentBasicInfo::getId,equipmentInfoIdList);
