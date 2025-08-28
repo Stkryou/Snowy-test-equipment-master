@@ -26,6 +26,7 @@ import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.biz.modular.official.entity.BizOfficial;
 import vip.xiaonuo.biz.modular.official.param.BizOfficialAddParam;
 import vip.xiaonuo.biz.modular.official.param.BizOfficialEditParam;
+import vip.xiaonuo.biz.modular.official.param.BizOfficialUpdateParam;
 import vip.xiaonuo.biz.modular.official.param.BizOfficialIdParam;
 import vip.xiaonuo.biz.modular.official.param.BizOfficialPageParam;
 import vip.xiaonuo.biz.modular.official.service.BizOfficialService;
@@ -39,7 +40,7 @@ import java.util.List;
  * 发文管理控制器
  *
  * @author anran
- * @date  2025/08/27 15:20
+ * @date 2025/08/27 15:20
  */
 @Tag(name = "发文管理控制器")
 @RestController
@@ -53,7 +54,7 @@ public class BizOfficialController {
      * 获取发文管理分页
      *
      * @author anran
-     * @date  2025/08/27 15:20
+     * @date 2025/08/27 15:20
      */
     @Operation(summary = "获取发文管理分页")
     @SaCheckPermission("/biz/official/page")
@@ -66,7 +67,7 @@ public class BizOfficialController {
      * 添加发文管理
      *
      * @author anran
-     * @date  2025/08/27 15:20
+     * @date 2025/08/27 15:20
      */
     @Operation(summary = "添加发文管理")
     @CommonLog("添加发文管理")
@@ -81,7 +82,7 @@ public class BizOfficialController {
      * 编辑发文管理
      *
      * @author anran
-     * @date  2025/08/27 15:20
+     * @date 2025/08/27 15:20
      */
     @Operation(summary = "编辑发文管理")
     @CommonLog("编辑发文管理")
@@ -96,14 +97,13 @@ public class BizOfficialController {
      * 删除发文管理
      *
      * @author anran
-     * @date  2025/08/27 15:20
+     * @date 2025/08/27 15:20
      */
     @Operation(summary = "删除发文管理")
     @CommonLog("删除发文管理")
     @SaCheckPermission("/biz/official/delete")
     @PostMapping("/biz/official/delete")
-    public CommonResult<String> delete(@RequestBody @Valid @NotEmpty(message = "集合不能为空")
-                                                   List<BizOfficialIdParam> bizOfficialIdParamList) {
+    public CommonResult<String> delete(@RequestBody @Valid @NotEmpty(message = "集合不能为空") List<BizOfficialIdParam> bizOfficialIdParamList) {
         bizOfficialService.delete(bizOfficialIdParamList);
         return CommonResult.ok();
     }
@@ -112,7 +112,7 @@ public class BizOfficialController {
      * 获取发文管理详情
      *
      * @author anran
-     * @date  2025/08/27 15:20
+     * @date 2025/08/27 15:20
      */
     @Operation(summary = "获取发文管理详情")
     @SaCheckPermission("/biz/official/detail")
@@ -124,7 +124,7 @@ public class BizOfficialController {
     @Operation(summary = "更新状态")
     @SaCheckPermission("/biz/official/changeStatus")
     @PostMapping("/biz/official/changeStatus")
-    public void changeStatus(String id, String currentState) {
-        bizOfficialService.changeStatus(id, currentState);
+    public void changeStatus(@RequestBody @Valid BizOfficialUpdateParam bizOfficialUpdateParam) {
+        bizOfficialService.changeStatus(bizOfficialUpdateParam);
     }
 }

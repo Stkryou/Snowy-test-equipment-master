@@ -23,7 +23,7 @@ import java.util.List;
  * 发文管理Service接口
  *
  * @author anran
- * @date  2025/08/27 15:20
+ * @date 2025/08/27 15:20
  **/
 public interface BizOfficialService extends IService<BizOfficial> {
 
@@ -31,7 +31,7 @@ public interface BizOfficialService extends IService<BizOfficial> {
      * 获取发文管理分页
      *
      * @author anran
-     * @date  2025/08/27 15:20
+     * @date 2025/08/27 15:20
      */
     Page<BizOfficial> page(BizOfficialPageParam bizOfficialPageParam);
 
@@ -39,7 +39,7 @@ public interface BizOfficialService extends IService<BizOfficial> {
      * 添加发文管理
      *
      * @author anran
-     * @date  2025/08/27 15:20
+     * @date 2025/08/27 15:20
      */
     void add(BizOfficialAddParam bizOfficialAddParam);
 
@@ -47,7 +47,7 @@ public interface BizOfficialService extends IService<BizOfficial> {
      * 编辑发文管理
      *
      * @author anran
-     * @date  2025/08/27 15:20
+     * @date 2025/08/27 15:20
      */
     void edit(BizOfficialEditParam bizOfficialEditParam);
 
@@ -55,7 +55,7 @@ public interface BizOfficialService extends IService<BizOfficial> {
      * 删除发文管理
      *
      * @author anran
-     * @date  2025/08/27 15:20
+     * @date 2025/08/27 15:20
      */
     void delete(List<BizOfficialIdParam> bizOfficialIdParamList);
 
@@ -63,7 +63,7 @@ public interface BizOfficialService extends IService<BizOfficial> {
      * 获取发文管理详情
      *
      * @author anran
-     * @date  2025/08/27 15:20
+     * @date 2025/08/27 15:20
      */
     BizOfficial detail(BizOfficialIdParam bizOfficialIdParam);
 
@@ -71,14 +71,14 @@ public interface BizOfficialService extends IService<BizOfficial> {
      * 获取发文管理详情
      *
      * @author anran
-     * @date  2025/08/27 15:20
+     * @date 2025/08/27 15:20
      **/
     BizOfficial queryEntity(String id);
 
     BizOfficialUserParam getUser(String id);
 
 
-    void changeStatus(String id, String currentState);
+    void changeStatus(BizOfficialUpdateParam bizOfficialUpdateParam);
 
     BizOfficial getQuery(String id);
 }

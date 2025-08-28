@@ -40,7 +40,7 @@ import java.util.List;
  * 发文管理Service接口实现类
  *
  * @author anran
- * @date  2025/08/27 15:20
+ * @date 2025/08/27 15:20
  **/
 @Service
 public class BizOfficialServiceImpl extends ServiceImpl<BizOfficialMapper, BizOfficial> implements BizOfficialService {
@@ -64,10 +64,9 @@ public class BizOfficialServiceImpl extends ServiceImpl<BizOfficialMapper, BizOf
             // 其他职位只能看到自己创建的数据
             queryWrapper.lambda().eq(BizOfficial::getCreateUser, currentUser.getId());
         }
-        if(ObjectUtil.isAllNotEmpty(bizOfficialPageParam.getSortField(), bizOfficialPageParam.getSortOrder())) {
+        if (ObjectUtil.isAllNotEmpty(bizOfficialPageParam.getSortField(), bizOfficialPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(bizOfficialPageParam.getSortOrder());
-            queryWrapper.orderBy(true, bizOfficialPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
-                    StrUtil.toUnderlineCase(bizOfficialPageParam.getSortField()));
+            queryWrapper.orderBy(true, bizOfficialPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()), StrUtil.toUnderlineCase(bizOfficialPageParam.getSortField()));
         } else {
             queryWrapper.lambda().orderByAsc(BizOfficial::getId);
         }
@@ -78,7 +77,7 @@ public class BizOfficialServiceImpl extends ServiceImpl<BizOfficialMapper, BizOf
     @Override
     public void add(BizOfficialAddParam bizOfficialAddParam) {
         BizOfficial bizOfficial = BeanUtil.toBean(bizOfficialAddParam, BizOfficial.class);
-        if(ObjectUtil.isEmpty(bizOfficial.getCurrentState())){
+        if (ObjectUtil.isEmpty(bizOfficial.getCurrentState())) {
             bizOfficial.setCurrentState("1");
         }
 
@@ -123,9 +122,9 @@ public class BizOfficialServiceImpl extends ServiceImpl<BizOfficialMapper, BizOf
 
     @Override
     public BizOfficial queryEntity(String id) {
-        log.debug("执行查询，参数：{}"+id);
+        log.debug("执行查询，参数：{}" + id);
         BizOfficial bizOfficial = this.getById(id);
-        if(ObjectUtil.isEmpty(bizOfficial)) {
+        if (ObjectUtil.isEmpty(bizOfficial)) {
             throw new CommonException("发文管理不存在，id值为：{}", id);
         }
         return bizOfficial;
@@ -144,7 +143,7 @@ public class BizOfficialServiceImpl extends ServiceImpl<BizOfficialMapper, BizOf
             }
             BizOfficialUserParam userInfo = new BizOfficialUserParam();
             userInfo.setName(user.getName());
-             userInfo.setPositionName(user.getPositionName());
+            userInfo.setPositionName(user.getPositionName());
             return userInfo;
         } catch (Exception e) {
             throw new CommonException("获取用户信息失败: " + e.getMessage());
@@ -152,16 +151,16 @@ public class BizOfficialServiceImpl extends ServiceImpl<BizOfficialMapper, BizOf
     }
 
     @Override
-    public void changeStatus(String id, String currentState) {
+    public void changeStatus(BizOfficialUpdateParam bizOfficialUpdateParam) {
         // 获取当前登录用户信息
         SaBaseLoginUser currentUser = StpLoginUserUtil.getLoginUser();
         String positionName = currentUser.getPositionName();
 
         // 查询需要更新的记录
-        BizOfficial bizOfficial = this.queryEntity(id);
-        log.debug("id"+id);
-        log.debug("当前状态：{}"+currentState);
-        log.debug("当前登录用户职位：{}"+positionName);
+        BizOfficial bizOfficial = this.queryEntity(bizOfficialUpdateParam.getId());
+        log.debug("id" + bizOfficialUpdateParam.getId());
+        log.debug("当前状态：{}" + bizOfficialUpdateParam.getCurrentState());
+        log.debug("当前登录用户职位：{}" + positionName);
         // 根据职位和当前状态进行更新
         if ("行政负责人".equals(positionName) && "1".equals(bizOfficial.getCurrentState())) {
             bizOfficial.setCurrentState("2");
