@@ -32,4 +32,5 @@ public class BizOfficialIdParam {
     @Schema(description = "主键")
     @NotBlank(message = "id不能为空")
     private String id;
+
 }

@@ -51,25 +51,9 @@ public class BizOfficial {
     @Schema(description = "内容")
     private String content;
 
-    /** 摘要 */
-    @Schema(description = "摘要")
-    private String digest;
-
-    /** 类型 */
-    @Schema(description = "类型")
-    private String type;
-
-    /** 发布位置 */
-    @Schema(description = "发布位置")
-    private String place;
-
-    /** 状态 */
-    @Schema(description = "状态")
-    private String status;
-
-    /** 排序 */
-    @Schema(description = "排序")
-    private Integer sortCode;
+    /** 用户名称 */
+    @Schema(description = "用户名称")
+    private String userName;
 
     /** 当前状态 */
     @Schema(description = "当前状态")
@@ -78,6 +62,10 @@ public class BizOfficial {
     /** 备注 */
     @Schema(description = "备注")
     private String remark;
+
+    /** 新增/审查 */
+    @Schema(description = "新增/审查")
+    private String additionOrReview;
 
     /** 扩展信息 */
     @Schema(description = "扩展信息")

@@ -15,10 +15,7 @@ package vip.xiaonuo.biz.modular.official.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import vip.xiaonuo.biz.modular.official.entity.BizOfficial;
-import vip.xiaonuo.biz.modular.official.param.BizOfficialAddParam;
-import vip.xiaonuo.biz.modular.official.param.BizOfficialEditParam;
-import vip.xiaonuo.biz.modular.official.param.BizOfficialIdParam;
-import vip.xiaonuo.biz.modular.official.param.BizOfficialPageParam;
+import vip.xiaonuo.biz.modular.official.param.*;
 
 import java.util.List;
 
@@ -78,4 +75,10 @@ public interface BizOfficialService extends IService<BizOfficial> {
      **/
     BizOfficial queryEntity(String id);
 
+    BizOfficialUserParam getUser(String id);
+
+
+    void changeStatus(String id, String currentState);
+
+    BizOfficial getQuery(String id);
 }
