@@ -89,5 +89,9 @@ export default {
 	//人员离职操作
 	userLeave(data){
 		return request('leave', data, 'post')
+	},
+		//人员离职操作
+	userList(data){
+		return request('userList', data, 'get')
 	}
 }
