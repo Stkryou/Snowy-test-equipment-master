@@ -124,7 +124,8 @@ public class BizOfficialController {
     @Operation(summary = "更新状态")
     @SaCheckPermission("/biz/official/changeStatus")
     @PostMapping("/biz/official/changeStatus")
-    public void changeStatus(@RequestBody @Valid BizOfficialUpdateParam bizOfficialUpdateParam) {
+    public CommonResult<String> changeStatus(@RequestBody @Valid BizOfficialUpdateParam bizOfficialUpdateParam) {
         bizOfficialService.changeStatus(bizOfficialUpdateParam);
+        return CommonResult.ok();
     }
 }

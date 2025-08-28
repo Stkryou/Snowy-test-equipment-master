@@ -14,11 +14,10 @@ package vip.xiaonuo.biz.modular.systemmanagement.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import vip.xiaonuo.biz.modular.official.param.BizOfficialUpdateParam;
+import vip.xiaonuo.biz.modular.official.param.BizOfficialUserParam;
 import vip.xiaonuo.biz.modular.systemmanagement.entity.BizSystemManagement;
-import vip.xiaonuo.biz.modular.systemmanagement.param.BizSystemManagementAddParam;
-import vip.xiaonuo.biz.modular.systemmanagement.param.BizSystemManagementEditParam;
-import vip.xiaonuo.biz.modular.systemmanagement.param.BizSystemManagementIdParam;
-import vip.xiaonuo.biz.modular.systemmanagement.param.BizSystemManagementPageParam;
+import vip.xiaonuo.biz.modular.systemmanagement.param.*;
 
 import java.util.List;
 
@@ -78,4 +77,7 @@ public interface BizSystemManagementService extends IService<BizSystemManagement
      **/
     BizSystemManagement queryEntity(String id);
 
+    BizSystemManagementUserParam getUser(String id);
+
+    void changeStatus(BizSystemManagementUpdateParam bizSystemManagementUpdateParam);
 }

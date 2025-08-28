@@ -21,13 +21,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import vip.xiaonuo.biz.modular.official.param.BizOfficialUpdateParam;
+import vip.xiaonuo.biz.modular.systemmanagement.param.*;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.biz.modular.systemmanagement.entity.BizSystemManagement;
-import vip.xiaonuo.biz.modular.systemmanagement.param.BizSystemManagementAddParam;
-import vip.xiaonuo.biz.modular.systemmanagement.param.BizSystemManagementEditParam;
-import vip.xiaonuo.biz.modular.systemmanagement.param.BizSystemManagementIdParam;
-import vip.xiaonuo.biz.modular.systemmanagement.param.BizSystemManagementPageParam;
 import vip.xiaonuo.biz.modular.systemmanagement.service.BizSystemManagementService;
 
 import jakarta.annotation.Resource;
@@ -121,4 +119,11 @@ public class BizSystemManagementController {
         return CommonResult.data(bizSystemManagementService.detail(bizSystemManagementIdParam));
     }
 
+    @Operation(summary = "更新状态")
+    @SaCheckPermission("/biz/systemmanagement/changeStatus")
+    @PostMapping("/biz/systemmanagement/changeStatus")
+    public CommonResult<String> changeStatus(@RequestBody @Valid BizSystemManagementUpdateParam bizSystemManagementUpdateParam) {
+        bizSystemManagementService.changeStatus(bizSystemManagementUpdateParam);
+        return CommonResult.ok();
+    }
 }
