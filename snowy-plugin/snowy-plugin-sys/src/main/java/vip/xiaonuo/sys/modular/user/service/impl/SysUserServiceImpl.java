@@ -226,8 +226,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     public Page<SysUser> page(SysUserPageParam sysUserPageParam) {
         QueryWrapper<SysUser> queryWrapper = new QueryWrapper<SysUser>().checkSqlInjection();
         if (ObjectUtil.isNotEmpty(sysUserPageParam.getSearchKey())) {
-            queryWrapper.lambda().and(q -> q.like(SysUser::getAccount, sysUserPageParam.getSearchKey()).or()
-                    .like(SysUser::getName, sysUserPageParam.getSearchKey()));
+            queryWrapper.lambda().and(q -> q.like(SysUser::getAccount, sysUserPageParam.getSearchKey()).or().like(SysUser::getName, sysUserPageParam.getSearchKey()));
         }
         if (ObjectUtil.isNotEmpty(sysUserPageParam.getOrgId())) {
             queryWrapper.lambda().eq(SysUser::getOrgId, sysUserPageParam.getOrgId());
@@ -237,8 +236,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         }
         if (ObjectUtil.isAllNotEmpty(sysUserPageParam.getSortField(), sysUserPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(sysUserPageParam.getSortOrder());
-            queryWrapper.orderBy(true, sysUserPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
-                    StrUtil.toUnderlineCase(sysUserPageParam.getSortField()));
+            queryWrapper.orderBy(true, sysUserPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()), StrUtil.toUnderlineCase(sysUserPageParam.getSortField()));
         } else {
             queryWrapper.lambda().orderByAsc(SysUser::getSortCode);
         }
@@ -265,16 +263,14 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     }
 
     private void checkParam(SysUserAddParam sysUserAddParam) {
-        if (this.count(new LambdaQueryWrapper<SysUser>()
-                .eq(SysUser::getAccount, sysUserAddParam.getAccount())) > 0) {
+        if (this.count(new LambdaQueryWrapper<SysUser>().eq(SysUser::getAccount, sysUserAddParam.getAccount())) > 0) {
             throw new CommonException("存在重复的账号，账号为：{}", sysUserAddParam.getAccount());
         }
         if (ObjectUtil.isNotEmpty(sysUserAddParam.getPhone())) {
             if (!PhoneUtil.isMobile(sysUserAddParam.getPhone())) {
                 throw new CommonException("手机号码：{}格式错误", sysUserAddParam.getPhone());
             }
-            if (this.count(new LambdaQueryWrapper<SysUser>()
-                    .eq(SysUser::getPhone, CommonCryptogramUtil.doSm4CbcEncrypt(sysUserAddParam.getPhone()))) > 0) {
+            if (this.count(new LambdaQueryWrapper<SysUser>().eq(SysUser::getPhone, CommonCryptogramUtil.doSm4CbcEncrypt(sysUserAddParam.getPhone()))) > 0) {
                 throw new CommonException("存在重复的手机号，手机号为：{}", sysUserAddParam.getPhone());
             }
         }
@@ -282,8 +278,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
             if (!CommonEmailUtil.isEmail(sysUserAddParam.getEmail())) {
                 throw new CommonException("邮箱：{}格式错误", sysUserAddParam.getEmail());
             }
-            if (this.count(new LambdaQueryWrapper<SysUser>()
-                    .eq(SysUser::getEmail, sysUserAddParam.getEmail())) > 0) {
+            if (this.count(new LambdaQueryWrapper<SysUser>().eq(SysUser::getEmail, sysUserAddParam.getEmail())) > 0) {
                 throw new CommonException("存在重复的邮箱，邮箱为：{}", sysUserAddParam.getEmail());
             }
         }
@@ -294,9 +289,8 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     public void edit(SysUserEditParam sysUserEditParam) {
         SysUser sysUser = this.queryEntity(sysUserEditParam.getId());
         checkParam(sysUserEditParam);
-        boolean updateSuperAdminAccount = sysUser.getAccount().equals(SysBuildInEnum.BUILD_IN_USER_ACCOUNT.getValue()) &&
-                !sysUserEditParam.getAccount().equals(SysBuildInEnum.BUILD_IN_USER_ACCOUNT.getValue());
-        if(updateSuperAdminAccount) {
+        boolean updateSuperAdminAccount = sysUser.getAccount().equals(SysBuildInEnum.BUILD_IN_USER_ACCOUNT.getValue()) && !sysUserEditParam.getAccount().equals(SysBuildInEnum.BUILD_IN_USER_ACCOUNT.getValue());
+        if (updateSuperAdminAccount) {
             throw new CommonException("不可修改系统内置超管用户账号");
         }
         BeanUtil.copyProperties(sysUserEditParam, sysUser);
@@ -307,18 +301,14 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     }
 
     private void checkParam(SysUserEditParam sysUserEditParam) {
-        if (this.count(new LambdaQueryWrapper<SysUser>()
-                .eq(SysUser::getAccount, sysUserEditParam.getAccount())
-                .ne(SysUser::getId, sysUserEditParam.getId())) > 0) {
+        if (this.count(new LambdaQueryWrapper<SysUser>().eq(SysUser::getAccount, sysUserEditParam.getAccount()).ne(SysUser::getId, sysUserEditParam.getId())) > 0) {
             throw new CommonException("存在重复的账号，账号为：{}", sysUserEditParam.getAccount());
         }
         if (ObjectUtil.isNotEmpty(sysUserEditParam.getPhone())) {
             if (!PhoneUtil.isMobile(sysUserEditParam.getPhone())) {
                 throw new CommonException("手机号码：{}格式错误", sysUserEditParam.getPhone());
             }
-            if (this.count(new LambdaQueryWrapper<SysUser>()
-                    .eq(SysUser::getPhone, CommonCryptogramUtil.doSm4CbcEncrypt(sysUserEditParam.getPhone()))
-                    .ne(SysUser::getId, sysUserEditParam.getId())) > 0) {
+            if (this.count(new LambdaQueryWrapper<SysUser>().eq(SysUser::getPhone, CommonCryptogramUtil.doSm4CbcEncrypt(sysUserEditParam.getPhone())).ne(SysUser::getId, sysUserEditParam.getId())) > 0) {
                 throw new CommonException("存在重复的手机号，手机号为：{}", sysUserEditParam.getPhone());
             }
         }
@@ -326,9 +316,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
             if (!CommonEmailUtil.isEmail(sysUserEditParam.getEmail())) {
                 throw new CommonException("邮箱：{}格式错误", sysUserEditParam.getEmail());
             }
-            if (this.count(new LambdaQueryWrapper<SysUser>()
-                    .eq(SysUser::getEmail, sysUserEditParam.getEmail())
-                    .ne(SysUser::getId, sysUserEditParam.getId())) > 0) {
+            if (this.count(new LambdaQueryWrapper<SysUser>().eq(SysUser::getEmail, sysUserEditParam.getEmail()).ne(SysUser::getId, sysUserEditParam.getId())) > 0) {
                 throw new CommonException("存在重复的邮箱，邮箱为：{}", sysUserEditParam.getEmail());
             }
         }
@@ -339,8 +327,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     public void delete(List<SysUserIdParam> sysUserIdParamList) {
         List<String> sysUserIdList = CollStreamUtil.toList(sysUserIdParamList, SysUserIdParam::getId);
         if (ObjectUtil.isNotEmpty(sysUserIdList)) {
-            boolean containsSuperAdminAccount = this.listByIds(sysUserIdList).stream().map(SysUser::getAccount)
-                    .collect(Collectors.toSet()).contains(SysBuildInEnum.BUILD_IN_USER_ACCOUNT.getValue());
+            boolean containsSuperAdminAccount = this.listByIds(sysUserIdList).stream().map(SysUser::getAccount).collect(Collectors.toSet()).contains(SysBuildInEnum.BUILD_IN_USER_ACCOUNT.getValue());
             if (containsSuperAdminAccount) {
                 throw new CommonException("不可删除系统内置超管用户");
             }
@@ -350,15 +337,13 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
             // 清除【将这些用户作为兼任职位的主管】的信息
             this.list(new LambdaQueryWrapper<SysUser>().isNotNull(SysUser::getPositionJson)).forEach(sysUser -> {
-                List<JSONObject> handledJsonObjectList = JSONUtil.toList(JSONUtil.parseArray(sysUser.getPositionJson()),
-                        JSONObject.class).stream().peek(jsonObject -> {
+                List<JSONObject> handledJsonObjectList = JSONUtil.toList(JSONUtil.parseArray(sysUser.getPositionJson()), JSONObject.class).stream().peek(jsonObject -> {
                     String directorId = jsonObject.getStr("directorId");
                     if (ObjectUtil.isNotEmpty(directorId) && sysUserIdList.contains(directorId)) {
                         jsonObject.remove("directorId");
                     }
                 }).collect(Collectors.toList());
-                this.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getId, sysUser.getId())
-                        .set(SysUser::getPositionJson, JSONUtil.toJsonStr(handledJsonObjectList)));
+                this.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getId, sysUser.getId()).set(SysUser::getPositionJson, JSONUtil.toJsonStr(handledJsonObjectList)));
             });
 
             // 清除【将这些用户作为主管】的机构的主管信息
@@ -379,22 +364,18 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
     @Override
     public void disableUser(SysUserIdParam sysUserIdParam) {
-        this.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getId,
-                sysUserIdParam.getId()).set(SysUser::getUserStatus, SysUserStatusEnum.DISABLED.getValue()));
+        this.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getId, sysUserIdParam.getId()).set(SysUser::getUserStatus, SysUserStatusEnum.DISABLED.getValue()));
     }
 
     @Override
     public void enableUser(SysUserIdParam sysUserIdParam) {
 
-        this.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getId,
-                sysUserIdParam.getId()).set(SysUser::getUserStatus, SysUserStatusEnum.ENABLE.getValue()));
+        this.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getId, sysUserIdParam.getId()).set(SysUser::getUserStatus, SysUserStatusEnum.ENABLE.getValue()));
     }
 
     @Override
     public void resetPassword(SysUserIdParam sysUserIdParam) {
-        this.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getId,
-                sysUserIdParam.getId()).set(SysUser::getPassword,
-                CommonCryptogramUtil.doHashValue(devConfigApi.getValueByKey(SNOWY_SYS_DEFAULT_PASSWORD_KEY))));
+        this.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getId, sysUserIdParam.getId()).set(SysUser::getPassword, CommonCryptogramUtil.doHashValue(devConfigApi.getValueByKey(SNOWY_SYS_DEFAULT_PASSWORD_KEY))));
     }
 
     @Override
@@ -427,7 +408,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     private void validValidCode(String phoneOrEmail, String validCode, String validCodeReqNo) {
         // 依据请求号，取出缓存中的验证码进行校验
         Object existValidCode;
-        if(ObjectUtil.isEmpty(phoneOrEmail)) {
+        if (ObjectUtil.isEmpty(phoneOrEmail)) {
             existValidCode = commonCacheOperator.get(USER_VALID_CODE_CACHE_KEY + validCodeReqNo);
         } else {
             existValidCode = commonCacheOperator.get(USER_VALID_CODE_CACHE_KEY + phoneOrEmail + StrUtil.UNDERLINE + validCodeReqNo);
@@ -437,7 +418,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
             throw new CommonException("验证码错误");
         }
         // 移除该验证码
-        if(ObjectUtil.isEmpty(phoneOrEmail)) {
+        if (ObjectUtil.isEmpty(phoneOrEmail)) {
             commonCacheOperator.remove(USER_VALID_CODE_CACHE_KEY + validCodeReqNo);
         } else {
             commonCacheOperator.remove(USER_VALID_CODE_CACHE_KEY + phoneOrEmail + StrUtil.UNDERLINE + validCodeReqNo);
@@ -514,18 +495,14 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     public void findPasswordByPhone(SysUserFindPwdByPhoneParam sysUserFindPwdByPhoneParam) {
         // 执行校验验证码
         validValidCode(sysUserFindPwdByPhoneParam.getPhone(), sysUserFindPwdByPhoneParam.getValidCode(), sysUserFindPwdByPhoneParam.getValidCodeReqNo());
-        this.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getPhone,
-                CommonCryptogramUtil.doSm4CbcEncrypt(sysUserFindPwdByPhoneParam.getPhone())).set(SysUser::getPassword,
-                CommonCryptogramUtil.doHashValue(CommonCryptogramUtil.doSm2Decrypt(sysUserFindPwdByPhoneParam.getNewPassword()))));
+        this.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getPhone, CommonCryptogramUtil.doSm4CbcEncrypt(sysUserFindPwdByPhoneParam.getPhone())).set(SysUser::getPassword, CommonCryptogramUtil.doHashValue(CommonCryptogramUtil.doSm2Decrypt(sysUserFindPwdByPhoneParam.getNewPassword()))));
     }
 
     @Override
     public void findPasswordByEmail(SysUserFindPwdByEmailParam sysUserFindPwdByEmailParam) {
         // 执行校验验证码
         validValidCode(sysUserFindPwdByEmailParam.getEmail(), sysUserFindPwdByEmailParam.getValidCode(), sysUserFindPwdByEmailParam.getValidCodeReqNo());
-        this.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getEmail,
-                sysUserFindPwdByEmailParam.getEmail()).set(SysUser::getPassword,
-                CommonCryptogramUtil.doHashValue(CommonCryptogramUtil.doSm2Decrypt(sysUserFindPwdByEmailParam.getNewPassword()))));
+        this.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getEmail, sysUserFindPwdByEmailParam.getEmail()).set(SysUser::getPassword, CommonCryptogramUtil.doHashValue(CommonCryptogramUtil.doSm2Decrypt(sysUserFindPwdByEmailParam.getNewPassword()))));
     }
 
     @Override
@@ -536,9 +513,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         if (!CommonCryptogramUtil.doHashValue(password).equals(sysUser.getPassword())) {
             throw new CommonException("原密码错误");
         }
-        this.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getId,
-                sysUser.getId()).set(SysUser::getPassword,
-                CommonCryptogramUtil.doHashValue(newPassword)));
+        this.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getId, sysUser.getId()).set(SysUser::getPassword, CommonCryptogramUtil.doHashValue(newPassword)));
     }
 
     @Override
@@ -548,13 +523,12 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
             String suffix = Objects.requireNonNull(FileUtil.getSuffix(file.getOriginalFilename())).toLowerCase();
             BufferedImage image = ImgUtil.toImage(file.getBytes());
             String base64;
-            if(image.getWidth() <= 200 && image.getHeight() <= 200) {
+            if (image.getWidth() <= 200 && image.getHeight() <= 200) {
                 base64 = ImgUtil.toBase64DataUri(image, suffix);
             } else {
                 base64 = ImgUtil.toBase64DataUri(ImgUtil.scale(image, 200, 200, null), suffix);
             }
-            this.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getId,
-                    sysUser.getId()).set(SysUser::getAvatar, base64));
+            this.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getId, sysUser.getId()).set(SysUser::getAvatar, base64));
             return base64;
         } catch (IOException e) {
             log.error(">>> 头像修改失败：", e);
@@ -566,14 +540,12 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     public void updateSignature(SysUserSignatureParam sysUserSignatureParam) {
         SysUser sysUser = this.queryEntity(StpUtil.getLoginIdAsString());
         String sysUserSignatureStr = sysUserSignatureParam.getSignature();
-        if(sysUserSignatureParam.getSignature().contains(StrUtil.COMMA)) {
+        if (sysUserSignatureParam.getSignature().contains(StrUtil.COMMA)) {
             sysUserSignatureStr = StrUtil.split(sysUserSignatureStr, StrUtil.COMMA).get(1);
         }
-        String base64 = ImgUtil.toBase64DataUri(ImgUtil.scale(ImgUtil.toImage(sysUserSignatureStr),
-                100, 50, null), ImgUtil.IMAGE_TYPE_PNG);
+        String base64 = ImgUtil.toBase64DataUri(ImgUtil.scale(ImgUtil.toImage(sysUserSignatureStr), 100, 50, null), ImgUtil.IMAGE_TYPE_PNG);
         // 更新指定字段
-        this.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getId, sysUser.getId())
-                .set(SysUser::getSignature, base64));
+        this.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getId, sysUser.getId()).set(SysUser::getSignature, base64));
     }
 
     @Override
@@ -598,18 +570,14 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         List<String> roleIdList = this.ownRole(sysUserIdParam);
 
         // 获取菜单id列表
-        List<String> menuIdList = sysRelationService.getRelationTargetIdListByObjectIdAndCategory(sysUserIdParam.getId(),
-                SysRelationCategoryEnum.SYS_USER_HAS_RESOURCE.getValue());
+        List<String> menuIdList = sysRelationService.getRelationTargetIdListByObjectIdAndCategory(sysUserIdParam.getId(), SysRelationCategoryEnum.SYS_USER_HAS_RESOURCE.getValue());
 
         if (ObjectUtil.isNotEmpty(roleIdList)) {
-            menuIdList.addAll(sysRelationService.getRelationTargetIdListByObjectIdListAndCategory(roleIdList,
-                    SysRelationCategoryEnum.SYS_ROLE_HAS_RESOURCE.getValue()));
+            menuIdList.addAll(sysRelationService.getRelationTargetIdListByObjectIdListAndCategory(roleIdList, SysRelationCategoryEnum.SYS_ROLE_HAS_RESOURCE.getValue()));
         }
 
         // 获取所有的菜单和模块列表，并按分类和排序码排序
-        List<SysMenu> allModuleAndMenuAndSpaList = sysMenuService.list(new LambdaQueryWrapper<SysMenu>()
-                .in(SysMenu::getCategory, SysResourceCategoryEnum.MODULE.getValue(), SysResourceCategoryEnum.MENU.getValue())
-                .orderByAsc(CollectionUtil.newArrayList(SysMenu::getCategory,SysMenu::getSortCode)));
+        List<SysMenu> allModuleAndMenuAndSpaList = sysMenuService.list(new LambdaQueryWrapper<SysMenu>().in(SysMenu::getCategory, SysResourceCategoryEnum.MODULE.getValue(), SysResourceCategoryEnum.MENU.getValue()).orderByAsc(CollectionUtil.newArrayList(SysMenu::getCategory, SysMenu::getSortCode)));
         // 全部以菜单承载
         List<SysMenu> allModuleList = CollectionUtil.newArrayList();
         List<SysMenu> allMenuList = CollectionUtil.newArrayList();
@@ -631,8 +599,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         List<SysMenu> resultList = CollectionUtil.newArrayList();
 
         // 获取拥有的菜单列表
-        List<SysMenu> menuList = allMenuList.stream().filter(sysMenu ->
-                menuIdList.contains(sysMenu.getId())).collect(Collectors.toList());
+        List<SysMenu> menuList = allMenuList.stream().filter(sysMenu -> menuIdList.contains(sysMenu.getId())).collect(Collectors.toList());
 
         // 对获取到的角色对应的菜单列表进行处理，获取父列表
         menuList.forEach(sysMenu -> execRecursionFindParent(allMenuList, sysMenu.getId(), resultList));
@@ -644,8 +611,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         Set<String> moduleIdSet = resultList.stream().map(SysMenu::getModule).collect(Collectors.toSet());
 
         // 抽取拥有的模块列表
-        List<SysMenu> moduleList = allModuleList.stream().filter(sysMenu ->
-                moduleIdSet.contains(sysMenu.getId())).collect(Collectors.toList());
+        List<SysMenu> moduleList = allModuleList.stream().filter(sysMenu -> moduleIdSet.contains(sysMenu.getId())).collect(Collectors.toList());
 
         // 如果一个模块都没拥有
         if (ObjectUtil.isEmpty(moduleList)) {
@@ -676,10 +642,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         SysMenu firstModule = moduleList.get(0);
 
         // 获取第一个模块下的第一个菜单
-        Optional<SysMenu> sysMenus = menuList.stream()
-                .filter(sysMenu -> sysMenu.getModule().equals(firstModule.getId()))
-                .findFirst()
-                .filter(sysMenu -> !sysMenu.getMenuType().equals(SysResourceMenuTypeEnum.CATALOG.getValue()));
+        Optional<SysMenu> sysMenus = menuList.stream().filter(sysMenu -> sysMenu.getModule().equals(firstModule.getId())).findFirst().filter(sysMenu -> !sysMenu.getMenuType().equals(SysResourceMenuTypeEnum.CATALOG.getValue()));
 
         // 最终处理，构造meta
         List<JSONObject> resultJsonObjectList = resultList.stream().map(sysMenu -> {
@@ -696,21 +659,20 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
                 }
             }
             //模块可见字段显示
-            if(sysMenu.getVisible() == null){
+            if (sysMenu.getVisible() == null) {
                 sysMenu.setVisible("null");
             }
             JSONObject menuJsonObject = JSONUtil.parseObj(sysMenu);
             JSONObject metaJsonObject = JSONUtil.createObj();
             metaJsonObject.set("icon", sysMenu.getIcon());
             metaJsonObject.set("title", sysMenu.getTitle());
-            metaJsonObject.set("type", ObjectUtil.isEmpty(sysMenu.getMenuType())
-                    ? sysMenu.getCategory().toLowerCase() : sysMenu.getMenuType().toLowerCase());
+            metaJsonObject.set("type", ObjectUtil.isEmpty(sysMenu.getMenuType()) ? sysMenu.getCategory().toLowerCase() : sysMenu.getMenuType().toLowerCase());
             // 如果是菜单，则设置type菜单类型为小写
             if (sysMenu.getCategory().equals(SysResourceCategoryEnum.MENU.getValue())) {
                 if (!sysMenu.getMenuType().equals(SysResourceMenuTypeEnum.CATALOG.getValue())) {
                     metaJsonObject.set("type", sysMenu.getMenuType().toLowerCase());
                 }
-                if (sysMenu.getId().equals(sysMenus.orElse(null).getId())) {
+                if (sysMenus.isPresent() && sysMenu.getId().equals(sysMenus.get().getId())) {
                     // 如果是首页，则设置affix
                     metaJsonObject.set("affix", true);
                 }
@@ -724,10 +686,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         }).collect(Collectors.toList());
 
         // 执行构造树
-        List<TreeNode<String>> treeNodeList = resultJsonObjectList.stream().map(jsonObject ->
-                        new TreeNode<>(jsonObject.getStr("id"), jsonObject.getStr("parentId"),
-                                jsonObject.getStr("title"), jsonObject.getInt("sortCode")).setExtra(JSONUtil.parseObj(jsonObject)))
-                .collect(Collectors.toList());
+        List<TreeNode<String>> treeNodeList = resultJsonObjectList.stream().map(jsonObject -> new TreeNode<>(jsonObject.getStr("id"), jsonObject.getStr("parentId"), jsonObject.getStr("title"), jsonObject.getInt("sortCode")).setExtra(JSONUtil.parseObj(jsonObject))).collect(Collectors.toList());
         return TreeUtil.build(treeNodeList, "0");
     }
 
@@ -737,8 +696,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         List<String> roleIdList = this.ownRole(sysUserIdParam);
         List<Tree<String>> resultList = CollectionUtil.newArrayList();
         if (ObjectUtil.isNotEmpty(roleIdList)) {
-            resultList = mobileMenuApi.loginMobileMenuTree(sysRelationService.getRelationTargetIdListByObjectIdListAndCategory(roleIdList,
-                    SysRelationCategoryEnum.SYS_ROLE_HAS_MOBILE_MENU.getValue()));
+            resultList = mobileMenuApi.loginMobileMenuTree(sysRelationService.getRelationTargetIdListByObjectIdListAndCategory(roleIdList, SysRelationCategoryEnum.SYS_ROLE_HAS_MOBILE_MENU.getValue()));
         }
         return resultList;
     }
@@ -766,50 +724,42 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
     @Override
     public List<String> ownRole(SysUserIdParam sysUserIdParam) {
-        return sysRelationService.getRelationTargetIdListByObjectIdAndCategory(sysUserIdParam.getId(),
-                SysRelationCategoryEnum.SYS_USER_HAS_ROLE.getValue());
+        return sysRelationService.getRelationTargetIdListByObjectIdAndCategory(sysUserIdParam.getId(), SysRelationCategoryEnum.SYS_USER_HAS_ROLE.getValue());
     }
 
     @Override
     public void grantRole(SysUserGrantRoleParam sysUserGrantRoleParam) {
-        sysRelationService.saveRelationBatchWithClear(sysUserGrantRoleParam.getId(), sysUserGrantRoleParam.getRoleIdList(),
-                SysRelationCategoryEnum.SYS_USER_HAS_ROLE.getValue());
+        sysRelationService.saveRelationBatchWithClear(sysUserGrantRoleParam.getId(), sysUserGrantRoleParam.getRoleIdList(), SysRelationCategoryEnum.SYS_USER_HAS_ROLE.getValue());
     }
 
     @Override
     public SysUserOwnResourceResult ownResource(SysUserIdParam sysUserIdParam) {
         SysUserOwnResourceResult sysUserOwnResourceResult = new SysUserOwnResourceResult();
         sysUserOwnResourceResult.setId(sysUserIdParam.getId());
-        sysUserOwnResourceResult.setGrantInfoList(sysRelationService.getRelationListByObjectIdAndCategory(sysUserIdParam.getId(),
-                SysRelationCategoryEnum.SYS_USER_HAS_RESOURCE.getValue()).stream().map(sysRelation ->
-                JSONUtil.toBean(sysRelation.getExtJson(), SysUserOwnResourceResult.SysUserOwnResource.class)).collect(Collectors.toList()));
+        sysUserOwnResourceResult.setGrantInfoList(sysRelationService.getRelationListByObjectIdAndCategory(sysUserIdParam.getId(), SysRelationCategoryEnum.SYS_USER_HAS_RESOURCE.getValue()).stream().map(sysRelation -> JSONUtil.toBean(sysRelation.getExtJson(), SysUserOwnResourceResult.SysUserOwnResource.class)).collect(Collectors.toList()));
         return sysUserOwnResourceResult;
     }
 
     @Override
     public void grantResource(SysUserGrantResourceParam sysUserGrantResourceParam) {
-        List<String> menuIdList = sysUserGrantResourceParam.getGrantInfoList().stream()
-                .map(SysUserGrantResourceParam.SysUserGrantResource::getMenuId).collect(Collectors.toList());
-        if(ObjectUtil.isNotEmpty(menuIdList)) {
+        List<String> menuIdList = sysUserGrantResourceParam.getGrantInfoList().stream().map(SysUserGrantResourceParam.SysUserGrantResource::getMenuId).collect(Collectors.toList());
+        if (ObjectUtil.isNotEmpty(menuIdList)) {
             SysUserIdParam sysUserIdParam = new SysUserIdParam();
             sysUserIdParam.setId(sysUserGrantResourceParam.getId());
             List<String> roleIdList = this.ownRole(sysUserIdParam);
             Set<String> sysModuleIdList = sysMenuService.listByIds(menuIdList).stream().map(SysMenu::getModule).collect(Collectors.toSet());
-            boolean containsSystemModule = sysModuleService.listByIds(sysModuleIdList).stream().map(SysModule::getCode)
-                    .collect(Collectors.toSet()).contains(SysBuildInEnum.BUILD_IN_MODULE_CODE.getValue());
-            if(containsSystemModule) {
-                if(ObjectUtil.isEmpty(roleIdList)) {
+            boolean containsSystemModule = sysModuleService.listByIds(sysModuleIdList).stream().map(SysModule::getCode).collect(Collectors.toSet()).contains(SysBuildInEnum.BUILD_IN_MODULE_CODE.getValue());
+            if (containsSystemModule) {
+                if (ObjectUtil.isEmpty(roleIdList)) {
                     throw new CommonException("非超管角色用户不可被授权系统模块菜单资源");
                 } else {
-                    boolean hasSuperAdminRole = sysRoleService.listByIds(roleIdList).stream().map(SysRole::getCode).collect(Collectors.toSet())
-                            .contains(SysBuildInEnum.BUILD_IN_ROLE_CODE.getValue());
-                    if(!hasSuperAdminRole) {
+                    boolean hasSuperAdminRole = sysRoleService.listByIds(roleIdList).stream().map(SysRole::getCode).collect(Collectors.toSet()).contains(SysBuildInEnum.BUILD_IN_ROLE_CODE.getValue());
+                    if (!hasSuperAdminRole) {
                         throw new CommonException("非超管角色用户不可被授权系统模块菜单资源");
                     }
                 }
             }
-            List<String> extJsonList = sysUserGrantResourceParam.getGrantInfoList().stream()
-                    .map(JSONUtil::toJsonStr).collect(Collectors.toList());
+            List<String> extJsonList = sysUserGrantResourceParam.getGrantInfoList().stream().map(JSONUtil::toJsonStr).collect(Collectors.toList());
             sysRelationService.saveRelationBatchWithClear(sysUserGrantResourceParam.getId(), menuIdList, SysRelationCategoryEnum.SYS_USER_HAS_RESOURCE.getValue(), extJsonList);
         }
     }
@@ -818,21 +768,16 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     public SysUserOwnPermissionResult ownPermission(SysUserIdParam sysUserIdParam) {
         SysUserOwnPermissionResult sysUserOwnPermissionResult = new SysUserOwnPermissionResult();
         sysUserOwnPermissionResult.setId(sysUserIdParam.getId());
-        sysUserOwnPermissionResult.setGrantInfoList(sysRelationService.getRelationListByObjectIdAndCategory(sysUserIdParam.getId(),
-                SysRelationCategoryEnum.SYS_USER_HAS_PERMISSION.getValue()).stream().map(sysRelation ->
-                JSONUtil.toBean(sysRelation.getExtJson(), SysUserOwnPermissionResult.SysUserOwnPermission.class)).collect(Collectors.toList()));
+        sysUserOwnPermissionResult.setGrantInfoList(sysRelationService.getRelationListByObjectIdAndCategory(sysUserIdParam.getId(), SysRelationCategoryEnum.SYS_USER_HAS_PERMISSION.getValue()).stream().map(sysRelation -> JSONUtil.toBean(sysRelation.getExtJson(), SysUserOwnPermissionResult.SysUserOwnPermission.class)).collect(Collectors.toList()));
         return sysUserOwnPermissionResult;
     }
 
     @Override
     public void grantPermission(SysUserGrantPermissionParam sysUserGrantPermissionParam) {
         String id = sysUserGrantPermissionParam.getId();
-        List<String> apiUrlList = sysUserGrantPermissionParam.getGrantInfoList().stream()
-                .map(SysUserGrantPermissionParam.SysUserGrantPermission::getApiUrl).collect(Collectors.toList());
-        List<String> extJsonList = sysUserGrantPermissionParam.getGrantInfoList().stream()
-                .map(JSONUtil::toJsonStr).collect(Collectors.toList());
-        sysRelationService.saveRelationBatchWithClear(id, apiUrlList, SysRelationCategoryEnum.SYS_USER_HAS_PERMISSION.getValue(),
-                extJsonList);
+        List<String> apiUrlList = sysUserGrantPermissionParam.getGrantInfoList().stream().map(SysUserGrantPermissionParam.SysUserGrantPermission::getApiUrl).collect(Collectors.toList());
+        List<String> extJsonList = sysUserGrantPermissionParam.getGrantInfoList().stream().map(JSONUtil::toJsonStr).collect(Collectors.toList());
+        sysRelationService.saveRelationBatchWithClear(id, apiUrlList, SysRelationCategoryEnum.SYS_USER_HAS_PERMISSION.getValue(), extJsonList);
     }
 
     @Override
@@ -843,19 +788,17 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         List<TreeNode<String>> treeNodeList = sysOrgList.stream().map(sysOrg -> {
             TreeNode<String> treeNode = new TreeNode<>(sysOrg.getId(), sysOrg.getParentId(), sysOrg.getName(), sysOrg.getSortCode());
             if (sysOrg.getId().equals(sysUser.getOrgId())) {
-                treeNode.setExtra(JSONUtil.createObj().set("style", JSONUtil.createObj().set("color", "#FFF")
-                        .set("background", "var(--primary-color)")));
+                treeNode.setExtra(JSONUtil.createObj().set("style", JSONUtil.createObj().set("color", "#FFF").set("background", "var(--primary-color)")));
             }
             return treeNode;
         }).collect(Collectors.toList());
-        return TreeUtil.build(treeNodeList, "0", new TreeNodeConfig().setParentIdKey("pid")
-                .setNameKey("label"), new DefaultNodeParser<>());
+        return TreeUtil.build(treeNodeList, "0", new TreeNodeConfig().setParentIdKey("pid").setNameKey("label"), new DefaultNodeParser<>());
     }
 
     @Override
     public void updateUserInfo(SysUserUpdateInfoParam sysUserUpdateInfoParam) {
         String id = StpLoginUserUtil.getLoginUser().getId();
-        if (!StrUtil.equals(id,sysUserUpdateInfoParam.getId())){
+        if (!StrUtil.equals(id, sysUserUpdateInfoParam.getId())) {
             throw new CommonException("禁止修改他人信息");
         }
 
@@ -865,31 +808,30 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
             if (!PhoneUtil.isMobile(sysUserUpdateInfoParam.getPhone())) {
                 throw new CommonException("手机号码：{}格式错误", sysUserUpdateInfoParam.getPhone());
             }
-            if (this.count(new LambdaQueryWrapper<SysUser>().ne(SysUser::getId, sysUser.getId())
-                    .eq(SysUser::getPhone, CommonCryptogramUtil.doSm4CbcEncrypt(sysUserUpdateInfoParam.getPhone()))) > 0) {
+            if (this.count(new LambdaQueryWrapper<SysUser>().ne(SysUser::getId, sysUser.getId()).eq(SysUser::getPhone, CommonCryptogramUtil.doSm4CbcEncrypt(sysUserUpdateInfoParam.getPhone()))) > 0) {
                 throw new CommonException("存在重复的手机号，手机号为：{}", sysUserUpdateInfoParam.getPhone());
             }
         }
         LambdaUpdateWrapper<SysUser> lambdaUpdateWrapper = new LambdaUpdateWrapper<SysUser>().eq(SysUser::getId, sysUser.getId());
-        if(ObjectUtil.isNotEmpty(sysUserUpdateInfoParam.getName())) {
+        if (ObjectUtil.isNotEmpty(sysUserUpdateInfoParam.getName())) {
             lambdaUpdateWrapper.set(SysUser::getName, sysUserUpdateInfoParam.getName());
         }
-        if(ObjectUtil.isNotEmpty(sysUserUpdateInfoParam.getPhone())) {
+        if (ObjectUtil.isNotEmpty(sysUserUpdateInfoParam.getPhone())) {
             lambdaUpdateWrapper.set(SysUser::getPhone, CommonCryptogramUtil.doSm4CbcEncrypt(sysUserUpdateInfoParam.getPhone()));
         }
-        if(ObjectUtil.isNotEmpty(sysUserUpdateInfoParam.getNickname())) {
+        if (ObjectUtil.isNotEmpty(sysUserUpdateInfoParam.getNickname())) {
             lambdaUpdateWrapper.set(SysUser::getNickname, sysUserUpdateInfoParam.getNickname());
         }
-        if(ObjectUtil.isNotEmpty(sysUserUpdateInfoParam.getGender())) {
+        if (ObjectUtil.isNotEmpty(sysUserUpdateInfoParam.getGender())) {
             lambdaUpdateWrapper.set(SysUser::getGender, sysUserUpdateInfoParam.getGender());
         }
-        if(ObjectUtil.isNotEmpty(sysUserUpdateInfoParam.getBirthday())) {
+        if (ObjectUtil.isNotEmpty(sysUserUpdateInfoParam.getBirthday())) {
             lambdaUpdateWrapper.set(SysUser::getBirthday, sysUserUpdateInfoParam.getBirthday());
         }
-        if(ObjectUtil.isNotEmpty(sysUserUpdateInfoParam.getEmail())) {
+        if (ObjectUtil.isNotEmpty(sysUserUpdateInfoParam.getEmail())) {
             lambdaUpdateWrapper.set(SysUser::getEmail, sysUserUpdateInfoParam.getEmail());
         }
-        if(ObjectUtil.isNotEmpty(sysUserUpdateInfoParam.getSignature())) {
+        if (ObjectUtil.isNotEmpty(sysUserUpdateInfoParam.getSignature())) {
             lambdaUpdateWrapper.set(SysUser::getSignature, sysUserUpdateInfoParam.getSignature());
         }
         // 更新指定字段
@@ -898,15 +840,13 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
     @Override
     public void updateUserWorkbench(SysUserUpdateWorkbenchParam sysUserUpdateWorkbenchParam) {
-        sysRelationService.saveRelationWithClear(StpUtil.getLoginIdAsString(), null,
-                SysRelationCategoryEnum.SYS_USER_WORKBENCH_DATA.getValue(), sysUserUpdateWorkbenchParam.getWorkbenchData());
+        sysRelationService.saveRelationWithClear(StpUtil.getLoginIdAsString(), null, SysRelationCategoryEnum.SYS_USER_WORKBENCH_DATA.getValue(), sysUserUpdateWorkbenchParam.getWorkbenchData());
     }
 
     @Override
     public String loginWorkbench(SysUserIdParam sysUserIdParam) {
         SysUser sysUser = this.queryEntity(sysUserIdParam.getId());
-        SysRelation sysRelation = sysRelationService.getOne(new LambdaQueryWrapper<SysRelation>().eq(SysRelation::getObjectId, sysUser.getId())
-                .eq(SysRelation::getCategory, SysRelationCategoryEnum.SYS_USER_WORKBENCH_DATA.getValue()));
+        SysRelation sysRelation = sysRelationService.getOne(new LambdaQueryWrapper<SysRelation>().eq(SysRelation::getObjectId, sysUser.getId()).eq(SysRelation::getCategory, SysRelationCategoryEnum.SYS_USER_WORKBENCH_DATA.getValue()));
         if (ObjectUtil.isNotEmpty(sysRelation)) {
             return sysRelation.getExtJson();
         }
@@ -924,8 +864,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
     @Override
     public List<JSONObject> getRoleList(String userId) {
-        List<String> roleIdList = sysRelationService.getRelationTargetIdListByObjectIdAndCategory(userId,
-                SysRelationCategoryEnum.SYS_USER_HAS_ROLE.getValue());
+        List<String> roleIdList = sysRelationService.getRelationTargetIdListByObjectIdAndCategory(userId, SysRelationCategoryEnum.SYS_USER_HAS_ROLE.getValue());
         if (ObjectUtil.isNotEmpty(roleIdList)) {
             return sysRoleService.listByIds(roleIdList).stream().map(JSONUtil::parseObj).collect(Collectors.toList());
         }
@@ -935,9 +874,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     @Override
     public List<String> getButtonCodeList(List<String> userAndRoleIdList) {
         List<String> buttonIdList = CollectionUtil.newArrayList();
-        sysRelationService.list(new LambdaQueryWrapper<SysRelation>().in(SysRelation::getObjectId, userAndRoleIdList)
-                .in(SysRelation::getCategory, SysRelationCategoryEnum.SYS_USER_HAS_RESOURCE.getValue(),
-                        SysRelationCategoryEnum.SYS_ROLE_HAS_RESOURCE.getValue())).forEach(sysRelation -> {
+        sysRelationService.list(new LambdaQueryWrapper<SysRelation>().in(SysRelation::getObjectId, userAndRoleIdList).in(SysRelation::getCategory, SysRelationCategoryEnum.SYS_USER_HAS_RESOURCE.getValue(), SysRelationCategoryEnum.SYS_ROLE_HAS_RESOURCE.getValue())).forEach(sysRelation -> {
             if (ObjectUtil.isNotEmpty(sysRelation.getExtJson())) {
                 buttonIdList.addAll(JSONUtil.parseObj(sysRelation.getExtJson()).getBeanList("buttonInfo", String.class));
             }
@@ -951,8 +888,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     @Override
     public List<String> getMobileButtonCodeList(List<String> userAndRoleIdList) {
         List<String> buttonIdList = CollectionUtil.newArrayList();
-        sysRelationService.getRelationListByObjectIdListAndCategory(userAndRoleIdList,
-                SysRelationCategoryEnum.SYS_ROLE_HAS_MOBILE_MENU.getValue()).forEach(sysRelation -> {
+        sysRelationService.getRelationListByObjectIdListAndCategory(userAndRoleIdList, SysRelationCategoryEnum.SYS_ROLE_HAS_MOBILE_MENU.getValue()).forEach(sysRelation -> {
             if (ObjectUtil.isNotEmpty(sysRelation.getExtJson())) {
                 buttonIdList.addAll(JSONUtil.parseObj(sysRelation.getExtJson()).getBeanList("buttonInfo", String.class));
             }
@@ -965,11 +901,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
     @Override
     public List<JSONObject> getPermissionList(List<String> userAndRoleIdList, String orgId) {
-        Map<String, List<SysRelation>> map = sysRelationService.list(new LambdaQueryWrapper<SysRelation>()
-                        .in(SysRelation::getObjectId, userAndRoleIdList).in(SysRelation::getCategory,
-                                SysRelationCategoryEnum.SYS_USER_HAS_PERMISSION.getValue(),
-                                SysRelationCategoryEnum.SYS_ROLE_HAS_PERMISSION.getValue())).stream()
-                .collect(Collectors.groupingBy(SysRelation::getTargetId));
+        Map<String, List<SysRelation>> map = sysRelationService.list(new LambdaQueryWrapper<SysRelation>().in(SysRelation::getObjectId, userAndRoleIdList).in(SysRelation::getCategory, SysRelationCategoryEnum.SYS_USER_HAS_PERMISSION.getValue(), SysRelationCategoryEnum.SYS_ROLE_HAS_PERMISSION.getValue())).stream().collect(Collectors.groupingBy(SysRelation::getTargetId));
         return getScopeListByMap(map, orgId);
     }
 
@@ -978,8 +910,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         List<SysOrg> sysOrgList = sysOrgService.getAllOrgList();
         List<String> scopeAllList = sysOrgList.stream().map(SysOrg::getId).collect(Collectors.toList());
         List<String> scopeOrgList = CollectionUtil.newArrayList(orgId);
-        List<String> scopeOrgChildList = sysOrgService.getChildListById(sysOrgList, orgId, true)
-                .stream().map(SysOrg::getId).collect(Collectors.toList());
+        List<String> scopeOrgChildList = sysOrgService.getChildListById(sysOrgList, orgId, true).stream().map(SysOrg::getId).collect(Collectors.toList());
         groupMap.forEach((key, value) -> {
             JSONObject jsonObject = JSONUtil.createObj().set("apiUrl", key);
             Set<String> scopeSet = CollectionUtil.newHashSet();
@@ -1023,26 +954,20 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
             int errorCount = 0;
             JSONArray errorDetail = JSONUtil.createArray();
             // 创建临时文件
-            File tempFile = FileUtil.writeBytes(file.getBytes(), FileUtil.file(FileUtil.getTmpDir() +
-                    FileUtil.FILE_SEPARATOR + "userImportTemplate.xlsx"));
+            File tempFile = FileUtil.writeBytes(file.getBytes(), FileUtil.file(FileUtil.getTmpDir() + FileUtil.FILE_SEPARATOR + "userImportTemplate.xlsx"));
             // 读取excel
-            List<SysUserImportParam> sysUserImportParamList =  EasyExcel.read(tempFile).head(SysUserImportParam.class).sheet()
-                    .headRowNumber(2).doReadSync();
+            List<SysUserImportParam> sysUserImportParamList = EasyExcel.read(tempFile).head(SysUserImportParam.class).sheet().headRowNumber(2).doReadSync();
             List<SysUser> allUserList = this.list();
             for (int i = 0; i < sysUserImportParamList.size(); i++) {
                 JSONObject jsonObject = this.doImport(allUserList, sysUserImportParamList.get(i), i);
-                if(jsonObject.getBool("success")) {
+                if (jsonObject.getBool("success")) {
                     successCount += 1;
                 } else {
                     errorCount += 1;
                     errorDetail.add(jsonObject);
                 }
             }
-            return JSONUtil.createObj()
-                    .set("totalCount", sysUserImportParamList.size())
-                    .set("successCount", successCount)
-                    .set("errorCount", errorCount)
-                    .set("errorDetail", errorDetail);
+            return JSONUtil.createObj().set("totalCount", sysUserImportParamList.size()).set("successCount", successCount).set("errorCount", errorCount).set("errorDetail", errorDetail);
         } catch (Exception e) {
             log.error(">>> 用户导入失败：", e);
             throw new CommonException("用户导入失败");
@@ -1061,7 +986,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         String orgFullName = sysUserImportParam.getOrgName();
         String positionFullName = sysUserImportParam.getPositionName();
         // 校验必填参数
-        if(ObjectUtil.hasEmpty(account, name, orgFullName, positionFullName)) {
+        if (ObjectUtil.hasEmpty(account, name, orgFullName, positionFullName)) {
             return JSONUtil.createObj().set("index", i + 1).set("success", false).set("msg", "必填字段存在空值");
         } else {
             try {
@@ -1078,7 +1003,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
                 int index = CollStreamUtil.toList(allUserList, SysUser::getAccount).indexOf(account);
                 SysUser sysUser = new SysUser();
                 boolean isAdd = false;
-                if(index == -1) {
+                if (index == -1) {
                     isAdd = true;
                 } else {
                     sysUser = allUserList.get(index);
@@ -1089,40 +1014,34 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
                 String email = sysUserImportParam.getEmail();
 
                 // 判断手机号是否跟系统现有的重复
-                if(ObjectUtil.isNotEmpty(phone)) {
-                    if(isAdd) {
-                        boolean repeatPhone = allUserList.stream().anyMatch(tempSysUser -> ObjectUtil
-                                .isNotEmpty(tempSysUser.getPhone()) && tempSysUser.getPhone().equals(phone));
-                        if(repeatPhone) {
+                if (ObjectUtil.isNotEmpty(phone)) {
+                    if (isAdd) {
+                        boolean repeatPhone = allUserList.stream().anyMatch(tempSysUser -> ObjectUtil.isNotEmpty(tempSysUser.getPhone()) && tempSysUser.getPhone().equals(phone));
+                        if (repeatPhone) {
                             // 新增用户手机号重复则不导入该手机号
                             sysUserImportParam.setPhone(null);
                         }
                     } else {
                         String finalExistUserId = sysUser.getId();
-                        boolean repeatPhone = allUserList.stream().anyMatch(tempSysUser -> ObjectUtil
-                                .isNotEmpty(tempSysUser.getPhone()) && tempSysUser.getPhone()
-                                .equals(phone) && !tempSysUser.getId().equals(finalExistUserId));
-                        if(repeatPhone) {
+                        boolean repeatPhone = allUserList.stream().anyMatch(tempSysUser -> ObjectUtil.isNotEmpty(tempSysUser.getPhone()) && tempSysUser.getPhone().equals(phone) && !tempSysUser.getId().equals(finalExistUserId));
+                        if (repeatPhone) {
                             // 更新用户手机号重复则使用原手机号
                             sysUser.setPhone(sysUser.getPhone());
                         }
                     }
                 }
                 // 判断邮箱是否跟系统现有的重复
-                if(ObjectUtil.isNotEmpty(email)) {
-                    if(isAdd) {
-                        boolean repeatEmail = allUserList.stream().anyMatch(tempSysUser -> ObjectUtil
-                                .isNotEmpty(tempSysUser.getEmail()) && tempSysUser.getEmail().equals(email));
-                        if(repeatEmail) {
+                if (ObjectUtil.isNotEmpty(email)) {
+                    if (isAdd) {
+                        boolean repeatEmail = allUserList.stream().anyMatch(tempSysUser -> ObjectUtil.isNotEmpty(tempSysUser.getEmail()) && tempSysUser.getEmail().equals(email));
+                        if (repeatEmail) {
                             // 新增邮箱重复则不导入该邮箱
                             sysUserImportParam.setEmail(null);
                         }
                     } else {
                         String finalExistUserId = sysUser.getId();
-                        boolean repeatEmail = allUserList.stream().anyMatch(tempSysUser -> ObjectUtil
-                                .isNotEmpty(tempSysUser.getEmail()) && tempSysUser.getEmail()
-                                .equals(email) && !tempSysUser.getId().equals(finalExistUserId));
-                        if(repeatEmail) {
+                        boolean repeatEmail = allUserList.stream().anyMatch(tempSysUser -> ObjectUtil.isNotEmpty(tempSysUser.getEmail()) && tempSysUser.getEmail().equals(email) && !tempSysUser.getId().equals(finalExistUserId));
+                        if (repeatEmail) {
                             // 更新用户手机号重复则使用原邮箱
                             sysUser.setEmail(sysUser.getEmail());
                         }
@@ -1140,7 +1059,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
                 sysUser.setPositionName(positionName);
 
                 // 发布事件
-                if(isAdd) {
+                if (isAdd) {
                     // 设置id
                     sysUser.setId(IdWorker.getIdStr());
                     // 设置默认头像
@@ -1181,13 +1100,11 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         File tempFile = null;
         try {
             QueryWrapper<SysUser> queryWrapper = new QueryWrapper<SysUser>().checkSqlInjection();
-            if(ObjectUtil.isNotEmpty(sysUserExportParam.getUserIds())) {
+            if (ObjectUtil.isNotEmpty(sysUserExportParam.getUserIds())) {
                 queryWrapper.lambda().in(SysUser::getId, StrUtil.split(sysUserExportParam.getUserIds(), StrUtil.COMMA));
             } else {
                 if (ObjectUtil.isNotEmpty(sysUserExportParam.getSearchKey())) {
-                    queryWrapper.lambda().and(q -> q.like(SysUser::getAccount, sysUserExportParam.getSearchKey())
-                            .or().like(SysUser::getName, sysUserExportParam.getSearchKey())
-                            .or().like(SysUser::getPhone, sysUserExportParam.getSearchKey()));
+                    queryWrapper.lambda().and(q -> q.like(SysUser::getAccount, sysUserExportParam.getSearchKey()).or().like(SysUser::getName, sysUserExportParam.getSearchKey()).or().like(SysUser::getPhone, sysUserExportParam.getSearchKey()));
                 }
                 if (ObjectUtil.isNotEmpty(sysUserExportParam.getUserStatus())) {
                     queryWrapper.lambda().eq(SysUser::getUserStatus, sysUserExportParam.getUserStatus());
@@ -1195,27 +1112,23 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
             }
             String fileName = "SNOWY系统B端用户信息清单.xlsx";
             List<SysUser> sysUserList = this.list(queryWrapper);
-            if(ObjectUtil.isEmpty(sysUserList)) {
+            if (ObjectUtil.isEmpty(sysUserList)) {
                 throw new CommonException("无数据可导出");
             }
             transService.transBatch(sysUserList);
             sysUserList = CollectionUtil.sort(sysUserList, Comparator.comparing(SysUser::getOrgId));
-            List<SysUserExportResult> sysUserExportResultList = sysUserList.stream()
-                    .map(sysUser -> {
-                        SysUserExportResult sysUserExportResult = new SysUserExportResult();
-                        BeanUtil.copyProperties(sysUser, sysUserExportResult);
-                        sysUserExportResult.setGroupName(ObjectUtil.isNotEmpty(sysUserExportResult.getOrgName())?
-                                sysUserExportResult.getOrgName():"无组织");
-                        // 状态枚举转为文字
-                        sysUserExportResult.setUserStatus(sysUserExportResult.getUserStatus()
-                                .equalsIgnoreCase(SysUserStatusEnum.ENABLE.getValue())?"正常":"停用");
-                        // 将base64转为byte数组
-                        if (ObjectUtil.isNotEmpty(sysUser.getAvatar())) {
-                            sysUserExportResult.setAvatar(ImgUtil.toBytes(ImgUtil.toImage(StrUtil
-                                    .split(sysUser.getAvatar(), StrUtil.COMMA).get(1)), ImgUtil.IMAGE_TYPE_PNG));
-                        }
-                        return sysUserExportResult;
-                    }).collect(Collectors.toList());
+            List<SysUserExportResult> sysUserExportResultList = sysUserList.stream().map(sysUser -> {
+                SysUserExportResult sysUserExportResult = new SysUserExportResult();
+                BeanUtil.copyProperties(sysUser, sysUserExportResult);
+                sysUserExportResult.setGroupName(ObjectUtil.isNotEmpty(sysUserExportResult.getOrgName()) ? sysUserExportResult.getOrgName() : "无组织");
+                // 状态枚举转为文字
+                sysUserExportResult.setUserStatus(sysUserExportResult.getUserStatus().equalsIgnoreCase(SysUserStatusEnum.ENABLE.getValue()) ? "正常" : "停用");
+                // 将base64转为byte数组
+                if (ObjectUtil.isNotEmpty(sysUser.getAvatar())) {
+                    sysUserExportResult.setAvatar(ImgUtil.toBytes(ImgUtil.toImage(StrUtil.split(sysUser.getAvatar(), StrUtil.COMMA).get(1)), ImgUtil.IMAGE_TYPE_PNG));
+                }
+                return sysUserExportResult;
+            }).collect(Collectors.toList());
             // 创建临时文件
             tempFile = FileUtil.file(FileUtil.getTmpDir() + FileUtil.FILE_SEPARATOR + fileName);
 
@@ -1251,8 +1164,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
             contentWriteCellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
 
             // 这个策略是 头是头的样式 内容是内容的样式 其他的策略可以自己实现
-            HorizontalCellStyleStrategy horizontalCellStyleStrategy = new HorizontalCellStyleStrategy(headWriteCellStyle,
-                    contentWriteCellStyle);
+            HorizontalCellStyleStrategy horizontalCellStyleStrategy = new HorizontalCellStyleStrategy(headWriteCellStyle, contentWriteCellStyle);
 
             // 写excel
             EasyExcel.write(tempFile.getPath(), SysUserExportResult.class)
@@ -1261,8 +1173,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
                     // 自动列宽
                     .registerWriteHandler(new LongestMatchColumnWidthStyleStrategy())
                     // 机构分组合并单元格
-                    .registerWriteHandler(new CommonExcelCustomMergeStrategy(sysUserExportResultList.stream().map(SysUserExportResult::getGroupName)
-                            .collect(Collectors.toList()), 0))
+                    .registerWriteHandler(new CommonExcelCustomMergeStrategy(sysUserExportResultList.stream().map(SysUserExportResult::getGroupName).collect(Collectors.toList()), 0))
                     // 设置第一行字体
                     .registerWriteHandler(new CellWriteHandler() {
                         @Override
@@ -1270,7 +1181,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
                             WriteCellData<?> cellData = context.getFirstCellData();
                             WriteCellStyle writeCellStyle = cellData.getOrCreateStyle();
                             Integer rowIndex = context.getRowIndex();
-                            if(rowIndex == 0) {
+                            if (rowIndex == 0) {
                                 WriteFont headWriteFont = new WriteFont();
                                 headWriteFont.setFontName("宋体");
                                 headWriteFont.setBold(true);
@@ -1283,7 +1194,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
                     .registerWriteHandler(new AbstractRowHeightStyleStrategy() {
                         @Override
                         protected void setHeadColumnHeight(Row row, int relativeRowIndex) {
-                            if(relativeRowIndex == 0) {
+                            if (relativeRowIndex == 0) {
                                 // 表头第一行
                                 row.setHeightInPoints(34);
                             } else {
@@ -1291,14 +1202,13 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
                                 row.setHeightInPoints(30);
                             }
                         }
+
                         @Override
                         protected void setContentColumnHeight(Row row, int relativeRowIndex) {
                             // 内容行
                             row.setHeightInPoints(20);
                         }
-                    })
-                    .sheet("用户信息")
-                    .doWrite(sysUserExportResultList);
+                    }).sheet("用户信息").doWrite(sysUserExportResultList);
             CommonDownloadUtil.download(tempFile, response);
         } catch (Exception e) {
             log.error(">>> 用户导出失败：", e);
@@ -1318,25 +1228,23 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
             // 读取模板流
             InputStream inputStream = POICacheManager.getFile("userExportTemplate.docx");
             // 创建一个临时模板
-            destTemplateFile = FileUtil.writeFromStream(inputStream, FileUtil.file(FileUtil.getTmpDir() +
-                    File.separator + "userExportTemplate.docx"));
+            destTemplateFile = FileUtil.writeFromStream(inputStream, FileUtil.file(FileUtil.getTmpDir() + File.separator + "userExportTemplate.docx"));
             // 构造填充的参数
             Map<String, Object> map = BeanUtil.beanToMap(sysUser);
             String avatarBase64;
-            if(ObjectUtil.isNotEmpty(sysUser.getAvatar())) {
+            if (ObjectUtil.isNotEmpty(sysUser.getAvatar())) {
                 avatarBase64 = sysUser.getAvatar();
             } else {
                 avatarBase64 = CommonAvatarUtil.generateImg(sysUser.getName());
             }
             // 头像
-            ImageEntity imageEntity = new ImageEntity(ImgUtil.toBytes(ImgUtil.toImage(StrUtil
-                    .split(avatarBase64, StrUtil.COMMA).get(1)), ImgUtil.IMAGE_TYPE_PNG), 120, 160);
+            ImageEntity imageEntity = new ImageEntity(ImgUtil.toBytes(ImgUtil.toImage(StrUtil.split(avatarBase64, StrUtil.COMMA).get(1)), ImgUtil.IMAGE_TYPE_PNG), 120, 160);
             map.put("avatar", imageEntity);
-            if(ObjectUtil.isNotEmpty(sysUser.getBirthday())) {
+            if (ObjectUtil.isNotEmpty(sysUser.getBirthday())) {
                 try {
                     // 年龄
                     long age = DateUtil.betweenYear(DateUtil.parseDate(sysUser.getBirthday()), DateTime.now(), true);
-                    if(age != 0) {
+                    if (age != 0) {
                         map.put("age", age + "岁");
                     }
                 } catch (Exception ignored) {
@@ -1359,10 +1267,10 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
             CommonResponseUtil.renderError(response, "导出失败");
         } finally {
             // 删除临时文件
-            if(ObjectUtil.isNotEmpty(destTemplateFile)) {
+            if (ObjectUtil.isNotEmpty(destTemplateFile)) {
                 FileUtil.del(destTemplateFile);
             }
-            if(ObjectUtil.isNotEmpty(resultFile)) {
+            if (ObjectUtil.isNotEmpty(resultFile)) {
                 FileUtil.del(resultFile);
             }
         }
@@ -1432,9 +1340,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
     @Override
     public Page<SysUser> getAllUserSelectorList() {
-        return this.page(CommonPageRequest.defaultPage(), new LambdaQueryWrapper<SysUser>().select(SysUser::getId,
-                SysUser::getAvatar, SysUser::getOrgId, SysUser::getPositionId, SysUser::getAccount, SysUser::getName,
-                SysUser::getSortCode, SysUser::getGender, SysUser::getEntryDate).orderByAsc(SysUser::getSortCode));
+        return this.page(CommonPageRequest.defaultPage(), new LambdaQueryWrapper<SysUser>().select(SysUser::getId, SysUser::getAvatar, SysUser::getOrgId, SysUser::getPositionId, SysUser::getAccount, SysUser::getName, SysUser::getSortCode, SysUser::getGender, SysUser::getEntryDate).orderByAsc(SysUser::getSortCode));
     }
 
     /* ====用户部分所需要用到的选择器==== */
@@ -1442,9 +1348,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     @Override
     public List<Tree<String>> orgTreeSelector() {
         List<SysOrg> sysOrgList = sysOrgService.getAllOrgList();
-        List<TreeNode<String>> treeNodeList = sysOrgList.stream().map(sysOrg ->
-                        new TreeNode<>(sysOrg.getId(), sysOrg.getParentId(), sysOrg.getName(), sysOrg.getSortCode()))
-                .collect(Collectors.toList());
+        List<TreeNode<String>> treeNodeList = sysOrgList.stream().map(sysOrg -> new TreeNode<>(sysOrg.getId(), sysOrg.getParentId(), sysOrg.getName(), sysOrg.getSortCode())).collect(Collectors.toList());
         return TreeUtil.build(treeNodeList, "0");
     }
 
@@ -1452,8 +1356,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     public Page<SysOrg> orgListSelector(SysUserSelectorOrgListParam sysUserSelectorOrgListParam) {
         LambdaQueryWrapper<SysOrg> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         // 查询部分字段
-        lambdaQueryWrapper.select(SysOrg::getId, SysOrg::getParentId, SysOrg::getName,
-                SysOrg::getCategory, SysOrg::getSortCode);
+        lambdaQueryWrapper.select(SysOrg::getId, SysOrg::getParentId, SysOrg::getName, SysOrg::getCategory, SysOrg::getSortCode);
         if (ObjectUtil.isNotEmpty(sysUserSelectorOrgListParam.getParentId())) {
             lambdaQueryWrapper.eq(SysOrg::getParentId, sysUserSelectorOrgListParam.getParentId());
         }
@@ -1468,8 +1371,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     public Page<SysPosition> positionSelector(SysUserSelectorPositionParam sysUserSelectorPositionParam) {
         LambdaQueryWrapper<SysPosition> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         // 查询部分字段
-        lambdaQueryWrapper.select(SysPosition::getId, SysPosition::getOrgId, SysPosition::getName,
-                SysPosition::getCategory, SysPosition::getSortCode);
+        lambdaQueryWrapper.select(SysPosition::getId, SysPosition::getOrgId, SysPosition::getName, SysPosition::getCategory, SysPosition::getSortCode);
         if (ObjectUtil.isNotEmpty(sysUserSelectorPositionParam.getOrgId())) {
             lambdaQueryWrapper.eq(SysPosition::getOrgId, sysUserSelectorPositionParam.getOrgId());
         }
@@ -1483,8 +1385,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     @Override
     public Page<SysRole> roleSelector(SysUserSelectorRoleParam sysUserSelectorRoleParam) {
         LambdaQueryWrapper<SysRole> lambdaQueryWrapper = new LambdaQueryWrapper<>();
-        lambdaQueryWrapper.select(SysRole::getId, SysRole::getOrgId, SysRole::getName,
-                SysRole::getCategory, SysRole::getSortCode);
+        lambdaQueryWrapper.select(SysRole::getId, SysRole::getOrgId, SysRole::getName, SysRole::getCategory, SysRole::getSortCode);
         if (ObjectUtil.isNotEmpty(sysUserSelectorRoleParam.getOrgId())) {
             lambdaQueryWrapper.eq(SysRole::getOrgId, sysUserSelectorRoleParam.getOrgId());
         }
@@ -1502,16 +1403,14 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     public Page<SysUser> userSelector(SysUserSelectorUserParam sysUserSelectorUserParam) {
         LambdaQueryWrapper<SysUser> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         // 只查询部分字段
-        lambdaQueryWrapper.select(SysUser::getId, SysUser::getAvatar, SysUser::getOrgId, SysUser::getPositionId, SysUser::getAccount,
-                SysUser::getName, SysUser::getSortCode, SysUser::getGender, SysUser::getEntryDate);
+        lambdaQueryWrapper.select(SysUser::getId, SysUser::getAvatar, SysUser::getOrgId, SysUser::getPositionId, SysUser::getAccount, SysUser::getName, SysUser::getSortCode, SysUser::getGender, SysUser::getEntryDate);
         // 如果查询条件为空，则直接查询
-        if(ObjectUtil.isAllEmpty(sysUserSelectorUserParam.getOrgId(), sysUserSelectorUserParam.getSearchKey())) {
+        if (ObjectUtil.isAllEmpty(sysUserSelectorUserParam.getOrgId(), sysUserSelectorUserParam.getSearchKey())) {
             return this.getAllUserSelectorList();
         } else {
             if (ObjectUtil.isNotEmpty(sysUserSelectorUserParam.getOrgId())) {
                 // 如果组织id不为空，则查询该组织及其子组织下的所有人
-                List<String> childOrgIdList = CollStreamUtil.toList(sysOrgService.getChildListById(sysOrgService
-                        .getAllOrgList(), sysUserSelectorUserParam.getOrgId(), true), SysOrg::getId);
+                List<String> childOrgIdList = CollStreamUtil.toList(sysOrgService.getChildListById(sysOrgService.getAllOrgList(), sysUserSelectorUserParam.getOrgId(), true), SysOrg::getId);
                 if (ObjectUtil.isNotEmpty(childOrgIdList)) {
                     lambdaQueryWrapper.in(SysUser::getOrgId, childOrgIdList);
                 } else {
@@ -1546,8 +1445,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         }
         LambdaQueryWrapper<SysOrg> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         // 查询部分字段
-        lambdaQueryWrapper.select(SysOrg::getId, SysOrg::getParentId, SysOrg::getName, SysOrg::getCategory, SysOrg::getSortCode)
-                .in(SysOrg::getId, sysUserIdListParam.getIdList()).orderByAsc(SysOrg::getSortCode);
+        lambdaQueryWrapper.select(SysOrg::getId, SysOrg::getParentId, SysOrg::getName, SysOrg::getCategory, SysOrg::getSortCode).in(SysOrg::getId, sysUserIdListParam.getIdList()).orderByAsc(SysOrg::getSortCode);
         return sysOrgService.list(lambdaQueryWrapper);
     }
 
@@ -1558,9 +1456,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         }
         LambdaQueryWrapper<SysUser> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         // 只查询部分字段
-        lambdaQueryWrapper.select(SysUser::getId, SysUser::getOrgId, SysUser::getAvatar, SysUser::getAccount, SysUser::getName,
-                        SysUser::getSortCode, SysUser::getSignature)
-                .in(SysUser::getId, sysUserIdListParam.getIdList()).orderByAsc(SysUser::getSortCode);
+        lambdaQueryWrapper.select(SysUser::getId, SysUser::getOrgId, SysUser::getAvatar, SysUser::getAccount, SysUser::getName, SysUser::getSortCode, SysUser::getSignature).in(SysUser::getId, sysUserIdListParam.getIdList()).orderByAsc(SysUser::getSortCode);
         return this.list(lambdaQueryWrapper);
     }
 
@@ -1571,9 +1467,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         }
         LambdaQueryWrapper<SysPosition> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         // 查询部分字段
-        lambdaQueryWrapper.select(SysPosition::getId, SysPosition::getOrgId, SysPosition::getName,
-                        SysPosition::getCategory, SysPosition::getSortCode)
-                .in(SysPosition::getId, sysUserIdListParam.getIdList()).orderByAsc(SysPosition::getSortCode);
+        lambdaQueryWrapper.select(SysPosition::getId, SysPosition::getOrgId, SysPosition::getName, SysPosition::getCategory, SysPosition::getSortCode).in(SysPosition::getId, sysUserIdListParam.getIdList()).orderByAsc(SysPosition::getSortCode);
         return sysPositionService.list(lambdaQueryWrapper);
     }
 
@@ -1584,9 +1478,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         }
         LambdaQueryWrapper<SysRole> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         // 查询部分字段
-        lambdaQueryWrapper.select(SysRole::getId, SysRole::getOrgId, SysRole::getName,
-                        SysRole::getCategory, SysRole::getSortCode)
-                .in(SysRole::getId, sysUserIdListParam.getIdList()).orderByAsc(SysRole::getSortCode);
+        lambdaQueryWrapper.select(SysRole::getId, SysRole::getOrgId, SysRole::getName, SysRole::getCategory, SysRole::getSortCode).in(SysRole::getId, sysUserIdListParam.getIdList()).orderByAsc(SysRole::getSortCode);
         return sysRoleService.list(lambdaQueryWrapper);
     }
 
@@ -1597,8 +1489,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         }
         LambdaQueryWrapper<SysGroup> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         // 查询部分字段
-        lambdaQueryWrapper.select(SysGroup::getId, SysGroup::getName, SysGroup::getRemark, SysGroup::getSortCode)
-                .in(SysGroup::getId, sysUserGroupIdListParam.getIdList()).orderByAsc(SysGroup::getSortCode);
+        lambdaQueryWrapper.select(SysGroup::getId, SysGroup::getName, SysGroup::getRemark, SysGroup::getSortCode).in(SysGroup::getId, sysUserGroupIdListParam.getIdList()).orderByAsc(SysGroup::getSortCode);
         return sysGroupService.list(lambdaQueryWrapper);
     }
 
