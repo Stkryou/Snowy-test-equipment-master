@@ -25,14 +25,25 @@
                     />
                 </a-space>
             </template>
+            
             <template #bodyCell="{ column, record }">
+                <template v-if="column.dataIndex === 'image'">
+					<div v-if="record.image">
+						<a-image :src="record.image" style="width: 30px; height: 30px" />
+					</div>
+					<span v-else>未上传</span>
+				</template>
+                <template v-if="column.dataIndex === 'currentState'">
+					<span v-if="record.currentState === '1'">行政负责人审批中</span>
+					<span v-if="record.currentState === '2'">总经理审批中</span>
+					<span v-if="record.currentState === '3'">审批完结</span>
+				</template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
-                        <a @click="formRef.onOpen(record)" v-if="hasPerm('bizOfficialEdit') && record.additionOrReview == '新增'"> 编辑</a>
-                        <a @click="formRef.onOpen(record)" v-if="hasPerm('bizOfficialEdit') && record.additionOrReview != '新增'">审批</a>
-                        <a-divider type="vertical" v-if="hasPerm(['bizOfficialEdit', 'bizOfficialDelete'], 'and')" />
+                        <a @click="formRef.onOpen(record)" v-if="hasPerm('bizOfficialEdit') && userInfo.positionName != '总经理' && userInfo.positionName != '行政负责人'"> 编辑</a>
+                        <a @click="detailRef.onOpen(record.id)" v-if="hasPerm('bizOfficialEdit') && (userInfo.positionName == '总经理' || userInfo.positionName == '行政负责人')">审批</a>
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteBizOfficial(record)">
-                            <a-button type="link" danger size="small" v-if="hasPerm('bizOfficialDelete')">删除</a-button>
+                            <a-button type="link" danger size="small" v-if="hasPerm('bizOfficialDelete') && userInfo.positionName != '总经理' && userInfo.positionName != '行政负责人'">删除</a-button>
                         </a-popconfirm>
                     </a-space>
                 </template>
@@ -40,14 +51,25 @@
         </s-table>
     </a-card>
     <Form ref="formRef" @successful="tableRef.refresh(true)" />
+    <detail ref="detailRef" @successful="tableRef.refresh(true)" />
 </template>
 
 <script setup name="official">
- 
-    import tool from '@/utils/tool'
-    import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
     import bizOfficialApi from '@/api/biz/bizOfficialApi'
+    import { globalStore } from '@/store'
+    import Detail from './detail.vue'
+    const detailRef = ref()
+    const store = globalStore()
+    const userInfo = computed(() => {
+		if (store.userInfo) {
+			return store.userInfo
+		} else {
+			return {
+				positionName: ''
+			}
+		}
+	})
     const tableRef = ref()
     const formRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
@@ -74,7 +96,7 @@
         },
         {
             title: '创建人',            
-            dataIndex: 'createUser',
+            dataIndex: 'userName',
             align:'center'
         },
         {

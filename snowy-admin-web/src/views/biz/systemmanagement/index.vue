@@ -16,22 +16,26 @@
                         <template #icon><plus-outlined /></template>
                         新增
                     </a-button>
-                    <xn-batch-button
-                        v-if="hasPerm('bizSystemManagementBatchDelete')"
-                        buttonName="批量删除"
-                        icon="DeleteOutlined"
-                        :selectedRowKeys="selectedRowKeys"
-                        @batchCallBack="deleteBatchBizSystemManagement"
-                    />
                 </a-space>
             </template>
             <template #bodyCell="{ column, record }">
+                 <template v-if="column.dataIndex === 'image'">
+					<div v-if="record.image">
+						<a-image :src="record.image" style="width: 30px; height: 30px" />
+					</div>
+					<span v-else>未上传</span>
+				</template>
+                <template v-if="column.dataIndex === 'currentState'">
+					<span v-if="record.currentState === '1'">行政负责人审批中</span>
+					<span v-if="record.currentState === '2'">总经理审批中</span>
+					<span v-if="record.currentState === '3'">审批完结</span>
+				</template>
                 <template v-if="column.dataIndex === 'action'">
                     <a-space>
-                        <a @click="formRef.onOpen(record)" v-if="hasPerm('bizSystemManagementEdit')">编辑</a>
-                        <a-divider type="vertical" v-if="hasPerm(['bizSystemManagementEdit', 'bizSystemManagementDelete'], 'and')" />
+                         <a @click="formRef.onOpen(record)" v-if="hasPerm('bizSystemManagementEdit') && userInfo.positionName != '总经理' && userInfo.positionName != '行政负责人'"> 编辑</a>
+                        <a @click="detailRef.onOpen(record.id)" v-if="hasPerm('bizSystemManagementEdit') && (userInfo.positionName == '总经理' || userInfo.positionName == '行政负责人')">审批</a>
                         <a-popconfirm title="确定要删除吗？" @confirm="deleteBizSystemManagement(record)">
-                            <a-button type="link" danger size="small" v-if="hasPerm('bizSystemManagementDelete')">删除</a-button>
+                            <a-button type="link" danger size="small" v-if="hasPerm('bizSystemManagementDelete') && userInfo.positionName != '总经理' && userInfo.positionName != '行政负责人'">删除</a-button>
                         </a-popconfirm>
                     </a-space>
                 </template>
@@ -39,16 +43,27 @@
         </s-table>
     </a-card>
     <Form ref="formRef" @successful="tableRef.refresh(true)" />
+    <detail ref="detailRef" @successful="tableRef.refresh(true)" />
 </template>
 
 <script setup name="systemmanagement">
- 
-    import tool from '@/utils/tool'
-    import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
     import bizSystemManagementApi from '@/api/biz/bizSystemManagementApi'
+    import Detail from './detail.vue'
+    import { globalStore } from '@/store'
     const tableRef = ref()
     const formRef = ref()
+    const detailRef = ref()
+    const store = globalStore()
+    const userInfo = computed(() => {
+		if (store.userInfo) {
+			return store.userInfo
+		} else {
+			return {
+				positionName: ''
+			}
+		}
+	})
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
     const columns = [
         {
@@ -62,23 +77,8 @@
             align:'center'
         },
         {
-            title: '内容',            
-            dataIndex: 'content',
-            align:'center'
-        },
-        {
-            title: '用户名称',            
-            dataIndex: 'userName',
-            align:'center'
-        },
-        {
-            title: '当前状态',            
+            title: '审批进度',            
             dataIndex: 'currentState',
-            align:'center'
-        },
-        {
-            title: '新增/审查',            
-            dataIndex: 'additionOrReview',
             align:'center'
         },
         {
@@ -87,8 +87,13 @@
             align:'center'
         },
         {
-            title: '扩展信息',            
-            dataIndex: 'extJson',
+            title: '创建人',            
+            dataIndex: 'userName',
+            align:'center'
+        },
+        {
+            title: '创建时间',            
+            dataIndex: 'createTime',
             align:'center'
         },
     ]

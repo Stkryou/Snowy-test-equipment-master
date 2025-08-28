@@ -24,5 +24,9 @@ export default {
 	// 获取制度管理详情
 	bizSystemManagementDetail(data) {
 		return request('detail', data, 'get')
-	}
+	},
+	// 审批
+	bizOfficialchangeStatus(data) {
+		return request('changeStatus', data, 'post')
+	},
 }
