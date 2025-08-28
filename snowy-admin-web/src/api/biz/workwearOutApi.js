@@ -24,5 +24,17 @@ export default {
 	// 获取工装出库详情
 	workwearOutDetail(data) {
 		return request('detail', data, 'get')
+	},
+	//获取工装出库数量统计
+	getWorkwearNameAndCount(data) {
+		return request('getWorkwearNameAndCount', data, 'get')
+	},
+	// 获取月度出库数量统计
+	getWorkwearNameAndCountByMonth(data) {
+		return request('getWorkwearNameAndCountByMonth', data, 'get')
+	},
+	//获取工装出库报表
+	getWorkwearOutCollectionParam(data){
+		return request('getWorkwearOutCollectionParam', data, 'get')
 	}
 }
