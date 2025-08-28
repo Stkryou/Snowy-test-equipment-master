@@ -24,5 +24,9 @@ export default {
 	// 获取发文管理详情
 	bizOfficialDetail(data) {
 		return request('detail', data, 'get')
-	}
+	},
+	// 审批
+	bizOfficialchangeStatus(data) {
+		return request('changeStatus', data, 'post')
+	},
 }

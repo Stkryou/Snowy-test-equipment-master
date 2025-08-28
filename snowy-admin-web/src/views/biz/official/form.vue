@@ -36,7 +36,7 @@
 		</a-form>
 		<template #footer>
 			<a-button style="margin-right: 8px" @click="onClose">关闭</a-button>
-			<a-button type="primary" @click="onSubmit" :loading="submitLoading">{{formData.additionOrReview == '新增' ? '保存' : '审核'}}</a-button>
+			<a-button type="primary" @click="onSubmit" :loading="submitLoading">保存</a-button>
 		</template>
 	</xn-form-container>
 </template>
@@ -45,7 +45,9 @@
 	import tool from '@/utils/tool'
 	import { cloneDeep } from 'lodash-es'
 	import { required } from '@/utils/formRules'
-	 import bizOfficialApi from '@/api/biz/bizOfficialApi'
+    import bizOfficialApi from '@/api/biz/bizOfficialApi'
+    import { globalStore } from '@/store'
+    const store = globalStore()
 	// 抽屉状态
 	const open = ref(false)
 	const emit = defineEmits({ successful: null })
@@ -53,9 +55,6 @@
 	// 表单数据
 	const formData = ref({})
 	const submitLoading = ref(false)
-	const typeOptions = ref([])
-	const placeOptions = ref([])
-	const statusOptions = ref([])
 	// 打开抽屉
 	const onOpen = (record) => {
 		open.value = true
@@ -83,8 +82,7 @@
 		formRef.value.validate().then(() => {
             submitLoading.value = true
             const formDataParam = cloneDeep(formData.value)
-			bizOfficialApi
-				.bizOfficialSubmitForm(formDataParam, formDataParam.id)
+			bizOfficialApi.bizOfficialSubmitForm(formDataParam, formDataParam.id)
 				.then(() => {
 					onClose()
 					emit('successful')
