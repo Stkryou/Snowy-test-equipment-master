@@ -190,7 +190,7 @@ public class GlobalConfigure implements WebMvcConfigurer {
             /*有人Iot*/
             "/youren/*",
             /*方度*/
-            "/fangdu/*",
+            "/fangdu/*"
 
     };
 
