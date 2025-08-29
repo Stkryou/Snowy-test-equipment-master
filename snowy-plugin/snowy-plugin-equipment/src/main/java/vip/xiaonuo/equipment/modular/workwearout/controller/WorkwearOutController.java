@@ -24,16 +24,14 @@ import org.springframework.web.bind.annotation.RestController;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.equipment.modular.workwearout.entity.WorkwearOut;
-import vip.xiaonuo.equipment.modular.workwearout.param.WorkwearOutAddParam;
-import vip.xiaonuo.equipment.modular.workwearout.param.WorkwearOutEditParam;
-import vip.xiaonuo.equipment.modular.workwearout.param.WorkwearOutIdParam;
-import vip.xiaonuo.equipment.modular.workwearout.param.WorkwearOutPageParam;
+import vip.xiaonuo.equipment.modular.workwearout.param.*;
 import vip.xiaonuo.equipment.modular.workwearout.service.WorkwearOutService;
 
 import jakarta.annotation.Resource;
 import javax.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 工装出库控制器
@@ -120,5 +118,27 @@ public class WorkwearOutController {
     public CommonResult<WorkwearOut> detail(@Valid WorkwearOutIdParam workwearOutIdParam) {
         return CommonResult.data(workwearOutService.detail(workwearOutIdParam));
     }
+
+    @Operation(summary = "获取工装出库数量统计")
+    @SaCheckPermission("/equipment/workwearout/getWorkwearNameAndCount")
+    @GetMapping("/equipment/workwearout/getWorkwearNameAndCount")
+    public CommonResult<List<Map<String, Object>>> detail() {
+        return CommonResult.data(workwearOutService.getWorkwearNameAndCount());
+    }
+
+    @Operation(summary = "获取工装出库数量统计根据月")
+    @SaCheckPermission("/equipment/workwearout/getWorkwearNameAndCountByMonth")
+    @GetMapping("/equipment/workwearout/getWorkwearNameAndCountByMonth")
+    public CommonResult<List<Map<String, Object>>> getWorkwearNameAndCountByMonth() {
+        return CommonResult.data(workwearOutService.getWorkwearNameAndCountByMonth());
+    }
+
+    @Operation(summary = "获取工装出库数据")
+    @SaCheckPermission("/equipment/workwearout/getWorkwearNameAndCountByMonth")
+    @GetMapping("/equipment/workwearout/getWorkwearOutCollectionParam")
+    public CommonResult<List<WorkwearOutCollectionParam>> getWorkwearOutCollectionParam() {
+        return CommonResult.data(workwearOutService.getWorkwearOutCollectionParam());
+    }
+
 
 }

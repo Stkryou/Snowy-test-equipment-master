@@ -15,12 +15,10 @@ package vip.xiaonuo.equipment.modular.workwearout.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import vip.xiaonuo.equipment.modular.workwearout.entity.WorkwearOut;
-import vip.xiaonuo.equipment.modular.workwearout.param.WorkwearOutAddParam;
-import vip.xiaonuo.equipment.modular.workwearout.param.WorkwearOutEditParam;
-import vip.xiaonuo.equipment.modular.workwearout.param.WorkwearOutIdParam;
-import vip.xiaonuo.equipment.modular.workwearout.param.WorkwearOutPageParam;
+import vip.xiaonuo.equipment.modular.workwearout.param.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 工装出库Service接口
@@ -79,5 +77,13 @@ public interface WorkwearOutService extends IService<WorkwearOut> {
     WorkwearOut queryEntity(String id);
 
     String getOutNumber(String prefix);
+
+    String getWorkwearNameByWearId(String wearId);
+
+    List<Map<String, Object>>getWorkwearNameAndCount();
+
+    List<Map<String, Object>>getWorkwearNameAndCountByMonth();
+
+    List<WorkwearOutCollectionParam> getWorkwearOutCollectionParam();
 
 }

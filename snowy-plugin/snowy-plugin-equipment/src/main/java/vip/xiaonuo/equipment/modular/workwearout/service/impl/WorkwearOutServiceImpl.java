@@ -19,6 +19,7 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
@@ -26,15 +27,18 @@ import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.equipment.modular.equipmentbackpartsout.entity.EquipmentBackPartsOut;
 import vip.xiaonuo.equipment.modular.workwearin.entity.WorkwearIn;
+import vip.xiaonuo.equipment.modular.workwearledger.entity.WorkwearLedger;
+import vip.xiaonuo.equipment.modular.workwearledger.mapper.WorkwearLedgerMapper;
 import vip.xiaonuo.equipment.modular.workwearout.entity.WorkwearOut;
 import vip.xiaonuo.equipment.modular.workwearout.mapper.WorkwearOutMapper;
-import vip.xiaonuo.equipment.modular.workwearout.param.WorkwearOutAddParam;
-import vip.xiaonuo.equipment.modular.workwearout.param.WorkwearOutEditParam;
-import vip.xiaonuo.equipment.modular.workwearout.param.WorkwearOutIdParam;
-import vip.xiaonuo.equipment.modular.workwearout.param.WorkwearOutPageParam;
+import vip.xiaonuo.equipment.modular.workwearout.param.*;
 import vip.xiaonuo.equipment.modular.workwearout.service.WorkwearOutService;
 
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.YearMonth;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
@@ -47,6 +51,9 @@ import java.util.stream.Collectors;
 @Service
 public class WorkwearOutServiceImpl extends ServiceImpl<WorkwearOutMapper, WorkwearOut> implements WorkwearOutService {
 
+
+    @Resource
+    private WorkwearLedgerMapper workwearLedgerMapper;
 
     @Override
     public Page<WorkwearOut> page(WorkwearOutPageParam workwearOutPageParam) {
@@ -118,6 +125,95 @@ public class WorkwearOutServiceImpl extends ServiceImpl<WorkwearOutMapper, Workw
         }
 
         return number;
+    }
+
+    @Override
+    public String getWorkwearNameByWearId(String wearId) {
+        WorkwearLedger workwearLedger = workwearLedgerMapper.selectById(wearId);
+            return workwearLedger.getName();
+    }
+
+
+    @Override
+    public List<Map<String, Object>> getWorkwearNameAndCount() {
+        QueryWrapper<WorkwearOut> queryWrapper = new QueryWrapper<WorkwearOut>().checkSqlInjection();
+        queryWrapper.select("workwear_id", "SUM(out_count) as out_count");
+        queryWrapper.groupBy("workwear_id");
+
+        List<Map<String, Object>> result = this.listMaps(queryWrapper);
+
+        // 转换结果，只保留name和out_count字段
+        return result.stream()
+                .map(item -> {
+                    String wearId = (String) item.get("workwear_id");
+                    String name = getWorkwearNameByWearId(wearId);
+
+                    return Map.of(
+                            "name", name,
+                            "value", item.get("out_count")
+                    );
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Map<String, Object>> getWorkwearNameAndCountByMonth() {
+        QueryWrapper<WorkwearOut> queryWrapper = new QueryWrapper<WorkwearOut>().checkSqlInjection();
+        queryWrapper.select("workwear_id", "SUM(out_count) as out_count");
+        queryWrapper.groupBy("workwear_id");
+
+        YearMonth currentMonth = YearMonth.now();
+        LocalDateTime startOfMonth = currentMonth.atDay(1).atStartOfDay();
+        LocalDateTime endOfMonth = currentMonth.atEndOfMonth().atTime(LocalTime.MAX);
+
+        queryWrapper.lambda()
+                .ge(WorkwearOut::getCreateTime, startOfMonth)
+                .le(WorkwearOut::getCreateTime, endOfMonth);
+
+        List<Map<String, Object>> result = this.listMaps(queryWrapper);
+
+        // 转换结果，只保留name和out_count字段
+        return result.stream()
+                .map(item -> {
+                    String wearId = (String) item.get("workwear_id");
+                    String name = getWorkwearNameByWearId(wearId);
+
+                    return Map.of(
+                            "name", name,
+                            "value", item.get("out_count")
+                    );
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<WorkwearOutCollectionParam> getWorkwearOutCollectionParam() {
+        try {
+            List<WorkwearOut> workwearOutList = this.list();
+
+            return workwearOutList.stream()
+                    .map(workwearOut -> {
+                        WorkwearOutCollectionParam collectionParam = new WorkwearOutCollectionParam();
+
+                        collectionParam.setOutClerkName(workwearOut.getOutClerkName());
+                        collectionParam.setCreateTime(workwearOut.getCreateTime());
+
+                        String workwearId = workwearOut.getWorkwearId();
+                        if (ObjectUtil.isNotEmpty(workwearId)) {
+                            WorkwearLedger workwearLedger = workwearLedgerMapper.selectById(workwearId);
+                            if (ObjectUtil.isNotEmpty(workwearLedger)) {
+                                collectionParam.setName(workwearLedger.getName());
+                                collectionParam.setNumber(workwearLedger.getNumber());
+                                collectionParam.setSpecification(workwearLedger.getSpecification());
+                            }
+                        }
+
+                        return collectionParam;
+                    })
+                    .collect(Collectors.toList());
+        } catch (Exception e) {
+            throw new CommonException("获取工装出库汇总信息失败: " + e.getMessage());
+        }
     }
 
 }
