@@ -87,6 +87,11 @@
             align:'center'
         },
         {
+            title:'出库时间',
+            dataIndex:"createTime",
+            align:'center'
+        },
+        {
             title: '单位',            
             dataIndex: 'unit',
             align:'center'
