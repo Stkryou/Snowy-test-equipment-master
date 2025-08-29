@@ -45,7 +45,7 @@
 			</template>
 			<template #bodyCell="{ column, record }">
 				<template v-if="column.dataIndex === 'lateFlag'">
-					<a-tag v-if="record.lateFlag === 1" :color="record.lateFlag === 1 ? 'orange' : 'green'">{{
+					<a-tag  :color="record.lateFlag === 1 ? 'orange' : 'green'">{{
 						record.lateFlag === 1 ? '迟到' : '正常'
 					}}</a-tag>
 				</template>
