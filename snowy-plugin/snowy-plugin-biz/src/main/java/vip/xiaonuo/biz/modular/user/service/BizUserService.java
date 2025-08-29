@@ -207,4 +207,6 @@ public interface BizUserService extends IService<BizUser> {
      * 离职
      */
     JSONObject leave(BizUserLeaveParam leaveParam);
+
+    List<BizUser> userList(BizUserListParam bizUserListParam);
 }

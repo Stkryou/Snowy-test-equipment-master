@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="vip.xiaonuo.biz.modular.oaattendance.mapper.BizOaAttendanceMapper">
+
+    <select id="bizOaAttendanceVOPage" resultType="vip.xiaonuo.biz.modular.oaattendance.vo.BizOaAttendanceVO">
+        SELECT
+            a.ID,
+            b.user_id,
+            b.attendance_type,
+            b.attendance_date,
+            a.RECORD_TYPE,
+            a.clock_time,
+            a.SUPPLEMENT_CARD_FLAG,
+            a.LATE_FLAG,
+            a.CLOCK_ADDRESS
+        FROM
+            biz_oa_attendance_record a
+                LEFT JOIN biz_oa_attendance b ON a.ATTENDANCE_ID = b.ID
+        <where>
+            a.DELETE_FLAG = 'NOT_DELETE'
+            <if test="ew.sqlSegment !=null and ew.sqlSegment !=''">
+                and
+                ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+</mapper>

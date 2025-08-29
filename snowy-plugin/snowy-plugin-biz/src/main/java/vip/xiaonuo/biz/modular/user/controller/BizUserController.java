@@ -243,6 +243,15 @@ public class BizUserController {
         bizUserService.exportUserInfo(bizUserIdParam, response);
     }
 
+    @ApiOperationSupport(order = 12)
+    @Operation(summary = "获取人员列表")
+    @CommonLog("获取人员列表")
+    @SaCheckPermission("/biz/user/userList")
+    @GetMapping(value = "/biz/user/userList")
+    public CommonResult<List<BizUser>> userList(BizUserListParam bizUserListParam)  {
+        return CommonResult.data(bizUserService.userList(bizUserListParam));
+    }
+
     /* ====人员部分所需要用到的选择器==== */
 
     /**

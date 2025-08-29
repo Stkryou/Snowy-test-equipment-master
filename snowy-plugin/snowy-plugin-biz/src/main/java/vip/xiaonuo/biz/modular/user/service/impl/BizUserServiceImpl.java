@@ -863,4 +863,13 @@ public class BizUserServiceImpl extends ServiceImpl<BizUserMapper, BizUser> impl
 
         return JSONUtil.createObj().set("sucess", "操作成功");
     }
+
+    @Override
+    public List<BizUser> userList(BizUserListParam bizUserListParam) {
+        QueryWrapper<BizUser> bizUserQueryWrapper = new QueryWrapper<>();
+        if (ObjectUtil.isNotEmpty(bizUserListParam.getOrgId())){
+            bizUserQueryWrapper.lambda().eq(BizUser::getOrgId, bizUserListParam.getOrgId());
+        }
+        return this.list(bizUserQueryWrapper);
+    }
 }
