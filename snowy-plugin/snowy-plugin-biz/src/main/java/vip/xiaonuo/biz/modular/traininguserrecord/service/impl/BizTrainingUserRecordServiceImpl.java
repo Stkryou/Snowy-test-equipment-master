@@ -97,9 +97,9 @@ public class BizTrainingUserRecordServiceImpl extends ServiceImpl<BizTrainingUse
             throw new CommonException("分数不能为空");
         }
         if (bizTrainingScheme.getPassScore().compareTo(bizTrainingUserRecordAddParam.getScores())<0){
-            bizTrainingUserRecord.setResult(0);
-        }else {
             bizTrainingUserRecord.setResult(1);
+        }else {
+            bizTrainingUserRecord.setResult(0);
         }
         this.save(bizTrainingUserRecord);
     }
