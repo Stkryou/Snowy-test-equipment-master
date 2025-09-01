@@ -55,7 +55,7 @@
 <script setup name="equipmentSpotInspectionTaskForm">
     import { cloneDeep } from 'lodash-es'
     import { required } from '@/utils/formRules'
-    import equipmentSpotInspectionTaskApi from '@/api/equipment/equipmentSpotInspectionTaskApi'
+    import equipmentSpotInspectionTaskApi from '@/api/biz/equipmentSpotInspectionTaskApi'
     // 抽屉状态
     const open = ref(false)
     const emit = defineEmits({ successful: null })

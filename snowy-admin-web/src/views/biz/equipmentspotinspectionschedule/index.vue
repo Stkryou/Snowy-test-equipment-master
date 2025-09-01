@@ -46,7 +46,7 @@
     import tool from '@/utils/tool'
     import { cloneDeep } from 'lodash-es'
     import Form from './form.vue'
-    import equipmentSpotInspectionScheduleApi from '@/api/equipment/equipmentSpotInspectionScheduleApi'
+    import equipmentSpotInspectionScheduleApi from '@/api/biz/equipmentSpotInspectionScheduleApi'
     const tableRef = ref()
     const formRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
