@@ -37,8 +37,10 @@ import vip.xiaonuo.equipment.modular.workwearout.service.WorkwearOutService;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.YearMonth;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
@@ -130,7 +132,10 @@ public class WorkwearOutServiceImpl extends ServiceImpl<WorkwearOutMapper, Workw
     @Override
     public String getWorkwearNameByWearId(String wearId) {
         WorkwearLedger workwearLedger = workwearLedgerMapper.selectById(wearId);
+        if (workwearLedger != null) {
             return workwearLedger.getName();
+        }
+            return null;
     }
 
 
@@ -148,11 +153,13 @@ public class WorkwearOutServiceImpl extends ServiceImpl<WorkwearOutMapper, Workw
                     String wearId = (String) item.get("workwear_id");
                     String name = getWorkwearNameByWearId(wearId);
 
-                    return Map.of(
-                            "name", name,
-                            "value", item.get("out_count")
-                    );
+                    // 使用传统方式创建Map，允许null值
+                    Map<String, Object> resultMap = new HashMap<>();
+                    resultMap.put("name", name != null ? name : "未知名称"); // 处理name为null的情况
+                    resultMap.put("value", item.get("out_count"));
+                    return resultMap;
                 })
+                .filter(Objects::nonNull)
                 .collect(Collectors.toList());
     }
 
