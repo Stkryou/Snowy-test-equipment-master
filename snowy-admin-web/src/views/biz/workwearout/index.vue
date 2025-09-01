@@ -53,6 +53,9 @@
                         </a-popconfirm>
                     </a-space>
                 </template>
+                <template v-if="column.dataIndex === 'outTarget'">
+					{{ outTargetMap[record.outTarget] || record.outTarget }}
+				</template>
             </template>
         </s-table>
     </a-card>
@@ -70,6 +73,13 @@
     const tableRef = ref()
     const formRef = ref()
     const toolConfig = { refresh: true, height: true, columnSetting: true, striped: false }
+    const outTargetMap = {
+    'hidden_trouble': '隐患排除',
+    'inspection_repair': '检维修',
+    'maintenance': '保养',
+    'normal_use': '正常使用',
+    'other': '其他用途'
+    }
     const columns = [
         {
             title: '出库单编码',            
