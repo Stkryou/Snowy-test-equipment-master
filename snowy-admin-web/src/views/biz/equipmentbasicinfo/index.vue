@@ -176,6 +176,7 @@
 		{ title: '保管部门', field: 'equipmentLaibelDept', align: 'center', width: 120 },
 		{ title: '责任人', field: 'equipmentLaibel', align: 'center', width: 100 },
 		{ title: '商标', field: 'equipmentManufacturer', align: 'center', width: 140 },
+		{ title: '二维码', field: 'equipmentQrCode', align: 'center', width: 100, slots: { default: 'qrcode' } },
 		{
 			title: '启用时间',
 			field: 'enableTime',
