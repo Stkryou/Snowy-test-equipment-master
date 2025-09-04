@@ -24,5 +24,9 @@ export default {
 	// 获取点检任务详情
 	equipmentSpotInspectionTaskDetail(data) {
 		return request('detail', data, 'get')
+	},
+	// 更新点检任务详情
+	equipmentSpotInspectionTaskupdateStatus(data) {
+		return request('updateStatus', data, 'get')
 	}
 }

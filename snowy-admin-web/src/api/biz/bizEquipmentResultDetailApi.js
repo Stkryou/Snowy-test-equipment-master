@@ -33,5 +33,9 @@ export default {
 	// 提交检查结果详情
 	bizEquipmentResultDetailSubmit(data){
 		return request('submit', data)
-	}
+	},
+	//提交点检检查结果详情
+	bizEquipmentResultDetailSubmitspot(data){
+		return request('submitspot', data)
+	},
 }

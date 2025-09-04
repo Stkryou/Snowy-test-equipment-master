@@ -29,8 +29,11 @@ export default {
 	bizEquipmentResultDetailByTaskId(data) {
 		return request('detailbytaskId', data, 'get')
 	},
-	bizEquipmentResultList(data){
+	bizEquipmentResultList(data) {
 		return request('list', data, 'get')
+	},
+	// 通过任务id获取检查点检结果详情
+	bizEquipmentResultListspot(data) {
+		return request('listspot', data, 'get')
 	}
-	
 }

@@ -85,6 +85,8 @@
             formData.value = Object.assign({}, recordData)
             console.log(formData.value)
             if(formData.value.id){
+                				console.log('准备调用 getResultList，taskRef:', taskRef.value)
+
                 getResultList(formData.value.id)
             }
         }
