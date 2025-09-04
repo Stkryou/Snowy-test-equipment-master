@@ -14,16 +14,31 @@ package vip.xiaonuo.equipment.modular.equipmentspotinspectionschedule.service.im
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollStreamUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateUnit;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vip.xiaonuo.biz.api.BizAutoinsApi;
 import vip.xiaonuo.common.enums.CommonSortOrderEnum;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.common.page.CommonPageRequest;
+import vip.xiaonuo.dev.api.DevMessageApi;
+import vip.xiaonuo.equipment.modular.equipmentbasicinfo.entity.BizEquipmentBasicInfo;
+import vip.xiaonuo.equipment.modular.equipmentclass.service.BizEquipmentClassService;
+import vip.xiaonuo.equipment.modular.equipmentinspectionschedule.entity.BizEquipmentInspectionSchedule;
+import vip.xiaonuo.equipment.modular.equipmentinspectiontask.dto.SendTaskMessageDTO;
+import vip.xiaonuo.equipment.modular.equipmentinspectiontask.entity.BizEquipmentInspectionTask;
+import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.entity.BizEquipmentPatrolInspectionPoint;
+import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.service.BizEquipmentPatrolInspectionPointService;
+import vip.xiaonuo.equipment.modular.equipmentrelation.enums.BizEquipmentRelationCategoryEnum;
+import vip.xiaonuo.equipment.modular.equipmentrelation.service.BizEquipmentRelationService;
 import vip.xiaonuo.equipment.modular.equipmentspotinspectionschedule.entity.EquipmentSpotInspectionSchedule;
 import vip.xiaonuo.equipment.modular.equipmentspotinspectionschedule.mapper.EquipmentSpotInspectionScheduleMapper;
 import vip.xiaonuo.equipment.modular.equipmentspotinspectionschedule.param.EquipmentSpotInspectionScheduleAddParam;
@@ -31,8 +46,14 @@ import vip.xiaonuo.equipment.modular.equipmentspotinspectionschedule.param.Equip
 import vip.xiaonuo.equipment.modular.equipmentspotinspectionschedule.param.EquipmentSpotInspectionScheduleIdParam;
 import vip.xiaonuo.equipment.modular.equipmentspotinspectionschedule.param.EquipmentSpotInspectionSchedulePageParam;
 import vip.xiaonuo.equipment.modular.equipmentspotinspectionschedule.service.EquipmentSpotInspectionScheduleService;
+import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.entity.EquipmentSpotInspectionTask;
+import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.service.EquipmentSpotInspectionTaskService;
 
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 设备点检计划表Service接口实现类
@@ -44,9 +65,30 @@ import java.util.List;
 public class EquipmentSpotInspectionScheduleServiceImpl extends ServiceImpl<EquipmentSpotInspectionScheduleMapper, EquipmentSpotInspectionSchedule> implements EquipmentSpotInspectionScheduleService {
 
 
+    @Resource
+    private BizAutoinsApi autoinsService;
+
+    @Resource
+    private EquipmentSpotInspectionTaskService equipmentSpotInspectionTaskService;
+
+    @Resource
+    private BizEquipmentClassService bizEquipmentClassService;
+
+    @Resource
+    private DevMessageApi devMessageApi;
+
+    @Resource
+    private BizEquipmentRelationService equipmentEquipmentRelationService;
+
+    @Resource
+    private BizEquipmentPatrolInspectionPointService bizEquipmentPatrolInspectionPointService;
+
     @Override
     public Page<EquipmentSpotInspectionSchedule> page(EquipmentSpotInspectionSchedulePageParam equipmentSpotInspectionSchedulePageParam) {
         QueryWrapper<EquipmentSpotInspectionSchedule> queryWrapper = new QueryWrapper<EquipmentSpotInspectionSchedule>().checkSqlInjection();
+        if(ObjectUtil.isNotEmpty(equipmentSpotInspectionSchedulePageParam.getScheduleName())){
+            queryWrapper.lambda().like(EquipmentSpotInspectionSchedule::getScheduleName, equipmentSpotInspectionSchedulePageParam.getScheduleName());
+        }
         if(ObjectUtil.isAllNotEmpty(equipmentSpotInspectionSchedulePageParam.getSortField(), equipmentSpotInspectionSchedulePageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(equipmentSpotInspectionSchedulePageParam.getSortOrder());
             queryWrapper.orderBy(true, equipmentSpotInspectionSchedulePageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
@@ -54,14 +96,29 @@ public class EquipmentSpotInspectionScheduleServiceImpl extends ServiceImpl<Equi
         } else {
             queryWrapper.lambda().orderByAsc(EquipmentSpotInspectionSchedule::getId);
         }
-        return this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        Page<EquipmentSpotInspectionSchedule> page = this.page(CommonPageRequest.defaultPage(), queryWrapper);
+        page.getRecords().forEach(equipmentInspectionSchedule -> {
+                List<String> pointIds = equipmentEquipmentRelationService.getRelationTargetIdListByObjectIdAndCategory(equipmentInspectionSchedule.getId(), BizEquipmentRelationCategoryEnum.SCHEDULE_TO_POINT.getValue());
+                if (CollUtil.isNotEmpty(pointIds)){
+                    List<BizEquipmentPatrolInspectionPoint> bizEquipmentPatrolInspectionPoints = bizEquipmentPatrolInspectionPointService.listByIds(pointIds);
+                    if (CollUtil.isNotEmpty(bizEquipmentPatrolInspectionPoints)){
+                        equipmentInspectionSchedule.setPointList(bizEquipmentPatrolInspectionPoints);
+                    }
+                }
+        });
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void add(EquipmentSpotInspectionScheduleAddParam equipmentSpotInspectionScheduleAddParam) {
         EquipmentSpotInspectionSchedule equipmentSpotInspectionSchedule = BeanUtil.toBean(equipmentSpotInspectionScheduleAddParam, EquipmentSpotInspectionSchedule.class);
+        equipmentSpotInspectionSchedule.setScheduleNumber(autoinsService.getAutoIns("RS"));
         this.save(equipmentSpotInspectionSchedule);
+        if (ObjectUtil.isNotEmpty(equipmentSpotInspectionScheduleAddParam.getPointIdList())){
+                equipmentEquipmentRelationService.saveRelationBatchWithClear(equipmentSpotInspectionSchedule.getId(),equipmentSpotInspectionScheduleAddParam.getPointIdList(), BizEquipmentRelationCategoryEnum.SCHEDULE_TO_POINT.getValue());
+            this.createTaskList(equipmentSpotInspectionSchedule.getId());
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -70,6 +127,9 @@ public class EquipmentSpotInspectionScheduleServiceImpl extends ServiceImpl<Equi
         EquipmentSpotInspectionSchedule equipmentSpotInspectionSchedule = this.queryEntity(equipmentSpotInspectionScheduleEditParam.getId());
         BeanUtil.copyProperties(equipmentSpotInspectionScheduleEditParam, equipmentSpotInspectionSchedule);
         this.updateById(equipmentSpotInspectionSchedule);
+        if (ObjectUtil.isNotEmpty(equipmentSpotInspectionScheduleEditParam.getPointIdList())){
+            equipmentEquipmentRelationService.saveRelationBatchWithClear(equipmentSpotInspectionSchedule.getId(),equipmentSpotInspectionScheduleEditParam.getPointIdList(), BizEquipmentRelationCategoryEnum.SCHEDULE_TO_POINT.getValue());
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -91,6 +151,86 @@ public class EquipmentSpotInspectionScheduleServiceImpl extends ServiceImpl<Equi
             throw new CommonException("设备点检计划表不存在，id值为：{}", id);
         }
         return equipmentSpotInspectionSchedule;
+    }
+
+    @Override
+    public void createTaskList(String scheduleId) {
+        //查询启用计划
+        QueryWrapper<EquipmentSpotInspectionSchedule> equipmentSpotInspectionScheduleQueryWrapper = new QueryWrapper<>();
+        if (ObjectUtil.isNotEmpty(scheduleId)){
+            equipmentSpotInspectionScheduleQueryWrapper.lambda().eq(EquipmentSpotInspectionSchedule::getId, scheduleId);
+        }else {
+            equipmentSpotInspectionScheduleQueryWrapper.lambda().eq(EquipmentSpotInspectionSchedule::getStatus, 1);
+            equipmentSpotInspectionScheduleQueryWrapper.lambda().gt(EquipmentSpotInspectionSchedule::getScheduleDeadline, new Date())
+                    .or()
+                    .isNull(EquipmentSpotInspectionSchedule::getScheduleDeadline);
+        }
+        List<EquipmentSpotInspectionSchedule> equipmentSpotInspectionSchedules = this.list(equipmentSpotInspectionScheduleQueryWrapper);
+        //获取当前最新任务
+        List<EquipmentSpotInspectionTask> equipmentSpotInspectionTaskList = equipmentSpotInspectionTaskService.lastTask();
+        HashMap<String, EquipmentSpotInspectionTask> equipmentSpotInspectionTaskMap = new HashMap<>();
+        //组织成Map<计划ID，任务实体>
+        for (EquipmentSpotInspectionTask equipmentSpotInspectionTask : equipmentSpotInspectionTaskList) {
+            if (!equipmentSpotInspectionTaskMap.containsKey(equipmentSpotInspectionTask.getScheduleId())) {
+                equipmentSpotInspectionTaskMap.put(equipmentSpotInspectionTask.getScheduleId(), equipmentSpotInspectionTask);
+            }
+        }
+        List<EquipmentSpotInspectionTask> equipmentSpotInspectionTasks = new ArrayList<>();
+        for (EquipmentSpotInspectionSchedule equipmentSpotInspectionSchedule : equipmentSpotInspectionSchedules) {
+            EquipmentSpotInspectionTask newEquipmentSpotInspectionTask = new EquipmentSpotInspectionTask();
+            if (equipmentSpotInspectionTaskMap.containsKey(equipmentSpotInspectionSchedule.getId())) {
+                EquipmentSpotInspectionTask equipmentSpotInspectionTask = equipmentSpotInspectionTaskMap.get(equipmentSpotInspectionSchedule.getId());
+                if (equipmentSpotInspectionTask.getTaskStatus() == 4){
+                    continue;
+                }
+                if (equipmentSpotInspectionTask.getTaskStatus() == 0 || equipmentSpotInspectionTask.getTaskStatus() == 1 ){
+                    if (DateUtil.compare(equipmentSpotInspectionTask.getStartTime(), new Date())<0){
+                        equipmentSpotInspectionTask.setTaskStatus(4);
+                        equipmentSpotInspectionTaskService.updateById(equipmentSpotInspectionTask);
+                    }
+                    continue;
+                }
+                long betweenDay = DateUtil.between(equipmentSpotInspectionTask.getEndTime(), new Date(), DateUnit.DAY);
+                if (equipmentSpotInspectionSchedule.getExecutionCycle() <= betweenDay) {
+                    newEquipmentSpotInspectionTask.setTaskNumber(autoinsService.getAutoIns("TS"));
+                    newEquipmentSpotInspectionTask.setTaskStatus(0);
+                    newEquipmentSpotInspectionTask.setScheduleId(equipmentSpotInspectionSchedule.getId());
+                    newEquipmentSpotInspectionTask.setScheduleName(equipmentSpotInspectionSchedule.getScheduleName());
+                    newEquipmentSpotInspectionTask.setStartTime(DateUtil.offsetDay(equipmentSpotInspectionTask.getEndTime(), equipmentSpotInspectionSchedule.getExecutionCycle()));
+                    equipmentSpotInspectionTasks.add(newEquipmentSpotInspectionTask);
+                }
+            }else {
+                //初始化任务
+                newEquipmentSpotInspectionTask.setTaskNumber(autoinsService.getAutoIns("TS"));
+                newEquipmentSpotInspectionTask.setTaskStatus(0);
+                newEquipmentSpotInspectionTask.setScheduleId(equipmentSpotInspectionSchedule.getId());
+                newEquipmentSpotInspectionTask.setScheduleName(equipmentSpotInspectionSchedule.getScheduleName());
+                newEquipmentSpotInspectionTask.setStartTime(DateUtil.offsetDay(new Date(), equipmentSpotInspectionSchedule.getExecutionCycle()));
+                equipmentSpotInspectionTasks.add(newEquipmentSpotInspectionTask);
+            }
+        }
+        if (CollUtil.isNotEmpty(equipmentSpotInspectionTasks)){
+            equipmentSpotInspectionTaskService.createResultList(equipmentSpotInspectionTasks);
+            //人员通知
+            sendMessage(equipmentSpotInspectionTasks);
+        }
+    }
+
+    void sendMessage(List<EquipmentSpotInspectionTask> equipmentSpotInspectionTasks){
+        QueryWrapper<EquipmentSpotInspectionSchedule> equipmentSpotInspectionScheduleQueryWrapper = new QueryWrapper<>();
+        equipmentSpotInspectionScheduleQueryWrapper.lambda().in(EquipmentSpotInspectionSchedule::getId, equipmentSpotInspectionTasks.stream().map(EquipmentSpotInspectionTask::getScheduleId).collect(Collectors.toList()));
+        List<EquipmentSpotInspectionSchedule> scheduleList = this.list(equipmentSpotInspectionScheduleQueryWrapper);
+        HashMap<String, List<String>> classUserMap = bizEquipmentClassService.getUserNameMapById(scheduleList.stream().map(EquipmentSpotInspectionSchedule::getSpotInspectionClass).collect(Collectors.toList()));
+        for (EquipmentSpotInspectionSchedule equipmentSpotInspectionSchedule : scheduleList) {
+            SendTaskMessageDTO sendTaskMessageDTO = new SendTaskMessageDTO();
+            //保养
+                if (classUserMap.containsKey(equipmentSpotInspectionSchedule.getSpotInspectionClass())){
+                    sendTaskMessageDTO.setTitle("点检任务通知");
+                    sendTaskMessageDTO.setContent("您新增一条点检任务,请注意查收");
+                    sendTaskMessageDTO.setUserIds(classUserMap.get(equipmentSpotInspectionSchedule.getSpotInspectionClass()));
+                }
+            devMessageApi.sendMessageWithContent(sendTaskMessageDTO.getUserIds(), sendTaskMessageDTO.getTitle(), sendTaskMessageDTO.getContent());
+        }
     }
 
 }

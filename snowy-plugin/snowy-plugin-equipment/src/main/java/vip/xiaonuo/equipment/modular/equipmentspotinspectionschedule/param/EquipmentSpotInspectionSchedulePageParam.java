@@ -48,4 +48,8 @@ public class EquipmentSpotInspectionSchedulePageParam {
     @Schema(description = "关键词")
     private String searchKey;
 
+    /** 计划名称 */
+    @Schema(description = "计划名称")
+    private String scheduleName;
+
 }

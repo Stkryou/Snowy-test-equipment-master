@@ -2,4 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.mapper.EquipmentSpotInspectionTaskMapper">
 
+    <select id="lastTaskIds" resultType="java.lang.String">
+        SELECT MAX(ID) FROM BIZ_EQUIPMENT_SPOT_INSPECTION_TASK WHERE TASK_STATUS != 3 GROUP BY SCHEDULE_ID
+    </select>
 </mapper>

@@ -145,4 +145,13 @@ public class BizEquipmentResultDetailController {
         equipmentEquipmentResultDetailService.submit(equipmentResultDetailSubmitParamList);
         return CommonResult.ok();
     }
+
+    @Operation(summary = "提交检查点检结果详情")
+    @CommonLog("提交检查结果详情")
+    @SaCheckPermission("/equipment/equipmentresultdetail/submitspot")
+    @PostMapping("/equipment/equipmentresultdetail/submitspot")
+    public CommonResult<String> submitSpot(@RequestBody @Valid List<BizEquipmentResultDetailSubmitParam> equipmentResultDetailSubmitParamList) {
+        equipmentEquipmentResultDetailService.submitSpot(equipmentResultDetailSubmitParamList);
+        return CommonResult.ok();
+    }
 }

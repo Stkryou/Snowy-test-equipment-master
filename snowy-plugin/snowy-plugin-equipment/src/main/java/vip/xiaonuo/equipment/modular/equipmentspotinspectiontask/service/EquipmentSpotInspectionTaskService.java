@@ -14,11 +14,10 @@ package vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import vip.xiaonuo.equipment.modular.equipmentinspectiontask.entity.BizEquipmentInspectionTask;
+import vip.xiaonuo.equipment.modular.equipmentinspectiontask.param.BizEquipmentInspectionTaskUpdateStatusParam;
 import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.entity.EquipmentSpotInspectionTask;
-import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.param.EquipmentSpotInspectionTaskAddParam;
-import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.param.EquipmentSpotInspectionTaskEditParam;
-import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.param.EquipmentSpotInspectionTaskIdParam;
-import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.param.EquipmentSpotInspectionTaskPageParam;
+import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.param.*;
 
 import java.util.List;
 
@@ -77,5 +76,14 @@ public interface EquipmentSpotInspectionTaskService extends IService<EquipmentSp
      * @date  2025/08/30 15:02
      **/
     EquipmentSpotInspectionTask queryEntity(String id);
+
+    /**
+     * 更新状态
+     */
+    void updateStatus(EquipmentSpotInspectionTaskUpdateParam equipmentSpotInspectionTaskUpdateParam);
+
+    List<EquipmentSpotInspectionTask> lastTask();
+
+    void createResultList(List<EquipmentSpotInspectionTask> equipmentSpotInspectionTasks);
 
 }

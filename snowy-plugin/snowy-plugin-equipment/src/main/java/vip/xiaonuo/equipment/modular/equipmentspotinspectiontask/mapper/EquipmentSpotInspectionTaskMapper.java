@@ -15,6 +15,8 @@ package vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.entity.EquipmentSpotInspectionTask;
 
+import java.util.List;
+
 /**
  * 点检任务Mapper接口
  *
@@ -22,4 +24,5 @@ import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.entity.Equipmen
  * @date  2025/08/30 15:02
  **/
 public interface EquipmentSpotInspectionTaskMapper extends BaseMapper<EquipmentSpotInspectionTask> {
+    List<String> lastTaskIds();
 }

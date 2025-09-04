@@ -78,4 +78,6 @@ public interface EquipmentSpotInspectionScheduleService extends IService<Equipme
      **/
     EquipmentSpotInspectionSchedule queryEntity(String id);
 
+    void createTaskList(String scheduleId);
+
 }

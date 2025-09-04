@@ -129,10 +129,16 @@ public class BizEquipmentResultController {
      * @date  2024/12/28 13:53
      */
     @Operation(summary = "通过任务ID获取检查结果列表")
-    @SaCheckPermission("/equipment/equipmentresult/list")
+//    @SaCheckPermission("/equipment/equipmentresult/list")
     @GetMapping("/equipment/equipmentresult/list")
     public CommonResult<List<BizEquipmentResultVO>> list(BizEquipmentResultListParam bizEquipmentResultListParam) {
         return CommonResult.data(equipmentEquipmentResultService.list(bizEquipmentResultListParam));
     }
 
+    @Operation(summary = "通过任务ID获取检查点检结果列表")
+//    @SaCheckPermission("/equipment/equipmentresult/listspot")
+    @GetMapping("/equipment/equipmentresult/listspot")
+    public CommonResult<List<BizEquipmentResultVO>> listspot(BizEquipmentResultListParam bizEquipmentResultListParam) {
+        return CommonResult.data(equipmentEquipmentResultService.listSpot(bizEquipmentResultListParam));
+    }
 }

@@ -41,6 +41,8 @@ import vip.xiaonuo.common.page.CommonPageRequest;
 import vip.xiaonuo.equipment.modular.equipmentresult.entity.BizEquipmentResult;
 import vip.xiaonuo.equipment.modular.equipmentresult.mapper.BizEquipmentResultMapper;
 import vip.xiaonuo.equipment.modular.equipmentresult.service.BizEquipmentResultService;
+import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.entity.EquipmentSpotInspectionTask;
+import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.service.EquipmentSpotInspectionTaskService;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -70,6 +72,9 @@ public class BizEquipmentResultServiceImpl extends ServiceImpl<BizEquipmentResul
 
     @Resource
     private BizEquipmentRelationService bizEquipmentRelationService;
+
+    @Resource
+    private EquipmentSpotInspectionTaskService equipmentSpotInspectionTaskService;
 
     @Override
     public Page<BizEquipmentResult> page(BizEquipmentResultPageParam equipmentEquipmentResultPageParam) {
@@ -173,6 +178,39 @@ public class BizEquipmentResultServiceImpl extends ServiceImpl<BizEquipmentResul
         HashMap<String, String> equipmentIdNameMap = bizEquipmentBasicInfoService.getEquipmentIdNameMap();
         QueryWrapper<BizEquipmentResult> bizEquipmentResultQueryWrapper = new QueryWrapper<>();
         bizEquipmentResultQueryWrapper.lambda().eq(BizEquipmentResult::getTaskId, bizEquipmentInspectionTask.getId());
+        List<BizEquipmentResult> bizEquipmentResultList = this.list(bizEquipmentResultQueryWrapper);
+        ArrayList<BizEquipmentResultVO> bizEquipmentResultVOS = new ArrayList<>();
+        for (BizEquipmentResult bizEquipmentResult : bizEquipmentResultList) {
+            BizEquipmentResultVO bizEquipmentResultVO = BeanUtil.toBean(bizEquipmentResult, BizEquipmentResultVO.class);
+            if (ObjectUtil.isNotEmpty(bizEquipmentResult.getPointId())){
+                if (pointIdNameMap.containsKey(bizEquipmentResult.getPointId())){
+                    bizEquipmentResultVO.setPointName(pointIdNameMap.get(bizEquipmentResult.getPointId()));
+                }
+            }
+            if (ObjectUtil.isNotEmpty(bizEquipmentResult.getEquipmentId())){
+                if (equipmentIdNameMap.containsKey(bizEquipmentResult.getEquipmentId())){
+                    bizEquipmentResultVO.setEquipmentIdName(equipmentIdNameMap.get(bizEquipmentResult.getEquipmentId()));
+                }
+            }
+            List<BizEquipmentResultDetail> bizEquipmentResultDetailList = equipmentEquipmentResultDetailService.list(new QueryWrapper<BizEquipmentResultDetail>().lambda().eq(BizEquipmentResultDetail::getResultId, bizEquipmentResult.getId()));
+            if (CollUtil.isNotEmpty(bizEquipmentResultDetailList)){
+                bizEquipmentResultVO.setBizEquipmentResultDetailList(bizEquipmentResultDetailList);
+            }
+            bizEquipmentResultVOS.add(bizEquipmentResultVO);
+        }
+        return bizEquipmentResultVOS;
+    }
+
+    @Override
+    public List<BizEquipmentResultVO> listSpot(BizEquipmentResultListParam bizEquipmentResultListParam) {
+        EquipmentSpotInspectionTask equipmentSpotInspectionTask = equipmentSpotInspectionTaskService.queryEntity(bizEquipmentResultListParam.getTaskId());
+        if (ObjectUtil.isNull(equipmentSpotInspectionTask)){
+            throw new CommonException("任务不存在");
+        }
+        Map<String, String> pointIdNameMap = bizEquipmentPatrolInspectionPointService.getPointIdNameMap();
+        HashMap<String, String> equipmentIdNameMap = bizEquipmentBasicInfoService.getEquipmentIdNameMap();
+        QueryWrapper<BizEquipmentResult> bizEquipmentResultQueryWrapper = new QueryWrapper<>();
+        bizEquipmentResultQueryWrapper.lambda().eq(BizEquipmentResult::getTaskId, equipmentSpotInspectionTask.getId());
         List<BizEquipmentResult> bizEquipmentResultList = this.list(bizEquipmentResultQueryWrapper);
         ArrayList<BizEquipmentResultVO> bizEquipmentResultVOS = new ArrayList<>();
         for (BizEquipmentResult bizEquipmentResult : bizEquipmentResultList) {

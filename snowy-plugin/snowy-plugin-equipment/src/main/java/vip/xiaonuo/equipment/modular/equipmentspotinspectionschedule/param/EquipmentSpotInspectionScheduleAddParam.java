@@ -20,6 +20,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 设备点检计划表添加参数
@@ -54,6 +55,10 @@ public class EquipmentSpotInspectionScheduleAddParam {
     /** 点检班组 */
     @Schema(description = "点检班组")
     private String spotInspectionClass;
+
+    /** 点检点列表 */
+    @Schema(description = "点检点列表")
+    private List<String> pointIdList;
 
     /** 扩展信息 */
     @Schema(description = "扩展信息")

@@ -77,4 +77,6 @@ public interface BizEquipmentResultService extends IService<BizEquipmentResult> 
     BizEquipmentResult queryEntity(String id);
 
     List<BizEquipmentResultVO> list(BizEquipmentResultListParam bizEquipmentResultListParam);
+
+    List<BizEquipmentResultVO> listSpot(BizEquipmentResultListParam bizEquipmentResultListParam);
 }

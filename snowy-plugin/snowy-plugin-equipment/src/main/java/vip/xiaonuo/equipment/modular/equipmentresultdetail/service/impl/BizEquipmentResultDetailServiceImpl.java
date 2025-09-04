@@ -42,6 +42,8 @@ import vip.xiaonuo.equipment.modular.equipmentresultdetail.entity.BizEquipmentRe
 import vip.xiaonuo.equipment.modular.equipmentresultdetail.mapper.BizEquipmentResultDetailMapper;
 import vip.xiaonuo.equipment.modular.equipmentresultdetail.param.*;
 import vip.xiaonuo.equipment.modular.equipmentresultdetail.service.BizEquipmentResultDetailService;
+import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.entity.EquipmentSpotInspectionTask;
+import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.service.EquipmentSpotInspectionTaskService;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -63,6 +65,9 @@ public class BizEquipmentResultDetailServiceImpl extends ServiceImpl<BizEquipmen
 
     @Resource
     private BizEquipmentInspectionTaskService bizEquipmentInspectionTaskService;
+
+    @Resource
+    private EquipmentSpotInspectionTaskService equipmentSpotInspectionTaskService;
 
     @Resource
     private BizEquipmentRelationService bizEquipmentRelationService;
@@ -209,6 +214,73 @@ public class BizEquipmentResultDetailServiceImpl extends ServiceImpl<BizEquipmen
             bizEquipmentRectificationRegisterService.saveBatch(bizEquipmentRectificationRegisters);
         }
 
+    }
+
+    @Override
+    public void submitSpot(List<BizEquipmentResultDetailSubmitParam> equipmentResultDetailSubmitParamList) {
+        if (CollUtil.isEmpty(equipmentResultDetailSubmitParamList)){
+            throw new CommonException("请选择检查结果详情");
+        }
+        ArrayList<BizEquipmentResultDetail> saveResultDetail = new ArrayList<>();
+        ArrayList<BizEquipmentResultDetail> updateResultDetail = new ArrayList<>();
+        for (BizEquipmentResultDetailSubmitParam bizEquipmentResultDetailSubmitParam : equipmentResultDetailSubmitParamList) {
+            BizEquipmentResultDetail bizEquipmentResultDetail = BeanUtil.toBean(bizEquipmentResultDetailSubmitParam, BizEquipmentResultDetail.class);
+            if (ObjectUtil.isEmpty(bizEquipmentResultDetailSubmitParam.getId())){
+                bizEquipmentResultDetail.setId(IdUtil.getSnowflakeNextIdStr());
+                saveResultDetail.add(bizEquipmentResultDetail);
+            }else {
+                updateResultDetail.add(bizEquipmentResultDetail);
+            }
+            if (CollUtil.isNotEmpty(bizEquipmentResultDetailSubmitParam.getResultPhotoList())){
+                bizEquipmentResultDetail.setExtJson(JSONUtil.toJsonStr(bizEquipmentResultDetailSubmitParam.getResultPhotoList()));
+            }
+        }
+        BizEquipmentResultDetailSubmitParam bizEquipmentResultDetailSubmitParam = equipmentResultDetailSubmitParamList.get(0);
+        if (ObjectUtil.isEmpty(bizEquipmentResultDetailSubmitParam.getResultId())){
+            throw new CommonException("请选择检查结果");
+        }
+        BizEquipmentResult bizEquipmentResult = bizEquipmentResultService.getById(bizEquipmentResultDetailSubmitParam.getResultId());
+        EquipmentSpotInspectionTask task = equipmentSpotInspectionTaskService.getById(bizEquipmentResult.getTaskId());
+        if (ObjectUtil.isEmpty(task)){
+            throw new CommonException("任务不存在");
+        }
+        if (task.getTaskStatus() == 2 ){
+            throw new CommonException("任务已完成，无法提交检查结果");
+        }
+        if (task.getTaskStatus() == 3){
+            throw new CommonException("任务已作废，无法提交检查结果");
+        }
+        long abnormalNum = equipmentResultDetailSubmitParamList.stream()
+                .filter(detail -> detail.getPointDetailResult() == 0)
+                .count();
+        SaBaseLoginUser loginUser = StpLoginUserUtil.getLoginUser();
+        bizEquipmentResult.setUserId(loginUser.getId());
+        bizEquipmentResult.setInspectionTime(new Date());
+        bizEquipmentResult.setPointResult(abnormalNum > 0 ? (int) abnormalNum : 0);
+        bizEquipmentResultService.updateById(bizEquipmentResult);
+        if (CollUtil.isNotEmpty(saveResultDetail)){
+            this.saveBatch(saveResultDetail);
+        }
+        if (CollUtil.isNotEmpty(updateResultDetail)){
+            this.updateBatchById(updateResultDetail);
+        }
+        ArrayList<BizEquipmentRectificationRegister> bizEquipmentRectificationRegisters = new ArrayList<>();
+        for (BizEquipmentResultDetailSubmitParam equipmentResultDetailSubmitParam : equipmentResultDetailSubmitParamList) {
+            if (ObjectUtil.isNotEmpty(equipmentResultDetailSubmitParam.getPointDetailResult())){
+                if (equipmentResultDetailSubmitParam.getPointDetailResult() == 0){
+                    BizEquipmentRectificationRegister bizEquipmentRectificationRegister = new BizEquipmentRectificationRegister();
+                    bizEquipmentRectificationRegister.setTitle(bizEquipmentResultDetailSubmitParam.getPointDetailName());
+                    bizEquipmentRectificationRegister.setRectificationStatus(0);
+//                    bizEquipmentRectificationRegister.setEquipmentResultId(bizEquipmentResultDetailSubmitParam.getResultId());
+                    bizEquipmentRectificationRegister.setType("点位");
+                    bizEquipmentRectificationRegister.setLevel("一级");
+                    bizEquipmentRectificationRegisters.add(bizEquipmentRectificationRegister);
+                }
+            }
+        }
+        if (CollUtil.isNotEmpty(bizEquipmentRectificationRegisters)){
+            bizEquipmentRectificationRegisterService.saveBatch(bizEquipmentRectificationRegisters);
+        }
     }
 
 }

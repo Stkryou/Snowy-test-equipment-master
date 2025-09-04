@@ -24,10 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import vip.xiaonuo.common.annotation.CommonLog;
 import vip.xiaonuo.common.pojo.CommonResult;
 import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.entity.EquipmentSpotInspectionTask;
-import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.param.EquipmentSpotInspectionTaskAddParam;
-import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.param.EquipmentSpotInspectionTaskEditParam;
-import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.param.EquipmentSpotInspectionTaskIdParam;
-import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.param.EquipmentSpotInspectionTaskPageParam;
+import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.param.*;
 import vip.xiaonuo.equipment.modular.equipmentspotinspectiontask.service.EquipmentSpotInspectionTaskService;
 
 import jakarta.annotation.Resource;
@@ -119,6 +116,14 @@ public class EquipmentSpotInspectionTaskController {
     @GetMapping("/equipment/equipmentspotinspectiontask/detail")
     public CommonResult<EquipmentSpotInspectionTask> detail(@Valid EquipmentSpotInspectionTaskIdParam equipmentSpotInspectionTaskIdParam) {
         return CommonResult.data(equipmentSpotInspectionTaskService.detail(equipmentSpotInspectionTaskIdParam));
+    }
+
+    @Operation(summary = "更新点检状态")
+    @SaCheckPermission("/equipment/equipmentspotinspectiontask/updateStatus")
+    @GetMapping("/equipment/equipmentspotinspectiontask/updateStatus")
+    public CommonResult<String> detail(@Valid EquipmentSpotInspectionTaskUpdateParam equipmentSpotInspectionTaskUpdateParam) {
+        equipmentSpotInspectionTaskService.updateStatus(equipmentSpotInspectionTaskUpdateParam);
+                return CommonResult.ok();
     }
 
 }

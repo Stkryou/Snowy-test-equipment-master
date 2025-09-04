@@ -16,8 +16,12 @@ import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import vip.xiaonuo.equipment.modular.equipmentbasicinfo.entity.BizEquipmentBasicInfo;
+import vip.xiaonuo.equipment.modular.equipmentpatrolinspectionpoint.entity.BizEquipmentPatrolInspectionPoint;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 设备点检计划表实体
@@ -92,4 +96,12 @@ public class EquipmentSpotInspectionSchedule {
     @Schema(description = "更新用户")
     @TableField(fill = FieldFill.UPDATE)
     private String updateUser;
+
+    @Schema(description = "点检点列表")
+    @TableField(exist = false)
+    private List<BizEquipmentPatrolInspectionPoint> pointList;
+
+    @Schema(description = "设备列表(保养用)")
+    @TableField(exist = false)
+    private List<BizEquipmentBasicInfo> equipmentList;
 }

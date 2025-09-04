@@ -78,4 +78,6 @@ public interface BizEquipmentResultDetailService extends IService<BizEquipmentRe
     List<BizEquipmentResultDetail> list(BizEquipmentResultDetailListParam equipmentEquipmentResultDetailListParam);
 
     void submit(List<BizEquipmentResultDetailSubmitParam> equipmentResultDetailSubmitParamList);
+
+    void submitSpot(List<BizEquipmentResultDetailSubmitParam> equipmentResultDetailSubmitParamList);
 }
