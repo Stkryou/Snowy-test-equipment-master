@@ -4,12 +4,12 @@
             <a-row :gutter="24">
                 <a-col :span="6">
                     <a-form-item label="检验日期" name="jyrq">
-                        <a-range-picker v-model:value="searchFormState.jyrq" value-format="YYYY-MM-DD HH:mm:ss" show-time />
+                        <a-range-picker v-model:value="searchFormState.jyrq" value-format="YYYY-MM-DD" show-time />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
                     <a-form-item label="生产日期" name="scrq">
-                        <a-range-picker v-model:value="searchFormState.scrq" value-format="YYYY-MM-DD HH:mm:ss" show-time />
+                        <a-range-picker v-model:value="searchFormState.scrq" value-format="YYYY-MM-DD" show-time />
                     </a-form-item>
                 </a-col>
                 <a-col :span="6">
@@ -99,6 +99,8 @@
 	import startProcess from '@/views/flw/task/newTask/startProcess.vue'
 	import {message} from "ant-design-vue";
 	import {ref} from "vue";
+    import dayjs from 'dayjs'
+import { format } from 'echarts'
 
 	//发起流程
 	const isLoading = ref(false)
@@ -167,12 +169,19 @@
 		{
             title: '检验日期',
             dataIndex: 'jyrq',
-            align:'center'
+            align:'center',
+            customRender: ({ text }) => {
+      return text ? dayjs(text).format('YYYY-MM-DD') : ''
+    }
         },
         {
             title: '生产日期',
             dataIndex: 'scrq',
-            align:'center'
+            format:'YYYY-MM-DD',
+            align:'center',
+            customRender: ({ text }) => {
+      return text ? dayjs(text).format('YYYY-MM-DD') : ''
+    }
         },
         {
             title: '质量等级',
