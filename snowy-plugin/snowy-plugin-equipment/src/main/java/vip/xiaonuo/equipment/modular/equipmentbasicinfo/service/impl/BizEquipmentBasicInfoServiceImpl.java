@@ -72,7 +72,7 @@ import java.util.List;
  * 设备信息Service接口实现类
  *
  * @author wsx
- * @date  2024/12/27 14:12
+ * @date 2024/12/27 14:12
  **/
 @Service
 public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBasicInfoMapper, BizEquipmentBasicInfo> implements BizEquipmentBasicInfoService {
@@ -102,30 +102,29 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
     public Page<BizEquipmentBasicInfo> page(BizEquipmentBasicInfoPageParam equipmentEquipmentBasicInfoPageParam) {
         QueryWrapper<BizEquipmentBasicInfo> queryWrapper = new QueryWrapper<BizEquipmentBasicInfo>().checkSqlInjection();
         //排序
-        if(ObjectUtil.isAllNotEmpty(equipmentEquipmentBasicInfoPageParam.getSortField(), equipmentEquipmentBasicInfoPageParam.getSortOrder())) {
+        if (ObjectUtil.isAllNotEmpty(equipmentEquipmentBasicInfoPageParam.getSortField(), equipmentEquipmentBasicInfoPageParam.getSortOrder())) {
             CommonSortOrderEnum.validate(equipmentEquipmentBasicInfoPageParam.getSortOrder());
-            queryWrapper.orderBy(true, equipmentEquipmentBasicInfoPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()),
-                    StrUtil.toUnderlineCase(equipmentEquipmentBasicInfoPageParam.getSortField()));
+            queryWrapper.orderBy(true, equipmentEquipmentBasicInfoPageParam.getSortOrder().equals(CommonSortOrderEnum.ASC.getValue()), StrUtil.toUnderlineCase(equipmentEquipmentBasicInfoPageParam.getSortField()));
         } else {
             queryWrapper.lambda().orderByAsc(BizEquipmentBasicInfo::getId);
         }
         //排序 end
         //search
-        if(ObjectUtil.isNotEmpty(equipmentEquipmentBasicInfoPageParam.getEquipmentName())) {
+        if (ObjectUtil.isNotEmpty(equipmentEquipmentBasicInfoPageParam.getEquipmentName())) {
             queryWrapper.lambda().like(BizEquipmentBasicInfo::getEquipmentName, equipmentEquipmentBasicInfoPageParam.getEquipmentName());
         }
-        if(ObjectUtil.isNotEmpty(equipmentEquipmentBasicInfoPageParam.getEquipmentNumber())) {
+        if (ObjectUtil.isNotEmpty(equipmentEquipmentBasicInfoPageParam.getEquipmentNumber())) {
             queryWrapper.lambda().like(BizEquipmentBasicInfo::getEquipmentNumber, equipmentEquipmentBasicInfoPageParam.getEquipmentNumber());
         }
-        if(ObjectUtil.isNotEmpty(equipmentEquipmentBasicInfoPageParam.getEquipmentCategoryId())) {
+        if (ObjectUtil.isNotEmpty(equipmentEquipmentBasicInfoPageParam.getEquipmentCategoryId())) {
             queryWrapper.lambda().eq(BizEquipmentBasicInfo::getEquipmentCategoryId, equipmentEquipmentBasicInfoPageParam.getEquipmentCategoryId());
         }
-        if(ObjectUtil.isNotEmpty(equipmentEquipmentBasicInfoPageParam.getStatus())){
+        if (ObjectUtil.isNotEmpty(equipmentEquipmentBasicInfoPageParam.getStatus())) {
             queryWrapper.lambda().eq(BizEquipmentBasicInfo::getStatus, equipmentEquipmentBasicInfoPageParam.getStatus());
         }
-        if (ObjectUtil.isNotEmpty(equipmentEquipmentBasicInfoPageParam.getPointId())){
+        if (ObjectUtil.isNotEmpty(equipmentEquipmentBasicInfoPageParam.getPointId())) {
             List<String> equipmentInfoIdList = equipmentEquipmentRelationService.getRelationTargetIdListByObjectIdAndCategory(equipmentEquipmentBasicInfoPageParam.getPointId(), BizEquipmentRelationCategoryEnum.POINT_TO_EQUIPMENT.getValue());
-            queryWrapper.lambda().in(BizEquipmentBasicInfo::getId,equipmentInfoIdList);
+            queryWrapper.lambda().in(BizEquipmentBasicInfo::getId, equipmentInfoIdList);
         }
         //search end
         Page<BizEquipmentBasicInfo> page = this.page(new Page<>(
@@ -133,7 +132,7 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
                 equipmentEquipmentBasicInfoPageParam.getSize()    // 每页条数（前端传入的 size）
         ), queryWrapper);
 
-        page.getRecords().forEach(item ->{
+        page.getRecords().forEach(item -> {
             //设备二维码
             try {
                 //减少传输数据
@@ -146,7 +145,7 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
 
                 BizEquipmentCategory category = bizEquipmentCategoryService.getById(jsObject.getStr("equipmentCategoryId"));
                 jsObject.set("equipmentCategoryName", category.getCategoryName());
-                item.setEquipmentQrCode(CommonQrcodeUtil.generateQRCodeBase64(jsObject, 200 ,200));
+                item.setEquipmentQrCode(CommonQrcodeUtil.generateQRCodeBase64(jsObject, 200, 200));
             } catch (IOException e) {
                 e.printStackTrace();
             } catch (WriterException e) {
@@ -166,20 +165,20 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
         BizEquipmentBasicInfo equipmentEquipmentBasicInfo = BeanUtil.toBean(equipmentEquipmentBasicInfoAddParam, BizEquipmentBasicInfo.class);
         equipmentEquipmentBasicInfo.setEquipmentNumber(this.getBaseMapper().getNewEquipmentNumber());
         this.save(equipmentEquipmentBasicInfo);
-        if (CollUtil.isNotEmpty(equipmentEquipmentBasicInfoAddParam.getBizEquipmentParameterList())){
+        if (CollUtil.isNotEmpty(equipmentEquipmentBasicInfoAddParam.getBizEquipmentParameterList())) {
             List<BizEquipmentParameter> equipmentEquipmentParameterList = equipmentEquipmentBasicInfoAddParam.getBizEquipmentParameterList();
             for (BizEquipmentParameter equipmentEquipmentParameter : equipmentEquipmentParameterList) {
                 equipmentEquipmentParameter.setEquipmentInfoId(equipmentEquipmentBasicInfo.getId());
             }
             equipmentEquipmentParameterService.saveBatch(equipmentEquipmentParameterList);
         }
-//        if (CollUtil.isNotEmpty(equipmentEquipmentBasicInfoAddParam.getBizEquipmentStaffList())){
-//            List<BizEquipmentStaff> equipmentEquipmentStaffList = equipmentEquipmentBasicInfoAddParam.getBizEquipmentStaffList();
-//            equipmentEquipmentStaffList.forEach(equipmentEquipmentStaff -> {
-//                equipmentEquipmentStaff.setEquipmentInfoId(equipmentEquipmentBasicInfo.getId());
-//            });
-//            equipmentEquipmentStaffService.saveBatch(equipmentEquipmentStaffList);
-//        }
+        //        if (CollUtil.isNotEmpty(equipmentEquipmentBasicInfoAddParam.getBizEquipmentStaffList())){
+        //            List<BizEquipmentStaff> equipmentEquipmentStaffList = equipmentEquipmentBasicInfoAddParam.getBizEquipmentStaffList();
+        //            equipmentEquipmentStaffList.forEach(equipmentEquipmentStaff -> {
+        //                equipmentEquipmentStaff.setEquipmentInfoId(equipmentEquipmentBasicInfo.getId());
+        //            });
+        //            equipmentEquipmentStaffService.saveBatch(equipmentEquipmentStaffList);
+        //        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -194,13 +193,13 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
     @Override
     public void delete(List<BizEquipmentBasicInfoIdParam> equipmentEquipmentBasicInfoIdParamList) {
         List<String> relationObjectIdListByTargetIdListAndCategory = equipmentEquipmentRelationService.getRelationObjectIdListByTargetIdListAndCategory(CollStreamUtil.toList(equipmentEquipmentBasicInfoIdParamList, BizEquipmentBasicInfoIdParam::getId), BizEquipmentRelationCategoryEnum.STAFF_TO_EQUIPMENT.getValue());
-        if (CollUtil.isNotEmpty(relationObjectIdListByTargetIdListAndCategory)){
+        if (CollUtil.isNotEmpty(relationObjectIdListByTargetIdListAndCategory)) {
             throw new CommonException("设备信息存在关联人员，无法删除");
         }
         // 执行删除
         List<String> ids = CollStreamUtil.toList(equipmentEquipmentBasicInfoIdParamList, BizEquipmentBasicInfoIdParam::getId);
         this.getBaseMapper().deleteBatchIdList(ids);
-//        this.removeByIds(CollStreamUtil.toList(equipmentEquipmentBasicInfoIdParamList, BizEquipmentBasicInfoIdParam::getId));
+        //        this.removeByIds(CollStreamUtil.toList(equipmentEquipmentBasicInfoIdParamList, BizEquipmentBasicInfoIdParam::getId));
     }
 
     @Override
@@ -211,7 +210,7 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
     @Override
     public BizEquipmentBasicInfo queryEntity(String id) {
         BizEquipmentBasicInfo equipmentEquipmentBasicInfo = this.getById(id);
-        if(ObjectUtil.isEmpty(equipmentEquipmentBasicInfo)) {
+        if (ObjectUtil.isEmpty(equipmentEquipmentBasicInfo)) {
             throw new CommonException("设备信息不存在，id值为：{}", id);
         }
         return equipmentEquipmentBasicInfo;
@@ -231,9 +230,9 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
     public HashMap<String, String> getEquipmentIdNameMap() {
         List<BizEquipmentBasicInfo> bizEquipmentBasicInfos = this.list();
         HashMap<String, String> equipmentIdNameMap = new HashMap<>();
-        if (CollUtil.isNotEmpty(bizEquipmentBasicInfos)){
+        if (CollUtil.isNotEmpty(bizEquipmentBasicInfos)) {
             for (BizEquipmentBasicInfo bizEquipmentBasicInfo : bizEquipmentBasicInfos) {
-                equipmentIdNameMap.put(bizEquipmentBasicInfo.getId(),bizEquipmentBasicInfo.getEquipmentName());
+                equipmentIdNameMap.put(bizEquipmentBasicInfo.getId(), bizEquipmentBasicInfo.getEquipmentName());
             }
             return equipmentIdNameMap;
         }
@@ -261,29 +260,23 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
         try {
             JSONArray errorDetail = JSONUtil.createArray();
             // 创建临时文件
-            tempFile = FileUtil.writeBytes(file.getBytes(), FileUtil.file(FileUtil.getTmpDir() +
-                    FileUtil.FILE_SEPARATOR + "equipmentImportTemplate.xlsx"));
+            tempFile = FileUtil.writeBytes(file.getBytes(), FileUtil.file(FileUtil.getTmpDir() + FileUtil.FILE_SEPARATOR + "equipmentImportTemplate.xlsx"));
             // 读取excel
-            List<BizEquipmentImportParam> bizEquipmentImportParamList =  EasyExcel.read(tempFile).head(BizEquipmentImportParam.class).sheet()
-                    .headRowNumber(2).doReadSync();
+            List<BizEquipmentImportParam> bizEquipmentImportParamList = EasyExcel.read(tempFile).head(BizEquipmentImportParam.class).sheet().headRowNumber(2).doReadSync();
             for (int i = 0; i < bizEquipmentImportParamList.size(); i++) {
                 JSONObject jsonObject = this.doImport(bizEquipmentImportParamList.get(i), i);
-                if(jsonObject.getBool("success")) {
+                if (jsonObject.getBool("success")) {
                     successCount += 1;
                 } else {
                     errorCount += 1;
                     errorDetail.add(jsonObject);
                 }
             }
-            return JSONUtil.createObj()
-                    .set("totalCount", bizEquipmentImportParamList.size())
-                    .set("successCount", successCount)
-                    .set("errorCount", errorCount)
-                    .set("errorDetail", errorDetail);
+            return JSONUtil.createObj().set("totalCount", bizEquipmentImportParamList.size()).set("successCount", successCount).set("errorCount", errorCount).set("errorDetail", errorDetail);
         } catch (Exception e) {
             log.error(">>> 设备台账导入失败：", e);
             throw new CommonException("设备台账导入失败");
-        }finally {
+        } finally {
             FileUtil.del(tempFile);
         }
     }
@@ -296,7 +289,7 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
         String billCode = bizEquipmentImportParam.getEquipmentBillCode();
 
         // 校验必填参数
-        if(ObjectUtil.hasEmpty(equipmentName, equipmentCategoryName, ascription)) {
+        if (ObjectUtil.hasEmpty(equipmentName, equipmentCategoryName, ascription)) {
             return JSONUtil.createObj().set("index", i + 1).set("success", false).set("msg", "必填字段存在空值");
         } else {
             try {
@@ -337,7 +330,7 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
                 //设备制造商
                 bizEquipmentBasicInfo.setEquipmentManufacturer(bizEquipmentImportParam.getEquipmentManufacturer());
                 //位置
-//                bizEquipmentBasicInfo.setPosition(bizEquipmentImportParam.getPosition());
+                //                bizEquipmentBasicInfo.setPosition(bizEquipmentImportParam.getPosition());
                 //启用时间
                 bizEquipmentBasicInfo.setEnableTime(bizEquipmentImportParam.getEnableTime());
                 //使用年限
@@ -364,28 +357,38 @@ public class BizEquipmentBasicInfoServiceImpl extends ServiceImpl<BizEquipmentBa
     }
 
     @Override
-    public BizEquipmentBasicInfo getEquipmentByBillCode(String billCode, String doMain){
-        try{
-            if(ObjectUtil.isEmpty(doMain)){
+    public BizEquipmentBasicInfo getEquipmentByBillCode(String billCode, String doMain) {
+        try {
+            if (ObjectUtil.isEmpty(doMain)) {
                 tenApi.put("1899294321018982401");
-            }else{
+            } else {
                 String tenId = tenApi.getTenIdByDoMain(doMain);
                 tenApi.put(tenId);
             }
 
             LambdaQueryWrapper<BizEquipmentBasicInfo> queryWarpper = new LambdaQueryWrapper<BizEquipmentBasicInfo>();
             queryWarpper.eq(BizEquipmentBasicInfo::getEquipmentBillCode, billCode);
-            return this.getOne(queryWarpper);
-        }catch (Exception e){
+            BizEquipmentBasicInfo equipmentBasicInfo = this.getOne(queryWarpper);
+
+            // 根据 equipmentCategoryId 查询并设置 equipmentCategoryName
+            if (equipmentBasicInfo != null && ObjectUtil.isNotEmpty(equipmentBasicInfo.getEquipmentCategoryId())) {
+                BizEquipmentCategory category = bizEquipmentCategoryService.getById(equipmentBasicInfo.getEquipmentCategoryId());
+                if (category != null) {
+                    equipmentBasicInfo.setEquipmentCategoryName(category.getCategoryName());
+                }
+            }
+
+            return equipmentBasicInfo;
+        } catch (Exception e) {
             e.printStackTrace();
             throw new RuntimeException("外部访问失败");
-        }finally {
+        } finally {
             tenApi.remove();
         }
     }
 
     @Override
-    public void pushEquipmentData(BizEquipmentBasicInfo equipmentBasicInfo){
+    public void pushEquipmentData(BizEquipmentBasicInfo equipmentBasicInfo) {
         // 先查询是否已存在相同ID的记录
         BizEquipmentBasicInfo existing = this.queryEntity(equipmentBasicInfo.getId());
 
