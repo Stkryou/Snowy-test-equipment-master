@@ -121,6 +121,13 @@
 	import configApi from '@/api/dev/configApi'
 	import tool from '@/utils/tool'
 	import { globalStore, iframeStore, keepAliveStore, viewTagsStore } from '@/store'
+
+	//2025/09/12，新增Tween.js的引入，用于测试Web3D动画展示
+	import * as THREE from 'three';
+	import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+	import TWEEN from '@tweenjs/tween.js'; // 导入 Tween.js
+	import { onMounted, onBeforeUnmount } from 'vue';
+
 	const { proxy } = getCurrentInstance()
 
 	const activeKey = ref('userAccount')
@@ -185,12 +192,48 @@
 				}
 			})
 			.catch(() => {})
+		
+		//2025/09/12，新增Tween.js的动画测试
+		// 初始化场景、相机、渲染器（假设已完成）
+  		const scene = new THREE.Scene();
+  		const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+  		const renderer = new THREE.WebGLRenderer();
+		renderer.setSize(window.innerWidth, window.innerHeight);
+		document.body.appendChild(renderer.domElement);
+
+  		// 加载模型（假设模型路径正确）
+  		const loader = new GLTFLoader();
+  		loader.load('/models/Testmodel.glb', (gltf) => {
+    		const model = gltf.scene;
+    		scene.add(model);
+    		camera.position.z = 5;
+
+    		// 创建动画：模型绕 Y 轴无限旋转
+    		new TWEEN.Tween(model.rotation)
+      		.to({ y: Math.PI * 2 }, 5000) // 5秒旋转一周
+      		.easing(TWEEN.Easing.Linear.None) // 线性缓动
+      		.repeat(-1) // 无限循环
+      		.start(); // 启动动画
+  		});
+
+  		// 渲染循环（必须包含 TWEEN.update()）
+  		const animate = () => {
+    		requestAnimationFrame(animate);
+    		TWEEN.update(); // 更新所有 Tween 实例
+    		renderer.render(scene, camera);
+  		};
+  		animate();
 	})
 
 	onBeforeMount(() => {
 		clearViewTags()
 		clearKeepLive()
 		clearIframeList()
+
+		//2025/09/12，新增Tween.js的动画测试
+		cancelAnimationFrame(animate); // 停止渲染循环
+  		TWEEN.removeAll(); // 清除所有 Tween 实例
+  		document.body.removeChild(renderer.domElement); // 移除渲染画布
 	})
 
 	// 监听语言

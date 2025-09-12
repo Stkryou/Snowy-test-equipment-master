@@ -16,8 +16,8 @@
 		"build": "vite build --mode production",
 		"prod": "vite  --mode production"
 	},
-	"resolutions":{
-		"esbuild":"npm:esbuild-wasm@latest"
+	"resolutions": {
+		"esbuild": "npm:esbuild-wasm@latest"
 	},
 	"dependencies": {
 		"@amap/amap-jsapi-loader": "1.0.1",
@@ -37,6 +37,7 @@
 		"@jiaminghi/data-view": "^2.10.0",
 		"@kjgl77/datav-vue3": "^1.7.4",
 		"@tinymce/tinymce-vue": "5.1.1",
+		"@tweenjs/tween.js": "^25.0.0",
 		"@vue-office/docx": "1.6.2",
 		"@vue-office/excel": "1.7.11",
 		"@vue-office/pdf": "2.0.2",
@@ -72,6 +73,7 @@
 		"socket.io-client": "^4.7.2",
 		"sortablejs": "1.15.3",
 		"swiper": "^11.2.6",
+		"three": "^0.180.0",
 		"tinymce": "7.3.0",
 		"vcolorpicker": "^2.0.12",
 		"vue": "3.5.13",

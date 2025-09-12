@@ -13,7 +13,7 @@
 	overflow: hidden;
 	background-color: #fff;
 	display: flex;
-	background-image: url("/img/login-bg.png");
+	background-image: url("/img/Test1.png");
 	background-repeat: no-repeat;
 	background-size: 100% 100%;
 }
@@ -26,6 +26,27 @@
 	// background-image: url(/img/login_background.png);
 	position: relative;
 }
+
+//2025/09/12，新增Tween.js的动画测试
+// 3D模型的容器样式（必须配置！控制模型渲染的区域）
+.model-container {
+  position: absolute; // 绝对定位，占满父容器 login_background
+  top: 0;
+  left: 0;
+  width: 100%; // 容器宽度 = 父容器宽度
+  height: 100%; // 容器高度 = 父容器高度
+  z-index: 1; // 层级低于 version 文字块（避免覆盖文字）
+}
+// 原有 version 文字块样式（确保在模型上方显示）
+.version {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff;
+  z-index: 10; // 层级高于 model-container，文字在模型上方
+}
+
 @keyframes myfirst {
 	0% {
 		left: 0;
